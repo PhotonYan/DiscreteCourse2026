@@ -1,0 +1,289 @@
+% !TeX program = xelatex
+% Overleaf 单文件入口：XeLaTeX；中文采用 Fandol。
+\documentclass[UTF8,a4paper,11pt,fontset=fandol]{ctexart}
+\usepackage[left=29mm,right=25mm,top=23mm,bottom=24mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\definecolor{pnRed}{HTML}{A62930}
+\definecolor{pnBlue}{HTML}{253C68}
+\definecolor{pnGold}{HTML}{BD8D24}
+\definecolor{pnDefinitionBg}{HTML}{F0E3D7}
+\definecolor{pnPropositionBg}{HTML}{F8F5EF}
+\definecolor{pnExampleBg}{HTML}{EFE5CB}
+\newcommand{\pnE}{\mathbb E}
+\newcommand{\pnVar}{\operatorname{Var}}
+\newcommand{\pnCov}{\operatorname{Cov}}
+\newcommand{\pnIndicator}{\mathbf 1}
+\newcounter{pnstatement}[section]
+\renewcommand{\thepnstatement}{\thesection.\arabic{pnstatement}}
+\tcbset{pnbase/.style={enhanced,breakable,sharp corners,boxrule=0pt,
+ borderline west={1.2pt}{0pt}{pnBlue},left=9pt,right=9pt,top=7pt,bottom=7pt,
+ before skip=10pt,after skip=10pt,fonttitle=\bfseries,coltitle=pnBlue,
+ attach title to upper={\quad},title after break={},
+ overlay unbroken and first={\fill[tcbcolframe] ([xshift=-9pt,yshift=-9pt]frame.north west) rectangle ++(4pt,4pt);}}}
+\newenvironment{pnDefinition}[1]{\refstepcounter{pnstatement}\begin{tcolorbox}[
+ pnbase,colback=pnDefinitionBg,colframe=pnRed,coltitle=pnRed,
+ borderline west={1.2pt}{0pt}{pnRed},title={定义~\thepnstatement\ (#1).}]}{\end{tcolorbox}}
+\newenvironment{pnProposition}[1]{\refstepcounter{pnstatement}\begin{tcolorbox}[
+ pnbase,colback=pnPropositionBg,colframe=pnBlue,
+ title={命题~\thepnstatement\ (#1).}]}{\end{tcolorbox}}
+\newenvironment{pnExample}[1]{\refstepcounter{pnstatement}\begin{tcolorbox}[
+ pnbase,colback=pnExampleBg,colframe=pnGold,coltitle=pnGold,
+ borderline west={1.2pt}{0pt}{pnGold},title={例~\thepnstatement\ (#1).}]}{\end{tcolorbox}}
+\newenvironment{pnRemark}[1]{\par\medskip\noindent
+ \refstepcounter{pnstatement}\textcolor{pnRed}{注~\thepnstatement\ (#1).}\ }{\par\medskip}
+\renewcommand{\proofname}{证明}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usepackage{eso-pic}
+\usepackage[unicode,hidelinks]{hyperref}
+\ctexset{section={format=\Large\bfseries\color{pnRed}},
+ subsection={format=\large\bfseries\color{pnRed}}}
+\setlength{\parskip}{0.4em}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\small\color{gray}离散数学与结构（I）}
+\fancyfoot[R]{\small\color{gray}\thepage}
+\AddToShipoutPictureBG{\begin{tikzpicture}[remember picture,overlay]
+ \fill[pnExampleBg!55] ([xshift=10.5mm,yshift=-19mm]current page.north west)
+ rectangle ([xshift=15mm,yshift=20mm]current page.south west);
+ \foreach \x in {10.5,12,15}{\draw[pnGold!55,line width=0.3pt]
+ ([xshift=\x mm,yshift=-19mm]current page.north west) --
+ ([xshift=\x mm,yshift=20mm]current page.south west);}
+\end{tikzpicture}}
+\begin{document}
+\section{信息论补充与集中不等式}
+
+
+\subsection{均匀分布、互信息与条件互信息}
+\begin{pnProposition}{相对均匀分布的散度}
+设 $P$ 是 $[m]=\{1,\ldots,m\}$ 上的分布，$U=\operatorname{Unif}([m])$，则
+\[
+ D(P\Vert U)=\sum_xP(x)\log\frac{P(x)}{1/m}
+ =\log m-H(P)=H(U)-H(P).
+\]
+\end{pnProposition}
+
+\begin{pnDefinition}{互信息与条件互信息}
+\begin{align*}
+ I(X;Y)&=H(X)+H(Y)-H(X,Y)\\
+ &=H(X)-H(X\mid Y)=H(Y)-H(Y\mid X)\\
+ &=D(P_{X,Y}\Vert P_XP_Y),\\
+ I(X;Y\mid Z)&=H(X\mid Z)+H(Y\mid Z)-H(X,Y\mid Z).
+\end{align*}
+\end{pnDefinition}
+互信息的 KL 表达由
+$\log(P_{X,Y}/(P_XP_Y))$ 展开并对联合分布求平均得到。
+条件互信息是给定各个正概率 $Z=z$ 后互信息的平均。
+
+\begin{center}
+\begin{tikzpicture}[scale=0.85]
+ \draw[pnBlue] (0,0) circle (1.5); \draw[pnRed] (1.8,0) circle (1.5);
+ \node at (-0.55,0) {$H(X\mid Y)$}; \node at (0.9,0) {$I(X;Y)$};
+ \node at (2.35,0) {$H(Y\mid X)$};
+ \node at (0,1.8) {$H(X)$}; \node at (1.8,1.8) {$H(Y)$};
+ \node at (0.9,-1.85) {$H(X,Y)$};
+\end{tikzpicture}
+\end{center}
+
+\begin{pnExample}{条件互信息可以增大，也可以减小}
+若 $X=Y=1-Z\sim\operatorname{Bern}(1/2)$，则
+\[
+ I(X;Y)=1,\qquad I(X;Y\mid Z)=0.
+\]
+若 $X,Y$ 相互独立且均服从 $\operatorname{Bern}(1/2)$，令 $Z=X\oplus Y$，则
+\[
+ I(X;Y)=0,\qquad I(X;Y\mid Z)=1.
+\]
+第二例中给定 $Z$ 后，$X,Y$ 各自仍均匀，但其中一个与 $Z$ 唯一确定另一个。
+因此 $I(X;Y)$ 与 $I(X;Y\mid Z)$ 一般不存在固定大小关系。
+\end{pnExample}
+
+\subsection{Markov 与 Chebyshev 不等式}
+\begin{pnProposition}{Markov 不等式}
+若 $X\geq0$ 且 $\pnE[X]<\infty$，对 $b>0$ 有
+\[
+ \Pr[X\geq b]\leq\frac{\pnE[X]}b.
+\]
+若进一步 $\pnE[X]>0$，令 $b=a\pnE[X]$，便有
+$\Pr[X\geq a\pnE[X]]\leq1/a$（$a>0$）。
+\end{pnProposition}
+\begin{proof}
+令 $Y=b\mathbf1_{\{X\geq b\}}$，则 $X\geq Y$，所以
+$\pnE[X]\geq\pnE[Y]=b\Pr[X\geq b]$。
+\end{proof}
+
+\begin{pnProposition}{Chebyshev 不等式}
+设 $0<\pnVar(X)=\sigma^2<\infty$。对 $a>0$，
+\[
+ \Pr[|X-\pnE[X]|\geq a\sigma]\leq\frac1{a^2}.
+\]
+\end{pnProposition}
+\begin{proof}
+将 Markov 不等式用于 $(X-\pnE[X])^2$，其期望为 $\sigma^2$。
+\end{proof}
+若方差为零，$X=\pnE[X]$ 几乎处处成立；此时应直接讨论正的偏差阈值。
+
+\subsection{Chernoff 界及 Bernoulli 随机变量之和}
+\begin{pnProposition}{Chernoff 的指数矩方法}
+对任意实值随机变量 $X$ 及阈值 $b$，
+\[
+ \Pr[X\geq b]\leq\inf_{t>0}e^{-tb}\pnE[e^{tX}].
+\]
+只需在指数矩有限的 $t$ 上取下确界；最小值不一定在有限 $t$ 达到。
+\end{pnProposition}
+\begin{proof}
+对 $t>0$，$\{X\geq b\}=\{e^{tX}\geq e^{tb}\}$，再用 Markov 不等式。
+\end{proof}
+若 $X$ 为非负整数值，则 $\pnE[e^{tX}]=G_X(e^t)$，只在该期望有限时使用。
+
+\begin{pnProposition}{Bernoulli 和的 KL 尾界}
+设 $X_1,\ldots,X_n$ 独立同分布于 $\operatorname{Bern}(p)$，$0<p<1$，$S_n=\sum_iX_i$。
+若 $p<q\leq1$，则 $\Pr[S_n\geq nq]\leq2^{-nd(q\Vert p)}$；
+若 $0\leq q<p$，则 $\Pr[S_n\leq nq]\leq2^{-nd(q\Vert p)}$。
+\end{pnProposition}
+\begin{proof}
+先设 $p<q<1$。由独立性与 $\pnE[e^{tX_i}]=1-p+pe^t$，
+\[
+ \Pr[S_n\geq nq]\leq\inf_{t>0}
+ \left(\frac{1-p+pe^t}{e^{tq}}\right)^n.
+\]
+最小化对数，求导得到
+\[
+ \frac{pe^t}{1-p+pe^t}-q=0,
+ \qquad e^{t_*}=\frac{q(1-p)}{p(1-q)}>1.
+\]
+代回得
+\begin{align*}
+ \left(\frac{1-p}{1-q}\right)^{n(1-q)}
+ \left(\frac pq\right)^{nq}
+ &=\exp\left(-n\left(q\ln\frac qp+(1-q)\ln\frac{1-q}{1-p}\right)\right)\\
+ &=2^{-nd(q\Vert p)}.
+\end{align*}
+$q=1$ 可取极限。下尾对 $t<0$ 作同样计算，$q=0$ 也由极限或直接计算得到。
+\end{proof}
+
+利用前面 Bernoulli 散度的二次下界
+$d(q\Vert p)\geq2(\log_2e)(q-p)^2$，得到
+\[
+ \Pr[S_n\geq n(p+\delta)]\leq e^{-2n\delta^2},\qquad
+ \Pr[S_n\leq n(p-\delta)]\leq e^{-2n\delta^2},
+\]
+其中阈值位于 $[0,n]$；超出取值范围的对应事件为空。
+特别地，$p=1/2$ 时，合并两侧有
+\[
+ \Pr\left[\left|\frac{S_n-n/2}{\sqrt n}\right|\geq u\right]
+ \leq2e^{-2u^2},\qquad u>0.
+\]
+这展示了 $\sqrt n$ 的波动尺度，以及与正态尾部相似的指数形状。
+
+\subsection{Stirling 公式与二项系数的严格估计}
+对 $p<q<1$ 且 $m_0=nq$ 为整数，先写精确二项尾和
+\[
+ \Pr[S_n\geq nq]=\sum_{m=m_0}^n\binom nm p^m(1-p)^{n-m}.
+\]
+对数阶乘可粗略看作 $\sum_{j=1}^n\ln j\approx\int_{1/2}^{n+1/2}\ln x\,dx$。
+更精确的 Stirling 公式为
+\[
+ n!\sim\sqrt{2\pi n}(n/e)^n,\quad
+ \ln(n!)=n\ln n-n+\tfrac12\ln(2\pi n)+O(1/n).
+\]
+对固定 $0<q<1$，由此可看出
+\[
+ \binom n{nq}\sim\frac{2^{nh(q)}}{\sqrt{2\pi nq(1-q)}},
+ \qquad h(q)=-q\log q-(1-q)\log(1-q),
+\]
+这里 $nq$ 取整数；只保留指数阶时才略去平方根因子。
+
+\begin{pnProposition}{二项系数的上下界}
+当 $q=m/n$，$m\in\{0,\ldots,n\}$ 时，
+\[
+ \frac{2^{nh(q)}}{n+1}\leq\binom nm\leq2^{nh(q)}.
+\]
+\end{pnProposition}
+\begin{proof}
+改在参数 $q$ 的二项分布下考虑 $m=nq$：
+\[
+ \Pr_q[S_n=m]=\binom nm q^m(1-q)^{n-m}\leq1,
+\]
+得到上界。对相邻质量 $b_s=\binom ns q^s(1-q)^{n-s}$，
+\[
+ \frac{b_{s+1}}{b_s}=\frac{n-s}{s+1}\frac q{1-q}.
+\]
+由此知 $s=m$ 是众数（端点单独直接处理）。共有 $n+1$ 种取值，故 $b_m\geq1/(n+1)$，得到下界。
+\end{proof}
+
+回到参数 $p$，同一个比值公式表明尾部 $m\geq m_0=np+n(q-p)$ 单调递减：
+因为 $m\geq nq>np$，有 $(n-m)p<(m+1)(1-p)$。
+因此尾和介于首项与 $(n-m_0+1)$ 倍首项之间，结合上界得
+\[
+ \frac{2^{-nd(q\Vert p)}}{n+1}
+ \leq\Pr[S_n\geq nq]
+ \leq(n-nq+1)2^{-nd(q\Vert p)}.
+\]
+Chernoff 界进一步去掉了右侧的多项式因子。
+若 $nq$ 非整数，对精确尾和和以上计数证明使用 $m_0=\lceil nq\rceil$、$q_n=m_0/n$。
+
+\subsection{类型、多项系数与 Sanov 界}
+设 $\Omega=[k]$，$X_1,\ldots,X_n$ 独立同分布于 $P$。
+记出现次数和经验分布为
+\[
+ T_j=\#\{i:X_i=j\},\qquad Q(j)=T_j/n,\qquad \sum_jT_j=n.
+\]
+类型 $\boldsymbol t=(t_1,\ldots,t_k)$ 的概率为
+\[
+ \Pr_P[\boldsymbol T=\boldsymbol t]
+ =\binom n{t_1,\ldots,t_k}\prod_{j=1}^kP(j)^{t_j},
+ \qquad\binom n{t_1,\ldots,t_k}=\frac{n!}{\prod_jt_j!}.
+\]
+经验分布的所有可能值组成 $\mathcal P_n$；前 $k-1$ 个次数确定最后一个，故
+$|\mathcal P_n|\leq(n+1)^{k-1}$。
+
+\begin{pnProposition}{多项系数及单个类型的概率界}
+若 $Q(j)=t_j/n$，则
+\[
+ \frac{2^{nH(Q)}}{(n+1)^{k-1}}
+ \leq\binom n{t_1,\ldots,t_k}\leq2^{nH(Q)}.
+\]
+因此
+\[
+ \frac{2^{-nD(Q\Vert P)}}{(n+1)^{k-1}}
+ \leq\Pr_P[\widehat P_n=Q]\leq2^{-nD(Q\Vert P)},
+\]
+其中 $\widehat P_n(j)=T_j/n$。
+\end{pnProposition}
+\begin{proof}
+改在 $Q$ 下抽样，$\Pr_Q[\boldsymbol T=\boldsymbol t]\leq1$ 给出多项系数上界。
+下面证明 $\boldsymbol t$ 是 $Q$ 下的一个众数。
+若另一个正概率类型 $\boldsymbol s\ne\boldsymbol t$，选择
+$s_i<t_i$、$s_j>t_j$，则将第 $j$ 类的一个计数移到第 $i$ 类，概率之比为
+\[
+ \frac{\Pr_Q[\boldsymbol T=\boldsymbol s+e_i-e_j]}
+ {\Pr_Q[\boldsymbol T=\boldsymbol s]}
+ =\frac{s_j}{s_i+1}\frac{t_i}{t_j}>1.
+\]
+正概率保证这里 $t_j>0$。反复转移便到达 $\boldsymbol t$，所以其概率至少是
+$1/(n+1)^{k-1}$。零概率坐标忽略即可。
+最后用
+\[
+ 2^{nH(Q)}\prod_jP(j)^{nQ(j)}=2^{-nD(Q\Vert P)}
+\]
+得到单个类型的上下界。若 $P$ 在 $Q$ 的支持上为零，概率与 $2^{-nD}$ 同为零。
+\end{proof}
+
+\begin{pnProposition}{有限样本的 Sanov 界}
+设 $\mathcal A$ 是经验分布的目标区域，$\mathcal A_n=\mathcal A\cap\mathcal P_n\ne\varnothing$。
+取 $Q_*\in\arg\min_{Q\in\mathcal A_n}D(Q\Vert P)$，则
+\[
+ \frac{2^{-nD(Q_*\Vert P)}}{(n+1)^{k-1}}
+ \leq\Pr[\widehat P_n\in\mathcal A]
+ \leq(n+1)^{k-1}2^{-nD(Q_*\Vert P)}.
+\]
+\end{pnProposition}
+\begin{proof}
+区域概率是区域内各个类型概率的和，下界保留 $Q_*$ 一项；上界用类型数乘最大单项上界。
+\end{proof}
+\end{document}

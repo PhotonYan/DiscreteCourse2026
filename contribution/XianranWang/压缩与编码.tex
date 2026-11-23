@@ -1,0 +1,292 @@
+% !TeX program = xelatex
+% Overleaf 单文件入口：XeLaTeX；中文采用 Fandol。
+\documentclass[UTF8,a4paper,11pt,fontset=fandol]{ctexart}
+\usepackage[left=29mm,right=25mm,top=23mm,bottom=24mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\definecolor{pnRed}{HTML}{A62930}
+\definecolor{pnBlue}{HTML}{253C68}
+\definecolor{pnGold}{HTML}{BD8D24}
+\definecolor{pnDefinitionBg}{HTML}{F0E3D7}
+\definecolor{pnPropositionBg}{HTML}{F8F5EF}
+\definecolor{pnExampleBg}{HTML}{EFE5CB}
+\newcommand{\pnE}{\mathbb E}
+\newcommand{\pnVar}{\operatorname{Var}}
+\newcommand{\pnCov}{\operatorname{Cov}}
+\newcommand{\pnIndicator}{\mathbf 1}
+\newcounter{pnstatement}[section]
+\renewcommand{\thepnstatement}{\thesection.\arabic{pnstatement}}
+\tcbset{pnbase/.style={enhanced,breakable,sharp corners,boxrule=0pt,
+ borderline west={1.2pt}{0pt}{pnBlue},left=9pt,right=9pt,top=7pt,bottom=7pt,
+ before skip=10pt,after skip=10pt,fonttitle=\bfseries,coltitle=pnBlue,
+ attach title to upper={\quad},title after break={},
+ overlay unbroken and first={\fill[tcbcolframe] ([xshift=-9pt,yshift=-9pt]frame.north west) rectangle ++(4pt,4pt);}}}
+\newenvironment{pnDefinition}[1]{\refstepcounter{pnstatement}\begin{tcolorbox}[
+ pnbase,colback=pnDefinitionBg,colframe=pnRed,coltitle=pnRed,
+ borderline west={1.2pt}{0pt}{pnRed},title={定义~\thepnstatement\ (#1).}]}{\end{tcolorbox}}
+\newenvironment{pnProposition}[1]{\refstepcounter{pnstatement}\begin{tcolorbox}[
+ pnbase,colback=pnPropositionBg,colframe=pnBlue,
+ title={命题~\thepnstatement\ (#1).}]}{\end{tcolorbox}}
+\newenvironment{pnExample}[1]{\refstepcounter{pnstatement}\begin{tcolorbox}[
+ pnbase,colback=pnExampleBg,colframe=pnGold,coltitle=pnGold,
+ borderline west={1.2pt}{0pt}{pnGold},title={例~\thepnstatement\ (#1).}]}{\end{tcolorbox}}
+\newenvironment{pnRemark}[1]{\par\medskip\noindent
+ \refstepcounter{pnstatement}\textcolor{pnRed}{注~\thepnstatement\ (#1).}\ }{\par\medskip}
+\renewcommand{\proofname}{证明}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usepackage{eso-pic}
+\usepackage[unicode,hidelinks]{hyperref}
+\ctexset{section={format=\Large\bfseries\color{pnRed}},
+ subsection={format=\large\bfseries\color{pnRed}}}
+\setlength{\parskip}{0.4em}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\small\color{gray}离散数学与结构（I）}
+\fancyfoot[R]{\small\color{gray}\thepage}
+\AddToShipoutPictureBG{\begin{tikzpicture}[remember picture,overlay]
+ \fill[pnExampleBg!55] ([xshift=10.5mm,yshift=-19mm]current page.north west)
+ rectangle ([xshift=15mm,yshift=20mm]current page.south west);
+ \foreach \x in {10.5,12,15}{\draw[pnGold!55,line width=0.3pt]
+ ([xshift=\x mm,yshift=-19mm]current page.north west) --
+ ([xshift=\x mm,yshift=20mm]current page.south west);}
+\end{tikzpicture}}
+\begin{document}
+\section{压缩与编码}
+
+\subsection{无损变长编码与最优单射}
+\begin{pnDefinition}{编码、解码与长度}
+设 $X\sim P$，编码器 $f\colon\Omega\to\{0,1\}^*$，解码器
+$g\colon\{0,1\}^*\to\Omega$。
+要求 $g(f(x))=x$，等价于 $f$ 单射。记 $\ell(x)=|f(x)|$，$L=\ell(X)$，目标是最小化 $\pnE[L]$。
+\[
+ \{0,1\}^*=\bigcup_{j\geq0}\{0,1\}^j
+ =\{\varepsilon,0,1,00,01,10,11,\ldots\}.
+\]
+此时默认码字的结束位置已知，不要求若干码字连接后仍能唯一拆分。
+\end{pnDefinition}
+
+把符号按 $P(x_1)\geq P(x_2)\geq\cdots$ 排序，并按长度递增顺序依次使用二进制串。
+得到最优单射编码 $f_*$，例如 $f_*(x_1)=\varepsilon$、$f_*(x_2)=0$、$f_*(x_3)=1$、$f_*(x_4)=00$。
+其长度为
+\[
+ \ell_*(x_i)=\lfloor\log i\rfloor.
+\]
+因为短于 $r$ 的串有 $2^r-1$ 个，且将更高概率分配给更短码字不会增加期望长度。
+又有 $iP(x_i)\leq\sum_{j\leq i}P(x_j)\leq1$，故
+\[
+ \pnE[L_*]=\sum_iP(x_i)\lfloor\log i\rfloor
+ \leq\sum_iP(x_i)\log\frac1{P(x_i)}=H(X).
+\]
+
+\begin{pnProposition}{单射变长编码的下界}
+对任意无损单射编码，
+\[
+ H(X)-H(L)\leq\pnE[L].
+\]
+对最优单射编码，进一步有
+\[
+ H(X)-\log\bigl(e(H(X)+1)\bigr)\leq\pnE[L_*]\leq H(X).
+\]
+\end{pnProposition}
+\begin{proof}
+$L$ 是 $X$ 的函数，因此
+\[
+ H(X)=H(X,L)=H(L)+H(X\mid L).
+\]
+给定 $L=l$ 后至多有 $2^l$ 个码字，所以 $H(X\mid L=l)\leq l$，得到第一式。
+记 $\mu=\pnE[L]$。若 $\mu>0$，
+比较 $L$ 的分布与均值为 $\mu$ 的几何分布
+\[
+ Q(l)=\frac1{\mu+1}\left(\frac\mu{\mu+1}\right)^l,\quad l\geq0.
+\]
+由 KL 非负性，
+\begin{align*}
+ H(L)&\leq\log(\mu+1)+\mu\log(1+1/\mu)\\
+ &\leq\log(\mu+1)+\log e=\log(e(\mu+1)).
+\end{align*}
+$\mu=0$ 时 $H(L)=0$。用于 $L_*$ 并利用 $\pnE[L_*]\leq H(X)$ 即得第二式。
+\end{proof}
+
+\subsection{前缀码与 Kraft 不等式}
+Morse 码中 $E$ 为一个点、$S$ 为三个点、$O$ 为三个划。
+它依靠停顿区分符号边界；忽略停顿时，一个点本身是三个点的前缀。
+这说明单个符号的单射编码与连续码流的无歧义解码需要区分。
+
+\begin{pnDefinition}{前缀码}
+若任意两个不同符号 $x,y$ 的码字 $f(x)$ 都不是 $f(y)$ 的前缀，则称为前缀码。
+前缀码可表示为二叉树的叶节点，读到一个叶节点便知道一个码字结束。
+\end{pnDefinition}
+
+\begin{pnProposition}{Kraft 不等式及其逆命题}
+二进制前缀码的长度满足
+\[
+ \sum_x2^{-\ell(x)}\leq1.
+\]
+反过来，若非负整数长度满足此式，则存在具有这些长度的二进制前缀码。
+\end{pnProposition}
+\begin{proof}
+长度为 $l$ 的叶节点占据所有无限二进制路径中比例为 $2^{-l}$ 的部分；
+前缀无关使这些部分互不相交，故总和不超过 $1$。
+反过来，将长度从小到大排列，依次在二叉树相应深度挑选尚未被先前叶节点封住的位置。
+在深度 $l$，已占据的位置数为 $\sum_{i<j}2^{l-\ell_i}$，
+Kraft 条件保证加入当前一个节点后仍不超过 $2^l$，因而可以继续选择。
+\end{proof}
+
+\begin{pnProposition}{前缀码的期望长度界}
+任何二进制前缀码均满足 $\pnE[L]\geq H(X)$；存在前缀码满足
+\[
+ H(X)\leq\pnE[L]<H(X)+1.
+\]
+\end{pnProposition}
+\begin{proof}
+令 $K=\sum_x2^{-\ell(x)}\leq1$，$Q(x)=2^{-\ell(x)}/K\geq2^{-\ell(x)}$，则
+\[
+ 0\leq D(P\Vert Q)=\sum_xP(x)\log\frac1{Q(x)}-H(X)
+ \leq\pnE[L]-H(X).
+\]
+上界构造： $\ell(x)=\lceil\log(1/P(x))\rceil$，则
+$\sum_x2^{-\ell(x)}\leq\sum_xP(x)=1$。
+由 Kraft 逆命题存在相应前缀码，又 $\ell(x)<\log(1/P(x))+1$，取期望即可。
+\end{proof}
+这里单射编码的最优期望可以低于熵，前缀码的最优期望则不低于熵；两条结论的编码要求不同。
+
+\subsection{几乎无损的定长分块压缩}
+对 $X^n=(X_1,\ldots,X_n)\sim P^n$，取
+\[
+ f\colon\Omega^n\to\{0,1\}^{b_n},\qquad
+ g\colon\{0,1\}^{b_n}\to\Omega^n,
+\]
+要求块错误率 $\Pr[g(f(X^n))\ne X^n]\to0$，而非对每个输入都正确。
+固定 $b$ 时，一种最优方案是保留概率最大的至多 $2^b$ 个串，分别赋不同码字。
+对给定码字，最大后验解码为
+\[
+ g(s)\in\arg\max_{x^n\in f^{-1}(s)}P^n(x^n).
+\]
+
+\begin{pnProposition}{熵以上的定长压缩可达性}
+对任意固定 $\epsilon>0$，存在 $b_n=\lceil n(H(X)+\epsilon)\rceil$ 比特的编码，错误率趋于零。
+\end{pnProposition}
+\begin{proof}
+令 $A_n=\{x^n:P^n(x^n)\geq2^{-b_n}\}$。
+因为各串概率总和为 $1$，$|A_n|\leq2^{b_n}$，可给其中每个串赋不同码字。
+于是
+\begin{align*}
+ \Pr[\text{错误}]&\leq\Pr[P^n(X^n)<2^{-b_n}]\\
+ &=\Pr\left[\sum_{i=1}^n\log\frac1{P(X_i)}>b_n\right].
+\end{align*}
+令 $Y_i=\log(1/P(X_i))$，则 $\pnE[Y_i]=H(X)$。
+有限字母表的正概率支持使 $Y_i$ 有界，对独立和应用指数矩方法，
+对固定 $P$ 和充分小的 $\epsilon$，上述概率至多为 $e^{-c_Pn\epsilon^2}$。
+特别地，可选 $\epsilon_n\downarrow0$ 且 $n\epsilon_n^2\to\infty$，得到 $b_n=n(H(X)+o(1))$。
+\end{proof}
+
+\begin{pnRemark}{指数界所需的条件}
+有限字母表上，令 $Z=Y-H(X)$，其矩母函数在 $0$ 附近满足
+$\ln\pnE[e^{tZ}]=O(t^2)$，代入 Chernoff 方法即可得到上面的 $c_P>0$。
+不能只凭 $H(X)<\infty$ 就对任意可数字母表宣称相同的指数错误界。
+\end{pnRemark}
+
+\begin{pnProposition}{熵以下的反向界（依去年对应部分补齐）}
+若 $b_n\leq n(H(X)-\epsilon)$，其中 $\epsilon>0$ 固定，则任何定长编码的正确率趋于零。
+\end{pnProposition}
+\begin{proof}
+可正确还原的串至多有 $2^{b_n}$ 个。设
+$B_n=\{x^n:-\log P^n(x^n)\geq n(H(X)-\epsilon/2)\}$。
+由独立同分布样本的信息量集中，$\Pr[X^n\notin B_n]\to0$；
+而 $B_n$ 中每串概率至多为 $2^{-n(H(X)-\epsilon/2)}$，故
+\[
+ \Pr[\text{正确}]\leq\Pr[X^n\notin B_n]+2^{b_n}2^{-n(H(X)-\epsilon/2)}
+ \leq o(1)+2^{-n\epsilon/2}\longrightarrow0.
+\]
+\end{proof}
+
+\subsection{随机线性压缩与碰撞分析}
+设 $\Omega=\{0,1\}$，把二进制串视为 $\mathbb F_2^n$ 中的列向量。
+令 $A$ 为独立均匀比特组成的 $b'_n\times n$ 矩阵，取
+\[
+ f_A(x^n)=Ax^n,\qquad b'_n=\lceil n(H(X)+2\epsilon)\rceil.
+\]
+解码既可以在同一纤维中选最大概率串，也可以使用较弱规则：
+只在同一纤维存在唯一的 $P^n(x^n)\geq2^{-a_n}$ 的串时输出它，
+否则报告失败，其中 $a_n=n(H(X)+\epsilon)$。
+
+对不同的 $u,v$，$u-v\ne0$，每一行的内积为均匀比特，因而
+\[
+ \Pr_A[Au=Av]=2^{-b'_n}.
+\]
+候选集 $C_n=\{x^n:P^n(x^n)\geq2^{-a_n}\}$ 的大小至多为 $2^{a_n}$。
+给定真实串在 $C_n$，用并集界估计与其他候选的碰撞，得到
+\[
+ \pnE_A[\Pr[\text{错误}\mid A]]
+ \leq\Pr[X^n\notin C_n]+2^{a_n-b'_n}
+ \leq e^{-c_Pn\epsilon^2}+2^{-n\epsilon}.
+\]
+因此存在一个确定的矩阵达到该平均界。这补全了板书中的随机映射、纤维及较弱解码示意。
+
+\subsection{相关源的分别压缩与联合解码}
+\begin{pnDefinition}{两个独立编码器与一个联合解码器}
+设 $(X_i,Y_i)$ 独立同分布于 $P_{X,Y}$，两个编码器分别只观察 $X^n$、$Y^n$，
+以每符号 $R_X,R_Y$ 比特输出，联合解码器利用两个输出还原 $(X^n,Y^n)$。
+\end{pnDefinition}
+
+\begin{pnProposition}{可达速率区域}
+允许任意小的正速率余量时，可达区域的闭包为
+\[
+ R_X\geq H(X\mid Y),\qquad R_Y\geq H(Y\mid X),\qquad
+ R_X+R_Y\geq H(X,Y).
+\]
+例如 $R_X=H(X\mid Y)+2\epsilon$、$R_Y=H(Y)+2\epsilon$ 是其中的可达点。
+边界表示以任意小的额外速率逼近，不能据此断言有限块长在边界零错误。
+\end{pnProposition}
+区域图可用下列关系读取：每一路的速率至少覆盖给定另一路后剩余的信息量，
+两路的总速率至少覆盖联合信息量。斜边连接
+$(H(X\mid Y),H(Y))$ 和 $(H(X),H(Y\mid X))$，并向右上方延伸。
+
+\begin{center}
+\begin{tikzpicture}[scale=1.05]
+ \fill[pnExampleBg] (1,4)--(4,4)--(4,1)--(2,1)--(1,2)--cycle;
+ \draw[->] (0,0)--(4.5,0) node[right] {$R_X$};
+ \draw[->] (0,0)--(0,4.5) node[above] {$R_Y$};
+ \draw[pnBlue,thick] (1,4)--(1,2)--(2,1)--(4,1);
+ \draw[gray,dashed] (1,0)--(1,2)--(0,2);
+ \draw[gray,dashed] (2,0)--(2,1)--(0,1);
+ \node[below,font=\small] at (1,-0.05) {$H(X\mid Y)$};
+ \node[below,font=\small] at (2,-0.55) {$H(X)$};
+ \node[left,font=\small] at (0,1) {$H(Y\mid X)$};
+ \node[left,font=\small] at (0,2) {$H(Y)$};
+ \node at (2.8,3) {可达区域};
+\end{tikzpicture}
+\end{center}
+图为一般情形的示意，不按数值比例绘制；独立或确定依赖时部分边界可能退化。
+
+\paragraph{与随机分箱的衔接}
+分别将 $X^n,Y^n$ 随机映射到 $2^{nR_X}$、$2^{nR_Y}$ 个箱子，
+解码器在对应的两个箱子中寻找唯一的联合典型序列对。
+对典型真实序列，三类竞争者的指数计数和碰撞概率分别为
+\[
+\begin{array}{c|c|c}
+ \text{竞争者}&\text{数量上界的指数阶}&\text{碰撞概率}\\ \hline
+ x'^n\ne x^n,\ y'^n=y^n&2^{n(H(X\mid Y)+\eta)}&2^{-nR_X}\\
+ x'^n=x^n,\ y'^n\ne y^n&2^{n(H(Y\mid X)+\eta)}&2^{-nR_Y}\\
+ x'^n\ne x^n,\ y'^n\ne y^n&2^{n(H(X,Y)+\eta)}&2^{-n(R_X+R_Y)}
+\end{array}
+\]
+这里联合典型是指经验联合频率接近 $P_{X,Y}$；有限字母表下其概率趋于 $1$，
+类型计数及熵的连续性给出表中的数量界，$\eta>0$ 随典型容差缩小而趋零。
+三条严格速率不等式使三类错误概率均趋于零。
+反向上，由可靠还原给出的 $H(X^n,Y^n\mid M_X,M_Y)=o(n)$，
+分别估计条件信息量和联合信息量，得到
+\[
+ nH(X\mid Y)\leq nR_X+o(n),\quad nH(Y\mid X)\leq nR_Y+o(n),
+\]
+\[
+ nH(X,Y)\leq n(R_X+R_Y)+o(n).
+\]
+这里 $M_X,M_Y$ 是两个输出，且小错误率使剩余不确定性为 $o(n)$：
+以错误指示量分解条件熵即可上界为 $1+p_{e,n}n\log(|\Omega_X||\Omega_Y|)$。
+
+\end{document}
