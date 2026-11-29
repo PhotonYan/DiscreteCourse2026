@@ -1,0 +1,32 @@
+\documentclass[UTF8,a4paper,11pt]{ctexart}
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\setlist[itemize]{leftmargin=2.2em,itemsep=0.25em,topsep=0.35em}
+\setlength{\parindent}{2em}\setlength{\parskip}{0.35em}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{离散数学与结构（I）}\fancyhead[R]{Lec 21}\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\title{信道编码、容量与 Reed--Solomon 码}\author{zhangjunshuo}\date{2026 年 11 月}
+\begin{document}
+\maketitle
+\begin{quote}
+本讲根据 2026 年 11 月 26 日的三页手写稿和两段课堂转写整理。上一份笔记是 Lec20（11 月 24 日），本次按顺序记为 \textbf{Lec21}。手写稿是公式与结构的主要依据，转写补课堂解释。
+
+本讲主线：信道编码/容量 $\to$ 逆定理（DPI+Fano）$\to$ 随机编码可达性/常见信道 $\to$ Reed--Solomon 码与解码。
+\end{quote}
+\setcounter{tocdepth}{1}
+\tableofcontents\clearpage
+\input{sections/01-channel-capacity}
+\input{sections/02-achievability}
+\input{sections/03-reed-solomon}
+\section*{一页式总览}
+\begin{itemize}
+\item 容量：$C=\max_{P_X}I(X;Y)$。
+\item 逆定理：$\log M\le nC+h(\varepsilon)+\varepsilon\log M$。
+\item BEC：$C=1-\delta$；BSC：$C=1-h(\delta)$。
+\item 随机编码：$R<C$ 可达，错误概率指数小。
+\item RS 码：$[n,m,n-m+1]_q$，$n\le q$；MDS。
+\item RS 解码：$2t\le n-m$ 可纠 $t$ 个错误；Berlekamp--Welch 解线性方程组。
+\end{itemize}
+\end{document}

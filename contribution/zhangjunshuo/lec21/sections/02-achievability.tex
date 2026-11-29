@@ -1,0 +1,105 @@
+\section{可达性、随机编码与常见信道}
+
+
+上一节证明了速率不能超过容量；这一节说明\textbf{容量确实可达}：用随机编码，码字数可以接近 $2^{nC}$，错误概率指数小。随后给出 BEC、BSC 等常见信道的容量。
+
+\textbf{本节用到的记号：} 码字数 $M$；码率 $R=\frac{\log M}{n}$；$i(x;y)=\log\frac{P_{X\mid Y}(x\mid y)}{P_X(x)}$ 为信息密度；$\tau>0$ 为松弛量。
+
+\subsection{随机编码}
+
+
+\textbf{构造.} 固定输入分布 $P_X$，独立地从 $P_X$ 抽取 $M$ 个码字
+
+\[
+X_1,\dots,X_M\sim P_X.
+\]
+
+发送消息 $W$ 时发送 $X_W$；接收 $Y$ 后，用 ML 解码：
+
+\[
+\hat W=\arg\max_wP_{Y\mid X}(Y\mid X_w).
+\]
+
+\textbf{Shannon 可达性界.} 对上述随机码，平均错误概率满足
+
+\[
+\boxed{
+\varepsilon
+\le
+\Pr\bigl[i(X;Y)\le\log M+\tau\bigr]
++e^{-\tau}
+}.
+\]
+
+其中 $X\sim P_X$，$Y\sim P_{Y\mid X}$。
+
+\textbf{理解.} 对“正确码字”$X$，其信息密度 $i(X;Y)$ 通常接近 $I(X;Y)$；只要
+
+\[
+\log M+\tau<nI(X;Y),
+\]
+
+错误码字与正确码字竞争的概率就指数小。取 $M\approx2^{n(C-\delta)}$、$\tau=n\delta/2$，可得错误概率指数小。
+
+\textbf{结论.} 对任意 $R<C$，存在码率 $R$ 的编码，使错误概率随 $n$ 指数小；因此 $C$ 是可达的。
+
+\subsection{随机线性码}
+
+
+对二元对称信道等具有对称性的信道，可以取
+
+\[
+X=AW,
+\]
+
+其中 $A$ 是随机矩阵（在 $\mathbb F_2$ 上），$W$ 是消息向量。随机线性码的码字两两独立均匀，因此上面的随机编码分析仍然适用。
+
+\textbf{优点.} 不需要存储一个巨大的随机码本，只需要存储随机矩阵；很多实际编码（LDPC、极化码等）都受这一思想影响。
+
+\subsection{BEC 与 BSC 的容量}
+
+
+\textbf{二元擦除信道 $\mathrm{BEC}(\delta)$.} 每个比特以概率 $\delta$ 被擦除（接收为 \texttt{?}），否则正确收到。
+
+\[
+C_{\mathrm{BEC}}=1-\delta.
+\]
+
+直观：每个比特有 $1-\delta$ 的概率完好，擦除的位置已知，所以容量就是“没被擦掉的比例”。
+
+\textbf{二元对称信道 $\mathrm{BSC}(\delta)$.} 每个比特以概率 $\delta$ 翻转：
+
+\[
+C_{\mathrm{BSC}}=1-h(\delta),
+\]
+
+其中
+
+\[
+h(\delta)=-\delta\log\delta-(1-\delta)\log(1-\delta).
+\]
+
+直观：噪声把一部分“信息容量”消耗掉，消耗量正好是二元熵 $h(\delta)$。
+
+\textbf{Z 信道.} 只能 $0\to1$ 翻转、不能 $1\to0$ 翻转；容量没有像 BSC 那样的简单闭式，但同样由 $\max_{P_X}I(X;Y)$ 给出。
+
+\subsection{可达性与逆定理合起来}
+
+
+\begin{itemize}
+\item \textbf{逆定理}：任何码率 $R>C$ 的码，错误概率不可能趋于 $0$；
+\item \textbf{可达性}：任何码率 $R<C$，都存在错误概率指数小的码。
+\end{itemize}
+
+
+因此 $C$ 是信道编码的\textbf{精确阈值}。
+
+\subsection{常见错误}
+
+
+\begin{itemize}
+\item 把“随机编码存在”理解为“随机选一个码就一定好”；需要平均错误概率小，再取好的码本。
+\item 把 BSC 容量写成 $1-\delta$；应该是 $1-h(\delta)$。
+\item 把 BEC 的“擦除”当成“翻转”；擦除位置已知，容量不同。
+\item 忘记可达性界中的 $e^{-\tau}$ 项；它来自“信息密度偏离均值”的概率。
+\end{itemize}

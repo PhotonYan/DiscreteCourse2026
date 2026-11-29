@@ -1,0 +1,106 @@
+\section{似然比检验与充分统计量}
+
+
+对 $n$ 个独立样本，最优检验有非常简洁的形式：把每个样本的对数似然比相加，再和一个阈值比较。这说明\textbf{似然比是充分统计量}：检验只需要它，不需要原始样本的全部细节。
+
+\textbf{本节用到的记号：} $X^n=(X_1,\dots,X_n)$；$P^n,Q^n$ 为两个假设下的乘积分布；$Y_i=\log\frac{P(X_i)}{Q(X_i)}$；$\tau$ 为阈值；$I(X;Y)$ 等按信息论记号。
+
+\subsection{乘积分布的 LRT}
+
+
+设 $X_1,\dots,X_n$ 在 $P$ 下 iid $\sim P$，在 $Q$ 下 iid $\sim Q$。似然比
+
+\[
+\frac{P^n(x^n)}{Q^n(x^n)}
+=\prod_{i=1}^n\frac{P(x_i)}{Q(x_i)}.
+\]
+
+取对数：
+
+\[
+\log\frac{P^n(x^n)}{Q^n(x^n)}
+=\sum_{i=1}^n\log\frac{P(x_i)}{Q(x_i)}
+=\sum_{i=1}^nY_i.
+\]
+
+因此 LRT 等价于
+
+\[
+\sum_{i=1}^nY_i\gtrless n\tau
+\]
+
+（大于阈值判 $P$，小于阈值判 $Q$；等于时随机化）。
+
+\textbf{关键.} 检验统计量 $Y^n=(Y_1,\dots,Y_n)$ 的维数与 $n$ 有关，但每个 $Y_i$ 只是一维的；最优检验只通过这些“逐样本对数似然比”工作。
+
+\subsection{充分统计量}
+
+
+\textbf{定义.} 统计量 $Y=T(X)$ 关于假设 $H\in\{0,1\}$ 是\textbf{充分的}，如果给定 $Y$ 后，$X$ 的分布不再依赖 $H$：
+
+\[
+P_{X\mid Y,H=0}=P_{X\mid Y,H=1}.
+\]
+
+等价地，条件分布 $P_{X\mid Y}$ 与 $H$ 无关。
+
+\textbf{Markov 链刻画.} 若
+
+\[
+H\longrightarrow X\longrightarrow Y
+\qquad\text{且}\qquad
+H\longrightarrow Y\longrightarrow X,
+\]
+
+（即给定 $Y$ 后 $X$ 与 $H$ 条件独立），则 $Y$ 是充分统计量。直观：$Y$ 已经包含了 $X$ 中所有关于 $H$ 的信息。
+
+\textbf{似然比是充分的.} 令
+
+\[
+Y=\log\frac{P(X)}{Q(X)}.
+\]
+
+则 $Y$ 只依赖 $X$ 通过似然比；给定 $Y$ 后，$X$ 在两个假设下的条件分布相同（因为似然比把两边的密度比固定了）。因此 $Y$ 是充分统计量；LRT 只使用 $Y$，不会损失关于假设的信息。
+
+\subsection{Neyman–Pearson 引理}
+
+
+\textbf{定理.} 固定第一类错误上界 $\alpha_0$。在所有满足
+
+\[
+P(Z=1)\le\alpha_0
+\]
+
+的检验中，LRT（加随机化）使 $Q(Z=1)$ 最大，即第二类错误最小。
+
+\textbf{证明思路（交换论证）.} 若某个检验把“似然比低”的样本判为 $P$、把“似然比高”的样本判为 $Q$，交换这对样本的判定不会增大第一类错误，却会增大 $Q(Z=1)$。反复交换直到所有样本按似然比排序，就得到 LRT。
+
+\textbf{边界.} 所有最优检验都位于 $R(P,Q)$ 的左上边界上；阈值 $\tau$ 从 $0$ 到 $\infty$ 扫过这条边界，$\tau=1$ 对应“最大后验”式的判定（先验相等时）。
+
+\subsection{例子：Bernoulli 假设}
+
+
+设
+
+\[
+P=\mathrm{Bern}(p),\qquad Q=\mathrm{Bern}(q),\qquad q>p.
+\]
+
+则单个样本的似然比只有两种取值：
+
+\[
+\frac{P(1)}{Q(1)}=\frac pq<1,\qquad
+\frac{P(0)}{Q(0)}=\frac{1-p}{1-q}>1.
+\]
+
+因此 LRT 统计量就是“样本中 $0$ 的个数”与“$1$ 的个数”的加权和；等价地，\textbf{只数 $1$ 的个数}（或 $0$ 的个数）就够。这说明二项计数是充分统计量。
+
+\subsection{常见错误}
+
+
+\begin{itemize}
+\item 把 LRT 方向写反：$P/Q$ 大时应判 $P$，不是判 $Q$。
+\item 认为“充分统计量”必须是一维的；充分统计量可以是向量，关键是条件分布不依赖假设。
+\item 把“充分”与“最优”混淆：充分统计量保留信息，但具体检验还要选阈值。
+\item 忘记在似然比等于阈值处需要随机化才能达到区域边界上的任意点。
+\end{itemize}

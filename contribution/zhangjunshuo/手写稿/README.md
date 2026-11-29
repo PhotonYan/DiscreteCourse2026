@@ -18,6 +18,8 @@
 | `Lec17-手写原稿.pdf` | Lec17 | 熵、TV 距离、KL |
 | `Lec18-手写原稿.pdf` | Lec18 | 互信息、集中不等式、Sanov |
 | `Lec19-手写原稿.pdf` | Lec19 | 无损压缩、Huffman、侧信息 |
+| `Lec20-手写原稿.pdf` | Lec20 | 二元假设检验、LRT、错误指数 |
+| `Lec21-手写原稿.pdf` | Lec21 | 信道编码、容量、Reed–Solomon |
 
 ## 说明
 
