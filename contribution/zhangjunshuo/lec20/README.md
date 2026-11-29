@@ -12,6 +12,10 @@
 2. [似然比检验与充分统计量](sections/02-lrt-sufficient.md)
 3. [错误指数：Sanov、Stein 与 Chernoff](sections/03-error-exponents.md)
 
+## 补充
+
+- [课堂补充：充分统计量的核证明与倾斜分布](sections/04-lecture-supplement.md)
+
 ## 本讲必须写清的点
 
 - $\alpha=P(Z=1)$、$\beta=Q(Z=0)$，不要写反。

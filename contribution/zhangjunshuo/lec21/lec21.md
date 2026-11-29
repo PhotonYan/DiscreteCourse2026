@@ -33,6 +33,10 @@
 2. [可达性、随机编码与常见信道](sections/02-achievability.md)
 3. [Reed–Solomon 码与纠错解码](sections/03-reed-solomon.md)
 
+## 分节补充
+
+- [课堂补充：Hamming 球体积与 Gilbert–Varshamov 界](sections/04-coding-bounds.md)
+
 ## 一页式总览
 
 - 容量：$C=\max_{P_X}I(X;Y)$。

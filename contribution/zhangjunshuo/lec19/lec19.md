@@ -35,6 +35,10 @@
 3. [定长压缩与典型集](sections/03-fixed-length-typical.md)
 4. [侧信息与 Slepian–Wolf 压缩](sections/04-side-information.md)
 
+## 分节补充
+
+- [课堂补充：最优压缩器、线性压缩与 BSC 编码](sections/05-lecture-supplement.md)
+
 ## 一页式总览
 
 - 无损变长码：$H(X)\le E[L]<H(X)+1$。
