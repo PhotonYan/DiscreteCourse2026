@@ -94,8 +94,8 @@ $$
 $$
 Z=
 \begin{cases}
-1, & \dfrac{P(X)}{Q(X)}>\tau,\\[6pt]
-0, & \dfrac{P(X)}{Q(X)}<\tau,
+1, & \dfrac{P(X)}{Q(X)}<\tau,\\[6pt]
+0, & \dfrac{P(X)}{Q(X)}>\tau,
 \end{cases}
 $$
 
