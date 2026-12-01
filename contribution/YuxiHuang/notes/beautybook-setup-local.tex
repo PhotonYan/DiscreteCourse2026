@@ -9,15 +9,21 @@
 \let\fangsong\undefined
 \input{font-setup-local.tex}
 \usepackage{amssymb,mathtools}
-\usepackage[no-math,nohelv,nott]{newtxtext}
-% Keep newtxtext's global OTF extension out of Arial and xeCJK font lookup.
-\defaultfontfeatures{Ligatures=TeX}
-\usepackage[varvw,varbb]{newtxmath}
-% Default calligraphic alphabet; reserve script for distinct special notation.
+% Keep XeLaTeX's default Latin Modern text and standard LaTeX math families.
+% Use physics derivatives without redefining existing function operators.
+\usepackage[notrig,uprightdiff]{physics}
+% Preserve the user's calligraphic and occasional script alphabets.
 \usepackage[cal=euler,scr=rsfso]{mathalpha}
 \input{math-setup-local.tex}
 \hypersetup{unicode,bookmarksnumbered=true,hidelinks}
 \setlength{\parindent}{2em}
+% Preserve the ordinary baseline spacing. If a tall formula leaves less than
+% 3pt between adjacent line boxes, TeX inserts 3pt instead. Keep the normal
+% values in sync so parboxes, minipages and theorem boxes retain this rule.
+\setlength{\lineskip}{3pt}
+\setlength{\lineskiplimit}{3pt}
+\setlength{\normallineskip}{3pt}
+\setlength{\normallineskiplimit}{3pt}
 \setcounter{secnumdepth}{2}
 \renewcommand{\Re}{\operatorname{Re}}
 \renewcommand{\Im}{\operatorname{Im}}
