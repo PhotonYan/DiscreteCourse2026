@@ -1,0 +1,579 @@
+% !TEX program = xelatex
+\documentclass[UTF8,fontset=fandol,11pt,a4paper]{ctexart}
+\usepackage[top=2.25cm,bottom=2.3cm,left=2.05cm,right=2.05cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[skins,theorems]{tcolorbox}
+\usepackage{hyperref}
+
+\definecolor{sectionblue}{HTML}{3269AE}
+\definecolor{definitiongreen}{HTML}{009D55}
+\definecolor{propositionblue}{HTML}{00A4E0}
+\definecolor{theoremorange}{HTML}{DF7318}
+\ctexset{
+  section={format=\Large\bfseries\color{sectionblue},beforeskip=1.25ex,afterskip=0.9ex},
+  subsection={format=\large\bfseries\color{sectionblue},beforeskip=1.1ex,afterskip=0.8ex}
+}
+\renewcommand{\thesection}{11.\arabic{section}}
+\renewcommand{\theHsection}{11.\arabic{section}}
+\hypersetup{colorlinks=true,linkcolor=sectionblue,urlcolor=sectionblue,
+  pdftitle={二元假设检验}}
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{23pt}
+\fancyhead[R]{\small\color{sectionblue}\nouppercase{\rightmark}}
+\fancyfoot[C]{\small\color{sectionblue}\thepage}
+\renewcommand{\sectionmark}[1]{\markright{\thesection\quad #1}}
+\renewcommand{\headrulewidth}{0.35pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{sectionblue}\leaders\hrule height \headrulewidth\hfill}}
+\fancypagestyle{firstpage}{\fancyhf{}\fancyfoot[C]{\small\color{sectionblue}\thepage}\renewcommand{\headrulewidth}{0pt}}
+\renewcommand{\proofname}{\textcolor{theoremorange}{证明}}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.13em}
+\setlength{\abovedisplayskip}{7pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{7pt plus 2pt minus 2pt}
+\emergencystretch=1.2em
+
+\tcbset{
+  reference box/.style={
+    enhanced,boxrule=0.45pt,arc=1.4mm,
+    left=3mm,right=3mm,top=3mm,bottom=1.35mm,
+    before skip=3.7mm,after skip=2mm,
+    fonttitle=\bfseries\small,coltitle=white,
+    separator sign none,description delimiters parenthesis,
+    boxed title style={sharp corners,boxrule=0pt,left=1.4mm,right=1.4mm,top=0.45mm,bottom=0.45mm},
+    attach boxed title to top left={xshift=3mm,yshift=-2mm}
+  }
+}
+\newtcbtheorem[number within=section]{definition}{定义}
+  {reference box,colback=definitiongreen!6,colframe=definitiongreen,colbacktitle=definitiongreen}{def}
+\newtcbtheorem[use counter from=definition]{proposition}{命题}
+  {reference box,colback=propositionblue!6,colframe=propositionblue,colbacktitle=propositionblue}{prop}
+\newtcbtheorem[use counter from=definition]{theorem}{定理}
+  {reference box,colback=theoremorange!6,colframe=theoremorange,colbacktitle=theoremorange}{thm}
+\newtheoremstyle{courseexample}{0.55em}{0.45em}{\normalfont}{}{\bfseries}{.}{0.6em}{}
+\theoremstyle{courseexample}
+\newtheorem{example}{例}[section]
+
+\DeclareMathOperator{\Bern}{Bern}
+\DeclareMathOperator{\Binom}{Binom}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Var}{Var}
+\newcommand{\Rnp}{\mathcal R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\notequestion}[1]{\par\smallskip\noindent\textbf{\textcolor{sectionblue}{问题}\quad #1}\par\nobreak}
+\tikzset{
+  np axes/.style={-{Stealth[length=1.8mm]},semithick},
+  np boundary/.style={sectionblue,thick},
+  np point/.style={circle,fill=sectionblue,inner sep=1.35pt}
+}
+
+\begin{document}
+\thispagestyle{firstpage}
+\begin{center}
+  {\LARGE\bfseries\color{sectionblue} 二元假设检验（Binary Hypothesis Testing）}
+\end{center}
+
+\section{二元假设与随机化检验}
+
+设观测 $X$ 取值于有限集合 $\mathcal X$。已知两个候选分布 $P_X,Q_X$，根据观测判断真实分布是哪一个。用 $H$ 表示真实假设，$Z$ 表示检验作出的判断。
+\[
+ H=1:\ X\sim P_X,\qquad H=0:\ X\sim Q_X,
+ \qquad
+ Z=\begin{cases}1,&\text{判为 }P,\\ 0,&\text{判为 }Q.\end{cases}
+\]
+下文简记 $P=P_X$、$Q=Q_X$。记号 $P(Z=1)$ 指 $X\sim P$ 时，经过同一个检验规则得到 $Z=1$ 的概率。涉及 KL 散度及对数似然比时，取 $\log=\log_2$。
+
+\begin{definition}{随机化检验}{test}
+条件分布 $\pi_{Z\mid X}(z\mid x)$ 规定了观测到 $x$ 后如何输出 $Z$。写
+$\varphi(x)=\pi_{Z\mid X}(1\mid x)\in[0,1]$，则
+\[
+ \alpha=P(Z=1)=\sum_x P(x)\varphi(x),\qquad
+ \beta=Q(Z=1)=\sum_x Q(x)\varphi(x).
+\]
+若 $\varphi(x)\in\{0,1\}$ 对所有 $x$ 成立，称为确定性检验。
+\end{definition}
+
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+真实分布 & 判为 $P$（$Z=1$） & 判为 $Q$（$Z=0$）\\
+\midrule
+$P$ & 正确，概率 $\alpha$ & 错误，概率 $1-\alpha$\\
+$Q$ & 错误，概率 $\beta$   & 正确，概率 $1-\beta$\\
+\bottomrule
+\end{tabular}
+\end{center}
+以 $H=0$ 为零假设时，第一类错误概率为 $\beta$，第二类错误概率为 $1-\alpha$。
+
+\section{Neyman--Pearson 区域}
+
+\begin{definition}{可达的检验表现}{region}
+令检验规则遍历所有 $\varphi:\mathcal X\to[0,1]$，所得的概率对构成
+\[
+ \Rnp(P,Q)=\bigl\{(P(Z=1),Q(Z=1)):\ \pi_{Z\mid X}\bigr\}\subseteq[0,1]^2.
+\]
+给定 $a\in[0,1]$，记
+\[
+ \beta_a(P,Q)=\min_{\varphi:\ P(Z=1)\ge a} Q(Z=1).
+\]
+它表示在 $P$ 下正确率至少为 $a$ 时，$Q$ 下所能达到的最小错误率。
+\end{definition}
+
+$\Rnp(P,Q)$ 是有限维立方体 $[0,1]^{|\mathcal X|}$ 在线性映射
+$\varphi\mapsto(\E_P\varphi,\E_Q\varphi)$ 下的像，因此紧且凸，上式的最小值可以取到。
+若一个规则的表现为 $(\alpha,\beta)$ 且 $\alpha>a>0$，以概率 $a/\alpha$ 使用它，剩下的场合总判 $Q$，便得到 $(a,(a/\alpha)\beta)$。所以固定横坐标 $a$ 的下边界就是 $\beta_a(P,Q)$。当 $a=0$ 时，总判 $Q$ 即可取到 $(0,0)$。
+
+\newpage
+\subsection{两个极端与一个硬币例子}
+
+\begin{proposition}{相同分布与互相奇异的分布}{extremes}
+若 $P=Q$，则 $\Rnp(P,Q)=\{(t,t):0\le t\le1\}$。
+若 $P\perp Q$，即在有限样本空间上 $\supp(P)\cap\supp(Q)=\varnothing$，
+则 $\Rnp(P,Q)=[0,1]^2$。
+\end{proposition}
+\begin{proof}
+当 $P=Q$ 时，两种假设下的输出分布相同。取 $\varphi(x)\equiv t$ 就可达到对角线上的任意一点。
+当支持集不相交时，给定 $(a,b)\in[0,1]^2$，在 $\supp(P)$ 上取 $\varphi=a$，
+在 $\supp(Q)$ 上取 $\varphi=b$，就有 $\E_P\varphi=a$、$\E_Q\varphi=b$。
+\end{proof}
+
+\begin{example}[抛一次硬币]\label{ex:coin}
+设 $P(\text{正})=0.8$、$Q(\text{正})=0.2$。对于正反两面，确定性检验分别指定输出 $0$ 或 $1$，共得到四个点
+\[
+ (0,0),\qquad (0.8,0.2),\qquad (1,1),\qquad (0.2,0.8).
+\]
+允许随机化后，区域正好是这四点的凸包。例如“正面判 $P$、反面判 $Q$”得到 $(0.8,0.2)$。
+\end{example}
+
+\begin{center}
+\small
+\begin{tikzpicture}[x=2.2cm,y=2.2cm]
+  \foreach \offset in {0,2.05,4.10}{
+    \begin{scope}[xshift=\offset*2.2cm]
+      \draw[gray!45,densely dashed] (0,1)--(1,1)--(1,0);
+      \draw[np axes] (0,0)--(1.18,0) node[right] {$\alpha$};
+      \draw[np axes] (0,0)--(0,1.17) node[above] {$\beta$};
+      \node[below left,inner sep=1pt] at (0,0) {$0$};
+      \node[below,inner sep=2pt] at (1,0) {$1$};
+      \node[left,inner sep=2pt] at (0,1) {$1$};
+    \end{scope}
+  }
+  \draw[np boundary] (0,0)--(1,1);
+  \node at (0.5,-0.28) {$P=Q$};
+  \begin{scope}[xshift=4.51cm]
+    \fill[propositionblue!14] (0,0) rectangle (1,1);
+    \draw[np boundary] (0,0) rectangle (1,1);
+    \node at (0.5,-0.28) {$P\perp Q$};
+  \end{scope}
+  \begin{scope}[xshift=9.02cm]
+    \fill[propositionblue!14] (0,0)--(0.8,0.2)--(1,1)--(0.2,0.8)--cycle;
+    \draw[sectionblue,thin] (0,0)--(0.2,0.8)--(1,1);
+    \draw[np boundary,very thick] (0,0)--(0.8,0.2)--(1,1);
+    \node[np point] at (0.8,0.2) {};
+    \node[above left,inner sep=2pt] at (0.83,0.25) {$(0.8,0.2)$};
+    \node at (0.5,-0.28) {硬币例子的区域};
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+
+\subsection{KL 散度给出的约束}
+
+\begin{proposition}{检验输出的二元 KL 散度}{dpi}
+对任意 $(\alpha,\beta)\in\Rnp(P,Q)$，
+\[
+ d(\alpha\|\beta)\le D(P\|Q),\qquad
+ d(a\|b)=a\log\frac a b+(1-a)\log\frac{1-a}{1-b}.
+\]
+端点沿用 KL 散度的约定，例如 $d(a\|0)=+\infty$（$a>0$）。
+\end{proposition}
+\begin{proof}
+两个分布经过同一个检验规则 $\pi_{Z\mid X}$，得到
+$P_Z=\Bern(\alpha)$ 和 $Q_Z=\Bern(\beta)$。由 KL 散度的数据处理不等式，
+\[
+ D(P_Z\|Q_Z)=d(\alpha\|\beta)\le D(P_X\|Q_X).
+\]
+也可用链式法则验证。把联合散度 $D(P_{XZ}\|Q_{XZ})$ 按 $X$ 分解，条件散度为零。按 $Z$ 分解，它等于 $D(P_Z\|Q_Z)$ 加上非负的条件散度。
+\end{proof}
+
+\newpage
+\section{似然比检验（Likelihood Ratio Test）}
+
+同一观测 $x$ 对两种假设的相对支持程度由 $L(x)=P(x)/Q(x)$ 给出。
+$L(x)$ 越大，每增加一单位 $Q$ 下误判的概率，所换来的 $P$ 下正确判断的概率越多。
+
+\begin{definition}{似然比检验（LRT）}{lrt}
+给定似然比阈值 $c$ 和随机化概率 $\lambda\in[0,1]$，令
+\[
+ \varphi^*(x)=
+ \begin{cases}
+  1,& L(x)>c,\\
+  \lambda,& L(x)=c,\\
+  0,& L(x)<c.
+ \end{cases}
+\]
+当 $Q(x)=0<P(x)$ 时设 $L(x)=+\infty$，当 $P(x)=0<Q(x)$ 时设 $L(x)=0$。两者都为零的观测可从样本空间删去。
+\end{definition}
+
+\begin{theorem}{Neyman--Pearson 引理}{np}
+对每个 $a\in[0,1]$，有一个似然比检验满足
+$P(Z=1)=a$、$Q(Z=1)=\beta_a(P,Q)$。
+\end{theorem}
+\begin{proof}
+先设 $P,Q$ 支持集相同。按 $L(x)$ 从大到小排列观测值，将相同的比值合为一组。
+令 $c$ 为累计 $P$ 概率首次达到目标 $a$ 的那组的比值。当 $a=0$ 时取最大的比值作阈值。
+由
+\[
+ P(L>c)\le a\le P(L\ge c)
+\]
+可取 $\lambda=(a-P(L>c))/P(L=c)$，使 $\E_P[\varphi^*(X)]=a$。
+
+对任意检验 $\varphi$，由定义可逐点比较
+\[
+ [P(x)-cQ(x)]\,[\varphi^*(x)-\varphi(x)]\ge 0.
+\]
+系数为正时 $\varphi^*(x)=1$，为负时 $\varphi^*(x)=0$，为零时乘积为零。
+求和得
+\[
+ a-\E_P[\varphi(X)]-c\bigl(\E_Q[\varphi^*(X)]-\E_Q[\varphi(X)]\bigr)\ge0.
+\]
+若 $\E_P[\varphi(X)]\ge a$，由 $c>0$ 得
+$\E_Q[\varphi(X)]\ge\E_Q[\varphi^*(X)]$。
+
+支持集不同时，设 $m=P(L=+\infty)$。若 $0\le a\le m$ 且 $m>0$，
+取 $c=+\infty$、$\lambda=a/m$，便以 $\beta=0$ 达到目标。
+当 $a>m$ 时，先把所有 $L=+\infty$ 的观测判为 $P$，再按上述办法处理有限正比值的组，逐点比较仍成立。若 $a=m=0$，取 $c$ 大于最大比值便总判 $Q$，达到最优值。
+\end{proof}
+
+\notequestion{阈值处为什么允许随机化？}
+在例~\ref{ex:coin} 中，两面的似然比为 $4$ 和 $1/4$。正面判 $P$ 时，若对反面也一律判 $P$，
+横坐标会从 $0.8$ 跳到 $1$。取 $c=1/4$，对反面以概率 $\lambda$ 判 $P$，便有
+$(\alpha,\beta)=(0.8+0.2\lambda,\,0.2+0.8\lambda)$。
+例如 $\lambda=1/2$ 精确达到 $\alpha=0.9$，此时最小的 $\beta$ 为 $0.6$。
+
+\newpage
+\section{对数似然比与充分统计量}
+
+令 $Y=f(X)=\log L(X)$。由于对数严格单调，似然比检验等价于比较 $Y$ 与 $\log c$。
+同一个 $Y$ 值可以对应多个不同的观测 $x$，这些观测对两种假设的相对支持程度相同。
+
+\begin{definition}{关于假设的充分统计量}{sufficient}
+设 $Y=f(X)$。如果存在同一个条件分布 $K_{X\mid Y}$，使
+\[
+ P_{XY}=P_YK_{X\mid Y},\qquad Q_{XY}=Q_YK_{X\mid Y},
+\]
+则称 $Y$ 是 $X$ 关于区分 $P,Q$ 的充分统计量。
+等价地，给定 $Y$ 后，$X$ 的条件分布与假设 $H$ 无关，
+可写作 $H\to Y\to X$。由 $Y=f(X)$ 也有 $H\to X\to Y$。
+\end{definition}
+
+\begin{proposition}{对数似然比的充分性}{llr}
+$Y=\log(P(X)/Q(X))$ 是关于区分 $P,Q$ 的充分统计量。
+\end{proposition}
+\begin{proof}
+对有限的 $y$，在等值集 $A_y=\{x:f(x)=y\}$ 上有 $P(x)=2^yQ(x)$。
+因此 $P_Y(y)=2^yQ_Y(y)$。当 $y$ 在两种分布下均有正概率且 $x\in A_y$ 时，
+\[
+ P_{X\mid Y}(x\mid y)
+ =\frac{P(x)}{P_Y(y)}
+ =\frac{2^yQ(x)}{2^yQ_Y(y)}
+ =Q_{X\mid Y}(x\mid y).
+\]
+$A_y$ 外的条件概率均为零。若 $y=+\infty$ 或 $y=-\infty$，只有其中一个分布可能产生这个值，此时用该分布的条件概率定义 $K_{X\mid Y}(\cdot\mid y)$ 即可。
+\end{proof}
+
+\begin{proposition}{检验区域与 KL 散度保持不变}{preserve}
+当 $Y$ 是 $X$ 的充分统计量时，
+\[
+ \Rnp(P_X,Q_X)=\Rnp(P_Y,Q_Y),\qquad
+ D(P_X\|Q_X)=D(P_Y\|Q_Y).
+\]
+\end{proposition}
+\begin{proof}
+用 $X$ 可以计算 $Y=f(X)$，再执行任何基于 $Y$ 的检验。用 $Y$ 也可以按共同的
+$K_{X\mid Y}$ 抽取一个观测，再执行任何基于 $X$ 的检验。这两种构造都保持两种假设下的输出概率，因而两个区域相等。
+同理，沿 $X\to Y$ 和 $Y\to X$ 分别应用 KL 散度的数据处理不等式，得到两个方向的不等式。
+\end{proof}
+
+\begin{example}[合并似然比相同的观测]
+若 $(P(a),P(b),P(c))=(0.4,0.4,0.2)$、$(Q(a),Q(b),Q(c))=(0.1,0.1,0.8)$，则
+$Y(a)=Y(b)=2$、$Y(c)=-2$。
+给定 $Y=2$，在两种假设下，$a,b$ 都各占 $1/2$。
+因此检验只需区分 $\{a,b\}$ 和 $\{c\}$，其在 $P,Q$ 下的分布与例~\ref{ex:coin} 相同。
+\end{example}
+
+\newpage
+\section{独立同分布样本的检验}
+
+令 $X^n=(X_1,\dots,X_n)$，假设两种情形下样本分别独立同分布于 $P$、$Q$。
+本节设 $P,Q$ 的支持集相同，样本点均取自该支持集。
+写 $P^n=P^{\otimes n}$、$Q^n=Q^{\otimes n}$，并令 $Y_i=\log(P(X_i)/Q(X_i))$。
+由乘积分布的定义，
+\[
+ \frac{P^n(X^n)}{Q^n(X^n)}
+ =\prod_{i=1}^n\frac{P(X_i)}{Q(X_i)},\qquad
+ \log\frac{P^n(X^n)}{Q^n(X^n)}
+ =\sum_{i=1}^nY_i.
+\]
+整组样本的对数似然比检验可写成
+\[
+ \pi_{Z\mid X^n}(1\mid x^n)=
+ \begin{cases}
+  1,& \sum_i y_i>n\tau,\\
+  \lambda,& \sum_i y_i=n\tau,\\
+  0,& \sum_i y_i<n\tau.
+ \end{cases}
+\]
+这里 $\tau$ 是平均对数似然比的阈值，整组样本的似然比阈值为 $2^{n\tau}$。
+
+\begin{proposition}{两种假设下的均值}{means}
+两种假设下，单样本的对数似然比分别满足
+\[
+ \E_P[Y_i]=D(P\|Q),\qquad \E_Q[Y_i]=-D(Q\|P).
+\]
+\end{proposition}
+\begin{proof}
+第一式是 $D(P\|Q)=\sum_x P(x)\log(P(x)/Q(x))$ 的期望形式。
+第二式将对数内的比值取倒数，
+$\sum_x Q(x)\log(P(x)/Q(x))=-\sum_x Q(x)\log(Q(x)/P(x))$。
+\end{proof}
+
+\begin{proposition}{两类错误趋于零}{consistent}
+在上面的条件下，若 $P\ne Q$，则任取
+\[
+ -D(Q\|P)<\tau<D(P\|Q)
+\]
+作为固定阈值，有 $P^n(Z=0)\to0$ 且 $Q^n(Z=1)\to0$。
+\end{proposition}
+\begin{proof}
+记 $\overline Y_n=n^{-1}\sum_iY_i$。由大数定律，$\overline Y_n$ 在 $P^n$ 下依概率趋于
+$D(P\|Q)$，在 $Q^n$ 下依概率趋于 $-D(Q\|P)$。
+于是含阈值等号的两个尾事件也满足
+\[
+ P^n(Z=0)\le P^n(\overline Y_n\le\tau)\longrightarrow0,\qquad
+ Q^n(Z=1)\le Q^n(\overline Y_n\ge\tau)\longrightarrow0.\qedhere
+\]
+\end{proof}
+
+\begin{example}[多次抛同一枚硬币]
+沿用例~\ref{ex:coin}，正面对应 $Y_i=2$，反面对应 $Y_i=-2$。
+若出现 $k$ 次正面，则 $\sum_i Y_i=4k-2n$。取 $\tau=0$，当 $k>n/2$ 时判为 $P$，
+当 $k<n/2$ 时判为 $Q$，等号处可随机化。
+在两种假设下，$k/n$ 分别趋于 $0.8$ 与 $0.2$。
+\end{example}
+
+\newpage
+\section{Sanov 定理与检验的错误指数}
+
+\begin{example}[二项分布与均匀分布]\label{ex:binomial-uniform}
+设 $P_X=\Binom(2,\tfrac12)$，$Q_X$ 是 $\{0,1,2\}$ 上的均匀分布。
+令 $Y=\log(P_X(X)/Q_X(X))$。两个观测 $0,2$ 具有相同的似然比，因此 $Y$ 只有两个可能值。
+\begin{center}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+$x$ & $0$ & $1$ & $2$\\
+\midrule
+$P_X(x)$ & $1/4$ & $1/2$ & $1/4$\\
+$Q_X(x)$ & $1/3$ & $1/3$ & $1/3$\\
+$Y(x)$ & $\log(3/4)$ & $\log(3/2)$ & $\log(3/4)$\\
+\bottomrule
+\end{tabular}
+\qquad
+\begin{tabular}{@{}lcc@{}}
+\toprule
+$y$ & $y_+=\log(3/2)$ & $y_-=\log(3/4)$\\
+\midrule
+$P_Y(y)$ & $1/2$ & $1/2$\\
+$Q_Y(y)$ & $1/3$ & $2/3$\\
+\bottomrule
+\end{tabular}
+\end{center}
+取 $\log=\log_2$，两个均值分别为
+\[
+ \E_{P_Y}Y=\tfrac12\log(9/8)\approx0.08496,\qquad
+ \E_{Q_Y}Y=\tfrac13\log(27/32)\approx-0.08170.
+\]
+若使用自然对数，两个均值分别约为 $0.05889$ 和 $-0.05663$。
+\end{example}
+
+沿用上一节的有限共同支持集，并设 $P\ne Q$。令
+$m_Q=\E_{Q_Y}Y=-D(Q\|P)$、$m_P=\E_{P_Y}Y=D(P\|Q)$，
+取固定阈值 $m_Q<\tau<m_P$。记
+$\varepsilon_P(n)=P^n(Z=0)$、$\varepsilon_Q(n)=Q^n(Z=1)$。
+根据阈值处的随机化规则，
+\[
+\begin{aligned}
+ \varepsilon_P(n)&=P^n(\overline Y_n<\tau)+(1-\lambda)P^n(\overline Y_n=\tau),\\
+ \varepsilon_Q(n)&=Q^n(\overline Y_n>\tau)+\lambda Q^n(\overline Y_n=\tau).
+\end{aligned}
+\]
+
+\begin{proposition}{两类错误的指数}{sanov-exponents}
+让 $R$ 遍历 $Y$ 的取值集合上的概率分布，有
+\[
+\begin{aligned}
+ -\lim_{n\to\infty}\tfrac1n\log\varepsilon_P(n)
+ &=\min_{\E_R Y\le\tau}D(R\|P_Y)=:E_P(\tau),\\
+ -\lim_{n\to\infty}\tfrac1n\log\varepsilon_Q(n)
+ &=\min_{\E_R Y\ge\tau}D(R\|Q_Y)=:E_Q(\tau).
+\end{aligned}
+\]
+\end{proposition}
+\begin{proof}
+令 $\widehat R_n$ 为 $Y_1,\dots,Y_n$ 的经验分布，则 $\overline Y_n=\E_{\widehat R_n}Y$。
+设字母表大小为 $k$，真实分布为 $M$。对一组可实现的型 $\mathcal A_n$，
+记 $J_n=\min_{R\in\mathcal A_n}D(R\|M)$。有限字母表的 Sanov 界给出
+\[
+ (n+1)^{-(k-1)}2^{-nJ_n}
+ \le M^n(\widehat R_n\in\mathcal A_n)
+ \le (n+1)^{k-1}2^{-nJ_n}.
+\]
+取 $-\tfrac1n\log$ 后，概率的指数与 $J_n$ 至多相差 $(k-1)\log(n+1)/n$。
+以 $Q$ 下的上尾为例，闭半空间给出上界。在严格半空间 $\E_RY>\tau$ 内，
+可用型逼近任一分布，且可将闭半空间的边界最优点与 $P_Y$ 混合，从严格一侧逼近。
+KL 散度在共同有限支持集上连续，因此开闭半空间给出相同指数。
+$P$ 下的下尾同理，用 $Q_Y$ 逼近边界。随机化后的误差夹在对应的开、闭尾概率之间。
+\end{proof}
+
+\newpage
+\section{指数倾斜与最小散度}
+
+两个约束优化都在均值等于 $\tau$ 的分布上达到最小值。为找出这个分布，先注意
+在同一等值集 $\{x:Y(x)=y\}$ 上有 $P_X(x)=2^yQ_X(x)$。
+把这些观测的概率分别相加，得到 $P_Y(y)=2^yQ_Y(y)$。
+
+\begin{definition}{指数倾斜分布}{tilt}
+用 $s\in[0,1]$ 表示倾斜参数，定义
+\[
+ \psi(s)=\log\sum_y P_Y(y)^sQ_Y(y)^{1-s},\qquad
+ R_s(y)=2^{-\psi(s)}P_Y(y)^sQ_Y(y)^{1-s}.
+\]
+$R_0=Q_Y$，$R_1=P_Y$。同一个 $R_s$ 可以由 $Q_Y$ 向上倾斜，
+也可以由 $P_Y$ 向下倾斜。令 $\mu=1-s$，则
+\[
+ R_s(y)\propto Q_Y(y)\,2^{s y}
+       \qquad\text{及}\qquad
+ R_s(y)\propto P_Y(y)\,2^{-\mu y}.
+\]
+\end{definition}
+
+\begin{theorem}{均值约束下的共同最优分布}{tilt-opt}
+对 $m_Q<\tau<m_P$，存在唯一的 $s\in(0,1)$ 满足 $\E_{R_s}Y=\tau$。
+这个 $R_s$ 同时达到命题~\ref{prop:sanov-exponents} 的两个最小值，即
+\[
+ E_P(\tau)=D(R_s\|P_Y)=(s-1)\tau-\psi(s),\qquad
+ E_Q(\tau)=D(R_s\|Q_Y)=s\tau-\psi(s).
+\]
+\end{theorem}
+\begin{proof}
+将 $\psi(s)$ 写成 $\log\sum_y Q_Y(y)2^{s y}$ 并求导，
+\[
+ \psi'(s)=\E_{R_s}Y,\qquad
+ \psi''(s)=(\ln2)\Var_{R_s}(Y)>0.
+\]
+由于 $P\ne Q$ 且支持集相同，$Y$ 有至少两个不同取值，故方差为正。
+于是 $\psi'$ 从 $m_Q$ 严格递增到 $m_P$，恰好有一个 $s$ 使 $\psi'(s)=\tau$。
+
+把 $\log(R(y)/Q_Y(y))$ 和 $\log(R(y)/P_Y(y))$ 分别拆开，得
+\[
+\begin{aligned}
+ D(R\|Q_Y)&=D(R\|R_s)+s\,\E_RY-\psi(s),\\
+ D(R\|P_Y)&=D(R\|R_s)+(s-1)\E_RY-\psi(s).
+\end{aligned}
+\]
+对第一个式子，若 $\E_RY\ge\tau$，则 $s>0$ 给出下界 $s\tau-\psi(s)$。
+对第二个式子，若 $\E_RY\le\tau$，则 $s-1<0$ 给出下界 $(s-1)\tau-\psi(s)$。
+取 $R=R_s$ 时，两个式子的第一项均为零，均值恰好为 $\tau$，故两个下界同时达到。
+\end{proof}
+
+从几何上看，$\E_RY=\tau$ 是概率单纯形中的一个超平面。
+指数倾斜族 $\{R_s:0\le s\le1\}$ 从 $Q_Y$ 连到 $P_Y$，
+沿此曲线的均值严格递增，因此只与该超平面相交一次。
+
+\begin{center}
+\small
+\begin{tikzpicture}
+  \draw[gray!75,densely dashed] (0,-0.62)--(0,0.83) node[above] {$\E_RY=\tau$};
+  \node[sectionblue] at (-2.1,0.72) {$\E_RY<\tau$};
+  \node[sectionblue] at (2.1,0.72) {$\E_RY>\tau$};
+  \draw[np boundary,-{Stealth[length=2mm]}]
+    (-2.7,-0.45) .. controls (-1.2,-0.45) and (-0.6,-0.30) .. (0,0)
+    .. controls (0.8,0.42) and (1.9,0.37) .. (2.75,0.37);
+  \node[np point] at (-2.7,-0.45) {};
+  \node[below] at (-2.7,-0.45) {$Q_Y=R_0$};
+  \node[np point] at (0,0) {};
+  \node[below right] at (0,0) {$R_s$};
+  \node[np point] at (2.75,0.37) {};
+  \node[right] at (2.75,0.37) {$R_1=P_Y$};
+\end{tikzpicture}
+\end{center}
+
+\newpage
+\section{两类错误的指数权衡}
+
+令 $s$ 由 $\E_{R_s}Y=\tau$ 决定。命题~\ref{prop:sanov-exponents} 和定理~\ref{thm:tilt-opt} 给出
+\[
+ \bigl(\varepsilon_P(n),\,\varepsilon_Q(n)\bigr)
+ =\bigl(2^{-n(E_P(\tau)+o(1))},\,2^{-n(E_Q(\tau)+o(1))}\bigr),
+ \qquad E_Q(\tau)-E_P(\tau)=\tau.
+\]
+若用自然对数计算散度，则 $2^{-nD}=e^{-n(\ln2)D}$，其中 $(\ln2)D$ 是以自然对数计算的散度。
+升高阈值会增大 $P$ 下的错误率并减小 $Q$ 下的错误率。
+相应地，$E_P$ 随 $\tau$ 严格下降，$E_Q$ 严格上升，因为
+$E_P'(\tau)=s-1$、$E_Q'(\tau)=s$。
+令 $s$ 分别趋于 $0,1$，两端的指数对为
+\[
+ (D(Q\|P),0),\qquad (0,D(P\|Q)).
+\]
+这里的端点是指数曲线的极限。两类错误同时趋于零的固定阈值取在 $(m_Q,m_P)$ 内。
+
+这条曲线给出最优权衡。若某列检验的两种错误指数都严格大于曲线上的某一点，
+当 $n$ 足够大时，它就会同时获得比相应 LRT 更小的两种错误概率，违反 Neyman--Pearson 引理。
+若只有一个指数严格更优，另一个相同，可把比较用的阈值稍向一侧移动。
+由两条指数的严格单调性和连续性，可归结为两个指数都严格更优的情形。
+
+\begin{example}[计算课堂例题的两类错误指数]
+沿用例~\ref{ex:binomial-uniform}，因为 $y_+-y_-=1$，
+若 $r=R_s(Y=y_+)$，则 $\E_{R_s}Y=y_-+r$，因此
+\[
+ r=\tau-\log(3/4),\qquad
+ E_P(\tau)=d(r\|1/2),\qquad E_Q(\tau)=d(r\|1/3).
+\]
+固定阈值在内部时，$1/3<r<1/2$。当 $\tau=0$ 时，
+$r=\log(4/3)\approx0.41504$，两个指数都约为 $0.02093$ bit。
+\end{example}
+
+\begin{center}
+\small
+\begin{tikzpicture}[x=48cm,y=48cm]
+  \draw[np axes] (0,0)--(0.102,0) node[right] {$E_P$};
+  \draw[np axes] (0,0)--(0,0.102) node[above] {$E_Q$};
+  \draw[gray!70,densely dashed] (0,0.020930)--(0.020930,0.020930)--(0.020930,0);
+  \draw[np boundary] plot[smooth] coordinates {
+    (0.081704,0) (0.071638,0.000350) (0.062266,0.001395)
+    (0.053578,0.003124) (0.045566,0.005528) (0.038222,0.008601)
+    (0.031539,0.012335) (0.025511,0.016723) (0.020930,0.020930)
+    (0.015396,0.027442) (0.011301,0.033763) (0.007841,0.040721)
+    (0.005015,0.048311) (0.002820,0.056532) (0.001253,0.065382)
+    (0.000313,0.074859) (0,0.084963)
+  };
+  \node[below left,inner sep=2pt] at (0,0) {$0$};
+  \node[np point] at (0,0.084963) {};
+  \node[right] at (0.001,0.084963) {$D(P\|Q)$};
+  \node[np point] at (0.081704,0) {};
+  \node[below] at (0.081704,0) {$D(Q\|P)$};
+  \node[np point] at (0.020930,0.020930) {};
+  \node[above right] at (0.020930,0.020930) {$\tau=0$};
+\end{tikzpicture}\\[0.4ex]
+二项分布与均匀分布例题的错误指数边界
+\end{center}
+
+\smallskip
+\noindent\small\textbf{参考资料。}
+《离散数学与结构》\S11.4--11.5、\S12.5（KL 散度、数据处理与 Sanov 定理）。
+Polyanskiy 和 Wu，\href{https://people.lids.mit.edu/yp/homepage/data/itbook-2022.pdf}
+{\textit{Information Theory: From Coding to Learning}}，例 3.8、\S14.4、\S15.3--15.5、\S16.1。
+\end{document}

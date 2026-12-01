@@ -1,0 +1,670 @@
+--- a/15、马尔可夫链.tex
++++ b/15、马尔可夫链.tex
+@@ -10,28 +10,28 @@
+ \end{definition}
+ 我们不考虑一般的马尔科夫链，只考虑条件概率不变的马尔科夫链。
+ \begin{definition}[条件概率不变的马尔科夫链 (Time-Homogeneous Markov Chain)]
+-    条件概率不变的马尔科夫链是一个马尔科夫链，满足条件概率不变，即对于任意状态 $i$ 和 $j$，有
++    若下式对任意状态 $i,j$ 和时刻 $m,n$（两边均有定义时）成立，则该马尔科夫链是时间齐次的。
+     \begin{equation}
+-        P(X_{n+1} = j | X_n = i) = P(X_{n+1} = j | X_n = i)
++        P(X_{n+1} = j \mid X_n = i) = P(X_{m+1} = j \mid X_m = i)
+     \end{equation}
+ \end{definition}
+-我们也将条件概率$P(y\mid x)$简记为$P(x,y)$。我们发现，$P$是一个从状态空间与自己的积$\Omega\times\Omega$到$[0,1]$的函数。从而其Kernal可以被写作二维张量，也就是矩阵的形式：
++我们也将条件概率 $P(y\mid x)$ 简记为 $P(x,y)$。$P$ 是从 $\Omega\times\Omega$ 到 $[0,1]$ 的转移核（kernel）。按同一顺序 $\Omega=\{x_1,\ldots,x_n\}$ 排列行列，可将 $P$ 写成矩阵：
+ \begin{equation}
+     P = \begin{pmatrix}
+-        P(x_1,y_1) & P(x_1,y_2) & \cdots & P(x_1,y_n) \\
+-        P(x_2,y_1) & P(x_2,y_2) & \cdots & P(x_2,y_n) \\
++        P(x_1,x_1) & P(x_1,x_2) & \cdots & P(x_1,x_n) \\
++        P(x_2,x_1) & P(x_2,x_2) & \cdots & P(x_2,x_n) \\
+         \vdots & \vdots & \ddots & \vdots \\
+-        P(x_n,y_1) & P(x_n,y_2) & \cdots & P(x_n,y_n)
++        P(x_n,x_1) & P(x_n,x_2) & \cdots & P(x_n,x_n)
+     \end{pmatrix}
+ \end{equation}
+-这个矩阵被称作转移矩阵（Stochastic Matrix）。其中，转移矩阵的每个矩阵元非负，且每一行的和为1。转移矩阵最直接的作用就是做状态转移。比如，假设$X_t\sim \mu(x)$，则$X_{t+1}\sim \mu P$。这一点的证明比较简单：
++这个矩阵被称作转移矩阵（Stochastic Matrix）。其中，转移矩阵的每个矩阵元非负，且每一行的和为1。转移矩阵最直接的作用就是做状态转移。比如，假设 $X_t\sim\mu$，则 $X_{t+1}\sim\mu P$。
+ \begin{align}
+-    P(X_{t+1} = y) &= \sum_{x\in\Omega} P(X_{t+1} = y | X_t = x) P(X_t = x) \\
+-    &= \sum_{x\in\Omega} P(x,y) P(X_t = x) \\
+-    &= \sum_{x\in\Omega} P(x,y) \mu(x) \\
+-    &= \mu(x) \sum_{x\in\Omega} P(x,y) \\
+-    &= \mu(x) P(x,y) \\
+-    &= \mu(x) P(x)
++    P(X_{t+1}=y) &= \sum_{x\in\Omega}P(X_t=x,\ X_{t+1}=y) \\
++    &= \sum_{x\in\Omega}P(X_{t+1}=y\mid X_t=x)P(X_t=x) \\
++    &= \sum_{x\in\Omega}P(x,y)P(X_t=x) \\
++    &= \sum_{x\in\Omega}P(x,y)\mu(x) \\
++    &= \sum_{x\in\Omega}\mu(x)P(x,y) \\
++    &= (\mu P)(y).
+ \end{align}
+ 类似地有，对于函数$f$，有：
+ \begin{align}
+@@ -70,43 +70,52 @@
+     \centering
+     \includegraphics{../../tikz/15/1.pdf}
+     \vspace{1em}
+-    \caption{一个Random Walk on Circle的例子。其中状态空间$\Omega=\mathbb Z_6$，转移概率为$\frac 12\delta_{1}(|x-y|)$。}
++    \caption{一个 Random Walk on Circle 的例子。状态空间为 $\Omega=\mathbb Z_6$，每步以概率 $\frac12$ 走向 $x+1$ 或 $x-1$，下标按模 $6$ 计算。}
+ \end{figure}
++\begin{definition}[可达性与可约性 (Reachability and Reducibility)]
++    记 $xRy$ 表示从 $x$ 可达 $y$，即存在整数 $t\ge 0$ 使 $P^t(x,y)>0$。
++    $R$ 是预序，走零步给出自反性，拼接路径给出传递性。
++    若 $xRy$ 且 $yRx$，则称 $x$ 与 $y$ 互通。互通的等价类称为沟通类，即转移图的强连通分量。
++    有多个沟通类的马尔可夫链称为可约链。
++\end{definition}
++\begin{definition}[常返 (Recurrent)]
++    若 $P_x(\exists\,t\ge 1,\ X_t=x)=1$，则称 $x$ 常返，否则称 $x$ 为暂态。
++    对有限链，$x$ 常返等价于对任意 $y$ 都有 $xRy\Rightarrow yRx$。
++    若每个状态都常返，则称这条链常返。
++\end{definition}
++\begin{definition}[吸收 (Absorbing)]
++    若 $P(y,y)=1$，则称 $y$ 为吸收状态。若从任意状态都可达某个吸收状态，则称这条链为吸收链。
++\end{definition}
+ \begin{definition}[不可约 (Irreducible)]
+     不可约Markov Chain是一个Markov Chain，满足对于任意两个状态$i$和$j$，存在$n$使得$P^n(i,j)>0$。
+ \end{definition}
+-不可约即所有状态之间都有可达路径。
++不可约即整条链只有一个沟通类。
+ \begin{figure}[h]
+     \centering
+     \includegraphics{../../tikz/15/2.pdf}
+     \vspace{1em}
+-    \caption{一个不可约Markov Chain的例子。}
++    \caption{一个可约且吸收的 Markov Chain。两端的状态都是吸收状态。}
+ \label{fig:n2}
+ \end{figure}
+ 
+ \begin{remark}
+-    可达性其实可以被看做一种偏序关系，从而定义可达的等价类。一个Markov Chain不可约等价于其可达的等价类只有一个。
++    可达关系在沟通类上诱导出偏序。若类内状态都无法到达类外，则称该沟通类封闭。
+ \end{remark}
+ 
+ \begin{definition}[Hitting Time]
+-    Hitting Time是到达一个状态的最短时间:
++    Hitting Time 是首次到达一个状态的时间，约定 $\inf\varnothing=\infty$。
+     \begin{equation}
+-        \tau_{x} =\begin{cases}
+-            \min\{n\ge 0\mid X_n = x\} & \text{If }x\text{ is reachable};\\
+-            \infty & \text{If }x\text{ is not reachable from }y.
+-        \end{cases}
++        \tau_x=\inf\{n\ge 0\mid X_n=x\}.
+     \end{equation}
+ \end{definition}
+ \begin{definition}[Return Time]
+-    Return Time是某个状态回到自身的最短时间：
++    记 $\tau_x^+$ 为首次在正时刻到达 $x$ 的时间。从 $x$ 出发时，它就是首次回返时间（Return Time）。
+     \begin{equation}
+-        \tau_{x}^+ =\begin{cases}
+-            \min\{n> 0\mid X_n = x\} & \text{If }x\text{ is reachable};\\
+-            \infty & \text{If }x\text{ is not reachable from }y.
+-        \end{cases}
++        \tau_x^+=\inf\{n\ge 1\mid X_n=x\}.
+     \end{equation}
+ \end{definition}
+ \begin{proposition}
++    设马尔可夫链有限且不可约，则
+     \begin{equation*}
+         \forall x,y\in\Omega,\quad \mathbb E_x[\tau_{x}^+] <\infty,\quad \mathbb E_x[\tau_{y}] <\infty.
+     \end{equation*}
+@@ -116,65 +125,75 @@
+         \forall x,y\in\Omega,\quad \mathbb E_x[\tau_{y}^+] <\infty.
+     \end{equation*}
+ \end{corollary}
+-即不可约Markov Chain的Return Time和Hitting Time都有限，任何状态都可达且可回归。
+ \begin{lemma}
+-    设$z$到$y$是在$t_z$步内可达的，设$t=\max t_z$，而$p=\min_z P^{t_z}(z,y)$为最小转移概率，则有：
++    固定目标状态 $y$。由不可约性，对每个 $z\in\Omega$，可取正整数 $t_z$ 使 $P^{t_z}(z,y)>0$。
++    当 $z=y$ 时，可以先作一次概率为正的转移，再从该步的终点回到 $y$。由状态空间有限，可取
+     \begin{equation*}
+-        \mathbb E[x]:=\sum_{i=1}^\infty P[X_i\ge x_i],\quad \forall x P_x[\tau^*_t\ge kt]\le (1-p)^k
++        t=\max_{z\in\Omega}t_z,\qquad p=\min_{z\in\Omega}P^{t_z}(z,y)>0.
+     \end{equation*}
++    对任意起点 $x$ 和整数 $k\ge 0$，有 $P_x(\tau_y^+>kt)\le(1-p)^k$。
++    另外，对取值于 $\{0,1,2,\ldots\}\cup\{\infty\}$ 的随机变量 $Z$，有尾和公式
++    \begin{equation*}
++        \mathbb E[Z]=\sum_{j=1}^\infty P(Z\ge j).
++    \end{equation*}
+ \end{lemma}
+ \begin{proposition}
++    取引理中的 $t$ 和 $p$。对任意起点 $x$，两段都未到达 $y$ 的概率满足
+     \begin{equation*}
+-        \forall x,\quad P_x[\tau_y^+\ge 2t]\le (1-p)^2.
++        P_x(\tau_y^+>2t)\le(1-p)^2.
+     \end{equation*}
+ \end{proposition}
+ \begin{proof}
++    由 $t_z\le t$，有 $P_z(\tau_y^+\le t)\ge P^{t_z}(z,y)\ge p$。
++    按第 $kt$ 步的状态分类，由马尔可夫性，
+     \begin{align*}
+-        P_x[\tau_y^+\ge 2t] &=P_x[\tau_y^+\ge t\mid y\neq x_i\,\forall i\in[t]]\cdot P_x[\tau_y^+\ge 2t\mid \tau_y^+\ge t]
++        P_x(\tau_y^+>(k+1)t)
++        &=\sum_{z\in\Omega}P_x(\tau_y^+>kt,\ X_{kt}=z)\,P_z(\tau_y^+>t)\\
++        &\le (1-p)P_x(\tau_y^+>kt).
+     \end{align*}
+-    对后面的大小进行估计，有：
++    由 $P_x(\tau_y^+>0)=1$ 归纳可得引理中的分段估计，取 $k=2$ 即得本命题。
++    对 $Z=\sum_{j=1}^\infty \mathbf{1}_{\{Z\ge j\}}$ 逐项取期望，由单调收敛定理即得尾和公式。
++\end{proof}
++
++\begin{samepage}
++    将尾和按每 $t$ 项分组。对 $kt+1\le j\le(k+1)t$，事件 $\{\tau_y^+\ge j\}$ 包含于 $\{\tau_y^+>kt\}$，因此
+     \begin{align*}
+-        P_x[\tau_y^+\ge 2t\mid \tau_y^+\ge t] &=\sum_zP[y\neq X_i\,\forall i\in[t]\mid X_t=z]\cdot P_x[X_t=z\mid \tau_y^+\ge t] \\
+-        &\le 1-p
++        \mathbb E_x[\tau_y^+]
++        &=\sum_{j=1}^\infty P_x(\tau_y^+\ge j)\\
++        &\le t\sum_{k=0}^\infty P_x(\tau_y^+>kt)\\
++        &\le t\sum_{k=0}^\infty(1-p)^k=\frac{t}{p}<\infty.
+     \end{align*}
+-    前一项根据引理小于$1-p$，证毕。
+-\end{proof}
++    取 $y=x$ 即得首次回返时间的期望有限。由于 $\tau_y\le\tau_y^+$，首次到达时间的期望也有限。
++\end{samepage}
+ 
+-有了上面的引理，则
+-
+-\begin{align*}
+-    \mathrm{E}[\tau_y^+]& =\sum\limits_{j}^{\infty}P_x[\tau_y^+\geq j]\\
+-    &\leq t\sum\limits_{k}^{\infty}P_x[\tau_y^+\geq kt]\\
+-    &=t\sum\limits_{k}^{\infty}(1-p)^k
+-\end{align*}
+-
+-后面的级数收敛的。则$\mathrm{E}[\tau_y^+]<\infty$。
+-
+ 有了有限性和不可约性，我们便可以构造一个稳态分布。
+ \begin{theorem}
+     设：
+     \begin{align*}
+         \tilde{\pi}(y)&=\mathbb E_x[\#\text{visits to }y\text{ before returning to }x]\\
+-        &=\mathbb E[|\{t\mid X_t=y\,\wedge  0\le t<\tau_x^+\}|]\\
++        &=\mathbb E_x[|\{t\mid X_t=y\,\wedge  0\le t<\tau_x^+\}|]\\
+         &=\sum_{t=0}^\infty P_x[X_t=y\,\wedge  0\le t<\tau_x^+]\\
+     \end{align*}
+-    定义$\tilde {\pi}(x)=1$，可以注意到有$\sum_y\tilde \pi(y)=\mathbb E[\tau_x^+]$，定义归一化分布：
++    计数从第 $0$ 步到第 $\tau_x^+-1$ 步，所以状态 $x$ 恰好出现一次，即 $\tilde\pi(x)=1$。
++    每个计入的时刻恰好访问一个状态，因此各状态的访问次数之和为 $\tau_x^+$。
++    取期望得到 $\sum_{y\in\Omega}\tilde\pi(y)=\mathbb E_x[\tau_x^+]$。归一化后得到
+     \begin{equation*}
+         \pi(y)=\frac{\tilde \pi(y)}{\sum_y\tilde \pi(y)}
+     \end{equation*}
+     则$\pi$是稳态分布。
+ \end{theorem}
+ \begin{proof}
++    记 $T=\tau_x^+$。事件 $\{t<T,\ X_t=z\}$ 由前 $t$ 步的历史决定。由马尔可夫性，
+     \begin{align*}
+-        \sum_{t=0}^\infty P_x[X_t=y\,\wedge  0\le t<\tau_x^+]&=\sum_{t=1}^\infty\sum_{z\in\Omega} P_x[X_{t-1}=z\,\wedge 0\le t<\tau_x^+]\cdot P_x[X_{t}=y\mid  0\le t-1<\tau_x^+\,\wedge X_{t-1}=z]\\
+-        &=\sum_{t=1}^\infty\sum_{z\in\Omega} P_x[X_{t-1}=z\,\wedge 0\le t<\tau_x^+]\cdot P(z,y)\\
+-        &=\sum_{z\in\Omega}P(z,y)\sum_{t=1}^\infty P_x[X_{t-1}=z\,\wedge 0\le t<\tau_x^+]\\
+-        &=\sum_{z\in\Omega}P(z,y)\underbrace{\sum_{t=0}^\infty P_x[X_{t}=z\,\wedge 0\le t<\tau_x^+]}_{\tilde \pi(z)}\\
+-        &=\sum_{z\in\Omega}P(z,y)\tilde \pi(z)\\
+-        \tilde \pi P &=(\tilde \pi P)(y)
++        (\tilde\pi P)(y)
++        &=\sum_{t=0}^\infty\sum_{z\in\Omega}P_x(X_t=z,\ t<T)P(z,y)\\
++        &=\sum_{t=0}^\infty P_x(X_{t+1}=y,\ t<T)
++        =\mathbb E_x\!\left[\sum_{t=1}^{T}\mathbf 1_{\{X_t=y\}}\right].
+     \end{align*}
++    由于 $X_0=X_T=x$，将计数窗口从 $0,\ldots,T-1$ 移到 $1,\ldots,T$ 后，访问 $y$ 的次数相同。
++    因此 $(\tilde\pi P)(y)=\tilde\pi(y)$，归一化后得到 $\pi P=\pi$。
+ \end{proof}
+-事实上，我们可以得到更强的结论，哪怕在reducible的情况下，也可以得到稳态分布。因为我们总可以取其中的一个不可约的子Markov Chain，从而得到稳态分布。以\ref{fig:n2}为例，我们可以取不可约子Markov Chain$\{1,2,3\}$得到稳态分布。
++有限可约的 Markov Chain 也有稳态分布。有限个沟通类中，可达偏序的极大类是封闭的，将该类的稳态分布在类外补零，即得原链的稳态分布。以图 \ref{fig:n2} 为例，将全部概率放在任一吸收状态上，就得到一个稳态分布。
+ \begin{proposition}
+     只要Markov Chain 是有限的，那么就存在稳态分布。
+ \end{proposition}
+@@ -182,40 +201,23 @@
+     不可约的有限Markov Chain的稳态分布是唯一的。
+ \end{theorem}
+ \begin{proof}
+-    假设存在两个不同的稳态分布$\pi$和$\pi'$，定义伪分布$\mu=\pi-\pi'$，下面我们证明$\mu$退化。下面反证，假设$\mu$没有退化为零，则由$\pi$和$\pi'$是分布可知$\mu$一定有正有负，不妨设$\mu(x)>0$，$\mu(y)<0$。由于不可约，一定存在$t$使得$P^t(x,y)>0$，从而由稳态分布的性质有：
+-    \begin{align*}
+-        \mu(x)\left(\frac{I+P^t}{2}\right)=\mu(x)
+-    \end{align*}
+-    因为存在$\mu(x)>0$，$\mu(y)<0$，$I$与$P^t$会在非零测集上相消，从而两侧取1-范数有$|\mu|<|\mu|$。矛盾。从而$\mu$退化，$\pi=\pi'$，证毕。
++    设 $\pi,\pi'$ 均为稳态分布，记 $\mu=\pi-\pi'$。若 $\mu\ne0$，由 $\sum_z\mu(z)=0$ 可取 $\mu(x)>0$、$\mu(y)<0$。
++    由不可约性，存在 $t$ 使 $P^t(x,y)>0$。令 $Q=(I+P^t)/2$。由平稳性，$\mu Q=\mu$。
++    因为 $Q(x,y)>0$ 且 $Q(y,y)\ge \frac12$，在 $y$ 坐标求和时有异号项相消，故三角不等式在该坐标严格成立。
++    利用 $Q$ 的行和为 $1$，得到
++    \begin{equation*}
++        \|\mu Q\|_1
++        <\sum_{v\in\Omega}\sum_{z\in\Omega}|\mu(z)|Q(z,v)
++        =\|\mu\|_1.
++    \end{equation*}
++    这与 $\mu Q=\mu$ 矛盾，因此 $\pi=\pi'$。
+ \end{proof}
+ 另一种证明：
+ 
+ \begin{proof}
+-    存在至少一个平稳分布 $\pi$，即满足 $\pi P=\pi$，等价于
+-    \begin{equation*}
+-    \pi(P-I)=0.
+-    \end{equation*}
+-    记$
+-    \Pi:=\{\pi:\ \pi(P-I)=0\}.$
+-    注意对任意常数 $c>0$，若 $\pi\in\Pi$，则 $c\pi\in\Pi$。
+-    $\pi$是$P$特征值为1的特征向量。根据Perron–Frobenius定理，其左特征空间$\ker (P-I)$是一维的。
+-    
+-    由于 $P-I$ 与 $(P-I)^\top$ 具有相同的秩，
+-    由秩–零空间定理得到
+-    \begin{equation*}
+-    \dim\ker(P-I)
+-    =|\Omega|-\operatorname{rank}(P-I)
+-    =|\Omega|-\operatorname{rank}\bigl((P-I)^\top\bigr)
+-    =\dim\ker(P^\top-I)
+-    =1.
+-    \end{equation*}
+-    也就是说$
+-    \mathcal H
+-    =\{h:\ (P-I)h=0\}
+-$
+-    也是一维空间。
+-    
+-    接下来我们证明 $\mathcal H$ 由常数函数张成，从而刻画其具体形式。
++    平稳分布是左方程 $\pi(P-I)=0$ 的归一化解。
++    由于 $P-I$ 与 $(P-I)^\top$ 的秩相同，左、右零空间维数相同。
++    下面证明右零空间 $\mathcal H=\{h\mid (P-I)h=0\}$ 由常数函数张成。
+     取任意 $h\in\mathcal H$，即 $Ph=h$。令
+     \begin{equation*}
+     \alpha:=\max_{x\in\Omega} h(x),
+@@ -243,18 +245,18 @@
+     于是对所有 $y\in\Omega$ 都有 $h(y)=\alpha$，即$h\equiv \alpha$
+     是一个常数函数。
+ 
+-    则右解空间维数为$1$，左解空间维数也为$1$。
++    常数函数均满足 $Ph=h$，故左右零空间均为一维。再要求 $\sum_x\pi(x)=1$，平稳分布就唯一确定。
+ \end{proof}
+ \begin{corollary}
+-    由于只有常数解，我们进一步有：
++    由平稳分布的回返计数构造及其唯一性，对任意状态 $x$，有
+     \begin{equation*}
+-        \pi(x)=\frac{1}{\mathbb E[\tau_x^+]}
++        \pi(x)=\frac{1}{\mathbb E_x[\tau_x^+]}.
+     \end{equation*}
+ \end{corollary}
+ \begin{definition}[和谐性（Harmonic）]
+     $h$在$x$上是和谐的，当且仅当：
+     \begin{equation*}
+-        h(x)=\sum_{y\in\Omega} h(y)P(y,x)=(Ph)(x)
++        h(x)=\sum_{y\in\Omega} P(x,y)h(y)=(Ph)(x)
+     \end{equation*}
+     或$\mathbb E_x[h(X_1)]=h(x)$.
+ \end{definition}
+@@ -276,109 +278,68 @@
+     \caption{周期为2的Markov Chain的例子。}
+ \end{figure}
+ \begin{proposition}
+-    一个有限、不可约、无周期的Markov Chain是收敛的，即：
++    设 Markov Chain 有限、不可约且无周期，平稳分布为 $\pi$。对任意初始分布 $\mu$，都有
+     \begin{equation*}
+         \lim_{n\to\infty} \mu P^n=\pi
+     \end{equation*}
+ \end{proposition}
+ 
+- \begin{proof}
+-     由于链有限且不可约，其平稳分布 $\pi$ 唯一存在。  
+-     周期 $d<\infty$ 表示对任意状态 $x$，所有满足 $P^n(x,x)>0$ 的 $n$ 的集合，其 $\gcd$ 等于 $d$。
+-    
+-     \medskip
+-     \noindent\textbf{Step 1（强不可约性）.}  
+-     不可约性意味着：对任意 $x,y\in\Omega$，存在某个 $n$ 使得
+-     \begin{equation*}
+-        P^n(x,y)>0.
+-     \end{equation*}
+-    
+-     进一步，若 $d=\gcd(S)=1$，则存在 $N$ 使得 $\forall n\ge N$，均有
+-     \begin{equation*}
+-         P^n(x,y) > 0,\qquad \forall x,y\in\Omega.
+-     \end{equation*}
+-    
+-     \medskip
+-     \noindent\textbf{Step 2（Doeblin 条件）.}  
+-     由于 $\Omega$ 有限，存在常数
++\begin{proof}
++    由于链有限且不可约，其平稳分布 $\pi$ 唯一存在。
++
++    \medskip
++    \noindent\textbf{Step 1（强不可约性）.}
++    固定 $x$，记 $S_x=\{n\ge 1\mid P^n(x,x)>0\}$ 为可行的回返步数。
++    回返路径可以拼接，故 $S_x$ 对加法封闭。由无周期性，$\gcd(S_x)=1$。
++
++    取 $a\in S_x$。若 $a=1$，则每个正整数都属于 $S_x$。
++    若 $a>1$，取有限个 $s_1,\ldots,s_m\in S_x$，使 $\gcd(a,s_1,\ldots,s_m)=1$。
++    由 Bézout 等式，存在整数 $u_i$ 使 $\sum_i u_i s_i\equiv 1\pmod a$。
++    将各 $u_i$ 替换为模 $a$ 的非负余数，拼接相应的回返路径，得到 $b\in S_x$，且 $b\equiv 1\pmod a$。
++    对 $n\ge(a-1)b$，令 $r=n\bmod a$，则 $n-rb$ 是 $a$ 的非负倍数，故 $n\in S_x$。
++    因此对每个 $x$，所有充分大的步数都可用于回返。
++
++    由不可约性，对任意 $x,y$ 可取 $\ell_{xy}$ 使 $P^{\ell_{xy}}(x,y)>0$。
++    当 $n$ 足够大时，可先在 $x$ 回返，再沿这条路径到达 $y$，于是
+     \begin{equation*}
+-     c=\min_{x,y} P^N(x,y)>0.
+-     \end{equation*}
+-     于是对任意 $n\ge N$，
+-     \begin{equation*}
+-         P^{n}(x,y)\;=\;\sum_{z}P^N(x,z)\,P^{n-N}(z,y)
+-         \;\ge\; c\sum_{z}P^{n-N}(z,y)
+-         \;=\; c.
+-     \end{equation*}
+-    
+-     这意味着：对任意 $x,y$，  
+-     \begin{equation*}
+-         P^n(x,y)\;\ge\; c\,\pi(y),\qquad n\ge N,
+-     \end{equation*}
+-    因为 $\sum_z P^{n-N}(z,y)=\pi(y)$（平稳分布不变性）。
+-    
+-     \medskip
+-     \noindent\textbf{Step 3（收缩性质）.}  
+-     令 $\mu,\mu'$ 为任意两个初始分布，则
+-     \begin{equation*}
+-         (\mu P^n)(y)
+-         =\sum_x \mu(x)P^n(x,y)
+-         \;\ge\; c\,\pi(y).
+-     \end{equation*}
+-    
+-     类似地
+-     \begin{equation*}
+-         (\mu' P^n)(y)\;\ge\; c\,\pi(y).
++        P^n(x,y)\ge P^{n-\ell_{xy}}(x,x)P^{\ell_{xy}}(x,y)>0.
+     \end{equation*}
+-    
+-     定义
+-     \begin{equation*}
+-     1-c = \alpha \in(0,1),
+-     \end{equation*}
+-     并引入新的分布
+-     \begin{equation*}
+-     \nu := \frac{1}{1-c}\,\bigl(\mu P^{n} - c\pi\bigr).
+-     \end{equation*}
+-    
+-     于是可得
+-     \begin{equation*}
+-         \mu P^{n}
+-         = c\,\pi + (1-c)\,\nu.
+-     \end{equation*}
+-    
+-     再次作用 $P^{n}$：
+-     \begin{equation*}
+-         \mu P^{2n}
+-         = c\,\pi + (1-c)\,\nu P^{n}
+-         = c\,\pi + (1-c)\Bigl(c\pi + (1-c)\nu'\Bigr)
+-         = c\pi + (1-c)c\pi + (1-c)^2 \nu'.
+-     \end{equation*}
+-    
+-     归纳地推得
+-     \begin{equation*}
+-         \mu P^{kn}
+-         = \Bigl(1-(1-c)^k\Bigr)\pi + (1-c)^k\,\eta_k,
+-     \end{equation*}
+-     其中 $\eta_k$ 是某个概率分布。
+-    
+-     因为 $0<1-c<1$，故
+-     \begin{equation*}
+-         (1-c)^k \longrightarrow 0,\qquad k\to\infty,
+-     \end{equation*}
+-     因此
+-     \begin{equation*}
+-         \mu P^{kn}\;\longrightarrow\;\pi.
+-     \end{equation*}
+-    
+-     由于指数 $n$ 可移位并补足余数，同样结论对所有 $m\to\infty$ 成立，即
+-     \begin{equation*}
+-         \lim_{m\to\infty} \mu P^{m} = \pi.
+-     \end{equation*}
+-    
+-     这证明了有限、不可约且无周期情况下的收敛性。
+-     \end{proof}
++    对有限多个状态对取最大的步数门槛，得到 $N$，使得对所有 $n\ge N$ 和 $x,y\in\Omega$，均有 $P^n(x,y)>0$。
+ 
++    \medskip
++    \noindent\textbf{Step 2（Doeblin 条件）.}
++    由于 $\Omega$ 有限，可取 $c=\min_{x,y}P^N(x,y)>0$。对任意 $n\ge N$，
++    \begin{equation*}
++        P^n(x,y)=\sum_z P^{n-N}(x,z)P^N(z,y)
++        \ge c\sum_z P^{n-N}(x,z)=c.
++    \end{equation*}
++    最后一个等号用到转移矩阵的行和为 $1$。由于 $\pi(y)\le 1$，有 $P^n(x,y)\ge c\pi(y)$。
+ 
++    \medskip
++    \noindent\textbf{Step 3（收缩性质）.}
++    对任意分布 $\mu$，将 $P^N(x,y)\ge c\pi(y)$ 按 $\mu(x)$ 加权求和，得到 $(\mu P^N)(y)\ge c\pi(y)$。
++    若 $c=1$，则两边总质量均为 $1$，故 $\mu P^N=\pi$，此后分布保持为 $\pi$。
++    以下设 $c<1$，令
++    \begin{equation*}
++        \nu=\frac{\mu P^N-c\pi}{1-c},
++        \qquad \mu P^N=c\pi+(1-c)\nu.
++    \end{equation*}
++    $\nu$ 各项非负且总和为 $1$，因此也是概率分布。
++    再作用一次 $P^N$，由 $\pi P^N=\pi$ 与 $\nu P^N=c\pi+(1-c)\nu'$，得到
++    \begin{equation*}
++        \mu P^{2N}=\bigl(1-(1-c)^2\bigr)\pi+(1-c)^2\nu'.
++    \end{equation*}
++    归纳可得 $\mu P^{kN}=\bigl(1-(1-c)^k\bigr)\pi+(1-c)^k\eta_k$，其中 $\eta_k$ 是概率分布。
++
++    对任意 $n=kN+r$，其中 $0\le r<N$，再作用 $P^r$。
++    因为 $\pi P^r=\pi$，且 $\eta_k P^r$ 仍是概率分布，
++    \begin{equation*}
++        \|\mu P^n-\pi\|_1=(1-c)^k\|\eta_kP^r-\pi\|_1
++        \le 2(1-c)^k\longrightarrow 0.
++    \end{equation*}
++\end{proof}
++
++
+ \section{常见 Markov Chain 示例}
+ 
+ \subsection{Coupon Collector}
+@@ -402,12 +363,10 @@
+ =n H_n.
+ $$
+ 
+-此外，
++此外，对 $n\ge 2$、$\epsilon\ge 0$，取整数 $t=\lceil n\ln n+\epsilon n\rceil$。由并集界，
+ $$
+-\Pr[\tau > n\ln n + \epsilon n]
+-\le n\Bigl(1-\frac1n\Bigr)^{n\ln n+\epsilon n}
+-=n e^{-(\ln n+\epsilon)}
+-=e^{-\epsilon}.
++\Pr[\tau>t]\le n\Bigl(1-\frac1n\Bigr)^t
++\le n e^{-t/n}\le e^{-\epsilon}.
+ $$
+ \end{example}
+ 
+@@ -450,6 +409,7 @@
+ P(k,k-1)=q_k,\qquad 
+ P(k,k)=1-p_k-q_k.
+ $$
++其中 $p_k,q_k\ge0$、$p_k+q_k\le1$，边界处取 $q_0=p_n=0$。
+ 
+ \begin{definition}[细致平衡（Detailed Balanced）]
+     若概率分布$\pi$满足$\forall x,y$有$\pi(x)P(x,y)=\pi(y)P(y,x)$，称$\pi$是细致平衡的。
+@@ -457,7 +417,7 @@
+ \begin{proposition}
+     由稳态定义，细致平衡的概率分布一定是稳态。
+ \end{proposition}
+-其细致平衡条件为：
++对 $0\le k<n$，其细致平衡条件为
+ $$
+ \pi(k) P(k,k+1)=\pi(k+1) P(k+1,k).
+ $$
+@@ -467,10 +427,11 @@
+ \subsection{图上的随机游走}
+ 
+ \begin{example}[Random Walk on Graph]
+-给定无向图 $G=(V,E)$，状态空间 $\Omega=V$。若 $(x,y)\notin E$，则 $P(x,y)=0$；否则
++给定无向图 $G=(V,E)$，状态空间 $\Omega=V$。从非孤立点 $x$ 出发，仅向邻居转移，且对每个邻居 $y$ 有
+ $$
+ P(x,y)=\frac{1}{\deg(x)}.
+ $$
++若 $x$ 是孤立点，令 $P(x,x)=1$。
+ \end{example}
+ 
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+@@ -492,17 +453,17 @@
+ $$
+ 对称随机游走满足 $P_k[\tau_0<\infty]=1$。
+ 
+-对 $t'<t$：
++对 $0\le t'<t$，由强马尔可夫性和对称性，
+ $$
+ P_k[X_t=x,\tau_0=t']
+ =P_k[\tau_0=t']\,P_0[X_{t-t'}=x]
+ =P_k[\tau_0=t']\,P_0[X_{t-t'}=-x].
+ $$
+ 
+-因此：
++对 $t'<t$ 求和可得
+ $$
+ P_k[X_t=x, \tau_0<t]
+-= P_k[X_{t-t'}=-x,\tau_0<t].
++= P_k[X_t=-x,\tau_0<t].
+ $$
+ \end{example}
+ 
+@@ -510,7 +471,8 @@
+ \section{MCMC 与细致平衡}
+ 
+ \begin{definition}[MCMC]
+-给定目标分布 $\mu(x)\propto e^{-c\cdot \mathrm{loss}(x)}$。从当前 $x$ 采样邻域 $y$（例如 $|x-y|_r=1$），接受概率为
++MCMC 通过构造以目标分布为稳态的马尔可夫链进行抽样。以目标分布
++$\mu(x)\propto e^{-c\cdot \mathrm{loss}(x)}$ 为例，采用对称提议核时，Metropolis 接受率为
+ $$
+ \alpha(x,y)=\min\Bigl(1,\frac{\mu(y)}{\mu(x)}\Bigr).
+ $$
+@@ -518,14 +480,15 @@
+ \end{definition}
+ 
+ \begin{proposition}[细致平衡]
+-若基础链为 $\phi(x,y)$，目标分布 $\pi$，则接受率选为
++若提议核为 $\phi(x,y)$，目标分布 $\pi$ 在状态空间上严格为正，则对满足 $\phi(x,y)>0$ 的提议选接受率
+ $$
+-\alpha(x,y)=\min\!\Bigl(1,\frac{\mu(y)\pi(x)}{\mu(x)\pi(y)}\Bigr)
++\alpha(x,y)=\min\!\Bigl(1,\frac{\pi(y)\phi(y,x)}{\pi(x)\phi(x,y)}\Bigr).
+ $$
+-可保证细致平衡：
++当 $x\ne y$ 时，若 $\phi(x,y)>0$，则 $P(x,y)=\phi(x,y)\alpha(x,y)$，否则 $P(x,y)=0$。因此对 $x\ne y$ 有
+ $$
+-\frac{\mu(x)\phi(x,y)\alpha(x,y)}{\pi(x)}
+-=\frac{\mu(y)\phi(y,x)\alpha(y,x)}{\pi(y)}.
++\pi(x)P(x,y)
++=\min\{\pi(x)\phi(x,y),\pi(y)\phi(y,x)\}
++=\pi(y)P(y,x).
+ $$
+ \end{proposition}
+ 
+@@ -533,14 +496,15 @@
+ \section{混合时间 (Mixing Time)}
+ 
+ \begin{definition}[混合时间]
++设 $\pi$ 为平稳分布，记总变差距离为 $\Delta(\mu,\nu)=\frac12\sum_{x\in\Omega}|\mu(x)-\nu(x)|$。
+ $$
+ t_{\mathrm{mix}}(\varepsilon)
+ =\min\{t: d(t)\le \varepsilon\},
+ $$
+ 其中
+ $$
+-d(t)=\sup_\mu \Delta_\pi(\mu P^t,\pi),\qquad
+-\bar d(t)=\sup_{\mu,\nu}\Delta_\pi(\mu P^t,\nu P^t).
++d(t)=\sup_\mu \Delta(\mu P^t,\pi),\qquad
++\bar d(t)=\sup_{\mu,\nu}\Delta(\mu P^t,\nu P^t).
+ $$
+ 并有
+ $$
+@@ -554,59 +518,35 @@
+ \subsection{最优耦合与距离}
+ 
+ \begin{definition}[Optimal Coupling Distance]
+-对分布 $P_X,P_Y$，试图构造一个联合分布$P_{XY}$满足：
+-$$
+-\Delta_\pi(P_X,P_Y)
+-=\Pr[X\ne Y],
+-$$
+-定义
+-$$
+-\hat{M}=\min\{P_X,P_Y\}
+-$$
+-$$
+-Q_X=\max\{0,P_X-P_Y\}, Q_Y=\max\{0,P_Y-P_X\}
+-$$
+-则满足
+-$$
+-\|\hat M\|=1-\Delta_\pi(X,Y),\qquad 
+-\|Q_X\|=\|Q_Y\|=\Delta_\pi(X,Y).
+-$$
+-其中最优耦合由分解
+-$$
+-P_X=\hat M+Q_X,\qquad 
+-P_Y=\hat M+Q_Y,
+-$$
+-
+-定义联合分布$P_{XY}$为：
+-- 以概率 $1-\Delta(X,Y)$ 从归一化的 $\hat M$ 同时抽样；
+-- 以概率 $\Delta(X,Y)$，从 $Q_X,Q_Y$ 独立抽样。
++对边缘分布 $P_X,P_Y$，若耦合满足 $\Pr(X\ne Y)=\Delta(P_X,P_Y)$，则称其为最优耦合。
++记 $\delta=\Delta(P_X,P_Y)$，逐点定义
++\[
++    \hat M=\min\{P_X,P_Y\},\qquad Q_X=P_X-\hat M,\quad Q_Y=P_Y-\hat M.
++\]
++共同部分 $\hat M$ 的总质量为 $1-\delta$，两个剩余部分 $Q_X,Q_Y$ 的总质量均为 $\delta$。
++\begin{itemize}
++    \item 以概率 $1-\delta$，从 $\hat M/(1-\delta)$ 抽取同一个值赋给 $X,Y$。
++    \item 以概率 $\delta$，分别从 $Q_X/\delta$、$Q_Y/\delta$ 独立抽样。
++\end{itemize}
++只执行概率为正的分支。
+ \end{definition}
+ 
+-容易验证以上构造满足最优耦合条件，且边缘分布是$P_X$，$P_Y$。
++上述构造的边缘分布为 $P_X,P_Y$。由于 $Q_X,Q_Y$ 的支撑互不相交，第二个分支中 $X\ne Y$，故 $\Pr(X\ne Y)=\delta$。
++对任意耦合，$\Pr(X=Y)$ 至多是 $\sum_z\min\{P_X(z),P_Y(z)\}=1-\delta$，所以此构造达到最小的不相等概率。
+ 
+ 
+ \subsection{Bernoulli 示例}
+ 
+-\begin{example}[$\mathbb{Z_n}$上lazy游走]
+-    分析他的mixing time，考虑两个状态的coupling。令
+-
+-    $$
+-    P_{(x,y),(x',y')}=
+-    \begin{cases}
+-        \frac{1}{4}  & x=y\wedge(x'=y'=x+\pm 1) \\
+-        \frac{1}{2} & x=y=x'=y' \\
+-        \frac{1}{4} & x\neq y\wedge (x'=x\wedge (y'=y\pm 1)) \\
+-        \frac{1}{4} & x\neq y\wedge (y'=y\wedge(x'=x\pm 1))\\
+-    \end{cases}
+-    $$
+-    则考虑$X-Y$状态，是一个$\mathbb{Z}_n$上的带吸收的random walk问题。
+-
+-    可分析mixing time，有
+-    $$
+-    \bar{d}(t)\leq \Pr[X_t\neq Y_t]\leq \Pr[\tau >t]
+-    $$
+-
+-    其中$\tau$为$\mathbb{Z}_n$上带吸收random walk的吸收时间。我们将mixing time转化为了更简单的问题。
++\begin{example}[$\mathbb Z_n$ 上的 lazy 游走]
++    考虑两条链 $X,Y$ 的耦合。相遇前，等概率选择四种操作之一，令 $X$ 或 $Y$ 走 $+1$ 或 $-1$，另一条链不动。
++    相遇后，两条链共用一步 lazy 转移。这样各边缘链都以概率 $\frac12$ 停留，并各以概率 $\frac14$ 走 $+1$ 或 $-1$。
++    差 $X-Y$ 在 $\mathbb Z_n$ 上作对称随机游走，到达 $0$ 后保持为 $0$。记 $\tau$ 为其吸收时间。
++    对任意两个初始分布，先抽取各自起点，再进行上述耦合，故
++    \[
++        \bar d(t)\le \max_{x,y}\Pr_{x,y}(X_t\ne Y_t)
++        =\max_{x,y}\Pr_{x,y}(\tau>t),
++    \]
++    其中 $\Pr_{x,y}$ 对应初始状态 $(X_0,Y_0)=(x,y)$。
+ \end{example}
+ 
+ \begin{example}[Bernoulli 分布的耦合]
+@@ -617,12 +557,12 @@
+ $$
+ 则
+ $$
+-\Delta(X,Y)=|p-q|.
++\Delta(P_X,P_Y)=|p-q|.
+ $$
+ 
+ 一种最优耦合为：
+ $$
+-P_{XY}=
++(X,Y)=
+ \begin{cases}
+ (1,1) & \text{w.p. } \min(p,q),\\
+ (1,0) & \text{w.p. } p-q \text{ (若 } p>q),\\
