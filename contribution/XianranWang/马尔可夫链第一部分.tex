@@ -1,0 +1,449 @@
+% !TeX program = xelatex
+% Overleaf 单文件版：编译器选择 XeLaTeX。
+\documentclass[UTF8,a4paper,11pt,fontset=fandol]{ctexart}
+\usepackage[left=29mm,right=25mm,top=23mm,bottom=24mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\definecolor{pnRed}{HTML}{A62930}
+\definecolor{pnBlue}{HTML}{253C68}
+\definecolor{pnGold}{HTML}{BD8D24}
+\definecolor{pnDefinitionBg}{HTML}{F0E3D7}
+\definecolor{pnPropositionBg}{HTML}{F8F5EF}
+\definecolor{pnExampleBg}{HTML}{EFE5CB}
+\newcommand{\pnE}{\mathbb E}
+\newcommand{\pnVar}{\operatorname{Var}}
+\newcommand{\pnCov}{\operatorname{Cov}}
+\newcommand{\pnIndicator}{\mathbf 1}
+\newcounter{pnstatement}[section]
+\renewcommand{\thepnstatement}{\thesection.\arabic{pnstatement}}
+\tcbset{pnbase/.style={enhanced,breakable,sharp corners,boxrule=0pt,
+ borderline west={1.2pt}{0pt}{pnBlue},left=9pt,right=9pt,top=7pt,bottom=7pt,
+ before skip=10pt,after skip=10pt,fonttitle=\bfseries,coltitle=pnBlue,
+ attach title to upper={\quad},title after break={},
+ overlay unbroken and first={\fill[tcbcolframe] ([xshift=-9pt,yshift=-9pt]frame.north west) rectangle ++(4pt,4pt);}}}
+\newenvironment{pnDefinition}[1]{\refstepcounter{pnstatement}\begin{tcolorbox}[
+ pnbase,colback=pnDefinitionBg,colframe=pnRed,coltitle=pnRed,
+ borderline west={1.2pt}{0pt}{pnRed},title={定义~\thepnstatement\ (#1).}]}{\end{tcolorbox}}
+\newenvironment{pnProposition}[1]{\refstepcounter{pnstatement}\begin{tcolorbox}[
+ pnbase,colback=pnPropositionBg,colframe=pnBlue,
+ title={命题~\thepnstatement\ (#1).}]}{\end{tcolorbox}}
+\newenvironment{pnExample}[1]{\refstepcounter{pnstatement}\begin{tcolorbox}[
+ pnbase,colback=pnExampleBg,colframe=pnGold,coltitle=pnGold,
+ borderline west={1.2pt}{0pt}{pnGold},title={例~\thepnstatement\ (#1).}]}{\end{tcolorbox}}
+\newenvironment{pnRemark}[1]{\par\medskip\noindent
+ \refstepcounter{pnstatement}\textcolor{pnRed}{注~\thepnstatement\ (#1).}\ }{\par\medskip}
+\renewcommand{\proofname}{证明}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usepackage{eso-pic}
+\usepackage[unicode,hidelinks]{hyperref}
+\ctexset{section={format=\Large\bfseries\color{pnRed}},
+ subsection={format=\large\bfseries\color{pnRed}}}
+\setlength{\parskip}{0.4em}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\small\color{gray}离散数学与结构（I）}
+\fancyfoot[R]{\small\color{gray}\thepage}
+\AddToShipoutPictureBG{\begin{tikzpicture}[remember picture,overlay]
+ \fill[pnExampleBg!55] ([xshift=10.5mm,yshift=-19mm]current page.north west)
+ rectangle ([xshift=15mm,yshift=20mm]current page.south west);
+ \foreach \x in {10.5,12,15}{\draw[pnGold!55,line width=0.3pt]
+ ([xshift=\x mm,yshift=-19mm]current page.north west) --
+ ([xshift=\x mm,yshift=20mm]current page.south west);}
+\end{tikzpicture}}
+\hypersetup{pdftitle={马尔可夫链第一部分}}
+\begin{document}
+% 正文片段：在已载入 lecture_style.tex 的中文讲义中使用。
+\section{马尔可夫链：平稳分布与收敛}
+\label{sec:mc1-main}
+
+马尔可夫链描述一种逐步演化的随机过程：已知当前状态后，
+下一步的分布不再依赖更早的历史。本节主要讨论有限状态、时齐的马尔可夫链，
+依次考察状态之间的可达关系、平稳分布，以及从任意初始状态出发能否收敛。
+
+\subsection{转移矩阵与分布的演化}
+
+\begin{pnDefinition}{时齐马尔可夫链}
+随机过程 $X_0,X_1,\ldots$ 在状态空间 $\Omega$ 上取值。
+若在所有有意义的条件事件上，
+\[
+ \Pr[X_{t+1}=y\mid X_0=x_0,\ldots,X_t=x]
+ =\Pr[X_{t+1}=y\mid X_t=x],
+\]
+则称其具有马尔可夫性。若右端不随 $t$ 改变，称链为时齐的，并记
+\[
+ P(x,y)=\Pr[X_{t+1}=y\mid X_t=x].
+\]
+有限状态下，$P$ 是行随机矩阵，即
+$P(x,y)\geq0$，且对每个 $x$ 有 $\sum_yP(x,y)=1$。
+\end{pnDefinition}
+
+将概率分布写成行向量，函数写成列向量。若 $X_0\sim\mu$，则
+\[
+ \Pr[X_t=y]=(\mu P^t)(y),\qquad
+ P^t(x,y)=\Pr[X_t=y\mid X_0=x].
+\]
+矩阵乘法对应连续转移，例如
+$P^{s+t}(x,y)=\sum_zP^s(x,z)P^t(z,y)$。
+对函数 $f:\Omega\to\mathbb R$，则有
+\[
+ (Pf)(x)=\sum_yP(x,y)f(y)=\pnE[f(X_{t+1})\mid X_t=x].
+\]
+记 $\delta_x$ 为集中在 $x$ 的点质量分布；
+$\Pr_x,\pnE_x$ 表示以 $X_0=x$ 为初始条件的概率和期望。
+
+\subsection{可达、沟通与常返}
+
+\begin{pnDefinition}{可达关系与不可约性}
+若存在整数 $t\geq0$ 使 $P^t(x,y)>0$，就称 $y$ 从 $x$ 可达，记作 $x\leadsto y$。
+该关系自反且传递，是一个预序。
+若 $x\leadsto y$ 且 $y\leadsto x$，称 $x,y$ 沟通；沟通关系将状态空间分成若干沟通类。
+若任意两个状态都沟通，即只有一个沟通类，称链不可约。
+\end{pnDefinition}
+
+把 $P(x,y)>0$ 画成一条有向边，就得到转移图。
+沟通类正是该有向图的强连通分量。
+将每个强连通分量缩成一个点，得到的图没有有向环，
+所以有限转移图中一定存在没有边指向外部的闭沟通类。
+
+\begin{pnDefinition}{常返状态与吸收状态}
+在有限状态空间中，状态 $x$ 常返等价于
+\[
+ x\leadsto y\quad\Longrightarrow\quad y\leadsto x.
+\]
+也就是说，$x$ 所在的沟通类是闭的：从该类出发不会离开它。
+这也等价于从 $x$ 出发以概率 $1$ 再次返回 $x$。
+
+若 $P(x,x)=1$，则称 $x$ 为吸收状态。
+若每个状态都能到达某个吸收状态，称该链为吸收链。
+\end{pnDefinition}
+
+有限不可约链中的所有状态都常返，但一条链的所有状态常返并不要求不可约：
+它可以由多个互不沟通的闭类组成。
+吸收链则允许存在通往吸收状态的暂态状态，因此“吸收链”与“所有状态常返”是不同的条件。
+
+\subsection{到达时间与返回时间}
+
+\begin{pnDefinition}{到达时间与首次正时间到达}
+对状态 $x$，定义
+\[
+ T_x=\inf\{t\geq0:X_t=x\},\qquad
+ T_x^+=\inf\{t\geq1:X_t=x\},
+\]
+并约定空集的下确界为 $\infty$。
+当 $X_0=x$ 时，$T_x=0$，而 $T_x^+$ 是首次返回时间。
+\end{pnDefinition}
+
+\begin{pnProposition}{有限不可约链的到达时间有有限期望}
+若链有限且不可约，则对任意 $z,x\in\Omega$，
+\[
+ \pnE_zT_x<\infty,\qquad \pnE_zT_x^+<\infty.
+\]
+\end{pnProposition}
+\begin{proof}
+固定目标 $x$。对每个 $z$，选择一个正整数 $s_z$，使
+$P^{s_z}(z,x)>0$。不可约性保证这样的路径存在，
+$z=x$ 时也可选择一条返回自身的正长度路径。
+由于状态数有限，可以取
+\[
+ T=\max_zs_z,\qquad \epsilon=\min_zP^{s_z}(z,x)>0.
+\]
+无论当前状态是什么，在接下来的 $T$ 步之内到达 $x$ 的概率都至少为 $\epsilon$。
+在每个长度为 $T$ 的时间块末使用马尔可夫性，便有
+\[
+ \Pr_z[T_x^+>kT]\leq(1-\epsilon)^k,\qquad k\geq0.
+\]
+于是由非负整数随机变量的尾和公式，
+\[
+ \pnE_zT_x^+=\sum_{t=0}^\infty\Pr_z[T_x^+>t]
+ \leq T\sum_{k=0}^\infty(1-\epsilon)^k=\frac T\epsilon<\infty.
+\]
+再用 $T_x\leq T_x^+$ 即可。
+\end{proof}
+
+这里要求的是“在 $T$ 步内到达”，而不是“恰在第 $T$ 步到达”。
+各状态所选择的路径长度 $s_z$ 可以不同；这样就不需要预先假设链无周期。
+
+\subsection{用一次返回周期构造平稳分布}
+
+\begin{pnDefinition}{平稳分布}
+若概率分布 $\pi$ 满足
+\[
+ \pi P=\pi,
+\]
+则称 $\pi$ 为平稳分布。若 $X_0\sim\pi$，则每个 $X_t$ 都服从 $\pi$。
+\end{pnDefinition}
+
+要构造平稳分布，可以从一个状态出发，在首次返回前统计各状态被访问的次数。
+这种计数把一段随机轨迹转成了各状态的权重。
+
+\begin{pnProposition}{返回周期的占用测度}
+设链有限且不可约，固定 $z\in\Omega$，从 $z$ 出发并记 $T=T_z^+$。
+定义
+\[
+ a(y)=\pnE_z\left[\sum_{t=0}^{T-1}\pnIndicator_{\{X_t=y\}}\right].
+\]
+则 $aP=a$，且 $\sum_ya(y)=\pnE_zT$。因此
+\[
+ \pi(y)=\frac{a(y)}{\pnE_zT}
+\]
+是平稳分布。
+\end{pnProposition}
+\begin{proof}
+前面的有限期望结论保证所有权重可求和。由马尔可夫性，
+\begin{align*}
+ (aP)(y)
+ &=\sum_{t=0}^\infty
+   \pnE_z\left[\pnIndicator_{\{t<T\}}P(X_t,y)\right]\\
+ &=\sum_{t=0}^\infty
+   \pnE_z\left[\pnIndicator_{\{t<T\}}\pnIndicator_{\{X_{t+1}=y\}}\right]\\
+ &=\pnE_z\left[\sum_{t=1}^{T}\pnIndicator_{\{X_t=y\}}\right]
+ =a(y).
+\end{align*}
+最后一步利用 $X_0=X_T=z$：去掉起点并加上终点，不改变任何状态的访问次数。
+对 $y$ 求和得到 $\sum_ya(y)=\pnE_zT$，归一化后即有 $\pi P=\pi$。
+\end{proof}
+
+一般的有限链也存在平稳分布。取转移图中的一个闭沟通类，
+在这个类上使用上述构造，再给其他状态赋零概率即可。
+这里必须选择闭类，才能保证概率不会从所选子链流出。
+
+\subsection{调和函数与平稳分布的唯一性}
+
+\begin{pnDefinition}{调和函数}
+若函数 $f:\Omega\to\mathbb R$ 满足
+\[
+ Pf=f,\qquad
+ f(x)=\sum_yP(x,y)f(y),
+\]
+则称 $f$ 为关于该链的调和函数。
+\end{pnDefinition}
+
+\begin{pnProposition}{有限不可约链上的调和函数为常数}
+若链有限且不可约，任何实值调和函数都为常数。
+\end{pnProposition}
+\begin{proof}
+设 $f(x_0)=\max_xf(x)=M$。由 $P^tf=f$，对每个 $t$ 有
+\[
+ M=f(x_0)=\sum_yP^t(x_0,y)f(y).
+\]
+右端是若干不超过 $M$ 的数的加权平均。
+因此只要 $P^t(x_0,y)>0$，就必须有 $f(y)=M$。
+不可约性使每个 $y$ 都能从 $x_0$ 到达，故 $f\equiv M$。
+\end{proof}
+
+\begin{pnProposition}{有限不可约链的平稳分布唯一}
+有限不可约链恰有一个平稳分布 $\pi$，且 $\pi(x)>0$ 对所有状态成立。
+此外，
+\[
+ \pi(x)=\frac1{\pnE_xT_x^+}.
+\]
+\end{pnProposition}
+\begin{proof}
+存在性已经证明。调和函数只有常数说明矩阵 $P-I$ 的右零空间是一维的。
+矩阵与其转置秩相同，所以左零空间也为一维。
+所有满足 $\pi(P-I)=0$ 的行向量都互为倍数，
+再加上总质量为 $1$，便得到平稳分布的唯一性。
+
+取一个 $\pi(z)>0$ 的状态。对任意 $y$，不可约性给出某个 $t$ 使
+$P^t(z,y)>0$，于是
+\[
+ \pi(y)=(\pi P^t)(y)\geq\pi(z)P^t(z,y)>0.
+\]
+最后，以 $x$ 为起点进行返回周期构造。在首次返回前，状态 $x$ 恰被计数一次，
+故归一化后在 $x$ 上的质量为 $1/\pnE_xT_x^+$。
+由唯一性，这就是 $\pi(x)$。
+\end{proof}
+
+平稳分布存在且唯一，并不自动说明 $\mu P^t$ 收敛到它。
+例如在两个状态之间交替跳转的链，其平稳分布为 $(1/2,1/2)$，
+但从某个确定状态出发会一直交替。下面的周期条件正是为了排除这种现象。
+
+\subsection{周期与最终严格正性}
+
+\begin{pnDefinition}{周期}
+对有正时间返回路径的状态 $x$，定义
+\[
+ d(x)=\gcd\{t\geq1:P^t(x,x)>0\}.
+\]
+若 $d(x)=1$，称该状态无周期。
+不可约链中所有状态的周期相同；其共同周期为 $1$ 时，称链无周期。
+\end{pnDefinition}
+
+\begin{proof}[沟通状态周期相同的证明]
+设有从 $x$ 到 $y$ 的长度为 $r$ 的正概率路径，以及从 $y$ 返回 $x$ 的长度为 $s$ 的路径。
+则 $r+s$ 是 $x$ 的返回时间长度。对 $y$ 的任意返回长度 $t$，
+$r+t+s$ 也是 $x$ 的返回长度。
+所以 $d(x)$ 同时整除这两个数，进而整除 $t$。
+这说明 $d(x)\mid d(y)$；交换 $x,y$ 又得反向整除关系。
+\end{proof}
+
+\begin{pnExample}{环上的随机游走}
+在六个状态组成的环上，每一步以各 $1/2$ 的概率走向相邻状态。
+将环按奇偶交替染色，每一步都会改变颜色，所以返回只能发生在偶数步。
+又因两步返回有正概率，周期正好为 $2$。
+这个例子同时说明不可约性并不蕴含无周期性。
+\end{pnExample}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.85]
+ \foreach \i/\a in {0/90,1/30,2/-30,3/-90,4/-150,5/150}{
+  \node[circle,draw=pnBlue,fill=pnPropositionBg,minimum size=7mm]
+  (v\i) at (\a:1.8) {$\i$};}
+ \foreach \i/\j in {0/1,1/2,2/3,3/4,4/5,5/0}{
+  \draw[<->,>=stealth,thick,pnBlue] (v\i)--(v\j);}
+\end{tikzpicture}
+
+{\small 六状态环：每条边的两个方向各有 $1/2$ 的转移概率。}
+\end{center}
+
+\begin{pnProposition}{加法封闭集合的最终形状}
+设非空集合 $S\subseteq\{1,2,\ldots\}$ 对加法封闭，$d=\gcd S$。
+则充分大的整数 $n$ 属于 $S$，当且仅当 $d\mid n$。
+\end{pnProposition}
+\begin{proof}
+先除以 $d$，只需证明最大公因数为 $1$ 的情形。
+可以从 $S$ 中选出有限多个元素 $s_1,\ldots,s_k$，使它们的最大公因数已为 $1$。
+固定 $a=s_1$。这些元素在有限群 $\mathbb Z/a\mathbb Z$ 中生成整个群。
+其非负整数线性组合所组成的子半群也是子群：在有限群中，
+一个元素的逆元可以写成它自身的非负整数倍。
+因此每个模 $a$ 的剩余类中，都有一个属于 $S$ 的正整数 $b_r$。
+若 $n\geq\max_rb_r$，选与 $n$ 同余的 $b_r$，便有
+$n=b_r+ka\in S$，其中 $k\geq0$。
+\end{proof}
+
+返回长度集合对加法封闭，因为两段正概率返回路径可以拼接。
+因此无周期状态在所有充分大的时刻都能返回自身。
+对任意 $x,y$，再拼接一条固定的 $x\to y$ 路径，便得到：
+
+\begin{pnProposition}{有限不可约无周期链的严格正性}
+若链有限、不可约且无周期，则存在 $N\geq1$，使
+\[
+ P^n(x,y)>0\qquad
+ \text{对所有 }x,y\in\Omega\text{ 和所有 }n\geq N.
+\]
+\end{pnProposition}
+
+\subsection{从一致下界推出收敛}
+
+\begin{pnProposition}{向平稳分布收敛}
+若链有限、不可约且无周期，则对任意初始分布 $\mu$，
+\[
+ \lim_{t\to\infty}\mu P^t=\pi.
+\]
+更具体地，存在 $N\geq1$ 和 $\epsilon\in(0,1)$，使
+\[
+ \|\mu P^t-\pi\|_{\mathrm{TV}}
+ \leq(1-\epsilon)^{\lfloor t/N\rfloor},
+ \qquad
+ \|\nu-\pi\|_{\mathrm{TV}}=\frac12\sum_y|\nu(y)-\pi(y)|.
+\]
+\end{pnProposition}
+\begin{proof}
+选取使 $P^N$ 的所有元素均为正的 $N$。由于 $\pi$ 也处处为正，
+可以选取 $0<\epsilon<1$，满足
+\[
+ P^N(x,y)\geq\epsilon\pi(y)\qquad\text{对所有 }x,y.
+\]
+例如取所有比值 $P^N(x,y)/\pi(y)$ 的最小值的一半即可。
+从每行中抽出共同的 $\epsilon\pi$，剩下的部分归一化为随机矩阵
+\[
+ R(x,y)=\frac{P^N(x,y)-\epsilon\pi(y)}{1-\epsilon}.
+\]
+因此，对任意分布 $\nu$，
+\[
+ \nu P^N=\epsilon\pi+(1-\epsilon)\nu R.
+\]
+迭代这一分解，并利用 $\pi P^N=\pi$，可写成
+\[
+ \mu P^{kN}=\bigl(1-(1-\epsilon)^k\bigr)\pi
+             +(1-\epsilon)^k\nu_k,
+\]
+其中每个 $\nu_k$ 都是概率分布。
+两边减去 $\pi$ 并取总变差距离，得到
+$\|\mu P^{kN}-\pi\|_{\mathrm{TV}}\leq(1-\epsilon)^k$。
+
+对一般时刻 $t=kN+r$，$0\leq r<N$，再乘上 $P^r$，有
+\[
+ \mu P^t=\bigl(1-(1-\epsilon)^k\bigr)\pi
+             +(1-\epsilon)^k\nu_kP^r.
+\]
+右端剩余项仍是一个概率分布的同倍数，故得到所述界。
+\end{proof}
+
+这个证明的关键是统一的下界：不论起点在哪里，经过 $N$ 步后的分布都包含
+同样一份 $\epsilon\pi$。每经过一个这样的时间块，尚未被这份平稳分布覆盖的质量
+就至少按因子 $1-\epsilon$ 缩小。
+
+\subsection{时间反演与细致平衡}
+
+从平稳分布出发时，每个时刻的边缘分布相同。
+此时可以把轨迹反过来看，并计算反向转移所遵循的规律。
+
+\begin{pnDefinition}{时间反演核}
+设 $\pi$ 是处处为正的平稳分布，定义
+\[
+ \widetilde P(y,x)=\frac{\pi(x)P(x,y)}{\pi(y)}.
+\]
+它就是平稳状态下的条件分布
+$\Pr[X_t=x\mid X_{t+1}=y]$。
+\end{pnDefinition}
+
+由平稳性，$\sum_x\widetilde P(y,x)=1$，所以 $\widetilde P$ 确为随机核，
+并且 $\pi\widetilde P=\pi$。
+对任意有限轨迹，逐项约去中间的 $\pi$ 因子可得
+\[
+ \pi(x_0)\prod_{i=0}^{n-1}P(x_i,x_{i+1})
+ =\pi(x_n)\prod_{i=0}^{n-1}\widetilde P(x_{i+1},x_i).
+\]
+因此从 $\pi$ 出发的正向链，倒放后的轨迹分布与从 $\pi$ 出发的反向链一致。
+
+\begin{pnDefinition}{细致平衡与可逆性}
+若对所有 $x,y$ 有
+\[
+ \pi(x)P(x,y)=\pi(y)P(y,x),
+\]
+则称 $P$ 关于 $\pi$ 满足细致平衡，也称链关于 $\pi$ 可逆。
+这等价于 $\widetilde P=P$。
+\end{pnDefinition}
+
+细致平衡比平稳性更强。对上式关于 $x$ 求和，就得到 $\pi P=\pi$；
+但平稳性只要求每个状态的总流入与总流出相等，并不要求每一对状态之间的流量分别相等。
+所以存在反向路径本身不足以推出细致平衡。
+
+\subsection{由能量函数构造转移概率}
+
+\begin{pnExample}{Gibbs 分布与均匀提议的 Metropolis 转移}
+设状态空间有限，$E:\Omega\to\mathbb R$ 为能量函数，目标分布为
+\[
+ \pi(x)=\frac{e^{-E(x)}}{Z_E},\qquad Z_E=\sum_ze^{-E(z)}.
+\]
+对不同状态 $x,y$，细致平衡要求
+\[
+ \frac{P(x,y)}{P(y,x)}
+ =\frac{\pi(y)}{\pi(x)}=e^{E(x)-E(y)}
+\]
+（比值在相应转移概率为正时使用）。
+令 $L=|\Omega|$，可以定义
+\[
+ P(x,y)=\frac1L\min\{1,e^{E(x)-E(y)}\}\quad(x\ne y),\qquad
+ P(x,x)=1-\sum_{y\ne x}P(x,y).
+\]
+若 $E(x)\geq E(y)$，则 $P(x,y)=1/L$，而
+$P(y,x)=L^{-1}e^{E(y)-E(x)}$，恰好符合所需的比例。
+\end{pnExample}
+
+这相当于先从整个状态空间均匀提出一个候选状态：
+能量下降时接受，能量上升时以 $e^{E(x)-E(y)}$ 的概率接受；拒绝时留在原处。
+对任意 $x\ne y$，有
+\[
+ \pi(x)P(x,y)=\frac1{LZ_E}\min\{e^{-E(x)},e^{-E(y)}\},
+\]
+右端关于 $x,y$ 对称，所以满足细致平衡，$\pi$ 是平稳分布。
+所有不同状态之间的转移概率均为正，且 $P(x,x)\geq1/L>0$，
+因此该链不可约且无周期；由前面的收敛结论，从任意初始分布出发都会趋于目标分布 $\pi$。
+
+\end{document}

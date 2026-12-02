@@ -1,0 +1,413 @@
+% !TeX program = xelatex
+% Overleaf 单文件版：编译器选择 XeLaTeX。
+\documentclass[UTF8,a4paper,11pt,fontset=fandol]{ctexart}
+\usepackage[left=29mm,right=25mm,top=23mm,bottom=24mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\definecolor{pnRed}{HTML}{A62930}
+\definecolor{pnBlue}{HTML}{253C68}
+\definecolor{pnGold}{HTML}{BD8D24}
+\definecolor{pnDefinitionBg}{HTML}{F0E3D7}
+\definecolor{pnPropositionBg}{HTML}{F8F5EF}
+\definecolor{pnExampleBg}{HTML}{EFE5CB}
+\newcommand{\pnE}{\mathbb E}
+\newcommand{\pnVar}{\operatorname{Var}}
+\newcommand{\pnCov}{\operatorname{Cov}}
+\newcommand{\pnIndicator}{\mathbf 1}
+\newcounter{pnstatement}[section]
+\renewcommand{\thepnstatement}{\thesection.\arabic{pnstatement}}
+\tcbset{pnbase/.style={enhanced,breakable,sharp corners,boxrule=0pt,
+ borderline west={1.2pt}{0pt}{pnBlue},left=9pt,right=9pt,top=7pt,bottom=7pt,
+ before skip=10pt,after skip=10pt,fonttitle=\bfseries,coltitle=pnBlue,
+ attach title to upper={\quad},title after break={},
+ overlay unbroken and first={\fill[tcbcolframe] ([xshift=-9pt,yshift=-9pt]frame.north west) rectangle ++(4pt,4pt);}}}
+\newenvironment{pnDefinition}[1]{\refstepcounter{pnstatement}\begin{tcolorbox}[
+ pnbase,colback=pnDefinitionBg,colframe=pnRed,coltitle=pnRed,
+ borderline west={1.2pt}{0pt}{pnRed},title={定义~\thepnstatement\ (#1).}]}{\end{tcolorbox}}
+\newenvironment{pnProposition}[1]{\refstepcounter{pnstatement}\begin{tcolorbox}[
+ pnbase,colback=pnPropositionBg,colframe=pnBlue,
+ title={命题~\thepnstatement\ (#1).}]}{\end{tcolorbox}}
+\newenvironment{pnExample}[1]{\refstepcounter{pnstatement}\begin{tcolorbox}[
+ pnbase,colback=pnExampleBg,colframe=pnGold,coltitle=pnGold,
+ borderline west={1.2pt}{0pt}{pnGold},title={例~\thepnstatement\ (#1).}]}{\end{tcolorbox}}
+\newenvironment{pnRemark}[1]{\par\medskip\noindent
+ \refstepcounter{pnstatement}\textcolor{pnRed}{注~\thepnstatement\ (#1).}\ }{\par\medskip}
+\renewcommand{\proofname}{证明}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usepackage{eso-pic}
+\usepackage[unicode,hidelinks]{hyperref}
+\ctexset{section={format=\Large\bfseries\color{pnRed}},
+ subsection={format=\large\bfseries\color{pnRed}}}
+\setlength{\parskip}{0.4em}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\small\color{gray}离散数学与结构（I）}
+\fancyfoot[R]{\small\color{gray}\thepage}
+\AddToShipoutPictureBG{\begin{tikzpicture}[remember picture,overlay]
+ \fill[pnExampleBg!55] ([xshift=10.5mm,yshift=-19mm]current page.north west)
+ rectangle ([xshift=15mm,yshift=20mm]current page.south west);
+ \foreach \x in {10.5,12,15}{\draw[pnGold!55,line width=0.3pt]
+ ([xshift=\x mm,yshift=-19mm]current page.north west) --
+ ([xshift=\x mm,yshift=20mm]current page.south west);}
+\end{tikzpicture}}
+\hypersetup{pdftitle={假设检测}}
+\begin{document}
+% 正文片段：在已载入 lecture_style.tex 的中文讲义中使用。
+\section{假设检测}
+\label{sec:ht-main}
+
+假设检测要解决的问题是：只观察一个随机样本，怎样判断它来自哪个分布？
+本节考虑两个给定的离散分布 $P,Q$，并用 $Z\in\{0,1\}$ 表示判决结果。
+约定 $Z=1$ 表示选择 $P$，$Z=0$ 表示选择 $Q$。
+为使对数似然比与指数倾斜的公式一致，本节使用自然对数 $\ln$，散度的单位为 nat。
+
+\subsection{随机化检验与可达区域}
+
+\begin{pnDefinition}{二元检验}
+一个随机化检验由从样本空间 $\mathcal X$ 到 $\{0,1\}$ 的随机核
+$K_{Z\mid X}$ 给出。等价地，可以用函数
+\[
+ \varphi(x)=K_{Z\mid X}(1\mid x)\in[0,1]
+\]
+表示观察到 $x$ 后选择 $P$ 的概率。确定性检验对应 $\varphi(x)\in\{0,1\}$。
+记
+\[
+ u=\Pr_P[Z=1]=\pnE_P\varphi(X),\qquad
+ v=\Pr_Q[Z=1]=\pnE_Q\varphi(X).
+\]
+两类错误的概率分别为
+\[
+ \alpha=\Pr_P[Z=0]=1-u,\qquad
+ \beta=\Pr_Q[Z=1]=v.
+\]
+下标 $P$ 或 $Q$ 表示样本实际服从的分布。
+\end{pnDefinition}
+
+\begin{pnDefinition}{Neyman--Pearson 区域}
+所有随机化检验所能得到的概率对组成集合
+\[
+ \mathcal R(P,Q)=
+ \left\{\bigl(\pnE_P\varphi,\pnE_Q\varphi\bigr):
+             \varphi:\mathcal X\to[0,1]\right\}\subseteq[0,1]^2.
+\]
+图中横坐标为 $u=\Pr_P[Z=1]$，纵坐标为 $v=\Pr_Q[Z=1]$。
+理想的检验对应右下角 $(1,0)$，此时两类错误均为零。
+\end{pnDefinition}
+
+以一定概率在两个检验之间作选择，就得到它们的凸组合，因此
+$\mathcal R(P,Q)$ 是凸集。常值检验给出 $(0,0)$ 和 $(1,1)$；
+将 $\varphi$ 换为 $1-\varphi$，则将 $(u,v)$ 变为 $(1-u,1-v)$。
+这些性质使我们能够从区域的边界看出两类错误之间的权衡。
+
+\begin{pnExample}{均匀分布的比较}
+设 $P=\operatorname{Unif}\{1,\ldots,6\}$，
+$Q=\operatorname{Unif}\{1,\ldots,4\}$。令
+$a=\sum_{x=1}^4\varphi(x)$、$b=\varphi(5)+\varphi(6)$，则
+\[
+ (u,v)=\left(\frac{a+b}{6},\frac a4\right),
+ \qquad 0\leq a\leq4,\quad 0\leq b\leq2.
+\]
+所以可达区域是以
+$(0,0),(1/3,0),(1,1),(2/3,1)$ 为顶点的平行四边形。
+\end{pnExample}
+
+\begin{center}
+\begin{tikzpicture}[x=5cm,y=3.8cm]
+ \draw[->,gray] (0,0)--(1.15,0) node[right] {$u$};
+ \draw[->,gray] (0,0)--(0,1.18) node[above] {$v$};
+ \draw[gray,dashed] (1,0)--(1,1)--(0,1);
+ \filldraw[fill=pnExampleBg,draw=pnGold,thick]
+ (0,0)--(0.333333,0)--(1,1)--(0.666667,1)--cycle;
+ \node[below left] at (0,0) {$0$};
+ \node[below] at (0.333333,0) {$1/3$};
+ \node[below] at (1,0) {$1$};
+ \node[left] at (0,1) {$1$};
+ \node[above] at (0.666667,1) {$2/3$};
+\end{tikzpicture}
+\end{center}
+
+两个极端情形也很直观。若 $P=Q$，任何检验都满足 $u=v$，
+可达区域只有对角线。若 $P\perp Q$，即二者的支持集不相交，
+则可以在两个支持集上分别指定选择 $P$ 的概率，可达区域就是整个单位正方形。
+
+\begin{pnProposition}{散度对可达区域的约束}
+对任意 $(u,v)\in\mathcal R(P,Q)$，有
+\[
+ d(u\Vert v)\leq D(P\Vert Q),
+ \qquad
+ d(u\Vert v)=u\ln\frac uv+(1-u)\ln\frac{1-u}{1-v}.
+\]
+\end{pnProposition}
+\begin{proof}
+检验将输入分布 $P,Q$ 分别变成
+$\operatorname{Bern}(u),\operatorname{Bern}(v)$。
+对同一个随机核应用散度的数据处理不等式即可。
+边界处的零概率项沿用散度的通常约定。
+\end{proof}
+
+\subsection{似然比检验}
+
+一个好的检验应当在 $Q$ 下尽量少选择 $P$，同时在 $P$ 下尽量多选择 $P$。
+比较每个样本在两个分布下的相对可能性，便得到似然比检验。
+
+\begin{pnDefinition}{似然比检验}
+对阈值 $\eta>0$，定义
+\[
+ \varphi_{\eta,\rho}(x)=
+ \begin{cases}
+  1,&P(x)>\eta Q(x),\\
+  \rho,&P(x)=\eta Q(x),\\
+  0,&P(x)<\eta Q(x),
+ \end{cases}
+ \qquad 0\leq\rho\leq1.
+\]
+等号处允许随机化，以便精确达到所需的错误概率。
+若 $P(x),Q(x)>0$，判断条件也可写为
+$\ln(P(x)/Q(x))\gtrless\ln\eta$。
+\end{pnDefinition}
+
+\begin{pnProposition}{Neyman--Pearson 最优性}
+记似然比检验得到的概率为 $(u_*,v_*)$。对任意检验的概率对 $(u,v)$，有
+\[
+ u-\eta v\leq u_*-\eta v_*.
+\]
+特别地，若 $v\leq v_*$，则 $u\leq u_*$。
+因此似然比检验在给定 $\beta$ 上界时使 $\alpha$ 最小。
+\end{pnProposition}
+\begin{proof}
+对每个 $x$，$\varphi_{\eta,\rho}(x)$ 都使
+$(P(x)-\eta Q(x))\varphi(x)$ 在 $0\leq\varphi(x)\leq1$ 上最大。
+求和得到
+\[
+ \sum_x(P(x)-\eta Q(x))\varphi(x)
+ \leq\sum_x(P(x)-\eta Q(x))\varphi_{\eta,\rho}(x).
+\]
+这正是所需的不等式；若 $v\leq v_*$，再将 $\eta(v-v_*)\leq0$ 移项即可。
+\end{proof}
+
+在有限样本空间上，按 $P(x)/Q(x)$ 从大到小依次纳入样本，
+并在阈值处随机化，可以描出可达区域靠近 $(1,0)$ 的边界。
+若 $Q(x)=0<P(x)$，该样本直接支持 $P$；若 $P(x)=0<Q(x)$，则支持 $Q$。
+二者都为零的点不影响任何概率。
+
+\subsection{对数似然比与充分统计量}
+
+接下来只保留样本中与判别有关的信息。先假设 $P,Q$ 在同一个有限集合上均为正，令
+\[
+ Y=f(X)=\ln\frac{P(X)}{Q(X)}.
+\]
+分别记 $X\sim P$、$X\sim Q$ 时 $Y$ 的分布为 $P_Y,Q_Y$。
+在 $f(x)=y$ 的水平集上有 $P(x)=e^yQ(x)$，因而
+\[
+ P_Y(y)=e^yQ_Y(y).
+\]
+
+\begin{pnDefinition}{对二元分布族充分的统计量}
+对确定性统计量 $Y=f(X)$，若存在同一个随机核 $K_{X\mid Y}$，使
+\[
+ P(x)\pnIndicator_{\{f(x)=y\}}=P_Y(y)K(x\mid y),\qquad
+ Q(x)\pnIndicator_{\{f(x)=y\}}=Q_Y(y)K(x\mid y),
+\]
+则称 $Y$ 对分布族 $\{P,Q\}$ 是充分统计量。
+它表示：给定 $Y$ 后，恢复 $X$ 所需的条件分布不再取决于原来选择的是 $P$ 还是 $Q$。
+\end{pnDefinition}
+
+\begin{pnProposition}{对数似然比是充分统计量}
+上述 $Y=\ln(P(X)/Q(X))$ 对 $\{P,Q\}$ 充分。
+只观察 $Y$ 与观察 $X$ 能达到相同的检验区域。
+\end{pnProposition}
+\begin{proof}
+对 $f(x)=y$，有
+\[
+ \frac{P(x)}{P_Y(y)}=\frac{Q(x)}{Q_Y(y)}.
+\]
+把这个共同的条件分布定义为 $K(x\mid y)$，便得到充分性。
+观察 $X$ 后可以直接计算 $Y$；反过来，观察 $Y$ 后可以经由共同的核
+$K$ 随机恢复一个 $X$，再执行任意给定的检验。
+这两个方向均不依赖于真实假设，所以检验能力相同。
+\end{proof}
+
+若用 $H$ 表示真实假设，上述关系可表为
+$H\to X\to Y$ 和 $H\to Y\to X$ 两条 Markov 链。
+散度也没有损失：由两个方向的数据处理不等式，
+\[
+ D(P\Vert Q)=D(P_Y\Vert Q_Y).
+\]
+另外，对数似然比在两个假设下的均值分别为
+\[
+ \pnE_P Y=D(P\Vert Q),\qquad
+ \pnE_Q Y=-D(Q\Vert P).
+\]
+因此，$P$ 下的样本倾向于产生较大的对数似然比，$Q$ 下则倾向于产生较小的值。
+
+\subsection{独立重复观测}
+
+现在观察 $n$ 个独立同分布样本 $X_1,\ldots,X_n$。
+两个假设分别为 $P^{\otimes n}$ 与 $Q^{\otimes n}$，其对数似然比为
+\[
+ \ln\frac{P^{\otimes n}(X_1,\ldots,X_n)}
+              {Q^{\otimes n}(X_1,\ldots,X_n)}
+ =\sum_{i=1}^nY_i,
+ \qquad Y_i=\ln\frac{P(X_i)}{Q(X_i)}.
+\]
+所以重复观测的似然比检验仍然只需比较一个统计量与阈值：
+\[
+ Z=\begin{cases}
+ 1,&\frac1n\sum_{i=1}^nY_i>\tau,\\
+ 0,&\frac1n\sum_{i=1}^nY_i<\tau.
+ \end{cases}
+\]
+等号时可按预先指定的概率随机化。若 $P\ne Q$，并取
+\[
+ -D(Q\Vert P)<\tau<D(P\Vert Q),
+\]
+则大数定律说明两类错误概率都趋于零。
+下面进一步考察它们以多快的速度衰减。
+
+\subsection{经验分布与指数倾斜}
+
+对有限值随机变量 $Y$，一个样本序列的平均值只由其经验分布决定。
+若经验分布为 $R$，则
+$n^{-1}\sum_iY_i=\pnE_RY$。
+类型方法或 Sanov 定理表明，在真实分布为 $Q_Y$ 时，
+经验分布接近 $R$ 的概率在指数尺度上由 $D(R\Vert Q_Y)$ 决定。
+因而，对于高于 $\pnE_QY$ 的阈值，错误事件的指数为
+\[
+ \inf_{R:\,\pnE_RY\geq\tau}D(R\Vert Q_Y).
+\]
+这把求小概率的问题转化为带均值约束的散度最小化。
+
+\begin{pnProposition}{带均值约束的散度最小化}
+设 $Q_Y$ 在有限集合 $\mathcal Y$ 上均为正。令
+\[
+ \psi(\lambda)=\ln\sum_{y\in\mathcal Y}Q_Y(y)e^{\lambda y},
+ \qquad
+ Q_\lambda(y)=Q_Y(y)e^{\lambda y-\psi(\lambda)}.
+\]
+若 $\lambda\geq0$ 且 $\pnE_{Q_\lambda}Y=\tau$，则
+\[
+ \min_{R:\,\pnE_RY\geq\tau}D(R\Vert Q_Y)
+ =D(Q_\lambda\Vert Q_Y)=\lambda\tau-\psi(\lambda).
+\]
+\end{pnProposition}
+\begin{proof}
+将 $Q_\lambda$ 的定义代入散度，有
+\[
+ D(R\Vert Q_Y)
+ =D(R\Vert Q_\lambda)+\lambda\pnE_RY-\psi(\lambda).
+\]
+当 $\pnE_RY\geq\tau$ 且 $\lambda\geq0$ 时，右端不小于
+$\lambda\tau-\psi(\lambda)$，而 $R=Q_\lambda$ 达到此下界。
+\end{proof}
+
+参数 $\lambda$ 调整倾斜后分布的均值，因为
+\[
+ \psi'(\lambda)=\pnE_{Q_\lambda}Y,
+ \qquad
+ \psi''(\lambda)=\pnVar_{Q_\lambda}(Y)\geq0.
+\]
+若 $Y$ 非常数，均值随 $\lambda$ 严格增加。
+同样，若要在 $P_Y$ 下研究低于均值的事件，可以使用
+\[
+ P_\mu(y)=\frac{P_Y(y)e^{-\mu y}}
+                    {\sum_{y'}P_Y(y')e^{-\mu y'}},\qquad \mu\geq0,
+\]
+并选择 $\pnE_{P_\mu}Y=\tau$。
+
+\begin{pnExample}{均匀分布加上均值约束}
+设 $U=\operatorname{Unif}\{1,2,3,4\}$，要在 $\pnE_RX=2$ 的分布中
+寻找使 $D(R\Vert U)$ 最小的一个。最优分布具有形式
+\[
+ R_\theta(x)=\frac{e^{\theta x}}{\sum_{j=1}^4e^{\theta j}},
+ \qquad \sum_{x=1}^4xR_\theta(x)=2.
+\]
+原分布的均值为 $5/2$，所以这里需要 $\theta<0$，增加较小取值的相对权重。
+代入散度分解即可验证，在满足均值等于 $2$ 的分布中，$R_\theta$ 最优。
+\end{pnExample}
+
+\subsection{两类错误的指数由同一个分布给出}
+
+对于对数似然比，两个倾斜族之间还有一个特殊关系。
+由 $P_Y(y)=e^yQ_Y(y)$ 可得
+\[
+ P_\mu(y)\propto Q_Y(y)e^{(1-\mu)y}=Q_{1-\mu}(y).
+\]
+当阈值处在两个均值之间时，存在 $\lambda\in(0,1)$，使
+$\pnE_{Q_\lambda}Y=\tau$。记这个分布为 $S_\tau$，并令 $\mu=1-\lambda$，则
+\[
+ S_\tau=Q_\lambda=P_\mu.
+\]
+因此两侧罕见事件对应的最优经验分布实际上相同。
+
+\begin{pnProposition}{似然比检验的错误指数}
+设 $P,Q$ 在同一个有限集合上均为正且 $P\ne Q$，
+阈值满足 $\pnE_QY<\tau<\pnE_PY$。
+对比较 $n^{-1}\sum_iY_i$ 与 $\tau$ 的检验，有
+\begin{align*}
+ \lim_{n\to\infty}-\frac1n\ln\alpha_n
+ &=\min_{R:\,\pnE_RY\leq\tau}D(R\Vert P_Y)
+   =D(S_\tau\Vert P_Y),\\
+ \lim_{n\to\infty}-\frac1n\ln\beta_n
+ &=\min_{R:\,\pnE_RY\geq\tau}D(R\Vert Q_Y)
+   =D(S_\tau\Vert Q_Y).
+\end{align*}
+等号处如何随机化不改变这里的指数。
+\end{pnProposition}
+
+这里的“指数尺度”是指
+\[
+ \alpha_n=\exp\{-nD(S_\tau\Vert P_Y)+o(n)\},\qquad
+ \beta_n=\exp\{-nD(S_\tau\Vert Q_Y)+o(n)\}.
+\]
+它并不表示将概率除以相应指数项后一定趋于 $1$。
+两个指数还满足
+\[
+ D(S_\tau\Vert Q_Y)-D(S_\tau\Vert P_Y)
+ =\pnE_{S_\tau}\ln\frac{P_Y(Y)}{Q_Y(Y)}=\tau.
+\]
+增大阈值会减少在 $Q$ 下误选 $P$ 的机会，同时增加在 $P$ 下误选 $Q$ 的机会；
+这正是两类错误之间的权衡。
+
+\subsection{例：二项分布与三点均匀分布}
+
+\begin{pnExample}{将三点样本压缩成两点统计量}
+取 $P=\operatorname{Bin}(2,1/2)$，$Q=\operatorname{Unif}\{0,1,2\}$，则
+\[
+ \begin{array}{c|ccc}
+ x&0&1&2\\ \hline
+ P(x)&1/4&1/2&1/4\\
+ Q(x)&1/3&1/3&1/3
+ \end{array}
+\]
+令 $a=\ln(3/2)$、$b=\ln(3/4)$。对数似然比只取这两个值：
+\[
+ \begin{array}{c|cc}
+ y&a&b\\ \hline
+ P_Y(y)&1/2&1/2\\
+ Q_Y(y)&1/3&2/3
+ \end{array}
+\]
+其中 $X=1$ 对应 $Y=a$，$X\in\{0,2\}$ 对应 $Y=b$。
+两个均值为
+\[
+ \pnE_PY=\frac12\ln\frac98\approx0.05889,\qquad
+ \pnE_QY=\frac13\ln\frac{27}{32}\approx-0.05663.
+\]
+给定两者之间的阈值 $\tau$，写
+\[
+ r=\frac{\tau-b}{a-b},\qquad S_\tau(a)=r,\quad S_\tau(b)=1-r.
+\]
+于是 $1/3<r<1/2$，两类错误的指数分别为
+\[
+ D(S_\tau\Vert P_Y)=d(r\Vert1/2),\qquad
+ D(S_\tau\Vert Q_Y)=d(r\Vert1/3).
+\]
+三点空间上的检验由此归结为：统计 $n$ 次观测中有多少次出现 $X_i=1$，
+再将其频率与 $r$ 比较。
+\end{pnExample}
+
+\end{document}

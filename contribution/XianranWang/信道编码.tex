@@ -1,0 +1,451 @@
+% !TeX program = xelatex
+% Overleaf 单文件版：编译器选择 XeLaTeX。
+\documentclass[UTF8,a4paper,11pt,fontset=fandol]{ctexart}
+\usepackage[left=29mm,right=25mm,top=23mm,bottom=24mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\definecolor{pnRed}{HTML}{A62930}
+\definecolor{pnBlue}{HTML}{253C68}
+\definecolor{pnGold}{HTML}{BD8D24}
+\definecolor{pnDefinitionBg}{HTML}{F0E3D7}
+\definecolor{pnPropositionBg}{HTML}{F8F5EF}
+\definecolor{pnExampleBg}{HTML}{EFE5CB}
+\newcommand{\pnE}{\mathbb E}
+\newcommand{\pnVar}{\operatorname{Var}}
+\newcommand{\pnCov}{\operatorname{Cov}}
+\newcommand{\pnIndicator}{\mathbf 1}
+\newcounter{pnstatement}[section]
+\renewcommand{\thepnstatement}{\thesection.\arabic{pnstatement}}
+\tcbset{pnbase/.style={enhanced,breakable,sharp corners,boxrule=0pt,
+ borderline west={1.2pt}{0pt}{pnBlue},left=9pt,right=9pt,top=7pt,bottom=7pt,
+ before skip=10pt,after skip=10pt,fonttitle=\bfseries,coltitle=pnBlue,
+ attach title to upper={\quad},title after break={},
+ overlay unbroken and first={\fill[tcbcolframe] ([xshift=-9pt,yshift=-9pt]frame.north west) rectangle ++(4pt,4pt);}}}
+\newenvironment{pnDefinition}[1]{\refstepcounter{pnstatement}\begin{tcolorbox}[
+ pnbase,colback=pnDefinitionBg,colframe=pnRed,coltitle=pnRed,
+ borderline west={1.2pt}{0pt}{pnRed},title={定义~\thepnstatement\ (#1).}]}{\end{tcolorbox}}
+\newenvironment{pnProposition}[1]{\refstepcounter{pnstatement}\begin{tcolorbox}[
+ pnbase,colback=pnPropositionBg,colframe=pnBlue,
+ title={命题~\thepnstatement\ (#1).}]}{\end{tcolorbox}}
+\newenvironment{pnExample}[1]{\refstepcounter{pnstatement}\begin{tcolorbox}[
+ pnbase,colback=pnExampleBg,colframe=pnGold,coltitle=pnGold,
+ borderline west={1.2pt}{0pt}{pnGold},title={例~\thepnstatement\ (#1).}]}{\end{tcolorbox}}
+\newenvironment{pnRemark}[1]{\par\medskip\noindent
+ \refstepcounter{pnstatement}\textcolor{pnRed}{注~\thepnstatement\ (#1).}\ }{\par\medskip}
+\renewcommand{\proofname}{证明}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usepackage{eso-pic}
+\usepackage[unicode,hidelinks]{hyperref}
+\ctexset{section={format=\Large\bfseries\color{pnRed}},
+ subsection={format=\large\bfseries\color{pnRed}}}
+\setlength{\parskip}{0.4em}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\small\color{gray}离散数学与结构（I）}
+\fancyfoot[R]{\small\color{gray}\thepage}
+\AddToShipoutPictureBG{\begin{tikzpicture}[remember picture,overlay]
+ \fill[pnExampleBg!55] ([xshift=10.5mm,yshift=-19mm]current page.north west)
+ rectangle ([xshift=15mm,yshift=20mm]current page.south west);
+ \foreach \x in {10.5,12,15}{\draw[pnGold!55,line width=0.3pt]
+ ([xshift=\x mm,yshift=-19mm]current page.north west) --
+ ([xshift=\x mm,yshift=20mm]current page.south west);}
+\end{tikzpicture}}
+\hypersetup{pdftitle={信道编码}}
+\begin{document}
+% 正文片段：在已载入 lecture_style.tex 的中文讲义中使用。
+\section{信道编码}
+\label{sec:cc-main}
+
+压缩利用数据本身的规律减少表示长度，信道编码则加入适当的冗余，
+使信息经过噪声后仍能恢复。本节先讨论传输速率的极限，再介绍具体的纠错码。
+除非特别说明，所有对数均以 $2$ 为底，信息量的单位为 bit。
+记二元熵为 $h(p)=-p\log p-(1-p)\log(1-p)$。
+
+\subsection{信道、编码与容量}
+
+\begin{pnDefinition}{信道编码模型}
+有限输入、输出字母表之间的信道由随机核 $V(y\mid x)$ 描述。
+设消息 $W\sim\operatorname{Unif}[M]$，编码器将 $w$ 映为码字 $c_w$，
+解码器根据输出 $Y$ 给出估计 $\widehat W$：
+\[
+ W\xrightarrow{\mathrm{Enc}}X=c_W
+ \xrightarrow{V}Y\xrightarrow{\mathrm{Dec}}\widehat W.
+\]
+本节用平均错误概率
+$\varepsilon=\Pr[\widehat W\ne W]$ 衡量传输的可靠性。
+若传输使用信道 $n$ 次，则速率为 $R=n^{-1}\log M$。
+\end{pnDefinition}
+
+消息等可能时，给定接收值 $y$，最大化后验概率等价于最大化
+$V(y\mid c_w)$。所以最大似然解码
+\[
+ \widehat w\in\mathop{\arg\max}_{w\in[M]}V(y\mid c_w)
+\]
+使平均错误概率最小；最大值不唯一时可以任选一个。
+
+\begin{pnDefinition}{信道容量}
+给定信道 $V$，定义
+\[
+ C=\max_{P_X}I(X;Y),\qquad P_{XY}(x,y)=P_X(x)V(y\mid x).
+\]
+这里优化的是输入分布，信道本身保持不变。
+\end{pnDefinition}
+
+\begin{pnProposition}{由错误概率得到消息量上界}
+对一次使用该信道的任意编码方案，若 $\varepsilon<1$，则
+\[
+ (1-\varepsilon)\log M\leq C+h(\varepsilon).
+\]
+\end{pnProposition}
+\begin{proof}
+令 $E=\pnIndicator_{\{\widehat W\ne W\}}$。给定 $\widehat W$，
+先说明是否出错，再在出错时说明真正的消息，得到
+\[
+ H(W\mid\widehat W)
+ \leq h(\varepsilon)+\varepsilon\log(M-1)
+ \leq h(\varepsilon)+\varepsilon\log M.
+\]
+另一方面，由数据处理不等式，
+$I(W;\widehat W)\leq I(X;Y)\leq C$。
+将二者代入
+$\log M=H(W)=I(W;\widehat W)+H(W\mid\widehat W)$ 即可。
+$M=1$ 时结论显然成立。
+\end{proof}
+
+\subsection{信息密度与随机编码}
+
+容量给出了互信息的平均值上界，而随机编码的证明需要进一步观察每一对样本
+$(x,y)$ 携带的信息量。
+
+\begin{pnDefinition}{信息密度}
+固定输入分布 $P_X$，令 $P_Y$ 为经过信道后的输出分布，定义
+\[
+ \imath(x;y)=\log\frac{P_{XY}(x,y)}{P_X(x)P_Y(y)}
+             =\log\frac{V(y\mid x)}{P_Y(y)}.
+\]
+该式在有关边缘概率为正的点上使用。若分子为零而分母为正，取值为 $-\infty$。
+在联合分布 $P_{XY}$ 下，
+\[
+ \pnE[\imath(X;Y)]=I(X;Y).
+\]
+\end{pnDefinition}
+
+区分联合分布与乘积分布十分关键：真正发送的码字与输出相关，
+而其他随机生成的码字与该输出独立。
+
+\begin{pnProposition}{从独立分布到联合分布的换测度}
+设 $(X,Y)\sim P_{XY}$，而 $(\overline X,\overline Y)\sim P_XP_Y$。
+对非负函数 $f$，有
+\[
+ \pnE\left[f(\overline X,\overline Y)
+       \pnIndicator_{\{\imath(\overline X;\overline Y)>-\infty\}}\right]
+ =\pnE\left[f(X,Y)2^{-\imath(X;Y)}\right].
+\]
+特别地，对任意有限的 $t$，
+\[
+ \Pr[\imath(\overline X;\overline Y)>t]\leq2^{-t}.
+\]
+\end{pnProposition}
+\begin{proof}
+在 $P_{XY}(x,y)>0$ 的点上，
+$P_X(x)P_Y(y)=P_{XY}(x,y)2^{-\imath(x;y)}$，求和即得等式。
+再令 $f(x,y)=\pnIndicator_{\{\imath(x;y)>t\}}$，并用
+$2^{-\imath(x;y)}\leq2^{-t}$，便得到概率上界。
+\end{proof}
+
+\begin{pnProposition}{单次信道使用的随机编码界}
+对任意输入分布 $P_X$、整数 $M\geq1$ 和 $\tau>0$，存在一个有 $M$ 条消息的码，使
+\[
+ \varepsilon\leq
+ \Pr_{P_{XY}}[\imath(X;Y)\leq\log M+\tau]+2^{-\tau}.
+\]
+\end{pnProposition}
+\begin{proof}
+独立抽取 $C_1,\ldots,C_M\sim P_X$ 作为随机码本。
+收到 $y$ 后，若恰有一个 $w$ 满足
+$\imath(C_w;y)>\log M+\tau$，就输出 $w$；否则作任意判决。
+
+假设发送消息 $w$。若正确码字未通过阈值，或者某个其他码字通过阈值，
+就可能解码出错。对码本、消息和信道噪声共同取平均，
+第一类事件的概率为
+$\Pr_{P_{XY}}[\imath(X;Y)\leq\log M+\tau]$。
+对 $w'\ne w$，$C_{w'}$ 与 $Y$ 独立，分布为 $P_XP_Y$，故
+\[
+ \Pr[\imath(C_{w'};Y)>\log M+\tau]\leq2^{-\log M-\tau}.
+\]
+由并集界，其他码字造成的总贡献至多为
+$(M-1)M^{-1}2^{-\tau}\leq2^{-\tau}$。
+因此随机码本的平均错误概率满足所述上界，至少有一个确定码本也满足它。
+\end{proof}
+
+这也是一个假设检测问题：对候选码字与输出组成的样本对，
+比较“二者来自联合分布 $P_{XY}$”和“二者来自独立分布 $P_XP_Y$”。
+相应的对数似然比恰好就是信息密度。
+
+\subsection{无记忆信道的编码定理}
+
+\begin{pnDefinition}{离散无记忆信道}
+信道连续使用 $n$ 次时，若
+\[
+ V^{\otimes n}(y^n\mid x^n)=\prod_{i=1}^nV(y_i\mid x_i),
+\]
+则称为无记忆信道。这里 $x^n=(x_1,\ldots,x_n)$、$y^n=(y_1,\ldots,y_n)$。
+\end{pnDefinition}
+
+对任意输入向量分布，条件独立性及熵的次可加性给出
+\begin{align*}
+ I(X^n;Y^n)
+ &=H(Y^n)-\sum_{i=1}^nH(Y_i\mid X_i)\\
+ &\leq\sum_{i=1}^nI(X_i;Y_i)\leq nC.
+\end{align*}
+若输入独立同分布且每个分量均使用达到容量的输入分布，上式达到等号。
+所以 $n$ 次使用所组成的大信道，其容量为 $nC$。
+
+\begin{pnProposition}{容量的操作意义}
+对有限字母表的离散无记忆信道，每个 $0\leq R<C$ 都可由一列错误概率趋于零的码实现。
+反过来，若一列码的错误概率趋于零，则其速率的上极限不超过 $C$。
+\end{pnProposition}
+\begin{proof}
+先证明可达性。选取使 $I(X;Y)=C$ 的输入分布，并令各次输入独立。
+此时
+\[
+ \imath(X^n;Y^n)=\sum_{i=1}^n\imath(X_i;Y_i),
+ \qquad \pnE\imath(X_i;Y_i)=C.
+\]
+取 $\delta>0$ 使 $R+\delta<C$，令
+$M_n=\lfloor2^{nR}\rfloor$、$\tau=n\delta$。
+由随机编码界，存在码满足
+\[
+ \varepsilon_n\leq
+ \Pr\left[\frac1n\sum_{i=1}^n\imath(X_i;Y_i)\leq R+\delta\right]
+ +2^{-n\delta}.
+\]
+第一项由大数定律趋于零。有限字母表下，信息密度在联合分布的支持集上有界，
+因此固定速率间隙下还可用集中不等式使该项按指数衰减。
+
+再证明上界。将前面的消息量不等式用于 $n$ 次使用，有
+\[
+ \frac1n\log M_n
+ \leq\frac{C+h(\varepsilon_n)/n}{1-\varepsilon_n}.
+\]
+令 $n\to\infty$、$\varepsilon_n\to0$ 即得结论。
+\end{proof}
+
+\subsection{容量的散度表达式}
+
+\begin{pnDefinition}{条件散度}
+对输入分布 $P_X$ 和任意输出分布 $Q_Y$，记
+\[
+ D(V\Vert Q_Y\mid P_X)
+ =\sum_xP_X(x)D\bigl(V(\cdot\mid x)\Vert Q_Y\bigr).
+\]
+若 $P_Y=P_XV$，则有分解
+\[
+ D(V\Vert Q_Y\mid P_X)=I(X;Y)+D(P_Y\Vert Q_Y).
+\]
+\end{pnDefinition}
+
+分解式只需在对数中插入 $P_Y(y)$ 再求和。
+它说明对固定 $P_X$，最合适的参考输出分布就是 $Q_Y=P_Y$。
+
+\begin{pnProposition}{容量的信息半径形式}
+对有限字母表信道，
+\begin{align*}
+ C
+ &=\max_{P_X}\min_{Q_Y}D(V\Vert Q_Y\mid P_X)\\
+ &=\min_{Q_Y}\max_{P_X}D(V\Vert Q_Y\mid P_X)\\
+ &=\min_{Q_Y}\max_xD\bigl(V(\cdot\mid x)\Vert Q_Y\bigr).
+\end{align*}
+设 $P_X^*$ 达到容量，$P_Y^*=P_X^*V$，则
+\[
+ D\bigl(V(\cdot\mid x)\Vert P_Y^*\bigr)\leq C
+ \quad\text{对所有 }x,
+\]
+且在 $P_X^*(x)>0$ 的每个输入上取等号。
+\end{pnProposition}
+\begin{proof}
+第一行由条件散度分解立即得到。为说明另外两行，考察输入分布
+$P_\theta=(1-\theta)P_X^*+\theta\delta_x$。
+在最优点沿此方向的右导数不能为正，而直接求导得到
+\[
+ \left.\frac{\mathrm d}{\mathrm d\theta}I(P_\theta,V)\right|_{0+}
+ =D\bigl(V(\cdot\mid x)\Vert P_Y^*\bigr)-C.
+\]
+这里最优输出分布在所有可达输出上均为正；否则加入能产生该输出的输入，
+会产生正的 $\theta\log(1/\theta)$ 增益，与最优性矛盾。
+故上述散度不超过 $C$。又因这些散度在 $P_X^*$ 下的平均值恰为 $C$，
+所有正权重项必须等于 $C$。
+
+对任意 $Q_Y$，有
+\[
+ \max_xD(V(\cdot\mid x)\Vert Q_Y)
+ \geq D(V\Vert Q_Y\mid P_X^*)
+ =C+D(P_Y^*\Vert Q_Y)\geq C.
+\]
+取 $Q_Y=P_Y^*$ 则上界不超过 $C$，所以最小值等于 $C$。
+最后，关于 $P_X$ 的表达式是线性的，最大值可在点质量分布处取得，
+因此 $\max_{P_X}$ 等于 $\max_x$。
+\end{proof}
+
+这个表达式把各个输入对应的输出分布看作一组点，
+寻找一个参考分布，使到这些点的最大相对熵最小。
+达到容量时，实际使用的输入对应的散度都等于这个共同的半径 $C$。
+
+\subsection{几个典型信道}
+
+\begin{pnExample}{二元擦除信道（BEC）}
+输入 $X\in\{0,1\}$。以概率 $1-\delta$ 原样输出，以概率 $\delta$ 输出擦除符号 $\bot$：
+\[
+ V(x\mid x)=1-\delta,\qquad V(\bot\mid x)=\delta.
+\]
+未擦除时可以确定输入，擦除时对输入没有获得额外信息，因此
+\[
+ H(X\mid Y)=\delta H(X),\qquad
+ I(X;Y)=(1-\delta)H(X)\leq1-\delta.
+\]
+均匀输入达到上界，故 $C=1-\delta$。
+\end{pnExample}
+
+\begin{pnExample}{二元对称信道（BSC）}
+设 $Y=X\oplus E$，其中 $E\sim\operatorname{Bern}(\delta)$ 与 $X$ 独立。
+则
+\[
+ I(X;Y)=H(Y)-H(E)\leq1-h(\delta).
+\]
+均匀输入使输出也均匀，故 $C=1-h(\delta)$。
+\end{pnExample}
+
+\begin{pnExample}{有限群上的加性噪声信道}
+设输入、输出在有限阿贝尔群 $G$ 上取值，$Y=X+E$，噪声 $E$ 与输入独立。
+因为平移不改变熵，
+\[
+ I(X;Y)=H(Y)-H(E)\leq\log|G|-H(E).
+\]
+取 $X$ 为均匀分布时，$Y$ 也均匀，所以
+$C=\log|G|-H(E)$。
+\end{pnExample}
+
+\begin{pnExample}{$Z$ 信道}
+设 $V(0\mid0)=1$，$V(0\mid1)=V(1\mid1)=1/2$。
+若 $P_X(1)=p$，则 $P_Y(1)=p/2$，从而
+\[
+ I(X;Y)=h(p/2)-p.
+\]
+对 $p$ 求导，令
+$\frac12\log\frac{1-p/2}{p/2}-1=0$，得到 $p=2/5$。
+因此最优输入为 $\operatorname{Bern}(2/5)$，最优输出为
+$\operatorname{Bern}(1/5)$，且
+\[
+ C=h(1/5)-\frac25=\log\frac54.
+\]
+也可直接检查两个输入对应的输出分布到 $P_Y^*$ 的散度都等于 $\log(5/4)$。
+\end{pnExample}
+
+\subsection{线性码与最小距离}
+
+随机编码说明好码存在，但一般不直接给出高效的编码与解码方法。
+线性码利用有限域结构来组织码字。
+
+\begin{pnDefinition}{线性码及参数}
+设 $\mathbb F_q$ 为有 $q$ 个元素的有限域。一个 $[n,m,d]_q$ 线性码
+是 $\mathbb F_q^n$ 的一个 $m$ 维子空间，最小汉明距离为
+\[
+ d=\min_{c\ne c'}d_{\mathrm H}(c,c'),\qquad
+ d_{\mathrm H}(c,c')=|\{i:c_i\ne c'_i\}|.
+\]
+可用满列秩矩阵 $A\in\mathbb F_q^{n\times m}$ 编码：
+\[
+ w\in\mathbb F_q^m\longmapsto Aw\in\mathbb F_q^n.
+\]
+这里 $n$ 为码长，$m$ 为消息长度，消息总数为 $q^m$。
+二元随机线性编码对应在 $\mathbb F_2$ 上随机选择矩阵 $A$。
+\end{pnDefinition}
+
+\begin{pnProposition}{最小距离与纠错能力}
+最小距离为 $d$ 的码可以唯一纠正至多
+$t=\lfloor(d-1)/2\rfloor$ 个符号错误。
+\end{pnProposition}
+\begin{proof}
+若一个接收向量同时与两个不同码字相距不超过 $t$，则三角不等式给出
+$d_{\mathrm H}(c,c')\leq2t<d$，矛盾。
+因此以各个码字为中心、半径为 $t$ 的汉明球互不相交。
+\end{proof}
+
+擦除与错误有所不同：擦除的位置是已知的。
+在 BEC 上使用二元线性编码时，保留下来的坐标给出线性方程组
+$A_Sw=y_S$，只要这些行组成的矩阵满列秩，就能恢复消息。
+若 $|S|=k\geq m$，随机矩阵不满列秩的概率至多为
+\[
+ \Pr[\exists u\ne0:A_Su=0]
+ \leq(2^m-1)2^{-k}<2^{m-k}.
+\]
+结合未擦除坐标数集中在 $(1-\delta)n$ 附近，就能看出随机线性码为何能够接近
+BEC 的容量：需要的独立方程数只比未知数个数略多。
+
+\subsection{Reed--Solomon 码与错误定位}
+
+\begin{pnDefinition}{Reed--Solomon 码}
+取 $m\leq n\leq q$，并选取互不相同的
+$\alpha_1,\ldots,\alpha_n\in\mathbb F_q$。
+将消息 $w=(w_0,\ldots,w_{m-1})$ 视为多项式
+\[
+ f_w(z)=w_0+w_1z+\cdots+w_{m-1}z^{m-1},
+\]
+编码为其在这些点上的取值：
+\[
+ \mathrm{Enc}(w)=\bigl(f_w(\alpha_1),\ldots,f_w(\alpha_n)\bigr).
+\]
+所有运算均在有限域 $\mathbb F_q$ 上进行。
+\end{pnDefinition}
+
+\begin{pnProposition}{Reed--Solomon 码的最小距离}
+上述码的参数为 $[n,m,n-m+1]_q$。
+\end{pnProposition}
+\begin{proof}
+不同消息的差对应一个非零的、次数至多 $m-1$ 的多项式，
+它最多有 $m-1$ 个根。因此两个码字至少在 $n-m+1$ 个坐标上不同。
+反过来，取以任意 $m-1$ 个评价点为根的多项式，就有两个码字恰在
+$n-m+1$ 个坐标上不同，故最小距离正好为此值。
+当 $m=1$ 时取非零常数多项式即可。
+\end{proof}
+
+设实际发送的多项式为 $f$，接收向量为 $y=(y_1,\ldots,y_n)$，
+错误位置组成集合 $S$。若 $|S|\leq t=\lfloor(n-m)/2\rfloor$，定义错误定位多项式
+\[
+ g(z)=\prod_{i\in S}(z-\alpha_i).
+\]
+对正确位置有 $f(\alpha_i)=y_i$，对错误位置有 $g(\alpha_i)=0$，因此对所有 $i$ 都有
+\[
+ f(\alpha_i)g(\alpha_i)=y_i g(\alpha_i).
+\]
+引入 $F=fg$，就把本来关于 $f,g$ 的乘法关系改写成了关于 $F,g$ 的线性条件。
+
+\begin{pnProposition}{通过线性方程恢复消息}
+求一个非零解 $(F,g)$ 满足
+\[
+ \deg F\leq m+t-1,\qquad \deg g\leq t,\qquad
+ F(\alpha_i)=y_i g(\alpha_i)\quad(1\leq i\leq n).
+\]
+若错误数不超过 $t$，则任何这样的非零解都满足 $g\ne0$ 以及 $F=fg$。
+因此用多项式除法计算 $F/g$ 就能恢复 $f$，进而恢复消息。
+\end{pnProposition}
+\begin{proof}
+真正的错误定位多项式以及它与 $f$ 的乘积给出一个非零解。
+对任意解，若 $g=0$，则 $F$ 在 $n$ 个评价点上均为零，而
+$\deg F\leq m+t-1<n$，故 $F=0$，与解非零矛盾。
+
+在至少 $n-t$ 个正确位置上，
+$F(\alpha_i)-f(\alpha_i)g(\alpha_i)=0$。
+多项式 $F-fg$ 的次数至多为 $m+t-1$，而
+$n-t\geq m+t$，所以它有比次数更多的根，只能恒为零。
+因此 $F/g=f$，并且该除法没有余项。
+\end{proof}
+
+实际计算时，将 $F$ 和 $g$ 的系数视为未知数，解齐次线性方程组并取非零解即可。
+错误位置并不需要预先知道；错误定位多项式正是用来从接收结果中同时确定这些位置的。
+
+\end{document}
