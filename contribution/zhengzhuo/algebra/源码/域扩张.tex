@@ -1,0 +1,522 @@
+\chapter{从旧域造新域：域扩张与代数元}
+
+\ifreviewonly\else
+
+\begin{coursemotivation}
+在群、环与模之后，回到最熟悉也最刚性的代数结构——域。给定一个已知的域（例如有理数域 $\Q$），怎样系统地造出更大的域，又怎样度量新域相对于旧域“大了多少”？从 $\Q$ 出发，可以添入 $i$ 并规定 $i^2=-1$，此时 $i$ 的高次幂都可降次，每个元素都能写成 $a+bi$（$a,b\in\Q$）；也可以添入一个不受任何多项式关系约束的字母 $x$，此时各次幂始终线性无关，取逆还会产生全部有理函数。把大域看作小域上的向量空间，它的维数便精确刻画了这两种扩张的本质差别；而另一条主线则借助多项式环的极大理想商环，回答“给定一个非常数多项式，如何构造一个使它有根的新域”。
+\end{coursemotivation}
+
+本章先以特征与素域确定所有域扩张的起点，再以向量空间维数定义扩张次数并证明域塔的次数公式；随后借不可约多项式商环实现添根构造，辨析抽象扩域与具体嵌入的区别；继而由求值同态的核刻画单扩张与极小多项式；最后通过扩大基域与合成域的次数估计，完成有限扩张的刻画，并证明代数元构成的集合成域以及代数扩张具有传递性。
+
+\section{域的特征、素域与域塔的次数}
+
+本章以大写 $X$ 表示多项式环中的形式不定元，以便与要代入的元素或超越元 $x$ 区分。若 $p\in\Q[X]$ 不可约、$\alpha$ 是 $p$ 在某个扩域中的根，则同时包含 $\Q$ 与 $\alpha$ 的最小子域 $\Q(\alpha)$ 可用商环 $\Q[X]/(p)$ 描述；与之相对，分式域 $\Q(x)=\Frac(\Q[x])$ 由形式有理分式 $f(x)/g(x)$（$0\ne g\in\Q[x]$）组成。其中的 $x$ 称为\textbf{超越元}（transcendental element），因为对任何非零 $p\in\Q[X]$ 都有 $p(x)\ne0$。
+
+在构造扩张之前，先看一个域内部自带的最小结构。域 $(F,+)$ 是阿贝尔群，因而天然是 $\Z$-模：对正整数 $n$，$n\cdot 1_F$ 就是把乘法单位元 $1_F$ 自身相加 $n$ 次。不断累加 $1_F$，要么在有限步内第一次回到 $0_F$，要么永远不会回到 $0_F$。
+
+\begin{courseconcept}[域的特征与素域]
+设 $F$ 为域。使 $n\cdot 1_F=0_F$ 的最小正整数 $n$ 称为 $F$ 的\textbf{特征}（characteristic），记作 $\charac F$；若这样的正整数不存在，则约定 $\charac F=0$。$F$ 中包含 $1_F$ 的最小子域称为它的\textbf{素域}（prime field）。
+\end{courseconcept}
+
+若特征为正整数 $p$，则 $p$ 必是素数。否则可写 $p=mn$（$1<m,n<p$），按分配律有
+\[
+  (m\cdot 1_F)(n\cdot 1_F) = (mn)\cdot 1_F = 0_F.
+\]
+域无零因子，故 $m\cdot 1_F=0_F$ 或 $n\cdot 1_F=0_F$，均与 $p$ 的最小性矛盾。再考察典范保幺环同态 $\iota:\Z\longrightarrow F$，$k\longmapsto k\cdot 1_F$：
+\begin{itemize}
+  \item 当 $\charac F=p>0$ 时，$\ker\iota=p\Z$，故 $\im\iota\cong\Z/p\Z=\F_p$ 本身已是域，且 $F$ 的每个子域都包含 $1_F$ 从而包含 $\im\iota$；因此素域同构于 $\F_p$。
+  \item 当 $\charac F=0$ 时，$\iota$ 单射；每个包含 $1_F$ 的子域既含 $\im\iota$，又须含全部商 $\iota(a)\iota(b)^{-1}$（$b\ne 0$），而这些商本身已构成同构于 $\Q$ 的子域；因此素域同构于 $\Q$。
+\end{itemize}
+由此可见，特征决定了任何域最底层所含的“种子”是 $\F_p$ 还是 $\Q$。
+
+\begin{courseconcept}[域扩张、中间域与次数]
+若 $F\subseteq K$ 均为域，称 $K$ 为 $F$ 的\textbf{域扩张}（field extension），记作 $K/F$，称 $F$ 为\textbf{基域}（base field）。满足 $F\subseteq E\subseteq K$ 的域 $E$ 称为\textbf{中间域}（intermediate field），这组包含关系也记作 $K/E/F$ 或竖排的\textbf{域塔}。由包含同态 $F\hookrightarrow K$，$K$ 天然成为 $F$-模，即 $F$-向量空间。该向量空间的维数称为扩张\textbf{次数}（degree），记作
+\[
+  [K:F] := \dim_F K.
+\]
+按 $[K:F]$ 是否有限，分别称 $K/F$ 为\textbf{有限扩张}与\textbf{无限扩张}。
+\end{courseconcept}
+
+\begin{coursemotivation}
+常用字母 $F$、$K$ 分别提示英语 \emph{field} 与德语 \emph{Körper}。绘制域塔时习惯把大域写在上方、小域写在下方。方括号 $[K:F]$ 呼应群论中的子群指数 $[G:H]$；下面这条沿塔相乘的规律同样与指数公式平行，只是这里数的是向量空间的一组基。
+\end{coursemotivation}
+
+\begin{courseboard}[域塔的次数公式（塔律）]
+对域塔 $F\subseteq E\subseteq K$，若相邻两层的次数有限，记 $[E:F]=m$、$[K:E]=n$，则
+\[
+  [K:F] = [K:E]\,[E:F] = mn.
+\]
+具体地，若 $\alpha_1,\ldots,\alpha_m$ 是 $E$ 的一组 $F$-基，$\beta_1,\ldots,\beta_n$ 是 $K$ 的一组 $E$-基，则全部 $mn$ 个乘积 $\alpha_i\beta_j$（$1\le i\le m,\,1\le j\le n$）构成 $K$ 的一组 $F$-基。
+\end{courseboard}
+
+\begin{proof}
+论证中须时刻分清每一步的系数落在哪一个域里。任取 $z\in K$，先按 $K$ 的 $E$-基展开为 $z=\sum_{j=1}^n a_j\beta_j$，其中系数 $a_j\in E$；再把每个 $a_j$ 按 $E$ 的 $F$-基展开为 $a_j=\sum_{i=1}^m c_{ij}\alpha_i$，其中 $c_{ij}\in F$。代入即得 $z=\sum_{i,j}c_{ij}\alpha_i\beta_j$，故乘积族 $\{\alpha_i\beta_j\}$ 在 $F$ 上张成 $K$。
+
+反过来，若存在系数 $c_{ij}\in F$ 满足 $\sum_{i,j}c_{ij}\alpha_i\beta_j=0$，按外层下标 $j$ 合并写成
+\[
+  0 = \sum_{j=1}^n \left(\sum_{i=1}^m c_{ij}\alpha_i\right)\beta_j.
+\]
+每个括号内的和都属于 $E$，由 $\beta_1,\ldots,\beta_n$ 在 $E$ 上线性无关，必对每个 $j$ 有 $\sum_{i=1}^m c_{ij}\alpha_i=0$。再由 $\alpha_1,\ldots,\alpha_m$ 在 $F$ 上线性无关，立即推出所有 $c_{ij}=0$。因此 $\{\alpha_i\beta_j\}$ 是 $K$ 的一组 $F$-基。
+\end{proof}
+
+同一套论证无需修改即可推广到\textbf{任意次数的扩张}：设 $(u_i)_{i\in I}$ 为 $E$ 的一组 $F$-基，$(v_j)_{j\in J}$ 为 $K$ 的一组 $E$-基。即便指标集 $I$ 或 $J$ 无限，向量空间基展开与线性无关检验每次都只涉及有限项，故 $(u_i v_j)_{(i,j)\in I\times J}$ 仍是 $K$ 的一组 $F$-基，从而 $[K:F]=|I\times J|=[K:E]\,[E:F]$（按基数乘法理解）。特别地，$K/F$ 是有限扩张当且仅当 $K/E$ 与 $E/F$ 均为有限扩张。
+
+\begin{example}[六次根的域塔]
+取正实数 $u=\sqrt[6]{2}$。由于 $u^3=\sqrt{2}$，有域塔 $\Q\subseteq\Q(\sqrt{2})\subseteq\Q(u)$。
+\begin{center}
+\begin{tikzpicture}[>=Stealth,every node/.style={font=\small}]
+  \node (K) at (0,1.75) {$\Q(\sqrt[6]{2})$};
+  \node (E) at (0,0.88) {$\Q(\sqrt{2})$};
+  \node (F) at (0,0) {$\Q$};
+  \draw[thick,CourseResult!80] (F) -- (E) -- (K);
+  \draw[decorate,decoration={brace,amplitude=5pt,mirror},thick,CourseDefinition!80]
+    (-0.78,1.75) -- (-0.78,0) node[midway,left=6pt,font=\footnotesize,CourseDefinition] {次数 $=6$};
+  \draw[decorate,decoration={brace,amplitude=4pt},thick,CourseRecall!80]
+    (0.78,0.88) -- (0.78,0) node[midway,right=6pt,font=\footnotesize,CourseRecall] {次数 $=2$};
+  \draw[decorate,decoration={brace,amplitude=4pt},thick,CourseResult!85]
+    (0.78,1.75) -- (0.78,0.92) node[midway,right=6pt,font=\footnotesize,CourseResult] {$\Longrightarrow$ 次数 $=3$};
+\end{tikzpicture}
+\end{center}
+已知 $[\Q(u):\Q]=6$ 且 $[\Q(\sqrt{2}):\Q]=2$，由塔律立刻推出 $[\Q(u):\Q(\sqrt{2})]=6/2=3$。下层基为 $1,\sqrt{2}$，上层基为 $1,u,u^2$，两两相乘恰给出 $1,u,u^2,u^3,u^4,u^5$。因此 $\Q(u)$ 的每个元素都唯一写成 $a_0+a_1 2^{1/6}+\cdots+a_5 2^{5/6}$（$a_i\in\Q$）。
+\end{example}
+
+\begin{supplement}[怎样独立核实两层的次数]
+由素数 $2$ 的 Eisenstein 判别法，$X^6-2$ 在 $\Q[X]$ 中不可约。若 $1,u,\ldots,u^5$ 在 $\Q$ 上线性相关，则存在非零多项式 $g\in\Q[X]$ 满足 $\deg g\le 5$ 且 $g(u)=0$。令 $d=\gcd(g,X^6-2)\in\Q[X]$，由 Bézout 等式得 $d(u)=0$，故 $\deg d\ge 1$；但 $d\mid(X^6-2)$ 且 $\deg d\le 5$，与 $X^6-2$ 不可约矛盾。故 $1,u,\ldots,u^5$ 在 $\Q$ 上线性无关；结合 $u^6=2$ 可将高次幂降次，知 $[\Q(u):\Q]=6$。
+
+同理，上层关系 $u^3=\sqrt{2}$ 把每个高次幂降为 $1,u,u^2$ 的 $\Q(\sqrt{2})$-线性组合。若这三项之间有非平凡的 $\Q(\sqrt{2})$-线性关系，把每个系数写成 $a+b\sqrt{2}=a+bu^3$（$a,b\in\Q$），便会得到 $1,u,\ldots,u^5$ 之间的非平凡 $\Q$-线性关系，矛盾。于是 $\{1,u,u^2\}$ 确为 $\Q(u)$ 的 $\Q(\sqrt{2})$-基，上层次数确为 $3$（用 §8.3 的语言，这说明 $u$ 在 $\Q(\sqrt{2})$ 上的极小多项式为 $X^3-\sqrt{2}$）。
+\end{supplement}
+
+\begin{supplement}[塔律的几何回响：尺规为何不能倍立方体？]
+塔律看似只是向量空间维数的简单乘法，却一举终结了古希腊遗留两千年的几何难题。从单位长度（即域 $\Q$）出发，用无刻度直尺与圆规每作出一个新交点，都只是解两条直线、直线与圆或两圆的方程组——方程次数至多为 $2$，因此新坐标顶多落入一个二次扩张里。如此经历有限步后，任何尺规可作出的实数 $\alpha$ 都必然处于一条二次域塔
+\[
+  \Q = F_0 \subset F_1 \subset \cdots \subset F_k,\qquad [F_i:F_{i-1}]=2
+\]
+的顶层 $F_k$ 中。由塔律，总次数 $[F_k:\Q]=2^k$；而 $\Q\subseteq\Q(\alpha)\subseteq F_k$ 再次应用塔律，立得 $[\Q(\alpha):\Q]\mid 2^k$，也就是说\textbf{尺规可作数的扩张次数必为 $2$ 的幂}。
+
+然而，若要把边长为 $1$ 的立方体体积加倍，就必须作出棱长 $r=\sqrt[3]{2}$。下文 §8.2 将确认 $X^3-2$ 在 $\Q[X]$ 中不可约，故 $[\Q(r):\Q]=3$。既然 $3$ 不是 $2$ 的幂，尺规倍立方体便绝无可能。纯代数的一条维数乘积公式，就这样干净利落地划清了平面尺规作图的边界。
+\end{supplement}
+
+\section{用不可约多项式添根与不同实现}
+
+\begin{courseboard}[域同态给出嵌入]
+域之间的保幺环同态 $\varphi:F\longrightarrow K$ 一定是单射。
+\end{courseboard}
+
+\begin{proof}
+$\ker\varphi$ 是域 $F$ 的理想。若理想中含有任何非零元素 $a\in F^\times$，则 $1_F=a^{-1}a$ 也落入该理想，从而整个理想等于 $F$；故 $F$ 的理想只有 $(0)$ 与 $F$。但保幺要求 $\varphi(1_F)=1_K$，而域公理要求 $1_K\ne 0_K$，因此 $1_F\notin\ker\varphi$，必有 $\ker\varphi=(0)$。
+\end{proof}
+
+借此，只要构造出从 $F$ 到某个域 $K$ 的保幺环同态，便可把 $F$ 与其像 $\varphi(F)\subseteq K$ 认同，直接把 $K$ 视为 $F$ 的域扩张。
+
+\begin{courseboard}[添根构造（Kronecker 构造）]
+设 $p(X)=c_0+c_1X+\cdots+c_nX^n\in F[X]$ 不可约，且 $n=\deg p\ge 1$。则
+\[
+  K = F[X]/(p),\qquad \alpha = X+(p) \in K
+\]
+给出 $F$ 的一个 $n$ 次扩张，且 $p(\alpha)=0_K$。$K$ 的每个元素唯一地写成 $a_0+a_1\alpha+\cdots+a_{n-1}\alpha^{n-1}$（$a_j\in F$）。
+\end{courseboard}
+
+\begin{proof}
+$F[X]$ 是主理想整环，不可约元即素元，非零素理想 $(p)$ 必为极大理想，因此商环 $K=F[X]/(p)$ 是域。常数映射 $a\longmapsto a+(p)$ 是保幺环同态，故为嵌入，将 $F$ 视作 $K$ 的子域。
+
+对任意 $h\in F[X]$ 作带余除法 $h=qp+r$（$r=0$ 或 $\deg r<n$），即得 $\bar h=\bar r$。若两个次数严格小于 $n$ 的余式有相同剩余类，则其差被 $p$ 整除，只能为零。这同时确立了 $1,\alpha,\ldots,\alpha^{n-1}$ 的张成性与 $F$-线性无关性，故 $[K:F]=n$。从乘方看，$1,\alpha,\alpha^2,\ldots$ 之间第一次出现 $F$-线性关系恰在第 $n$ 次：
+\[
+  \alpha^n = -c_n^{-1}\bigl(c_0+c_1\alpha+\cdots+c_{n-1}\alpha^{n-1}\bigr),
+\]
+此后每再乘一次 $\alpha$，都可借此将 $\alpha^n$ 化回低次幂。
+
+最后通过嵌入 $F\hookrightarrow K$，把原多项式 $p(X)\in F[X]$ 视为 $K[X]$ 中的多项式，在 $\alpha=\overline X$ 处求值：
+\[
+  p(\alpha) = c_0+c_1\alpha+\cdots+c_n\alpha^n
+  = \overline{c_0+c_1X+\cdots+c_nX^n}
+  = \overline{p(X)} = 0_K. \qedhere
+\]
+\end{proof}
+
+\begin{coursemotivation}
+为什么把 $\alpha=\overline X$ 称作“自然给出的根”（\emph{tautological zero}）？在多项式环 $F[X]$ 中，$p(X)$ 只是一个非零多项式；取模 $(p)$ 的唯一作用，正是强行宣布这个表达式等于零。于是商域里 $X$ 的剩余类天然就是 $p$ 的根。例如 $\Q(\sqrt{2})$ 依赖实数系给出一个具体模型，而 $\Q[X]/(X^2-2)$ 只记录“有一个平方等于 $2$ 的元素”这条纯代数关系。用商域写法，便可以先研究扩域本身的结构，再追问它能以哪些方式实现在已知的大域中。
+\end{coursemotivation}
+
+对任意非常数多项式 $f\in F[X]$，只要在 UFD $F[X]$ 中取它的一个不可约因子 $p$，写 $f=ph$，那么在商域 $F[X]/(p)$ 中便有 $p(\overline X)=0$，从而 $f(\overline X)=0$。可见给任意非常数多项式添根，只需对其不可约因子作商；若直接对可约的 $(f)$ 取商，商环中会出现零因子而非域。
+
+\coursetopic{一个抽象扩域的不同实现}
+
+设 $L=F[X]/(p)$（$p\in F[X]$ 不可约），$K/F$ 为给定的扩域。要指定一个固定 $F$ 的域嵌入（简称 $F$-嵌入）$\varphi:L\hookrightarrow K$，只需在 $K$ 中选定 $p$ 的一个根 $\beta$。此时映射
+\[
+  \varphi: L \longrightarrow K,\qquad \overline{f(X)} \longmapsto f(\beta)
+\]
+良定义（同余的两个多项式之差为 $p$ 的倍数，代入 $\beta$ 为零）且是保幺域同态，故自动单射。反过来，任何固定 $F$ 的嵌入 $\varphi:L\hookrightarrow K$ 都必满足 $p(\varphi(\overline X))=\varphi(p(\overline X))=0$，且 $\varphi(\overline X)$ 一旦确定，其余全部元素的像随之唯一锁死。这就建立了\textbf{从 $L$ 到 $K$ 的 $F$-嵌入}与\textbf{$p$ 在 $K$ 中的根}之间的一一对应。
+
+\begin{example}[复数的两种实现]
+令 $L=\R[X]/(X^2+1)$，记 $\alpha=\overline X$。在抽象商域 $L$ 中，只规定了 $\alpha^2=-1$，没有任何纯代数方式能区分 $\alpha$ 究竟是 $i$ 还是 $-i$。把 $L$ 实现到 $\C$ 中时，才须选定 $\alpha$ 对应 $X^2+1$ 的哪一个根，从而得到两个 $\R$-同构：
+\[
+  \varphi_1(a+b\alpha)=a+bi,\qquad
+  \varphi_2(a+b\alpha)=a-bi \qquad (a,b\in\R).
+\]
+两者的像同为 $\C$，且 $\varphi_2$ 恰是 $\varphi_1$ 后接复共轭。
+\end{example}
+
+\begin{example}[三次多项式的三个根]
+令 $L=\Q[X]/(X^3-2)$，$\alpha=\overline X$。三次多项式 $X^3-2$ 的可能 $\Q$-根只有 $\pm 1,\pm 2$，代入均非零，故它在 $\Q[X]$ 中不可约，$[L:\Q]=3$。记实立方根 $r=\sqrt[3]{2}\in\R$ 与三次单位根 $\zeta_3=e^{2\pi i/3}$。固定 $\Q$ 的三个嵌入 $L\hookrightarrow\C$ 由 $\alpha$ 的像唯一决定：
+\[
+  \varphi_1(\alpha)=r,\qquad
+  \varphi_2(\alpha)=\zeta_3 r,\qquad
+  \varphi_3(\alpha)=\zeta_3^2 r.
+\]
+第一个嵌入 $\varphi_1$ 将整个 $L$ 映入实数域 $\R$，其像由全部 $a+br+cr^2$（$a,b,c\in\Q$）组成；而 $\varphi_2(L)$ 含有非实元素 $\zeta_3 r$。因此 $\varphi_1(L)$ 与 $\varphi_2(L)$ 作为 $\C$ 的子域并不相同，却借 $\varphi_2\circ\varphi_1^{-1}$ 作为抽象域在 $\Q$ 上同构。抽象商域视角正是在不依赖特定嵌入的前提下统一把握它们。
+\end{example}
+
+\begin{example}[四个元素的域]
+$X^2+X+1\in\F_2[X]$ 在 $0,1$ 处取值均为 $1$，因而是二次不可约多项式。商域 $K=\F_2[X]/(X^2+X+1)$ 是 $\F_2$ 的二维向量空间，记 $\alpha=\overline X$，每个元素唯一写成 $a+b\alpha$（$a,b\in\F_2$），两个坐标各有 $2$ 种选择，故 $|K|=2^2=4$，四个元素为 $0,1,\alpha,1+\alpha$。注意它绝非 $\Z/4\Z$（后者有零因子 $2\cdot 2=0$）。
+
+$K$ 中加法逐项按模 $2$ 进行；乘法只需利用 $\alpha^2=-\alpha-1=\alpha+1$ 降幂：
+\[
+  (a+b\alpha)(c+d\alpha) = (ac+bd) + (ad+bc+bd)\alpha,\qquad a,b,c,d\in\F_2.
+\]
+直接验算得 $\alpha(1+\alpha)=\alpha+\alpha^2=1$，故 $\alpha^{-1}=1+\alpha$，且 $\alpha^3=1$，乘法群 $K^\times=\{1,\alpha,1+\alpha\}\cong C_3$。
+
+更一般地，任何有限域 $K$ 的特征必为某个素数 $p$，故 $K$ 是其素域 $\F_p$ 上的有限维向量空间，其元素个数必为素数幂 $|K|=p^{[K:\F_p]}$。反过来（后续有限域理论将证明），对任意素数幂 $p^n$，都存在元素个数恰为 $p^n$ 的有限域。
+\end{example}
+
+\section{生成域、单扩张与极小多项式}
+
+上节从不可约多项式出发凭空造出扩域；现在调转方向：假设已经身处一个大域 $K$ 中，从中拎出若干元素，它们在基域 $F$ 上会“滚雪球”生成怎样的子域？
+
+\begin{courseconcept}[生成域、有限生成扩张与单扩张]
+设 $K/F$ 是域扩张，$\alpha_1,\ldots,\alpha_n\in K$。记 $F(\alpha_1,\ldots,\alpha_n)$ 为 $K$ 中同时包含 $F$ 与 $\alpha_1,\ldots,\alpha_n$ 的最小子域，称为它们在 $F$ 上的\textbf{生成域}。该最小子域总存在，因为它等于 $K$ 中所有包含 $F$ 与 $\alpha_1,\ldots,\alpha_n$ 的子域之交（$K$ 本身即为其一）。
+
+若 $K=F(\alpha_1,\ldots,\alpha_n)$，称 $K/F$ 为\textbf{有限生成扩张}（finitely generated extension）；若只需一个元素即有 $K=F(\alpha)$，称 $K/F$ 为\textbf{单扩张}（simple extension）。
+\end{courseconcept}
+
+生成元可以分批逐次添入，且次序无关：
+\[
+  F(\alpha_1,\ldots,\alpha_n)
+  = \bigl(F(\alpha_1,\ldots,\alpha_{n-1})\bigr)(\alpha_n).
+\]
+事实上，右端包含 $F$ 及全部 $\alpha_i$，故包含左端；反过来，左端既包含 $F(\alpha_1,\ldots,\alpha_{n-1})$ 又包含 $\alpha_n$，故包含右端。此外，生成域也可以直接由四则运算写出来：例如 $F(\alpha)$ 恰好由一切有理分式构成，
+\[
+  F(\alpha) = \left\{\frac{f(\alpha)}{g(\alpha)} : f,g\in F[X],\ g(\alpha)\ne 0\right\},
+\]
+因为这些分式对加、减、乘及非零元求逆封闭，构成包含 $F$ 与 $\alpha$ 的子域，而任何包含 $F$ 与 $\alpha$ 的子域也必含全部此类分式。
+
+\begin{courseboard}[单扩张的两种结构]
+设 $K/F$ 是域扩张，$\alpha\in K$。考察幂列 $1,\alpha,\alpha^2,\ldots$ 在 $F$ 上的线性关系（任何线性关系只涉及有限项，故恰好对应多项式方程）。必恰属于下列两种情形之一：
+\begin{enumerate}
+  \item \textbf{超越情形：} $1,\alpha,\alpha^2,\ldots$ 在 $F$ 上线性无关。此时称 $\alpha$ 在 $F$ 上\textbf{超越}（transcendental），且存在固定 $F$ 的域同构
+  \[
+    F(\alpha) \cong F(X) = \Frac(F[X]),\qquad \alpha \longleftrightarrow X,
+  \]
+  从而 $[F(\alpha):F]=\infty$。
+  \item \textbf{代数情形：} $1,\alpha,\alpha^2,\ldots$ 在 $F$ 上线性相关。此时称 $\alpha$ 在 $F$ 上\textbf{代数}（algebraic），且存在唯一的首一不可约多项式 $m_{\alpha,F}(X)\in F[X]$ 满足 $m_{\alpha,F}(\alpha)=0$，称为 $\alpha$ 在 $F$ 上的\textbf{极小多项式}（minimal polynomial，简记 $m_\alpha(X)$）。此时
+  \[
+    F(\alpha) = F[\alpha] \cong F[X]/(m_{\alpha,F}(X)),\qquad
+    [F(\alpha):F] = \deg m_{\alpha,F}.
+  \]
+\end{enumerate}
+\end{courseboard}
+
+\begin{proof}
+两种情形统一从求值环同态出发：
+\[
+  \ev_\alpha: F[X] \longrightarrow K,\qquad f(X) \longmapsto f(\alpha).
+\]
+其像为子环 $F[\alpha]$，核 $\ker\ev_\alpha$ 恰好收集了 $\alpha$ 在 $F$ 上满足的全部多项式关系。
+
+\textbf{情形 1（$\ker\ev_\alpha=0$）：} 各次幂线性无关即说明无非零多项式把 $\alpha$ 映为零，故 $\ev_\alpha$ 单射。对每个非零 $g\in F[X]$ 均有 $g(\alpha)\ne 0$，从而可在 $K$ 中取逆，将 $\ev_\alpha$ 延拓为保幺域同态
+\[
+  \widetilde{\ev}_\alpha: F(X) \longrightarrow K,\qquad
+  \frac{f(X)}{g(X)} \longmapsto \frac{f(\alpha)}{g(\alpha)}.
+\]
+若 $f_1/g_1=f_2/g_2$，则 $f_1g_2=f_2g_1$，代入 $\alpha$ 得 $f_1(\alpha)g_2(\alpha)=f_2(\alpha)g_1(\alpha)$，故映射良定义；域同态必单射，其像正是前文所述的 $F(\alpha)$。于是 $F(\alpha)\cong F(X)$，且幂列线性无关说明 $[F(\alpha):F]=\infty$。
+
+\textbf{情形 2（$\ker\ev_\alpha\ne 0$）：} 核 $\ker\ev_\alpha=\ev_\alpha^{-1}((0))$ 是域 $K$ 中素理想 $(0)$ 的原像，故为 $F[X]$ 中的非零素理想。因 $F[X]$ 是主理想整环，非零素理想即为极大理想，且由某个不可约多项式生成；生成元在差一个非零常数倍的意义下唯一，标准化为首一多项式即得唯一的 $m=m_{\alpha,F}(X)$，满足 $\ker\ev_\alpha=(m)$。由第一同构定理，
+\[
+  F[\alpha] = \im\ev_\alpha \cong F[X]/(m)
+\]
+已经是域；由于它包含 $F$ 与 $\alpha$ 且含于 $F(\alpha)$，必有 $F[\alpha]=F(\alpha)$。
+
+再核对极小多项式的等价刻画：由 $\ker\ev_\alpha=(m)$，任意 $f\in F[X]$ 满足 $f(\alpha)=0$ 当且仅当 $m\mid f$。由此立刻看出两点：其一，若另有首一不可约多项式 $h\in F[X]$ 以 $\alpha$ 为根，则 $m\mid h$，由不可约性与首一性得 $h=m$（唯一性）；其二，$m$ 也是以 $\alpha$ 为根的全部非零首一多项式中次数最小者，这正是“极小多项式”一名的由来。设 $d=\deg m$，由上节添根构造的商域维数，即知 $1,\alpha,\ldots,\alpha^{d-1}$ 为 $F(\alpha)$ 的一组 $F$-基，故 $[F(\alpha):F]=d$。
+\end{proof}
+
+\begin{coursemotivation}[从构造到判别]
+第 8.2 节与第 8.3 节构成一对互逆的镜头：前者从不可约多项式 $p$ 出发，借商域 $F[X]/(p)$ 造出它的根 $\overline X$；后者先在给定扩域中取出元素 $\alpha$，借求值同态的核判定它超越还是代数，并在代数情形下找回决定 $F(\alpha)$ 的唯一首一不可约多项式 $m_{\alpha,F}$。在两个方向中，$\overline X$ 始终对应所选的 $\alpha$。
+\end{coursemotivation}
+
+\begin{supplement}[精选例题：在单扩张中把“求逆”化为多项式运算]
+代数情形下的等式 $F(\alpha)=F[\alpha]$ 隐藏着一个极具操作性的结论：只要 $\alpha$ 在 $F$ 上代数，任何非零元素 $g(\alpha)$ 的倒数都无需停留在分式形式，总能重写成 $\alpha$ 的次数低于 $d=\deg m_{\alpha,F}$ 的多项式。原因恰是 $F[X]$ 的欧氏结构：若 $g(\alpha)\ne 0$，则不可约多项式 $m_{\alpha,F}$ 不整除 $g$，故 $\gcd(g,m_{\alpha,F})=1$；由 Bézout 等式存在 $u,v\in F[X]$ 使 $ug+vm_{\alpha,F}=1$，代入 $\alpha$ 立得 $g(\alpha)^{-1}=u(\alpha)$。这正是中学“分母有理化”在任意代数扩张中的通用机制。
+
+以 $r=\sqrt[3]{2}$、$m_{r,\Q}(X)=X^3-2$ 为例，求 $(2+r^2)^{-1}$ 在基 $\{1,r,r^2\}$ 下的坐标。在 $\Q[X]$ 中对 $X^3-2$ 与 $X^2+2$ 做辗转相除：
+\[
+  X^3-2 = X(X^2+2) + (-2X-2),\qquad
+  X^2+2 = \left(-\frac{1}{2}X+\frac{1}{2}\right)(-2X-2) + 3.
+\]
+倒代消去中间余式 $-2X-2$，化简整理即得 Bézout 等式：
+\[
+  (2+X-X^2)(X^2+2) + (X-1)(X^3-2) = 6.
+\]
+代入 $X=r$，立得 $(2+r^2)^{-1}=\frac{1}{6}(2+r-r^2)$（直接展开 $(2+r-r^2)(2+r^2)=4+2r+r^3-r^4=6$ 亦可一键复核）。另一种等价做法是待定 $(a+br+cr^2)(2+r^2)=1$，利用 $r^3=2$、$r^4=2r$ 整理为关于 $(a,b,c)$ 的 $3\times 3$ 线性方程组求解。与之形成鲜明对比的是超越情形：在 $\Q(x)$ 中 $(2+x^2)^{-1}$ 绝无可能写成 $x$ 的多项式，这正是 $F[\alpha]=F(\alpha)$ 仅对代数元成立的根本原因。
+\end{supplement}
+
+\begin{supplement}[添入一个根与添入全部根]
+回到 $X^3-2$ 的例子，记 $r=\sqrt[3]{2}\in\R$，$\zeta=\zeta_3=e^{2\pi i/3}$。在实数中分解 $X^3-2=(X-r)(X^2+rX+r^2)$，二次因子的判别式为 $-3r^2<0$，故实域 $\Q(r)$ 中只有 $r$ 这一个 $X^3-2$ 的根。任何 $\Q$-自同构 $\Q(r)\to\Q(r)$ 都必须把 $r$ 送到 $X^3-2$ 在 $\Q(r)$ 中的根，从而只能固定 $r$，即恒等映射。
+
+若把目标域放宽到 $\C$，则有前文的三个嵌入 $\varphi_1,\varphi_2,\varphi_3$，而且它们的像 $\Q(r)$、$\Q(\zeta r)$、$\Q(\zeta^2 r)$ 两两不同：若某个三次域同时含有两个不同的根，两根之商必为 $\zeta$ 或 $\zeta^2=\zeta^{-1}$，从而该域包含 $\Q(\zeta)$；但 $\zeta$ 是非实复数且满足 $X^2+X+1=0$，故 $[\Q(\zeta):\Q]=2$，由塔律便会推出 $2\mid 3$，矛盾。
+
+要在一个扩域里同时容纳 $X^3-2$ 的全部三个根，可取 $K=\Q(r,\zeta)$。它包含 $r,\zeta r,\zeta^2 r$，反之任何包含三根的 $\C$ 的子域都含 $r$ 及 $(\zeta r)/r=\zeta$，故 $K$ 是包含三根的最小子域，称为 $X^3-2$ 在 $\Q$ 上的\textbf{分裂域}（splitting field）。因 $\Q(r)\subset\R$，二次多项式 $X^2+X+1$ 在 $\Q(r)$ 中无根因而不可约，故 $[K:\Q(r)]=2$；由塔律得 $[K:\Q]=[K:\Q(r)][\Q(r):\Q]=2\cdot 3=6$。第九章将由此出发，系统研究为何选不同的根会得到不同的嵌入，以及把全部根添齐以后，固定基域的自同构如何精确地置换这些根。
+\end{supplement}
+
+\section{扩大基域、合成域与有限扩张的刻画}
+
+弄清单个元素生成的扩张之后，自然要问：把条件“逐个元素都是代数的”施加在整个扩域上，与“整个扩域维数有限”之间是什么关系？
+
+\begin{courseconcept}[代数扩张]
+设 $K/F$ 为域扩张。若每个 $\alpha\in K$ 都在 $F$ 上代数（等价地，每个单扩张 $[F(\alpha):F]$ 均有限），则称 $K/F$ 为\textbf{代数扩张}（algebraic extension）。注意基域 $F$ 是条件的一部分：例如 $X$ 在 $F(X)$ 上满足一次多项式，但在 $F$ 上却是超越元；此外，单独拎出每个 $\alpha$ 都生成有限扩张，并不自动保证整个扩张的次数有限。
+\end{courseconcept}
+
+\begin{courseboard}[有限扩张的刻画]
+域扩张 $K/F$ 是有限扩张，当且仅当 $K/F$ 有限生成且是代数扩张。
+\end{courseboard}
+
+先证明较直接的正向，再引入“扩大基域”与“合成域”两件利器一举拿下逆向。
+
+\begin{proof}[正向证明]
+设 $[K:F]=n<\infty$。任取 $K$ 的一组 $F$-基 $u_1,\ldots,u_n$，则 $F(u_1,\ldots,u_n)$ 包含它们的全部 $F$-线性组合，从而等于 $K$，即 $K/F$ 有限生成。再任取 $\alpha\in K$，$n+1$ 个向量 $1,\alpha,\ldots,\alpha^n$ 在 $n$ 维空间 $K$ 中必线性相关，从而给出以 $\alpha$ 为根的非零多项式，故 $\alpha$ 在 $F$ 上代数。亦可直接观察域塔 $F\subseteq F(\alpha)\subseteq K$：$F(\alpha)$ 是 $K$ 的 $F$-线性子空间，故 $[F(\alpha):F]\le n<\infty$，即 $\alpha$ 在 $F$ 上代数。
+\end{proof}
+
+\coursetopic{扩大基域与合成域}
+
+逆向要处理多个代数生成元逐个添入的情形。每新添一个生成元，基域就会变大一层，因此先要看清：同一个元素在更大的基域上，其极小多项式会发生什么变化？
+
+\begin{coursemotivation}
+极小多项式记录了 $1,\alpha,\alpha^2,\ldots$ 之间最早出现的线性关系。把系数域从 $F$ 扩大到 $E$ 后，允许使用的系数变多了：原有的 $F$-系数关系全部保留，还可能冒出系数取自 $E$ 的更低次关系。因此扩张的次数只能变小或保持不变，而求值同态的核还能给出更强的整除关系。
+\end{coursemotivation}
+
+\begin{courseboard}[基域扩大时的整除关系]
+设 $F\subseteq E\subseteq K$ 为域塔，$\alpha\in K$ 在 $F$ 上代数。则 $\alpha$ 在 $E$ 上也代数，且在 $E[X]$ 中有
+\[
+  m_{\alpha,E}(X) \mid m_{\alpha,F}(X).
+\]
+特别地，$\deg m_{\alpha,E}\le\deg m_{\alpha,F}$，即 $[E(\alpha):E]\le [F(\alpha):F]$。
+\end{courseboard}
+
+\begin{proof}
+将 $m_{\alpha,F}(X)\in F[X]$ 看作 $E[X]$ 中的多项式，它仍非零且满足 $m_{\alpha,F}(\alpha)=0$，故 $\alpha$ 在 $E$ 上代数，且 $m_{\alpha,F}(X)$ 落入 $E[X]\to K$ 的求值核 $(m_{\alpha,E}(X))$ 中。因此 $m_{\alpha,E}\mid m_{\alpha,F}$ 于 $E[X]$。比较次数并应用单扩张次数公式即得 $[E(\alpha):E]\le [F(\alpha):F]$。
+\end{proof}
+
+当两个扩域同时位于同一个大域 $K$ 内时，就可以把它们合并在一起比较次数。
+
+\begin{courseconcept}[合成域（compositum）]
+设 $E_1,E_2$ 均为大域 $K$ 中包含基域 $F$ 的子域。$K$ 中同时包含 $E_1$ 与 $E_2$ 的最小子域称为二者的\textbf{合成域}，记作 $E_1E_2$。它等于 $K$ 中所有同时包含 $E_1$ 与 $E_2$ 的子域之交。
+\end{courseconcept}
+
+注意，必须先将 $E_1,E_2$ 置于同一个环境域 $K$ 中，才能对其中的元素作加减乘除并谈论它们的合成域。
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,every node/.style={font=\small},edge/.style={->,thick,CourseResult!75}]
+\node (f) at (0,0) {$F$};
+\node (a) at (-1.75,.85) {$E_1$};
+\node (b) at (1.75,.85) {$E_2$};
+\node (l) at (0,1.7) {$E_1E_2$};
+\node (k) at (0,2.5) {$K$};
+\draw[edge] (l)--(k);
+\draw[edge] (f)--(a);
+\draw[edge] (f)--(b);
+\draw[edge] (a)--(l);
+\draw[edge] (b)--(l);
+\node[right,align=left,text width=6.4cm] at (2.85,.95) {箭头表示域的包含。沿右侧先到 $E_2$，再把 $E_1$ 的生成元逐一添入，便在共同环境域 $K$ 中得到合成域 $E_1E_2$。};
+\end{tikzpicture}
+\end{center}
+
+\begin{example}[两个二次域的合成]
+在 $\C$ 中，$\Q(\sqrt{2})$ 与 $\Q(\sqrt{3})$ 的合成域是 $\Q(\sqrt{2},\sqrt{3})$：它同时包含这两个二次域，而任何同时包含二者的子域也必含 $\sqrt{2}$ 与 $\sqrt{3}$，从而包含 $\Q(\sqrt{2},\sqrt{3})$。
+\end{example}
+
+\begin{courseboard}[合成域的次数上界]
+设 $E_1,E_2$ 为 $K$ 中包含 $F$ 的子域。若 $[E_1:F]<\infty$，则 $[E_1E_2:E_2]\le [E_1:F]$（此处不要求 $[E_2:F]$ 有限）。特别地，若 $E_1/F$ 与 $E_2/F$ 均有限，则 $E_1E_2/F$ 也有限，且
+\[
+  [E_1E_2:F] \le [E_1:F]\,[E_2:F].
+\]
+\end{courseboard}
+
+\begin{proof}
+因 $E_1/F$ 有限，取一组有限生成元（例如一组 $F$-基）使 $E_1=F(\alpha_1,\ldots,\alpha_n)$；由正向证明，每个 $\alpha_i$ 都在 $F$ 上代数。分别从 $F$ 与 $E_2$ 出发，按完全相同的次序逐个添入 $\alpha_1,\ldots,\alpha_n$，记
+\[
+  F_0=F,\quad F_i=F(\alpha_1,\ldots,\alpha_i),\qquad
+  L_0=E_2,\quad L_i=E_2(\alpha_1,\ldots,\alpha_i) \quad (1\le i\le n).
+\]
+先验证顶层恰为 $L_n=E_1E_2$：$E_2(\alpha_1,\ldots,\alpha_n)$ 同时包含 $E_2$ 与 $F(\alpha_1,\ldots,\alpha_n)=E_1$，故包含 $E_1E_2$；反之，包含 $E_1,E_2$ 的子域必含 $E_2$ 及全部 $\alpha_i$，从而包含 $L_n$。将两座域塔并排立起，斜向箭头皆为包含：
+\begin{center}
+\begin{tikzpicture}[>=Stealth,every node/.style={font=\small}]
+  \node (F0) at (0,0) {$F$};
+  \node (F1) at (0,0.92) {$F(\alpha_1)$};
+  \node (F2) at (0,1.84) {$F(\alpha_1,\alpha_2)$};
+  \node (Fn) at (0,3.25) {$E_1=F_n$};
+
+  \node (L0) at (3.6,0.42) {$E_2$};
+  \node (L1) at (3.6,1.34) {$E_2(\alpha_1)$};
+  \node (L2) at (3.6,2.26) {$E_2(\alpha_1,\alpha_2)$};
+  \node (Ln) at (3.6,3.67) {$E_1E_2=L_n$};
+
+  \draw[thick,CourseResult!80] (F0)--(F1)--(F2);
+  \draw[thick,dotted,CourseResult!80] (F2)--(Fn);
+  \draw[thick,CourseRecall!80] (L0)--(L1)--(L2);
+  \draw[thick,dotted,CourseRecall!80] (L2)--(Ln);
+  \draw[->,CourseAside!80] (F0)--(L0);
+  \draw[->,CourseAside!80] (F1)--(L1);
+  \draw[->,CourseAside!80] (F2)--(L2);
+  \draw[->,CourseAside!80] (Fn)--(Ln);
+
+  \node[right,align=left,font=\footnotesize,CourseVoice] at (5.05,1.95) {%
+    每一步均有 $F_{i-1}\subseteq L_{i-1}$，\\[3pt]
+    且 $\alpha_i$ 在 $F_{i-1}$ 上代数，故\\[5pt]
+    $[L_1:L_0]\le [F_1:F_0]$，\\[3pt]
+    $[L_2:L_1]\le [F_2:F_1]$，\\[3pt]
+    $\qquad\vdots$\\[3pt]
+    $[L_n:L_{n-1}]\le [F_n:F_{n-1}]$。
+  };
+\end{tikzpicture}
+\end{center}
+由于 $F\subseteq F_{i-1}\subseteq L_{i-1}$ 且 $\alpha_i$ 在 $F$ 上代数（从而在 $F_{i-1}$ 上代数），对每一层应用扩大基域引理，皆有 $[L_i:L_{i-1}]\le [F_i:F_{i-1}]<\infty$。将这 $n$ 个有限数的不等式逐项相乘，由塔律即得
+\[
+  [E_1E_2:E_2] = \prod_{i=1}^n [L_i:L_{i-1}]
+  \le \prod_{i=1}^n [F_i:F_{i-1}] = [E_1:F].
+\]
+当 $[E_2:F]<\infty$ 时，再沿域塔 $F\subseteq E_2\subseteq E_1E_2$ 用塔律乘以 $[E_2:F]$，便得 $[E_1E_2:F]=[E_1E_2:E_2][E_2:F]\le [E_1:F][E_2:F]$。
+\end{proof}
+
+\coursetopic{完成有限扩张刻画的逆向证明}
+
+\begin{proof}[有限扩张刻画的逆向证明]
+设 $K=F(\alpha_1,\ldots,\alpha_n)$，其中每个生成元 $\alpha_i$ 都在 $F$ 上代数。于是每个单扩张 $F(\alpha_i)/F$ 均有限，而 $K$ 恰为它们的逐次合成域 $F(\alpha_1)\cdots F(\alpha_n)$（对 $k$ 归纳有 $F(\alpha_1,\ldots,\alpha_k)=F(\alpha_1,\ldots,\alpha_{k-1})\cdot F(\alpha_k)$）。反复使用合成域的次数上界，得
+\[
+  [K:F] \le \prod_{i=1}^n [F(\alpha_i):F] = \prod_{i=1}^n \deg m_{\alpha_i,F} < \infty. \qedhere
+\]
+\end{proof}
+
+留意这个逆向证明实际得到了比定理陈述更强的事实：\textbf{只要有限个生成元 $\alpha_1,\ldots,\alpha_n$ 各自在 $F$ 上代数，无需预先检验 $K$ 的其余元素，就足以断定 $[F(\alpha_1,\ldots,\alpha_n):F]<\infty$，从而反过来保证 $K$ 中的每一个元素都在 $F$ 上代数。}
+
+\begin{supplement}[合成域的上界何时能取到？]
+取 $E_1=\Q(\sqrt{2})$、$E_2=\Q(\sqrt{3})$。假设 $\sqrt{2}=a+b\sqrt{3}$（$a,b\in\Q$），平方得 $2=(a^2+3b^2)+2ab\sqrt{3}$。因 $\sqrt{3}\notin\Q$，$1,\sqrt{3}$ 在 $\Q$ 上线性无关，故 $2ab=0$。无论 $b=0$（得 $a^2=2$）还是 $a=0$（得 $b^2=2/3$），两端在素数 $2$ 处的指数一偶一奇，皆不可能。于是 $\sqrt{2}\notin E_2$，二次多项式 $X^2-2$ 在 $E_2$ 上仍不可约，$[E_1E_2:E_2]=2$，总次数为 $4=2\cdot 2$，上界恰好取到。反之，若取 $E_1=E_2=\Q(\sqrt{2})$，则 $E_1E_2=\Q(\sqrt{2})$，次数为 $2<2\cdot 2$。交域却不能单独决定是否取到上界。例如令 $r=\sqrt[3]{2}$、$\zeta=e^{2\pi i/3}$。$\Q(r)$ 与 $\Q(\zeta r)$ 都是三次域且互不相等（前者为实域，后者含非实数）。交域的次数整除 $3$，只能是 $1$，但合成域 $\Q(r,\zeta)$ 的次数为 $6<9$（见 §8.3）。
+
+有一个极为好用的\textbf{互素判据}：若 $[E_1:F]=m$ 与 $[E_2:F]=n$ 互素（$\gcd(m,n)=1$），则由域塔 $F\subseteq E_1\subseteq E_1E_2$ 与 $F\subseteq E_2\subseteq E_1E_2$，塔律表明 $[E_1E_2:F]$ 同时被 $m$ 与 $n$ 整除，故被 $mn$ 整除；再结合上界 $[E_1E_2:F]\le mn$，必有等号 $[E_1E_2:F]=mn$。例如 $[\Q(\sqrt{2}):\Q]=2$ 与 $[\Q(\sqrt[3]{2}):\Q]=3$ 互素，无需任何具体验算即可立刻断定 $[\Q(\sqrt{2},\sqrt[3]{2}):\Q]=6$。
+\end{supplement}
+
+\begin{supplement}[精选例题：求 $\sqrt{2}+\sqrt{3}$ 的极小多项式]
+令 $s=\sqrt{2}+\sqrt{3}$。由 $s^2=5+2\sqrt{6}$ 移项平方得 $(s^2-5)^2=24$，即 $s$ 是首一四次多项式 $g(X)=X^4-10X^2+1\in\Q[X]$ 的根。要证明 $g$ 确为极小多项式，不必费力直接分解 $g$，只需算出 $[\Q(s):\Q]$。
+
+注意到 $s(\sqrt{3}-\sqrt{2})=3-2=1$，故 $s^{-1}=\sqrt{3}-\sqrt{2}\in\Q(s)$。将 $s$ 与 $s^{-1}$ 相加、相减即恢复出两个平方根：
+\[
+  \sqrt{3} = \frac{s+s^{-1}}{2},\qquad \sqrt{2} = \frac{s-s^{-1}}{2}.
+\]
+由此 $\Q(\sqrt{2},\sqrt{3})\subseteq\Q(s)$，而反包含显然，故 $\Q(s)=\Q(\sqrt{2},\sqrt{3})$。由上文算得 $[\Q(\sqrt{2},\sqrt{3}):\Q]=4$，故 $\deg m_{s,\Q}=[\Q(s):\Q]=4$。因为 $m_{s,\Q}\mid g$ 且两者同为首一四次多项式，必有 $m_{s,\Q}(X)=X^4-10X^2+1$。
+
+这一算例还顺带说明：看似需要两个生成元的双二次域 $\Q(\sqrt{2},\sqrt{3})$，其实是由单个元素 $\sqrt{2}+\sqrt{3}$ 生成的单扩张。
+\end{supplement}
+
+\Needspace{7\baselineskip}
+\section{代数元构成的域与代数扩张的传递性}
+
+\begin{coursemotivation}
+即便已知 $\alpha$ 与 $\beta$ 各自满足的多项式方程，想徒手算出 $\alpha+\beta$ 或 $\alpha\beta$ 满足的多项式方程也往往十分繁琐（例如求 $\sqrt[3]{2}+\sqrt[5]{3}$ 的消去多项式就需要繁重的结式计算）。然而借助前面那条“有限生成元皆代数 $\Longrightarrow$ 有限扩张 $\Longrightarrow$ 全域皆代数”的逻辑链，问题瞬间迎刃而解：不必费力去算具体方程，只需把四则运算的结果装进同一个有限维向量空间里，用维数说话便足够了。
+\end{coursemotivation}
+
+\begin{courseboard}[代数元的四则运算]
+设 $K/F$ 为任意域扩张，$\alpha,\beta\in K$ 都在 $F$ 上代数。则 $\alpha+\beta,\ \alpha-\beta,\ \alpha\beta$ 都在 $F$ 上代数；若 $\beta\ne 0$，$\alpha/\beta$ 也在 $F$ 上代数。
+\end{courseboard}
+
+\begin{proof}
+$F(\alpha,\beta)=F(\alpha)F(\beta)$ 是两个有限扩张的合成域，故 $[F(\alpha,\beta):F]<\infty$。所列和、差、积及非零分母的商均落在 $F(\alpha,\beta)$ 中，而有限扩张的每个元素都在 $F$ 上代数。
+\end{proof}
+
+回看这条论证，每一步似乎都轻描淡写、近乎平凡，串联起来却绕开了复杂的多项式消元，干净利落地确立了代数元对四则运算的封闭性。由此立刻得到一类核心子域。
+
+\begin{courseconcept}[相对代数闭包（relative algebraic closure）]
+在给定的域扩张 $K/F$ 中，称集合
+\[
+  A = \{\alpha\in K : \alpha\text{ 在 }F\text{ 上代数}\}
+\]
+为 $F$ 在 $K$ 中的\textbf{相对代数闭包}。每个 $a\in F$ 满足一次多项式 $X-a$，故 $F\subseteq A$；由代数元对四则运算封闭，知 $A$ 是 $K$ 的子域，且 $A/F$ 为代数扩张。
+\end{courseconcept}
+
+\Needspace{4\baselineskip}
+\begin{example}[全体代数数构成的域]
+取基域 $F=\Q$、环境域 $K=\C$，便得到全体\textbf{代数数}（algebraic numbers）构成的域：
+\[
+  \Q^{\mathrm{alg}} = \{z\in\C : \text{存在非零 }f\in\Q[X]\text{ 使 }f(z)=0\}.
+\]
+这里 $\C$ 指定了候选元素的范围，$\Q$ 则规定了检验方程所允许的系数域。
+\end{example}
+
+\begin{supplement}[代数扩张可以有无限次]
+$\Q^{\mathrm{alg}}$ 包含每个 $X^n-2$ 的正实根 $\sqrt[n]{2}$。对任意整数 $n\ge 2$，由素数 $2$ 的 Eisenstein 判别法，$X^n-2$ 在 $\Q[X]$ 中不可约，故 $[\Q(\sqrt[n]{2}):\Q]=n$，即 $1,\sqrt[n]{2},\ldots,(\sqrt[n]{2})^{n-1}$ 在 $\Q$ 上线性无关。于是 $\Q^{\mathrm{alg}}$ 中存在任意大的 $\Q$-线性无关组，从而 $[\Q^{\mathrm{alg}}:\Q]=\infty$。这清楚说明“逐元素代数”并不保证整个扩张维数有限。
+\end{supplement}
+
+\begin{coursemotivation}
+若 $\alpha$ 在中间域 $E$ 上满足一个多项式方程，而方程的每个系数又在 $F$ 上满足方程，试图把系数的方程逐一消元回代会极其棘手。其实只需留意一个朴素的事实：单个多项式里只会出现\emph{有限多个}系数。把这有限多个系数收进一个小中间域，就又回到了有限扩张的舞台，哪怕 $E/F$ 本身是无限次的也毫无妨碍。
+\end{coursemotivation}
+
+\begin{courseboard}[代数扩张的传递性]
+设 $F\subseteq E\subseteq K$ 为域塔。若 $K/E$ 与 $E/F$ 均为代数扩张，则 $K/F$ 也为代数扩张。
+\end{courseboard}
+
+\begin{proof}
+任取 $\alpha\in K$。因 $K/E$ 代数，写出 $\alpha$ 在 $E$ 上的极小多项式
+\[
+  m_{\alpha,E}(X) = X^n + c_{n-1}X^{n-1} + \cdots + c_0 \in E[X],\qquad c_0,\ldots,c_{n-1}\in E.
+\]
+将实际出现的有限个系数收进中间域 $D=F(c_0,\ldots,c_{n-1})\subseteq E$。每个 $c_i\in E$ 均在 $F$ 上代数，故由有限扩张刻画知 $[D:F]<\infty$。又因 $m_{\alpha,E}(X)$ 的全部系数都已落入 $D$ 中，故 $m_{\alpha,E}(X)\in D[X]$ 且以 $\alpha$ 为根，而且 $D[X]\subseteq E[X]$ 中不可能存在次数低于 $n$ 的非零消去多项式，因此 $m_{\alpha,D}=m_{\alpha,E}$，从而 $[D(\alpha):D]=n$。对照如下两支域塔：
+\begin{center}
+\begin{tikzpicture}[>=Stealth,every node/.style={font=\small}]
+  \node (Top) at (0,2.6) {$D(\alpha)=F(c_0,\ldots,c_{n-1},\alpha)$};
+  \node (L)   at (-2.45,1.25) {$F(\alpha)$};
+  \node (R)   at (2.45,1.25) {$D=F(c_0,\ldots,c_{n-1})$};
+  \node (Bot) at (0,0) {$F$};
+
+  \draw[thick,CourseRecall!85] (Bot) -- node[midway,below left=2pt,font=\footnotesize,CourseRecall] {$\Longrightarrow$ 有限} (L) -- (Top);
+  \draw[thick,CourseResult!85] (Bot) -- node[midway,below right=2pt,font=\footnotesize,CourseResult] {有限} (R) -- node[pos=0.40,above right=3pt,font=\footnotesize,CourseResult] {次数 $=n$} (Top);
+
+  \draw[decorate,decoration={brace,amplitude=5pt},thick,CourseDefinition!85]
+    (4.35,2.6) -- (4.35,0) node[midway,right=6pt,font=\footnotesize,CourseDefinition,align=left] {$[D(\alpha):F]<\infty$\\$\Longrightarrow\ \alpha$ 在 $F$ 上代数};
+\end{tikzpicture}
+\end{center}
+沿右侧域塔用塔律得 $[D(\alpha):F]=[D(\alpha):D]\,[D:F]<\infty$；再沿左侧域塔 $F\subseteq F(\alpha)\subseteq D(\alpha)$ 看，中间域 $F(\alpha)$ 的次数也有限，故 $\alpha$ 在 $F$ 上代数。
+\end{proof}
+
+\begin{supplement}[相对代数闭包为何称为“闭包”？]
+设 $A$ 是 $F$ 在 $K$ 中的相对代数闭包。若 $\gamma\in K$ 在 $A$ 上代数，则 $A(\gamma)/A$ 与 $A/F$ 皆为代数扩张，由传递性立得 $A(\gamma)/F$ 代数，从而 $\gamma\in A$。这表明在同一个环境域 $K$ 中对 $A$ 再次取相对代数闭包，仍得到 $A$ 本身——这正是“闭包”一词的幂等含义。
+
+同时，环境域决定了有哪些根可供挑选：例如 $\Q$ 在 $\R$ 中的相对代数闭包只含实代数数，$X^2+1$ 在其中并无根；若改取环境域为 $\C$，便得到 $\Q^{\mathrm{alg}}$。对任意非常数多项式 $f\in\Q^{\mathrm{alg}}[X]$，代数基本定理保证它在 $\C$ 中有根 $\gamma$，而上段的幂等性立即保证 $\gamma\in\Q^{\mathrm{alg}}$。由此 $\Q^{\mathrm{alg}}$ 本身是\textbf{代数闭域}（即每个非常数多项式都在该域内有根，从而全部分解为一次因式之积）。
+\end{supplement}
+
+\begin{furtherreading}
+肖梁《Honors Abstract Algebra at Peking University》（2023），§§14.1--14.4，印刷第 94--99 页：第 95 页给出域塔的乘积基，第 96--98 页用商域比较同一抽象扩张的不同嵌入。Dummit--Foote《Abstract Algebra》（第 3 版）§§13.1--13.2，印刷第 510--530 页：可依次对读添根与嵌入（§13.1 定理 3、4、6）、极小多项式与塔律（§13.2 命题 9、推论 10、定理 14）、有限扩张与代数元成域（定理 17、推论 18--19）、传递性（定理 20）以及合成域次数上界与互素判据（命题 21、推论 22）。
+\end{furtherreading}
+
+\clearpage
+\fi
+
+\BookReview{%
+\ReviewSection{特征、添根与单扩张的结构}
+设 $F\subseteq K$ 是域扩张，将 $K$ 看作 $F$-向量空间，次数记作 $[K:F]=\dim_F K$。任何域都含由 $1_F$ 生成的素域：$\charac F=0$ 时为 $\Q$；正特征必为素数 $p$（无零因子），素域为 $\F_p$（任一有限域 $K$ 的阶为 $p^{[K:\F_p]}$）。对 $\alpha\in K$，考察求值同态 $\ev_\alpha:F[X]\to K$，$f(X)\mapsto f(\alpha)$ 的核：
+\begin{itemize}
+  \item \textbf{超越（$\ker\ev_\alpha=0$）：} $1,\alpha,\alpha^2,\ldots$ 在 $F$ 上线性无关；非零 $g(\alpha)$ 皆可逆，故 $\ev_\alpha$ 延拓为 $F(X)=\Frac(F[X])\cong F(\alpha)$，$F[\alpha]\cong F[X]$，$[F(\alpha):F]=\infty$。
+  \item \textbf{代数（$\ker\ev_\alpha\ne 0$）：} 核作为 $(0)\subset K$ 的原像是 PID $F[X]$ 的非零素理想（即极大理想），由唯一首一不可约多项式 $m_{\alpha,F}(X)$（等价地，最低次首一消去多项式）生成。此时 $F[\alpha]=F(\alpha)\cong F[X]/(m_{\alpha,F})$（求逆可由 Bézout 等式化为多项式）；设 $d=\deg m_{\alpha,F}$，带余除法给出基 $1,\alpha,\ldots,\alpha^{d-1}$，故 $[F(\alpha):F]=d$。
+\end{itemize}
+反之，对不可约 $p(X)\in F[X]$，商域 $L=F[X]/(p)$ 中 $\overline X$ 是 $p$ 的根；$F$-嵌入 $L\hookrightarrow K$ 与 $p$ 在 $K$ 中的根一一对应（如 $\Q[X]/(X^3-2)\hookrightarrow\C$ 给出三个不同子域，却抽象同构）。
+
+\ReviewSection{域塔、合成域与代数扩张}
+对域塔 $F\subseteq E\subseteq K$，将 $E/F$ 与 $K/E$ 的基两两相乘得 $K/F$ 的基（两级展开得张成、两级线性无关得唯一性），对有限与无限基均成立：$[K:F]=[K:E]\,[E:F]$。
+
+扩大基域时，若 $\alpha$ 在 $F$ 上代数，则在 $E[X]$ 中有 $m_{\alpha,E}\mid m_{\alpha,F}$，故 $[E(\alpha):E]\le [F(\alpha):F]$。在共同环境域 $K$ 中，合成域 $E_1E_2$ 是包含 $E_1,E_2$ 的最小子域。若 $[E_1:F]<\infty$，把 $E_1$ 的有限生成元逐一添入 $E_2$ 并逐层对比原塔，得 $[E_1E_2:E_2]\le [E_1:F]$；两侧均有限时 $[E_1E_2:F]\le [E_1:F][E_2:F]$（$\gcd([E_1:F],[E_2:F])=1$ 时必取等号）。
+
+\begin{courserecap}[怎样证明有限性与代数性？]
+\textbf{有限扩张判据。} $[K:F]=n<\infty\Longleftrightarrow K/F$ 有限生成且为代数扩张。正向：取基即有限生成，且任一 $\alpha\in K$ 的 $1,\alpha,\ldots,\alpha^n$ 线性相关。逆向：只需有限生成元 $\alpha_1,\ldots,\alpha_r$ 各自在 $F$ 上代数，由合成域上界即得 $[K:F]\le\prod_i[F(\alpha_i):F]<\infty$，从而全域皆代数。
+
+\smallskip
+\textbf{两项应用。}（1）若 $\alpha,\beta\in K$ 在 $F$ 上代数，则四则运算皆落入有限扩张 $F(\alpha,\beta)$，故仍代数；于是 $K$ 中全体 $F$-代数元构成子域，称相对代数闭包（$K/F=\C/\Q$ 得代数数域 $\Q^{\mathrm{alg}}$）。（2）\textbf{传递性：} 若 $K/E$ 与 $E/F$ 皆代数，对 $\alpha\in K$ 取 $m_{\alpha,E}(X)=X^n+c_{n-1}X^{n-1}+\cdots+c_0$，令 $D=F(c_0,\ldots,c_{n-1})$，则 $[D:F]<\infty$ 且 $[D(\alpha):D]=n$，故 $[D(\alpha):F]<\infty$，从而 $[F(\alpha):F]<\infty$（不要求 $E/F$ 有限）。
+\end{courserecap}
+
+\paragraph{自检。}
+设 $L=\Q(\sqrt[3]{2})$，$t$ 在 $L$ 上超越。为何 $[LL:\Q]<[L:\Q]^2$，$L(t)/\Q$ 两元生成却无限次，而 $\Q^{\mathrm{alg}}/\Q$ 逐元代数却仍无限次？
+\textit{核对思路。} $LL=L$，基域换为 $L$ 后再添 $\sqrt[3]{2}$ 的次数从 $3$ 降为 $1$；$L(t)$ 含线性无关组 $1,t,t^2,\ldots$，有限生成须配合代数性；$\Q^{\mathrm{alg}}$ 含全部 $\sqrt[n]{2}$（$n\ge 2$），元素次数无统一上界。
+}

@@ -1,0 +1,336 @@
+%% course-notes-style.sty —— 课程笔记统一排印模版
+%% 唯一权威副本。各课程资料目录的「当前源码」放同一份，不各自改写；
+%% 需要新能力时先改模版这一份，再同步到各课程，避免五份副本继续漂移。
+%%
+%% 用法（主稿）：
+%%   \def\CourseName{课程名}
+%%   \usepackage{course-notes-style}
+%%
+%% 依赖：XeLaTeX + ctex（fontset=fandol）+ TeX Live 完整安装。
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{course-notes-style}[2026/12/02 v1.0 课程笔记统一排印]
+
+% ---------------------------------------------------------------- 依赖
+\RequirePackage[a4paper,margin=2.4cm,headheight=15pt]{geometry}
+\RequirePackage{amsmath,amssymb,amsthm,mathtools}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing,
+  decorations.markings,shapes.geometric,patterns}
+\RequirePackage{booktabs,array,tabularx,enumitem,needspace,xcolor}
+\RequirePackage{fancyhdr}
+\RequirePackage[skins,breakable]{tcolorbox}
+\RequirePackage[unicode,hidelinks,bookmarksnumbered,bookmarksdepth=2]{hyperref}
+\IfFileExists{bookmark.sty}{%
+  \RequirePackage[open,openlevel=1,numbered]{bookmark}}{}
+
+% 标题、面板标题里的数学会进 PDF 书签，而书签只能是纯文本。
+% 常用希腊字母给一个纯文本替身；更复杂的情形请在标题处写
+% \texorpdfstring{$...$}{纯文本}，让书签可读、编译零告警。
+\pdfstringdefDisableCommands{%
+  \def\alpha{α}\def\beta{β}\def\gamma{γ}\def\delta{δ}%
+  \def\varepsilon{ε}\def\epsilon{ε}\def\zeta{ζ}\def\eta{η}%
+  \def\theta{θ}\def\lambda{λ}\def\mu{μ}\def\nu{ν}%
+  \def\pi{π}\def\rho{ρ}\def\sigma{σ}\def\tau{τ}%
+  \def\varphi{φ}\def\phi{φ}\def\chi{χ}\def\psi{ψ}\def\omega{ω}%
+  \def\Gamma{Γ}\def\Delta{Δ}\def\Theta{Θ}\def\Lambda{Λ}%
+  \def\Sigma{Σ}\def\Phi{Φ}\def\Omega{Ω}%
+  \def\enspace{ }\def\quad{ }\def\qquad{ }%
+  \def\R{R}\def\C{C}\def\Q{Q}\def\Z{Z}\def\N{N}%
+  \def\ind{1}\def\symd{△}\def\dcup{⊔}%
+}
+
+% ---------------------------------------------------------------- 课程元信息
+% 主稿在 \usepackage 之前用 \def 定义，这里给出可编译的缺省值。
+\providecommand{\CourseName}{课程名}
+
+% ---------------------------------------------------------------- 两版开关
+% 复习版入口只写 \def\ReviewEdition{1} 后 \input 主稿，数学内容只维护一份。
+\newif\ifreviewonly
+\ifdefined\ReviewEdition\reviewonlytrue\fi
+
+% ---------------------------------------------------------------- 记号与配色
+\definecolor{CourseResult}{HTML}{325E58}      % 结论、判据
+\definecolor{CourseDefinition}{HTML}{795A34}  % 概念、定义
+\definecolor{CourseRecall}{HTML}{335778}      % 复习、框架
+\definecolor{CourseVoice}{HTML}{594F47}       % 讲解动机、课堂辨析
+\definecolor{CourseAside}{HTML}{53616A}       % 整理者补充
+\definecolor{accentblue}{RGB}{45,78,118}
+
+% ---------------------------------------------------------------- 字体
+% 正文宋体、讲解动机楷体；Fandol 楷体只有一个字重，强调一律换真宋体粗体，
+% 不能用合成斜体，否则印刷发虚。
+\setCJKfamilyfont{coursetext}[BoldFont=FandolSong-Bold.otf,
+  ItalicFont=FandolKai-Regular.otf,BoldItalicFont=FandolSong-Bold.otf]
+  {FandolSong-Regular.otf}
+\setCJKfamilyfont{coursevoice}[BoldFont=FandolSong-Bold.otf,
+  ItalicFont=FandolKai-Regular.otf,BoldItalicFont=FandolSong-Bold.otf]
+  {FandolKai-Regular.otf}
+\newcommand{\CourseVoiceFont}{\normalfont\CJKfamily{coursevoice}}
+
+% ---------------------------------------------------------------- 版面
+% ctexrep 由文档类直接载入，ctex 并非以 \usepackage 方式加载，
+% 因此这里按 \ctexset 是否存在判断，而不是 \@ifpackageloaded。
+\makeatletter
+\@ifundefined{ctexset}{}{%
+  \ctexset{
+    chapter={format=\Large\bfseries\raggedright,beforeskip=0pt,afterskip=1.1em},
+    section={format=\large\bfseries\raggedright,
+      beforeskip=1.6ex plus .4ex,afterskip=.8ex},
+    subsection={format=\normalsize\bfseries\raggedright,
+      beforeskip=1.25ex plus .3ex,afterskip=.55ex},
+    % 第四级只做段首引导词：接排、加粗、后面留一个空格，不单独占行。
+    % 脱字号默认是 display 样式，中文行里会凭空多出一行标题。
+    paragraph={format=\normalsize\bfseries,runin=true,aftername=\quad,
+      beforeskip=.8ex plus .2ex,afterskip=0pt,indent=2em}
+  }}
+\makeatother
+\setlength{\parindent}{2em}
+\setlength{\parskip}{.26em}
+\setlength{\emergencystretch}{2.5em}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{2}
+\setlist[enumerate]{topsep=.35em,itemsep=.22em,parsep=0pt}
+\setlist[itemize]{topsep=.35em,itemsep=.22em,parsep=0pt}
+% 中文术语表：标签顶格，续行缩进两个汉字，与正文首行缩进对齐；
+% 缺省 labelwidth 取最长标签，会把续行推到深处，短行极易甩出孤字。
+\setlist[description]{topsep=.35em,itemsep=.28em,parsep=0pt,
+  leftmargin=2em,labelindent=0pt,labelsep=.5em,labelwidth=!}
+\raggedbottom
+
+% ---------------------------------------------------------------- 页眉页脚
+% 准则：页眉只写课程名，复习版加「复习讲义」；章名、版本字样不进页眉。
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.35pt}
+\newcommand{\CourseRunningTitle}{\CourseName\ifreviewonly\enspace 复习讲义\fi}
+\fancyhead[L]{\small\color{black!62}\CourseRunningTitle}
+\fancyfoot[C]{\small\thepage}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \fancyfoot[C]{\small\thepage}}
+
+% ---------------------------------------------------------------- 定理环境
+% 编号随章；命题、引理、推论与定理共用一列编号，方便交叉引用。
+\newtheoremstyle{cnthm}
+  {0.75em}{0.65em}{\normalfont}{0pt}{\bfseries}{}{0.7em}
+  {\thmname{#1}\thmnumber{ #2}\thmnote{（#3）}}
+\newtheoremstyle{cnrem}
+  {0.6em}{0.55em}{\normalfont}{0pt}{\bfseries}{}{0.7em}
+  {\thmname{#1}\thmnumber{ #2}\thmnote{（#3）}}
+
+\theoremstyle{cnthm}
+\newtheorem{definition}{定义}[chapter]
+\newtheorem{theorem}{定理}[chapter]
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{corollary}[theorem]{推论}
+
+\theoremstyle{cnrem}
+\newtheorem{example}{例}[chapter]
+\newtheorem{exercise}{思考与练习}[chapter]
+\newtheorem*{remark}{注记}
+
+% 证明标签与称述之间的间距比 amsthm 缺省紧一点，中文行更整齐。
+\makeatletter
+\renewenvironment{proof}[1][证明]{\par
+  \pushQED{\qed}%
+  \normalfont \topsep6\p@\@plus6\p@\relax
+  \trivlist
+  \item[\hskip\labelsep\bfseries #1]\hspace{0.55em}\ignorespaces
+}{%
+  \popQED\endtrivlist\@endpefalse
+}
+\makeatother
+
+% ---------------------------------------------------------------- 标题带
+% 结论框、概念框、复习框共用的标题带：长标题折行时仍占满整行，
+% 文字始终落在渐变的深色一侧。
+\makeatletter
+% 标题带两侧各外扩 \CoursePanelIndent，使带子的文字基线与正文左边缘对齐。
+\newcommand{\CoursePanelIndent}{8.3pt}
+\newcommand{\CourseTitleBand}[2]{%
+  \makebox[\linewidth][l]{\hspace*{-\CoursePanelIndent}%
+    \tikz[baseline=(caption.base)]{%
+      \node[rectangle,outer sep=0pt,inner xsep=\CoursePanelIndent,inner ysep=3pt,
+        text width=\linewidth,align=left,left color=#1!93!black,
+        right color=#1!82!white,text=white,
+        font=\normalfont\small\heiti\bfseries] (caption) {#2};}}}
+\newtheoremstyle{coursepanel}
+  {0pt}{0pt}{\normalfont\CJKfamily{coursetext}}{0pt}{\normalfont}
+  {}{\newline}{\CourseTitleBand{CourseHeading}{%
+    \thmname{#1}\thmnumber{ #2}\thmnote{\enspace #3}}}
+\newcommand{\CoursePanelHeading}[1]{%
+  \colorlet{CourseHeading}{#1}%
+  \let\th@cnthm\th@coursepanel
+  \let\th@cnrem\th@coursepanel}
+\makeatother
+
+% 框内文本左边缘统一落在 8.3pt：竖线 1.2pt 有一半压在框内，故左侧留白取 8.3pt，
+% 竖线自身向左外移 0.9pt，于是顶边、竖线与正文三者起点齐平。
+\tcbset{
+  course panel/.style={
+    enhanced jigsaw,breakable,sharp corners,boxrule=0pt,frame hidden,boxsep=0pt,
+    left=\CoursePanelIndent,right=7.5pt,top=1.2pt,bottom=5.2pt,
+    before skip=.68\baselineskip plus 2pt minus 2pt,
+    after skip=.58\baselineskip plus 2pt minus 2pt,
+    pad at break*=3pt,lines before break=3,
+    coltext=black,fontupper=\normalfont\CJKfamily{coursetext}
+  },
+  course open/.style={
+    enhanced,breakable,blanker,boxsep=0pt,right=0pt,left=\CoursePanelIndent,
+    top=1.6pt,bottom=1.6pt,before skip=.52\baselineskip,
+    after skip=.48\baselineskip,lines before break=2
+  }
+}
+\newcommand{\CourseShortHeading}[2]{%
+  \if\relax\detokenize{#2}\relax\else
+    {\noindent\CourseTitleBand{#1}{#2}\par}%
+    \nobreak\smallskip
+  \fi}
+
+% ---------------------------------------------------------------- 三类带框面板
+% 面板标题按用途取名词（「全脐点」「另一种证明」「反例」），
+% 让读者只读标题就知道这一块在讲什么，而不是「注 1」。
+\newtcolorbox{courseboard}[1][]{course panel,
+  colframe=CourseResult!68!white,colback=CourseResult!3!white,
+  borderline west={1.2pt}{-0.9pt}{CourseResult},
+  before upper={\CoursePanelHeading{CourseResult}\CourseShortHeading{CourseResult}{#1}}}
+\newtcolorbox{courseconcept}[1][]{course panel,
+  colframe=CourseDefinition!68!white,colback=CourseDefinition!3!white,
+  borderline west={1.2pt}{-0.9pt}{CourseDefinition},
+  before upper={\CoursePanelHeading{CourseDefinition}\CourseShortHeading{CourseDefinition}{#1}}}
+\newtcolorbox{courserecap}[1][]{course panel,
+  colframe=CourseRecall!70!white,colback=CourseRecall!4!white,
+  borderline west={1.2pt}{-0.9pt}{CourseRecall},
+  before upper={\CoursePanelHeading{CourseRecall}\CourseShortHeading{CourseRecall}{#1}}}
+
+% ---------------------------------------------------------------- 四类轻量提示
+% 动机用楷体正文直接推进语流，不与证明正文抢视觉重量。
+\newenvironment{coursemotivation}[1][]{%
+  \par\addvspace{.26\baselineskip}%
+  \CourseVoiceFont\color{CourseVoice}%
+  \if\relax\detokenize{#1}\relax\else
+    {\heiti\bfseries #1}\enspace
+  \fi\ignorespaces
+}{\par\addvspace{.22\baselineskip}}
+
+% 课堂追问里混有整理者校订时改用正体，字体本身不暗示「这是课上说的」。
+\ExplSyntaxOn
+\NewDocumentCommand{\CourseQABody}{m}
+  {
+    \regex_match:nnTF { 校注|校订|勘误|整理者|补证|订正|辨识 } {#1}
+      { \normalfont\CJKfamily{coursetext} } { \CourseVoiceFont }
+  }
+\ExplSyntaxOff
+\newenvironment{classroomqa}[1][问题]{%
+  \begin{tcolorbox}[course open,borderline west={.9pt}{-0.9pt}{CourseVoice!56!white}]%
+    \CourseQABody{#1}%
+    {\normalfont\heiti\bfseries\color{CourseVoice}#1}\enspace\ignorespaces
+}{\end{tcolorbox}}
+\newenvironment{supplement}[1][]{%
+  \begin{tcolorbox}[course open,borderline west={.9pt}{-0.9pt}{CourseAside!68!white}]%
+    \normalfont\CJKfamily{coursetext}
+    {\heiti\bfseries\color{CourseAside}补充%
+      \if\relax\detokenize{#1}\relax\else（#1）\fi}\enspace\ignorespaces
+}{\end{tcolorbox}}
+\newenvironment{furtherreading}[1][延伸阅读]{%
+  \begin{tcolorbox}[course open,borderline west={.9pt}{-0.9pt}{black!28},fontupper=\small]%
+    {\heiti\bfseries\color{black!69}#1}\enspace\ignorespaces
+}{\end{tcolorbox}}
+
+% ---------------------------------------------------------------- 卷首
+% 封面只写课程名，复习版加一行「复习讲义」；学期、授课人、整理依据留在 README。
+% 封面底部一行小字，可选：写成「据 2025 年秋季学期课堂录像整理」之类。
+% 不填也不出错，只是封面下半部留白。
+\providecommand{\CourseCoverNote}{}
+\newcommand{\CourseCover}{%
+  \hypersetup{pageanchor=false,
+    pdftitle={\CourseName\ifreviewonly\enspace 复习讲义\fi}}%
+  \renewcommand{\contentsname}{目录}%
+  \begin{titlepage}%
+    \thispagestyle{empty}%
+    \centering
+    \vspace*{0.22\textheight}
+    {\color{accentblue!75}\rule{0.34\textwidth}{0.9pt}}\par
+    \vspace{2.1em}
+    {\fontsize{38}{46}\selectfont\bfseries \CourseName}\par
+    \vspace{0.85em}
+    {\fontsize{20}{26}\selectfont\color{accentblue!85}\ifreviewonly 复习讲义\else 讲义\fi}\par
+    \vspace{2.1em}
+    {\color{accentblue!75}\rule{0.34\textwidth}{0.9pt}}\par
+    \vfill
+    {\small\color{black!55}\CourseCoverNote}\par
+    \vspace*{0.9cm}
+  \end{titlepage}%
+  \hypersetup{pageanchor=true}%
+  \tableofcontents}
+
+% 卷首章：详版写前言与阅读说明，复习版写知识框架，两版都进目录与书签。
+\makeatletter
+% \chapter* 自带锚点，\addcontentsline 又会让 hyperref 生成一条书签，
+% 这里不再显式 \bookmark，否则同一标题会出现两条。
+\newcommand{\CourseFrontChapter}[1]{%
+  \chapter*{#1}%
+  \phantomsection\addcontentsline{toc}{chapter}{#1}%
+  \markboth{#1}{#1}}
+\makeatother
+\newcommand{\CoursePreface}{%
+  \ifreviewonly\CourseFrontChapter{知识框架}%
+  \else\CourseFrontChapter{前言与阅读说明}\fi}
+
+% ---------------------------------------------------------------- 章末复习
+% 详版里「本章复习」是小节，复习版里同一段文字直接成为章正文；
+% 两版由同一份源码生成，因此只需维护一次。
+% 「本章复习」不进目录、也不进书签：它固定在每章末尾，位置可预期，
+% 列进目录只是给每章添一条同名的噪音；翻到章末就到了。
+\newcommand{\CourseReviewHeading}{\section*{本章复习}}
+\newenvironment{chapterreview}{%
+  \ifreviewonly\else\CourseReviewHeading\fi\ignorespaces}{\par}
+% 旧写法 \BookReview{...} 保留，迁移时改成 chapterreview 环境更易读。
+\newcommand{\BookReview}[1]{\begin{chapterreview}#1\end{chapterreview}}
+
+\newcommand{\ReviewSection}[1]{\ifreviewonly\section{#1}\else\subsection*{#1}\fi}
+\newcommand{\ReviewSubsection}[1]{\ifreviewonly\subsection{#1}\else\paragraph{#1}\fi}
+
+% ---------------------------------------------------------------- 三级书签（可选）
+% 详版把带标题的定义、定理按「定义 3.2 全脐点」挂成三级书签；
+% 正文里不出现任何额外文字，纯属 PDF 侧栏导航。
+\makeatletter
+\newcommand{\CourseAddSubBookmark}[1]{%
+  \bookmark[level=subsection,dest=\@currentHref]{#1}}
+% 默认开启：详版备考时靠侧栏跳到某条定理比翻页快。打印用不到，
+% 想去掉就在导言里 \let\CourseTheoremBookmarks\relax（须在 \usepackage 之前）。
+% 注意：结束代码必须传「原件副本」。直接传 \enddefinition 会指到重定义后的自己，
+% 编译就此陷入死循环。
+\newif\ifCourse@bookmarksdone
+\newcommand{\CourseTheoremBookmarks}{%
+  \ifCourse@bookmarksdone\else\Course@bookmarksdonetrue
+  \ifreviewonly\else
+    \NewCommandCopy{\CourseStartDefinition}{\definition}%
+    \NewCommandCopy{\CourseEndDefinition}{\enddefinition}%
+    \RenewDocumentEnvironment{definition}{o}{%
+      \IfValueTF{##1}{%
+        \CourseStartDefinition[##1]%
+        \CourseAddSubBookmark{定义 \thedefinition\enspace ##1}}%
+      {\CourseStartDefinition}}{\CourseEndDefinition}%
+    \NewCommandCopy{\CourseStartTheorem}{\theorem}%
+    \NewCommandCopy{\CourseEndTheorem}{\endtheorem}%
+    \RenewDocumentEnvironment{theorem}{o}{%
+      \IfValueTF{##1}{%
+        \CourseStartTheorem[##1]%
+        \CourseAddSubBookmark{定理 \thetheorem\enspace ##1}}%
+      {\CourseStartTheorem}}{\CourseEndTheorem}%
+    \NewCommandCopy{\CourseStartProposition}{\proposition}%
+    \NewCommandCopy{\CourseEndProposition}{\endproposition}%
+    \RenewDocumentEnvironment{proposition}{o}{%
+      \IfValueTF{##1}{%
+        \CourseStartProposition[##1]%
+        \CourseAddSubBookmark{命题 \theproposition\enspace ##1}}%
+      {\CourseStartProposition}}{\CourseEndProposition}%
+  \fi\fi}
+\makeatother
+
+\CourseTheoremBookmarks
+
+\endinput
