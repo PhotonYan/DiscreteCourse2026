@@ -1,0 +1,3586 @@
+\documentclass[11pt,a4paper]{ctexart}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{geometry}
+\geometry{left=2.5cm, right=2.5cm, top=2.5cm, bottom=2.5cm}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{hyperref}
+\usepackage{tikz-cd}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\allowdisplaybreaks
+
+% 定义定理环境（全部无编号）
+\newtheorem*{theorem}{定理}
+\newtheorem*{lemma}{引理}
+\newtheorem*{corollary}{推论}
+\newtheorem*{definition}{定义}
+\newtheorem*{example}{例}
+\newtheorem*{proposition}{命题}
+\theoremstyle{remark}
+\newtheorem*{remark}{注}
+
+% 常用记号
+\DeclareMathOperator{\E}{E}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Bern}{Bern}
+\DeclareMathOperator{\Binom}{Bino}
+\DeclareMathOperator{\Unif}{unif}
+\DeclareMathOperator{\NegBin}{NegBin}
+\DeclareMathOperator{\Poi}{Poi}
+\DeclareMathOperator{\Geom}{Geom}
+\newcommand{\indep}{\perp\!\!\!\perp}
+\newcommand{\TVD}{\Delta_{\mathrm{TV}}}
+\newcommand{\KL}{D_{\mathrm{KL}}}
+
+% 强制章节标题左对齐（无编号）
+\ctexset{
+    section = {
+        format = \raggedright\Large\bfseries,
+        beforeskip = 1.5ex plus 0.5ex minus 0.2ex,
+        afterskip = 1.0ex plus 0.2ex minus 0.1ex,
+    },
+    subsection = {
+        format = \raggedright\large\bfseries,
+        beforeskip = 1.2ex plus 0.3ex minus 0.1ex,
+        afterskip = 0.8ex plus 0.2ex minus 0.1ex,
+    }
+}
+
+% 重定义 \maketitle 使标题、作者、日期完全左对齐
+\makeatletter
+\renewcommand{\maketitle}{%
+    \par
+    \begingroup
+    \raggedright
+    \vspace{1em}
+    {\LARGE\bfseries \@title \par}%
+    \vspace{0.5em}
+    {\large \@author \par}%
+    \vspace{0.5em}
+    {\large \@date \par}%
+    \vspace{1em}
+    \endgroup
+    \par
+}
+\makeatother
+
+\title{概率论笔记整理：离散概率、期望、母函数与信息量}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section*{概率空间与事件 (Probability Space)}
+
+\begin{definition}[样本空间与事件]
+\textbf{样本空间}（sample space）$\Omega$ 是全部可能结果的集合，元素 $\omega\in\Omega$ 称为\textbf{样本点}。
+\textbf{事件}（event）是 $\Omega$ 的子集 $A\subseteq\Omega$；基本事件形如 $\{\omega\}$。
+\end{definition}
+
+\begin{definition}[离散概率空间]
+设 $\Omega$ 是\textbf{可数}集合。称 $(\Omega,P)$ 为（离散）\textbf{概率空间}（prob.\ space），若
+\[
+P:\Omega\to\mathbb{R},\qquad \forall\omega\in\Omega:\ P(\omega)\ge 0,\qquad \sum_{\omega\in\Omega}P(\omega)=1 ,
+\]
+并对事件 $A\subseteq\Omega$ 定义
+\[
+P(A):=\sum_{\omega\in A}P(\omega).
+\]
+\end{definition}
+
+\begin{remark}
+一般地概率空间是三元组 $(\Omega,\mathcal{F},P)$，其中 $\mathcal{F}\subseteq 2^{\Omega}$ 是事件域（$\sigma$-代数），$P$ 是 $\mathcal{F}$ 上的可数可加测度。本笔记只处理\textbf{离散}情形：$\mathcal{F}=2^{\Omega}$，求和代替积分；凡出现 $\sum_{x}$ 都指可数求和。
+\end{remark}
+
+\begin{proposition}[基本性质]
+设 $(\Omega,P)$ 为离散概率空间，$A,B\subseteq\Omega$。
+\begin{enumerate}
+    \item $P(\varnothing)=0$，$P(\Omega)=1$；
+    \item \textbf{单调性}：$A\subseteq B\Rightarrow P(A)\le P(B)$；
+    \item \textbf{补事件}：$P(A^{c})=1-P(A)$；
+    \item \textbf{加法公式}：
+    \[
+    P(A\cup B)+P(A\cap B)=P(A)+P(B),
+    \]
+    从而 $P(A\cup B)=P(A)+P(B)-P(A\cap B)\le P(A)+P(B)$；
+    \item \textbf{次可加性}（union bound）：
+    \[
+    P\Bigl(\bigcup_{i=1}^{n}A_i\Bigr)\le\sum_{i=1}^{n}P(A_i),
+    \]
+    对可数并同样成立。
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[证明]
+(1)、(3) 由 $\sum_{\omega\in\Omega}P(\omega)=1$ 与 $A^{c}=\Omega\setminus A$ 直接得到。
+
+(2) $B=A\sqcup(B\setminus A)$，各项非负。
+
+(4) 把 $A\cup B$ 按 $A\setminus B$、$A\cap B$、$B\setminus A$ 三块不交分解：
+\[
+P(A\cup B)=P(A\setminus B)+P(A\cap B)+P(B\setminus A),
+\]
+而 $P(A)=P(A\setminus B)+P(A\cap B)$、$P(B)=P(B\setminus A)+P(A\cap B)$，相加即得。
+
+(5) 对 $n$ 归纳。$n=1$ 显然；设对 $n$ 成立，则用 (4) 与 $P(A_{n+1})\ge0$
+\[
+P\Bigl(\bigcup_{i=1}^{n+1}A_i\Bigr)\le P\Bigl(\bigcup_{i=1}^{n}A_i\Bigr)+P(A_{n+1})\le\sum_{i=1}^{n+1}P(A_i).
+\]
+可数情形由 $T_n=\bigcup_{i\le n}A_i\uparrow\bigcup_iA_i$ 及 $\sum_iP(A_i)$ 收敛性（发散时结论平凡）取极限得到。
+\end{proof}
+
+\section*{条件概率与 Bayes 公式 (Conditional Probability)}
+
+\begin{definition}[条件概率与条件分布]
+设 $P(B)>0$。事件 $A$ 在事件 $B$ 发生下的\textbf{条件概率}为
+\[
+P[A\mid B]:=\frac{P(A\cap B)}{P(B)} .
+\]
+简记 $AB:=A\cap B$。进一步，对每个 $\omega\in\Omega$ 定义\textbf{条件分布}
+\[
+P_{B}(\omega):=
+\begin{cases}
+\dfrac{P(\omega)}{P(B)}, & \omega\in B,\\[2mm]
+0, & \omega\notin B .
+\end{cases}
+\]
+即 $P_B:\Omega\to\mathbb{R}$，并记 $P_B(A)=P[A\mid B]$。
+\end{definition}
+
+\begin{proposition}
+$P_B$ 是一个概率分布，即 $P_B(\omega)\ge0$ 且 $\sum_\omega P_B(\omega)=1$；并且对一切 $A\subseteq\Omega$ 有
+\[
+P_B(A)=\sum_{\omega\in A}P_B(\omega)=P[A\mid B].
+\]
+\end{proposition}
+
+\begin{proof}[证明]
+非负显然。$\sum_\omega P_B(\omega)=\sum_{\omega\in B}P(\omega)/P(B)=P(B)/P(B)=1$。且
+\[
+\sum_{\omega\in A}P_B(\omega)=\sum_{\omega\in A\cap B}\frac{P(\omega)}{P(B)}=\frac{P(A\cap B)}{P(B)}=P[A\mid B]. \qedhere
+\]
+\end{proof}
+
+\begin{theorem}[全概率公式]
+设 $\{B_i\}_{i\in I}$ 是 $\Omega$ 的一个划分（两两不交、并为 $\Omega$），且对每个 $i$ 有 $P(B_i)>0$。则对任意事件 $A$，
+\[
+P(A)=\sum_{i}P(B_i)\,P[A\mid B_i].
+\]
+\end{theorem}
+
+\begin{proof}[证明]
+$A=\bigsqcup_i (A\cap B_i)$，故
+\[
+P(A)=\sum_i P(A\cap B_i)=\sum_i P(B_i)\,\frac{P(A\cap B_i)}{P(B_i)}=\sum_i P(B_i)P[A\mid B_i]. \qedhere
+\]
+\end{proof}
+
+\begin{theorem}[Bayes 公式]
+设 $P(B)>0$。则
+\[
+P[A\mid B]=\frac{P(A)\,P[B\mid A]}{P(B)},
+\]
+其中分母可用全概率公式展开：若 $\{A_i\}$ 是划分，则
+\[
+P[A\mid B]=\frac{P(A)\,P[B\mid A]}{\sum_i P(A_i)\,P[B\mid A_i]} .
+\]
+\end{theorem}
+
+\begin{proof}[证明]
+$P[A\mid B]P(B)=P(A\cap B)=P[B\mid A]P(A)$，两边除以 $P(B)$ 即得；分母按全概率公式展开。
+\end{proof}
+
+\section*{独立性 (Independence)}
+
+\begin{definition}[事件独立]
+事件 $A,B$ 称\textbf{独立}（independent），若
+\[
+P(A\cap B)=P(A)\,P(B).
+\]
+一族事件 $\{A_i\}_{i\in I}$ \textbf{相互独立}，若对任意有限子集 $J\subseteq I$ 有
+\[
+P\Bigl(\bigcap_{i\in J}A_i\Bigr)=\prod_{i\in J}P(A_i).
+\]
+只要求二元组满足上式时称\textbf{两两独立}。
+\end{definition}
+
+\begin{proposition}
+若 $A,B$ 独立，则 $A^{c},B$ 独立；从而 $A^{c},B^{c}$ 也独立。
+\end{proposition}
+
+\begin{proof}[证明]
+$P(A^{c}\cap B)=P(B)-P(A\cap B)=P(B)-P(A)P(B)=P(B)\bigl(1-P(A)\bigr)=P(A^{c})P(B)$。
+对 $B^{c}$ 重复同样论证。
+\end{proof}
+
+\begin{example}[两两独立而不相互独立]
+取 $\Omega=\{(0,0),(0,1),(1,0),(1,1)\}$ 均匀分布，令 $X_i$ 为第 $i$ 个坐标，定义
+\[
+A=\{X_1=1\},\qquad B=\{X_2=1\},\qquad C=\{X_1\oplus X_2=1\}.
+\]
+则 $P(A)=P(B)=P(C)=\tfrac12$，且 $P(A\cap B)=P(A\cap C)=P(B\cap C)=\tfrac14$，故两两独立；但
+\[
+P(A\cap B\cap C)=P(\varnothing)=0\neq\tfrac18=P(A)P(B)P(C),
+\]
+故不相互独立。
+\end{example}
+
+\section*{随机变量与常见分布 (Random Variables)}
+
+\begin{definition}[随机变量与分布]
+\textbf{随机变量}（r.v.）是映射 $X:\Omega\to S$。本文只考虑 $S$ 可数（主要是 $\mathbb{N}$ 或 $\mathbb{Z}$）的情形。
+$X$ 的\textbf{分布}为
+\[
+P_X(x):=\Pr[X=x]=\sum_{\omega:\,X(\omega)=x}P(\omega).
+\]
+两个 r.v.\ $X,Y$ \textbf{独立}，若
+\[
+\forall x,y:\quad \Pr[X=x,\,Y=y]=\Pr[X=x]\,\Pr[Y=y].
+\]
+\end{definition}
+
+\begin{example}[硬币模型]
+抛 $n$ 次硬币，$\Omega=\{H,T\}^{n}$。令
+\[
+x_i=\begin{cases}1,&\text{第 }i\text{ 次为 }H,\\0,&\text{第 }i\text{ 次为 }T,\end{cases}
+\qquad X=\sum_{i=1}^{n}x_i,
+\qquad Y=\min\{i\mid x_i=1\}.
+\]
+则 $x_i$ 相互独立且同分布 $\Bern(p)$，$X\sim\Binom(n,p)$（$n$ 次中 $H$ 的次数），$Y$ 是首次出现 $H$ 的时刻。
+\end{example}
+
+\begin{definition}[三个基本分布]
+设 $p\in[0,1]$。
+\begin{itemize}
+    \item \textbf{Bernoulli}：$X\sim\Bern(p)$，取值 $\{0,1\}$，
+    \[
+    P_X(x)=\begin{cases}p,&x=1,\\1-p,&x=0.\end{cases}
+    \]
+    \item \textbf{二项分布}：$X\sim\Binom(n,p)$，取值 $\{0,1,\dots,n\}$，
+    \[
+    P_X(x)=\binom{n}{x}p^{x}(1-p)^{n-x}.
+    \]
+    \item \textbf{均匀分布}：$X\sim\Unif(S)$（$S$ 有限），
+    \[
+    P_X(x)=\begin{cases}\dfrac{1}{|S|},&x\in S,\\[2mm] 0,&x\notin S.\end{cases}
+    \]
+\end{itemize}
+\end{definition}
+
+\begin{remark}[分布与随机变量的区别]
+分布 $P_X$ 是“$x$ 的概率质量”，而 $X$ 是 $\Omega$ 上的函数。同一个分布可由不同的 $X$ 实现；而 $\Pr[X\in A]=\sum_{x\in A}P_X(x)$。这也解释了换算
+\[
+P_X(x)=\sum_{\omega:\,X(\omega)=x}P(\omega),
+\]
+即“分布 $=$ 把 $\omega$ 上的质量搬到 $X(\omega)$ 上”。
+\end{remark}
+
+\section*{期望 (Expectation)}
+
+\begin{definition}[期望]
+设 $X$ 取值于可数集 $S$。若 $\sum_{x\in S}|x|P_X(x)<\infty$，称
+\[
+\E[X]:=\sum_{x\in S}x\,P_X(x)=\sum_{\omega\in\Omega}X(\omega)\,P(\omega)
+\]
+为 $X$ 的\textbf{期望}。更一般地，对 $f:S\to\mathbb{R}$（绝对收敛时）
+\[
+\E[f(X)]=\sum_{x\in S}f(x)\,P_X(x)=\sum_{\omega\in\Omega}f\bigl(X(\omega)\bigr)P(\omega).
+\]
+\end{definition}
+
+\begin{theorem}[线性性]
+设 $X,Y$ 的期望存在，$a,b\in\mathbb{R}$。则
+\[
+\E[aX+bY]=a\E[X]+b\E[Y].
+\]
+\end{theorem}
+
+\begin{proof}[证明]
+按 $\Omega$ 上的定义逐项展开：
+\[
+\E[X+Y]=\sum_{\omega}P(\omega)\bigl(X+Y\bigr)(\omega)
+=\sum_\omega P(\omega)X(\omega)+\sum_\omega P(\omega)Y(\omega)=\E[X]+\E[Y],
+\]
+常数因子提出即可。绝对收敛性保证两个和都可重排。
+\end{proof}
+
+\begin{definition}[条件期望]
+设 $P(A)>0$，定义
+\[
+\E[X\mid A]:=\sum_x x\,\Pr[X=x\mid A]=\sum_\omega P_A(\omega)\,X(\omega).
+\]
+更一般地，给定另一个 r.v.\ $Y$，令
+\[
+f(y):=\E[X\mid Y=y]=\sum_x x\,\Pr[X=x\mid Y=y],
+\]
+则 $\E[X\mid Y]$ 定义为\textbf{随机变量}
+\[
+\E[X\mid Y]:=f(Y),\qquad\text{即}\quad \E[X\mid Y](\omega)=f\bigl(Y(\omega)\bigr).
+\]
+\end{definition}
+
+\begin{remark}[两种记号的层次]
+\[
+\underbrace{\E[X\mid Y=y]}_{\text{数}},\qquad
+\underbrace{\E[X\mid Y]}_{\text{随机变量}}=f(Y).
+\]
+左边 $y$ 是哑变量/具体取值，右边 $Y$ 是 r.v.；等式 $\E[X\mid Y=Y]=f(Y)$ 只是把“代进去”写清楚。笔记中 $f(y)=P_r[Z=1\mid Y=y]$ 以及 $\E\bigl[f(Y)\bigr]$ 的用法就是这个意思：先对每个 $y$ 定义数值 $f(y)$，再把它复合到 $Y$ 上得到 r.v.
+\end{remark}
+
+\section*{全期望公式 (Tower Property)}
+
+\begin{theorem}[全期望公式]
+设 $\E[X]$ 存在，$Y$ 取值于可数集。则
+\[
+\E[X]=\E\bigl[\E[X\mid Y]\bigr]=\sum_y P_Y(y)\,\E[X\mid Y=y].
+\]
+\end{theorem}
+
+\begin{proof}[证明]
+按定义逐层展开，关键一步是 $P_Y(y)\,\Pr[X=x\mid Y=y]=\Pr[X=x,\,Y=y]$：
+\begin{align*}
+\E\bigl[\E[X\mid Y]\bigr]
+&=\sum_y P_Y(y)\,\E[X\mid Y=y]
+=\sum_y P_Y(y)\sum_x \Pr[X=x\mid Y=y]\,x\\
+&=\sum_x\sum_y P_Y(y)\,\Pr[X=x\mid Y=y]\,x
+=\sum_x\sum_y \Pr[X=x,\,Y=y]\,x\\
+&=\sum_x x\sum_y \Pr[X=x,\,Y=y]
+=\sum_x x\,\Pr[X=x]=\E[X].
+\end{align*}
+第二行第一个等号用到“有限/绝对收敛时可交换求和次序”。
+\end{proof}
+
+\begin{remark}
+笔记把此式写作“全概率公式”，实际是\textbf{全期望公式}（tower property）；全概率公式是它在指示变量 $X=\mathbf{1}_A$ 上的特例：
+\[
+P(A)=\E[\mathbf{1}_A]=\sum_i P(B_i)\,\E[\mathbf{1}_A\mid B_i]=\sum_i P(B_i)P[A\mid B_i].
+\]
+\end{remark}
+
+\section*{联合分布、边缘分布与条件分布}
+
+\begin{definition}
+对 r.v.\ $X,Y$，\textbf{联合分布}
+\[
+P_{XY}(x,y):=\Pr[X=x,\,Y=y],
+\]
+\textbf{边缘分布} $P_X(x)=\sum_y P_{XY}(x,y)$，$P_Y(y)=\sum_x P_{XY}(x,y)$，\textbf{条件分布}
+\[
+P_{X\mid Y}(x\mid y):=\Pr[X=x\mid Y=y]=\frac{P_{XY}(x,y)}{P_Y(y)}.
+\]
+\end{definition}
+
+\begin{proposition}[乘法法则与边缘化]
+\[
+P_{XY}(x,y)=P_{X\mid Y}(x\mid y)\,P_Y(y),\qquad
+P_X(x)=\sum_y P_{X\mid Y}(x\mid y)\,P_Y(y).
+\]
+写成矩阵形式（$P_{X\mid Y}$ 为随机矩阵，$(P_{X\mid Y})_{xy}=\Pr[X=x\mid Y=y]$）：
+\[
+P_X=P_{X\mid Y}\,P_Y .
+\]
+\end{proposition}
+
+\section*{方差与协方差 (Variance and Covariance)}
+
+\begin{definition}[方差、协方差]
+\[
+\Var[X]:=\E\bigl[(X-\E X)^{2}\bigr]=\Cov(X,X),\qquad
+\Cov(X,Y):=\E\bigl[(X-\E X)(Y-\E Y)\bigr].
+\]
+协方差矩阵（对向量 $(X,Y)$）为
+\[
+\Sigma=
+\begin{pmatrix}
+\Var(X) & \Cov(X,Y)\\
+\Cov(Y,X) & \Var(Y)
+\end{pmatrix}
+=\E\left[
+\begin{pmatrix}X-\E X\\ Y-\E Y\end{pmatrix}
+\begin{pmatrix}X-\E X & Y-\E Y\end{pmatrix}
+\right].
+\]
+\end{definition}
+
+\begin{proposition}[计算式]
+$\Var[X]=\E[X^{2}]-(\E X)^{2}$，$\Cov(X,Y)=\E[XY]-\E[X]\E[Y]$。
+\end{proposition}
+
+\begin{proof}[证明]
+展开平方/乘积，用线性性：$\E[(X-\E X)^{2}]=\E[X^{2}]-2\E[X]\E[X]+(\E X)^{2}$；协方差同理。
+\end{proof}
+
+\begin{proposition}[协方差的双线性]
+\[
+\Cov(X,Y+Z)=\Cov(X,Y)+\Cov(X,Z),\qquad
+\Var(X+Y)=\Var(X)+\Var(Y)+2\Cov(X,Y).
+\]
+\end{proposition}
+
+\begin{proof}[证明]
+第一式把 $\E[(X-\E X)\bigl((Y+Z)-(\E Y+\E Z)\bigr)]$ 拆成两项（展开即可）。第二式取 $X=Y$ 的双线性组合：
+\[
+\Var(X+Y)=\Cov(X+Y,X+Y)=\Cov(X,X)+\Cov(Y,Y)+2\Cov(X,Y).
+\]
+\end{proof}
+
+\begin{proposition}[独立 $\Rightarrow$ 乘积的期望可拆]
+若 $X\indep Y$ 且期望存在，则
+\[
+\E[XY]=\sum_{x,y}xy\,\Pr[X=x,\,Y=y]
+=\sum_x x\,\Pr[X=x]\sum_y y\,\Pr[Y=y]=\E[X]\E[Y].
+\]
+从而 $\Cov(X,Y)=0$。
+\end{proposition}
+
+\begin{proposition}[协方差矩阵半正定]
+对任意 $a,b\in\mathbb{R}$，
+\[
+(a,b)\,\Sigma\,(a,b)^{\mathsf T}
+=\E\Bigl[\bigl(a(X-\E X)+b(Y-\E Y)\bigr)^{2}\Bigr]\ge0 .
+\]
+故 $\Sigma$ 半正定；等号对非零 $(a,b)$ 成立 $\iff$ $X,Y$ 的偏差\textbf{几乎必然}共线。
+\end{proposition}
+
+\begin{proof}[证明]
+注意
+\[
+(a,b)\,\Sigma\,(a,b)^{\mathsf T}=\E\Bigl[\bigl(a(X-\E X)+b(Y-\E Y)\bigr)^{2}\Bigr]=\Var(aX+bY)\ge0,
+\]
+即 $\Sigma$ 是该二维随机向量的 \textbf{Gram 矩阵}；等号成立 $\iff$ $a(X-\E X)+b(Y-\E Y)=0$ 几乎必然。
+\end{proof}
+
+\begin{remark}[“反映线性相关性”]
+$\Cov(X,Y)$ 只度量\textbf{线性}相关，且 $\Cov(X,Y)=0$（不相关）\textbf{不能}推出独立。例如 $X$ 在 $\{-1,0,1\}$ 上均匀，$Y=X^{2}$：则
+\[
+\E[XY]=\E[X^{3}]=0=\E[X]\E[Y],\qquad \Cov(X,Y)=0,
+\]
+但 $Y$ 由 $X$ 完全决定，显然不独立。
+\end{remark}
+
+\begin{example}[独立时方差可加]
+若 $X\indep Y$，则 $\Cov(X,Y)=0$，故 $\Var(X+Y)=\Var(X)+\Var(Y)$；一般情形多出的 $2\Cov(X,Y)$ 正是“同向涨落”的修正项。
+\end{example}
+
+\section*{概率生成函数 (Probability Generating Function)}
+
+\begin{definition}[PGF]
+设 $X$ 取值于 $\mathbb{N}$。其\textbf{概率生成函数}为
+\[
+G_X(z):=\E\bigl[z^{X}\bigr]=\sum_{i\ge0}P_X(i)\,z^{i},
+\]
+幂级数在 $|z|\le1$ 内绝对收敛（因 $P_X(i)\ge0$、$\sum_iP_X(i)=1$）。
+\end{definition}
+
+\begin{theorem}[由母函数求矩]
+\begin{enumerate}
+    \item $G_X(1)=1$；
+    \item $G_X'(z)=\sum_{i\ge1}i\,P_X(i)\,z^{i-1}=\E\bigl[Xz^{X-1}\bigr]$，故 $G_X'(1)=\E[X]$；
+    \item $G_X''(z)=\E\bigl[X(X-1)z^{X-2}\bigr]$，故 $G_X''(1)=\E[X^{2}-X]=\E[X^{2}]-\E[X]$；
+    \item 于是
+    \[
+    \E[X^{2}]=G_X''(1)+G_X'(1),\qquad
+    \Var[X]=G_X''(1)+G_X'(1)-\bigl(G_X'(1)\bigr)^{2}.
+    \]
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[独立随机变量之和]
+若 $X\indep Y$，则
+\[
+G_{X+Y}(z)=\E\bigl[z^{X+Y}\bigr]=\E\bigl[z^{X}\bigr]\E\bigl[z^{Y}\bigr]=G_X(z)\,G_Y(z).
+\]
+\end{theorem}
+
+\begin{proof}[证明]
+$z^{X}$ 与 $z^{Y}$ 独立，由“独立 $\Rightarrow$ 乘积期望可拆”得。
+\end{proof}
+
+
+\subsection*{常见分布的 PGF}
+
+\begin{example}[Bernoulli]
+$X\sim\Bern(p)$，$P_X(1)=p$、$P_X(0)=1-p$，故
+\[
+G_X(z)=(1-p)+pz .
+\]
+\end{example}
+
+\begin{example}[二项分布]
+\[
+G_X(z)=\sum_{x=0}^{n}\binom{n}{x}p^{x}(1-p)^{n-x}z^{x}
+=\bigl((1-p)+pz\bigr)^{n}=\bigl(G_{\Bern(p)}(z)\bigr)^{n}.
+\]
+“指数 $n$ 次方”并非巧合：$\Binom(n,p)$ 正是 $n$ 个独立 $\Bern(p)$ 之和，而独立和的母函数相乘。
+\end{example}
+
+\begin{example}[几何分布]
+设 $X\in\mathbb{N}^{+}=\{1,2,\dots\}$ 为首次成功的时刻，$P_X(x)=(1-p)^{x-1}p$。则
+\[
+G_X(z)=\sum_{x\ge1}(1-p)^{x-1}p\,z^{x}=\frac{pz}{1-(1-p)z}.
+\]
+若把几何分布定义在 $\mathbb{N}=\{0,1,2,\dots\}$ 上（即失败次数，$P(x)=(1-p)^{x}p$），则整体右移一位，
+\[
+G_X(z)=\frac{p}{1-(1-p)z}.
+\]
+\end{example}
+
+\begin{example}[负二项分布]
+$X\sim\NegBin(r,p)$：第 $r$ 次成功前累计的失败次数，$P_X(x)=\dbinom{r+x-1}{x}p^{r}(1-p)^{x}$。则
+\[
+G_X(z)=\left(\frac{p}{1-(1-p)z}\right)^{r},
+\]
+因为它是 $r$ 个独立几何分布之和（同样由母函数相乘得到）。
+\end{example}
+
+\begin{example}[Poisson 分布是二项分布的极限]
+二项分布取 $n\to\infty$、$p=\lambda/n$：
+\[
+G_{\Binom(n,\lambda/n)}(z)=\Bigl(1-\frac{\lambda}{n}+\frac{\lambda}{n}z\Bigr)^{n}
+=\Bigl(1+\frac{\lambda}{n}(z-1)\Bigr)^{n}\longrightarrow e^{\lambda(z-1)} .
+\]
+所以 $\Poi(\lambda)$ 的母函数是
+\[
+G_X(z)=e^{\lambda(z-1)}=\sum_{x\ge0}e^{-\lambda}\frac{\lambda^{x}}{x!}z^{x},
+\qquad\text{即}\quad P_X(x)=e^{-\lambda}\frac{\lambda^{x}}{x!}.
+\]
+又由 $G_{X+Y}=G_XG_Y=e^{\lambda_1(z-1)}e^{\lambda_2(z-1)}=e^{(\lambda_1+\lambda_2)(z-1)}$ 可知：\textbf{两个独立 Poisson 之和仍是 Poisson}（参数相加）。
+\end{example}
+
+\begin{example}[等待 HH：用状态方程求母函数]
+重复抛一枚硬币（$P(H)=p$，$P(T)=q=1-p$），令 $X$ 为首次出现连续两个 $H$ 时的投掷次数。
+
+把序列按前两位分成三类：
+\begin{itemize}
+    \item 直接以 $HH$ 开头：概率 $p^{2}$，长度 $2$；
+    \item 以 $HT$ 开头：概率 $pq$，长度 $2$，此后“忘记历史”、等价于从头开始，故贡献 $pq\,z^{2}G_X(z)$；
+    \item 以 $T$ 开头：概率 $q$，长度 $1$，同样重启，贡献 $q\,z\,G_X(z)$。
+\end{itemize}
+于是得到\textbf{状态方程}
+\[
+G_X(z)=p^{2}z^{2}+pq\,z^{2}G_X(z)+q\,z\,G_X(z),
+\]
+解得
+\[
+G_X(z)=\frac{p^{2}z^{2}}{1-pq\,z^{2}-qz}
+=\frac{p^{2}z^{2}}{1-p(1-p)z^{2}-(1-p)z}.
+\]
+【求期望】把上式写成 $G_X(z)\cdot D(z)=p^{2}z^{2}$，其中
+\[
+D(z)=1-pq\,z^{2}-qz,\qquad D'(z)=-2pq\,z-q,\qquad D'(1)=-(1-p)(2p+1).
+\]
+两边求导：$G_X'(z)D(z)+G_X(z)D'(z)=2p^{2}z$。令 $z=1$，用 $G_X(1)=1$、$D(1)=1-pq-q=p^{2}$：
+\[
+p^{2}G_X'(1)-(1-p)(2p+1)=2p^{2}
+\ \Longrightarrow\
+p^{2}G_X'(1)=2p^{2}+(1-p)(2p+1)=p+1,
+\]
+故
+\[
+\E[X]=G_X'(1)=\frac{p+1}{p^{2}} .
+\]
+（检验：$p=\tfrac12$ 时 $\E X=6$，与“公平硬币等 HH 平均 $6$ 次”一致。）
+
+【方差】对同一个恒等式再求导一次并令 $z=1$，得
+\[
+G_X''(1)D(1)+2G_X'(1)D'(1)+G_X(1)D''(1)=2p^{2},
+\]
+配合 $\Var[X]=G_X''(1)+G_X'(1)-\bigl(G_X'(1)\bigr)^{2}$ 即可算出（与笔记“方差类似”一致，代数较繁，略）。
+\end{example}
+
+\section*{熵 (Entropy)}
+
+\begin{definition}[熵]
+设 $X$ 为 r.v.\ 取值于可数集 $S$，分布 $P_X$。定义
+\[
+H[X]:=H[P_X]:=\sum_{x\in S}P_X(x)\log\frac{1}{P_X(x)}
+=\E\Bigl[\log\frac{1}{P_X(X)}\Bigr],
+\]
+约定 $0\log\dfrac10:=0$。
+\end{definition}
+
+\begin{remark}[log 的底数]
+底数不影响概念，只差一个常数因子：
+\[
+\log_2 \leftrightarrow \text{bit},\qquad \ln \leftrightarrow \text{nit},\qquad \log_{256}\leftrightarrow \text{byte}.
+\]
+下文不规定底数；出现数值时按 bit（即 $\log_2$）理解。
+\end{remark}
+
+\begin{example}[Bernoulli 熵]
+$X\sim\Bern(p)$，则
+\[
+h(p):=H[\Bern(p)]=p\log\frac1p+(1-p)\log\frac{1}{1-p}.
+\]
+当底数为 $2$ 时，$h(\tfrac12)=1$ bit 是最大值；$h$ 关于 $p=\tfrac12$ 对称、在 $[0,1]$ 上\textbf{凹}，且 $h(p)=0\iff p\in\{0,1\}$。$h(p)=\tfrac12$ bit 大约在 $p\approx0.11$ 与 $p\approx0.89$ 处。
+\end{example}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+    width=9.5cm, height=6.2cm,
+    xmin=0, xmax=1, ymin=0, ymax=1.08,
+    xlabel={$p$}, ylabel={$h(p)$ / bit},
+    xtick={0,0.11,0.5,0.89,1},
+    xticklabels={$0$,$0.11$,$0.5$,$0.89$,$1$},
+    ytick={0,0.5,1},
+    grid=major, grid style={gray!25},
+    axis lines=left,
+]
+\addplot[domain=0.0005:0.9995, samples=300, thick, blue!60!black]
+    {-x*ln(x)/ln(2)-(1-x)*ln(1-x)/ln(2)};
+\addplot[dashed, gray] coordinates {(0,0.5) (1,0.5)};
+\addplot[dashed, gray] coordinates {(0,1) (1,1)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+\begin{proposition}[基本性质]
+设 $X$ 为取值于可数集 $S$ 的 r.v.，则
+\begin{enumerate}
+    \item $H[X]\ge0$，且 $H[X]=0\iff X$ 是常数（几乎必然）；
+    \item $0\le H[X]\le\log|\supp(X)|$，其中 $\supp(X)=\{x\mid P_X(x)>0\}$；
+    \item 若 $f$ 在 $\supp(X)$ 上单射，则 $H[f(X)]=H[X]$；一般地 $H[f(X)]\le H[X]$。
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[证明]
+(1) 每一项 $-P\log P\ge0$（$P\in(0,1]$）；等于 $0$ 要求所有 $P(x)\log\frac1{P(x)}=0$，即每个 $P(x)\in\{0,1\}$，故 $X$ 取单点。
+
+(2) 由 Jensen（$\log$ 凹，或直接由加权 AM--GM）：
+\[
+H[X]=\sum_{x}P(x)\log\frac{1}{P(x)}
+\le\log\Bigl(\sum_{x}P(x)\cdot\frac{1}{P(x)}\Bigr)
+=\log|\supp(X)| .
+\]
+该上界记为 $H_{\max}=\log|\supp X|$：恰好是“把 $X$ 表示出来所需的比特数”的上界（等号 $\iff$ 均匀）。
+
+(3) 设 $Y=f(X)$，则 $P_Y(y)=\sum_{x\in f^{-1}(y)}P_X(x)$。若 $f$ 在 $\supp(X)$ 上单射，则 $P_Y(f(x))=P_X(x)$，代入定义即得 $H[Y]=H[X]$。一般情形由
+\[
+H\bigl[X,\,f(X)\bigr]=H[X]=H[f(X)]+H\bigl[X\mid f(X)\bigr]\ \ge\ H[f(X)]
+\]
+得到 $H[f(X)]\le H[X]$（第一个等号因 $(X,f(X))$ 由 $X$ 完全决定，故与 $X$ 的熵相同）。
+\end{proof}
+
+\begin{definition}[条件熵]
+设事件 $E$ 满足 $P(E)>0$，定义
+\[
+H[X\mid E]:=H[P_{X\mid E}]=\sum_x \Pr[X=x\mid E]\log\frac{1}{\Pr[X=x\mid E]} .
+\]
+给定 r.v.\ $Y$ 的\textbf{条件熵}为
+\[
+H[X\mid Y]:=\sum_y P_Y(y)\,H[X\mid Y=y],
+\]
+其中 $H[X\mid Y=y]=H[P_{X\mid Y=y}]$。
+\end{definition}
+
+\begin{theorem}[链式法则]
+\[
+H[X,Y]=H[Y]+H[X\mid Y].
+\]
+\end{theorem}
+
+\begin{proof}[证明]
+记 $P_{XY}$ 为联合分布。由 $P_{XY}(x,y)=P_Y(y)P_{X\mid Y}(x\mid y)$，
+\[
+\log\frac{1}{P_{XY}(x,y)}=\log\frac{1}{P_Y(y)}+\log\frac{1}{P_{X\mid Y}(x\mid y)} .
+\]
+对 $P_{XY}$ 取期望，三项分别是
+\[
+\begin{aligned}
+&\text{(i)}\ \E\Bigl[\log\tfrac{1}{P_{XY}(X,Y)}\Bigr]=H[X,Y],\\
+&\text{(ii)}\ \E\Bigl[\log\tfrac{1}{P_Y(Y)}\Bigr]=H[Y],\\
+&\text{(iii)}\ \E\Bigl[\log\tfrac{1}{P_{X\mid Y}(X\mid Y)}\Bigr]
+=\sum_y P_Y(y)\sum_x P_{X\mid Y}(x\mid y)\log\tfrac{1}{P_{X\mid Y}(x\mid y)}
+=\sum_y P_Y(y)H[X\mid Y=y],
+\end{aligned}
+\]
+故 (i)=(ii)+(iii)，即 $H[X,Y]=H[Y]+H[X\mid Y]$。（这正是笔记中把三式联立的那一步。）
+\end{proof}
+
+
+\begin{theorem}[全链式法则]
+\[
+H[X_1,\dots,X_n]=H[X_1]+H[X_2\mid X_1]+\cdots+H[X_n\mid X_1,\dots,X_{n-1}]
+\le\sum_{i=1}^{n}H[X_i],
+\]
+等号 $\iff X_1,\dots,X_n$ 相互独立。
+\end{theorem}
+
+\begin{proof}[证明]
+对 $n$ 用链式法则归纳：$H[X_1,\dots,X_n]=H[X_1,\dots,X_{n-1}]+H[X_n\mid X_1,\dots,X_{n-1}]$。每项 $H[X_i\mid X_{<i}]\le H[X_i]$（条件不增加熵），故得 $\le$；等号 $\iff$ 每个 $X_i$ 与 $(X_1,\dots,X_{i-1})$ 独立，连同归纳即得相互独立。等价地
+\[
+P_{X_1\cdots X_n}(x_1,\dots,x_n)=\prod_{i}P_{X_i}(x_i).
+\]
+\end{proof}
+
+\begin{theorem}[熵的凹性]
+设 $P=\lambda P_0+(1-\lambda)P_1$（$\lambda\in[0,1]$，$P_0,P_1$ 为可数集上的分布）。则
+\[
+H[P]\ \ge\ \lambda H[P_0]+(1-\lambda)H[P_1].
+\]
+\end{theorem}
+
+\begin{proof}[证明]
+取 $Z\sim\Bern(\lambda)$（即 $P(Z=1)=\lambda$），$X_0\sim P_0$、$X_1\sim P_1$ 与 $Z$ 独立，令
+\[
+Y:=X_{Z}=\begin{cases}X_0,&Z=0,\\X_1,&Z=1.\end{cases}
+\]
+则 $Y$ 的分布恰为 $P$（因 $P(Y=y)=\lambda P_1(y)+(1-\lambda)P_0(y)$），故 $H[Y]=H[P]$。
+
+\textbf{(1)} 一方面，$H[Y,Z]=H[Z]+H[Y\mid Z]$，而 $H[Z]=h(\lambda)$、$H[Y\mid Z]=\lambda H[P_1]+(1-\lambda)H[P_0]$，即
+\[
+H[Y,Z]=h(\lambda)+\lambda H[P_1]+(1-\lambda)H[P_0].
+\]
+\textbf{(2)} 另一方面，$H[Y,Z]=H[Y]+H[Z\mid Y]$，而
+\[
+H[Z\mid Y]=\E\bigl[h\bigl(f(Y)\bigr)\bigr],\qquad f(y):=\Pr[Z=1\mid Y=y].
+\]
+由 $h$ 的\textbf{凹性}（Jensen）：$\E\bigl[h(f(Y))\bigr]\le h\bigl(\E[f(Y)]\bigr)$；又由全概率公式
+\[
+\E\bigl[f(Y)\bigr]=\Pr[Z=1]=\lambda ,
+\]
+故 $H[Z\mid Y]\le h(\lambda)$。
+
+把 (2) 与 (1) 联立：$H[P]+H[Z\mid Y]=h(\lambda)+\lambda H[P_1]+(1-\lambda)H[P_0]$。再用 $H[Z\mid Y]\le h(\lambda)$：
+\[
+H[P]\ \ge\ \lambda H[P_1]+(1-\lambda)H[P_0]. \qedhere
+\]
+\end{proof}
+
+
+\section*{统计距离与 KL 散度 (Statistical Distance, KL Divergence)}
+
+\subsection*{全变差距离}
+
+\begin{definition}[全变差距离]
+设 $P,Q$ 是可数集 $S$ 上的两个分布。定义
+\[
+\Delta(P,Q):=\tfrac12\sum_{x\in S}\bigl|P(x)-Q(x)\bigr|
+=\sum_{x\in S}\max\bigl(0,\ P(x)-Q(x)\bigr),
+\]
+称为\textbf{统计距离}（statistical distance），亦称\textbf{全变差距离}（total variation distance，$\TVD$）。它与 $\tfrac12\ell_1(P,Q)$ 相同，因此是 $S$ 上分布的度量。
+\end{definition}
+
+\begin{proposition}
+$\Delta(P,Q)=\max_{A\subseteq S}\bigl|P(A)-Q(A)\bigr|$。
+\end{proposition}
+
+\begin{proof}[证明]
+对任意 $A$，
+\begin{align*}
+P(A)-Q(A)&=\sum_{x\in A}\bigl(P(x)-Q(x)\bigr)
+\le\sum_{x\in A}\max\bigl(0,P(x)-Q(x)\bigr)\\
+&\le\sum_{x\in S}\max\bigl(0,P(x)-Q(x)\bigr)=\Delta(P,Q),
+\end{align*}
+取 $A^{*}=\{x\mid P(x)\ge Q(x)\}$ 时上界被取到。
+\end{proof}
+
+\begin{theorem}[coupling 意义下的最优匹配]
+设 $X\sim P$、$Y\sim Q$（同一个 $S$ 上）。则对任意耦合（coupling，即 $(X,Y)$ 的联合分布），
+\[
+\Pr[X\neq Y]\ \ge\ \Delta(P,Q),
+\]
+且存在某个耦合使等号成立。于是
+\[
+\min \Pr[X\neq Y]=\Delta(P,Q),\qquad
+\max \Pr[X=Y]=1-\Delta(P,Q)=\sum_{v}\min\bigl(P(v),Q(v)\bigr).
+\]
+\end{theorem}
+
+\begin{proof}[证明]
+\textbf{上界（任何耦合）}：$\Pr[X=Y=v]\le\min(P(v),Q(v))$，故
+\[
+\Pr[X\neq Y]=1-\sum_v\Pr[X=Y=v]\ge 1-\sum_v\min(P(v),Q(v))
+=\tfrac12\sum_v|P(v)-Q(v)|=\Delta(P,Q),
+\]
+其中用到 $\sum_v\min(P,Q)=\tfrac12\sum_v\bigl(P+Q-|P-Q|\bigr)=1-\Delta$。
+
+\textbf{取到}：记
+\[
+\alpha(u):=P(u)-\min\bigl(P(u),Q(u)\bigr)\ \ge0,\qquad
+\beta(v):=Q(v)-\min\bigl(P(v),Q(v)\bigr)\ \ge0,
+\]
+即 $P,Q$ 各自超出公共部分 $\sum_v\min(P(v),Q(v))$ 的“剩余质量”（两者之和恰为 $\Delta(P,Q)$）。构造联合分布
+\[
+\Pr[X=Y=v]=\min\bigl(P(v),Q(v)\bigr),\qquad
+\Pr[X=u,\,Y=v]=\frac{\alpha(u)\,\beta(v)}{\Delta(P,Q)}\quad(u\neq v).
+\]
+此时 $\Pr[X\neq Y]=\Delta(P,Q)$。（$\Delta=0$ 时 $P=Q$，取 $X\equiv Y$ 即可。）
+\end{proof}
+
+\begin{example}
+$P=\Bern(\tfrac13)$、$Q=\Bern(\tfrac23)$。则
+\[
+\Delta(P,Q)=\tfrac12\Bigl(\bigl|\tfrac13-\tfrac23\bigr|+\bigl|\tfrac23-\tfrac13\bigr|\Bigr)=\tfrac13 .
+\]
+故最优匹配下 $\Pr[X\neq Y]$ 的最小值为 $\tfrac13$，此时 $\Pr[X=Y]=\tfrac23=\min(\tfrac13,\tfrac23)+\min(\tfrac23,\tfrac13)$。
+\end{example}
+
+\subsection*{KL 散度}
+
+\begin{definition}[KL 散度]
+\[
+\KL(P\|Q):=\sum_{x\in S}P(x)\log\frac{P(x)}{Q(x)},
+\]
+约定：$P(x)=0$ 的项取 $0$（即 $0\log\frac00:=0$）；若某 $x$ 满足 $P(x)>0$、$Q(x)=0$，则该值为 $+\infty$。
+\end{definition}
+
+\begin{proposition}
+$\KL(P\|Q)=+\infty\iff \supp(P)\nsubseteq\supp(Q)$。且 $\KL(P\|P)=0$。
+\end{proposition}
+
+\begin{proof}[证明]
+第一句由定义直接读出。第二句 $P(x)/P(x)=1$、$\log1=0$。
+\end{proof}
+
+\begin{proposition}[非负性]
+$\KL(P\|Q)\ge0$，且 $\KL(P\|Q)=0\iff P=Q$。
+\end{proposition}
+
+\begin{proof}[证明]
+令 $f(a):=a\log a$（$a>0$；约定 $f(0)=0$），则 $f$ 严格凸、$f(1)=0$，且
+\[
+\KL(P\|Q)=\sum_x Q(x)\,f\!\left(\frac{P(x)}{Q(x)}\right)
+\ \ge\ f\!\left(\sum_x Q(x)\frac{P(x)}{Q(x)}\right)
+=f(1)=0,
+\]
+这里 Jensen 的权重是 $Q$（$\sum_xQ(x)=1$）。严格凸性给出等号 $\iff P(x)/Q(x)$ 为常数 $\iff P=Q$。
+\end{proof}
+
+\begin{theorem}[KL 的链式法则]
+设 $P_{XY}=P_XP_{Y\mid X}$、$Q_{XY}=Q_XQ_{Y\mid X}$，则
+\[
+\KL\bigl(P_{XY}\,\|\,Q_{XY}\bigr)
+=\KL\bigl(P_X\,\|\,Q_X\bigr)
++\KL\bigl(P_{Y\mid X}\,\|\,Q_{Y\mid X}\mid P_X\bigr),
+\]
+其中条件 KL 定义为
+\begin{align*}
+\KL\bigl(P_{Y\mid X}\,\|\,Q_{Y\mid X}\mid P_X\bigr)
+&:=\sum_x P_X(x)\,\KL\bigl(P_{Y\mid X=x}\,\|\,Q_{Y\mid X=x}\bigr)\\
+&=\E_{(X,Y)\sim P_{XY}}\Bigl[\log\frac{P_{Y\mid X}(Y\mid X)}{Q_{Y\mid X}(Y\mid X)}\Bigr].
+\end{align*}
+\end{theorem}
+
+\begin{proof}[证明]
+按定义“打开即可”。写成
+\[
+\KL\bigl(P_{XY}\,\|\,Q_{XY}\bigr)
+=\E\Bigl[\log\frac{P_{XY}(X,Y)}{Q_{XY}(X,Y)}\Bigr]
+=\E\Bigl[\log\frac{P_{X}(X)}{Q_{X}(X)}\Bigr]+\E\Bigl[\log\frac{P_{Y\mid X}(Y\mid X)}{Q_{Y\mid X}(Y\mid X)}\Bigr],
+\]
+这是因为
+\[
+\frac{P_{XY}(x,y)}{Q_{XY}(x,y)}
+=\frac{P_X(x)P_{Y\mid X}(y\mid x)}{Q_X(x)Q_{Y\mid X}(y\mid x)}
+=\frac{P_X(x)}{Q_X(x)}\cdot\frac{P_{Y\mid X}(y\mid x)}{Q_{Y\mid X}(y\mid x)} .
+\]
+第一项对 $P_{XY}$ 取期望就是 $\KL(P_X\|Q_X)$（内层对 $y$ 求和为 $1$），第二项按上面的条件 KL 定义即得。注意：条件 KL 的期望是对\textbf{联合}分布 $P_{XY}$ 取的，而外层权重正是 $P_X$。
+\end{proof}
+
+\begin{example}[两个 Bernoulli 的 KL]
+对 $P=\Bern(p)$、$Q=\Bern(q)$，记
+\[
+d(p\|q):=\KL(P\|Q)=p\log\frac{p}{q}+(1-p)\log\frac{1-p}{1-q}.
+\]
+\textbf{凸性}（固定 $q$ 关于 $p$）：
+\[
+\frac{\partial}{\partial p}d(p\|q)=\log\frac{p}{q}-\log\frac{1-p}{1-q},
+\qquad
+\frac{\partial^{2}}{\partial p^{2}}d(p\|q)=\frac{1}{p}+\frac{1}{1-p}>0,
+\]
+故 $d(\cdot\|q)$ 在 $(0,1)$ 上\textbf{严格凸}，在 $p=q$ 处取唯一最小值 $0$（这与 $\KL\ge0$ 一致）。
+
+\textbf{二次下界}：取log是以e为底,有
+\[
+d(p\|q)\ \ge\ 2(p-q)^{2}.
+\]
+\end{example}
+
+\begin{remark}[f-散度]
+记 $f(a)=a\log a$，则 $\KL(P\|Q)=\sum_xQ(x)f\bigl(P(x)/Q(x)\bigr)$；把 $f$ 换成别的凸函数（如 $f(a)=(a-1)^{2}$、$f(a)=|\sqrt a-1|^{2}$）就得到 $\chi^{2}$ 散度、Hellinger 距离等一整个族（\textbf{f-散度}）。上面的 Jensen 论证对这些族通用，所以“$f$ 换一下”就能得到另一族非负的 $\ge0$ 结论。
+\end{remark}
+
+\section*{均匀分布与熵 (Uniform Distribution)}
+
+\begin{proposition}
+设 $U\sim\Unif([n])$（即 $U(x)=1/n$，$x\in[n]$），$P$ 为 $[n]$ 上的任一分布。则
+\[
+H(U)=\log n,\qquad \KL(P\|U)=\log n-H(P)\ \ge 0,
+\]
+从而 $H(P)\le\log n$，等号 $\iff P$ 均匀。
+\end{proposition}
+
+\begin{proof}[证明]
+直接计算：
+\[
+\KL(P\|U)=\sum_{x}P(x)\log\frac{P(x)}{1/n}
+=\sum_x P(x)\log P(x)+\log n=-H(P)+\log n .
+\]
+由 $\KL\ge0$ 即得 $H(P)\le\log n$，且等号 $\iff P=U$。而
+\[
+H(U)=\sum_{x}\frac1n\log n=\log n .
+\]
+\end{proof}
+
+\begin{remark}
+这就是笔记中“$\log n-H(P)$ 的上方标 $H(U)$”的含义：$H(U)=\log n$ 是 $[n]$ 上熵的\textbf{最大值}，而 $\KL(P\|U)$ 恰好衡量“$P$ 比均匀分布少了多少熵”。前面证过的 $H[X]\le\log|\supp X|$ 是它的特例（取 $[n]=\supp X$）。
+\end{remark}
+
+\section*{互信息与条件互信息 (Mutual and Conditional Information)}
+
+\begin{proposition}[互信息的四种写法]
+\begin{align*}
+I(X;Y)&:=H(X)+H(Y)-H(X,Y)
+=H(X)-H(X\mid Y)=H(Y)-H(Y\mid X)\\
+&=\KL\bigl(P_{XY}\,\|\,P_XP_Y\bigr).
+\end{align*}
+\end{proposition}
+
+\begin{proof}[证明]
+第一式是定义；第二、三式由链式法则 $H[X,Y]=H[X]+H[Y\mid X]$ 及其对称形式得到。第四式：
+\[
+\KL(P_{XY}\|P_XP_Y)=\sum_{x,y}P_{XY}(x,y)\log\frac{P_{XY}(x,y)}{P_X(x)P_Y(y)}
+=-H[X,Y]+H[X]+H[Y].
+\]
+\end{proof}
+
+\begin{remark}[Venn 图]
+把 $H(X)$、$H(Y)$ 想成两个“集合”的大小，则交集就是 $I(X;Y)$，左右两瓣分别是 $H(X\mid Y)$ 与 $H(Y\mid X)$：
+\begin{center}
+\begin{tikzpicture}[scale=1.05]
+\draw (0,0) circle (1.25);
+\draw (1.55,0) circle (1.25);
+\node at (-2.55,1.5) {\small $H(X\mid Y)$};
+\draw[->] (-2.0,1.28) -- (-0.72,0.3);
+\node at (0.78,1.95) {\small $I(X;Y)$};
+\draw[->] (0.78,1.62) -- (0.78,0.12);
+\node at (4.05,1.5) {\small $H(Y\mid X)$};
+\draw[->] (3.5,1.28) -- (2.27,0.3);
+\end{tikzpicture}
+\end{center}
+其中左圆的总面积为 $H(X)$、右圆为 $H(Y)$、并集为 $H(X,Y)$。于是
+\[
+H(X)=H(X\mid Y)+I(X;Y),\qquad
+H(X,Y)=H(X\mid Y)+I(X;Y)+H(Y\mid X).
+\]
+\end{remark}
+
+\begin{definition}[条件互信息]
+\begin{align*}
+I(X;Y\mid Z)&:=H(X\mid Z)+H(Y\mid Z)-H(X,Y\mid Z)
+=H(X\mid Z)-H(X\mid Y,Z)\\
+&=\KL\bigl(P_{XY\mid Z}\,\|\,P_{X\mid Z}P_{Y\mid Z}\mid P_Z\bigr).
+\end{align*}
+\end{definition}
+
+\begin{proposition}[非负性]
+$I(X;Y)\ge0$，等价于 $H(X\mid Y)\le H(X)$：\textbf{知道 $Y$ 不会让 $X$ 的不确定性变大}。同理 $I(X;Y\mid Z)\ge0$。
+\end{proposition}
+
+\begin{proof}[证明]
+$I(X;Y)=\KL(P_{XY}\|P_XP_Y)\ge0$，等号 $\iff X\indep Y$；再由 $H(X\mid Y)=H(X)-I(X;Y)$ 得第二个结论。
+\end{proof}
+
+\begin{remark}[条件互信息可增可减]
+$I(X;Y\mid Z)$ 与 $I(X;Y)$ 之间\textbf{没有}固定的大小关系：
+\begin{itemize}
+    \item \textbf{减小}：取 $X=Y=Z\sim\Bern(\tfrac12)$。则 $I(X;Y)=h(\tfrac12)=1$ bit；但给定 $Z$ 后 $X,Y$ 都成了常数，故 $I(X;Y\mid Z)=0$。
+    \item \textbf{增大}：取 $X,Y$ 独立同分布 $\Bern(\tfrac12)$，$Z=X\oplus Y$。则 $I(X;Y)=0$；但给定 $Z$ 后 $X$ 完全决定 $Y$，故 $I(X;Y\mid Z)=1$ bit。
+\end{itemize}
+也就是说，条件化既可能“揭示”关联，也可能“抹掉”关联。这与 $H(X\mid Y)\le H(X)$ 并不矛盾——后者只是无条件情形的比较。
+\end{remark}
+
+\section*{集中不等式 (Concentration Inequalities)}
+
+\subsection*{Markov 不等式}
+
+\begin{proposition}[Markov]
+设 $X\ge0$，$a>0$。则
+\[
+\Pr[X\ge a]\le\frac{\E[X]}{a},
+\qquad\text{等价地}\qquad
+\Pr\bigl[X\ge a\,\E[X]\bigr]\le\frac{1}{a}.
+\]
+\end{proposition}
+
+\begin{proof}[证明]
+在事件 $\{X\ge a\}$ 上 $X\ge a$，故
+\[
+\E[X]\ \ge\ \E\bigl[X\,\mathbf{1}_{\{X\ge a\}}\bigr]\ \ge\ a\,\Pr[X\ge a],
+\]
+移项即得第一式；第二式把 $a$ 换成 $a\E[X]$（$\E X=0$ 时 $X=0$ 几乎必然，结论平凡）。
+\end{proof}
+
+\subsection*{Chebyshev 不等式}
+
+\begin{proposition}[Chebyshev]
+设 $\Var[X]=\sigma^{2}$，$a>0$。则
+\[
+\Pr\bigl[|X-\E X|\ge a\sigma\bigr]\le\frac{1}{a^{2}},
+\qquad\text{等价地}\qquad
+\Pr\bigl[|X-\E X|\ge a\bigr]\le\frac{\sigma^{2}}{a^{2}}.
+\]
+\end{proposition}
+
+\begin{proof}[证明]
+对非负 r.v.\ $Y=(X-\E X)^{2}$ 用 Markov，阈值取 $a^{2}\sigma^{2}$：$\E[Y]=\sigma^{2}$，于是
+\[
+\Pr\bigl[(X-\E X)^{2}\ge a^{2}\sigma^{2}\bigr]
+\le\frac{\E\bigl[(X-\E X)^{2}\bigr]}{a^{2}\sigma^{2}}=\frac{1}{a^{2}}. \qedhere
+\]
+\end{proof}
+
+\subsection*{Chernoff 界}
+
+\begin{proposition}[Chernoff]
+对任意 r.v.\ $X$ 与 $a\in\mathbb{R}$，
+\[
+\Pr[X\ge a]\le\min_{t>0}\frac{\E\bigl[e^{tX}\bigr]}{e^{ta}} .
+\]
+\end{proposition}
+
+\begin{proof}[证明]
+对任意固定的 $t>0$，因 $x\mapsto e^{tx}$ 单调递增，
+\[
+\{X\ge a\}=\{e^{tX}\ge e^{ta}\},
+\]
+对 $e^{tX}$ 用 Markov 得 $\Pr[X\ge a]\le \E[e^{tX}]/e^{ta}$；再对 $t>0$ 取最小。
+\end{proof}
+
+\begin{remark}
+$\E[e^{tX}]$ 就是矩母函数；对 $\mathbb{N}$ 值 $X$ 有 $\E[e^{tX}]=G_X(e^{t})$，这也是笔记里在 Chernoff 上方标 $G_X(e^{t})$ 的原因。Chernoff 的本质是“把 Markov 作用在指数变换后的变量上”，代价是要能算出 $\E[e^{tX}]$。
+\end{remark}
+
+\section*{二项分布的尾界：从 Chernoff 到 Sanov}
+
+\begin{theorem}[上尾的指数界]
+设 $X_1,\dots,X_n$ iid $\sim\Bern(p)$，$q>p$。则对任意 $t\ge0$，
+\[
+\Pr\Bigl[\sum_{i=1}^{n}X_i\ge qn\Bigr]\ \le\ \left(\frac{1-p+pe^{t}}{e^{tq}}\right)^{n},
+\]
+取 $e^{t}=\dfrac{q(1-p)}{p(1-q)}$（$q>p$ 时确实 $t>0$）即得
+\[
+\Pr\Bigl[\sum_{i=1}^{n}X_i\ge qn\Bigr]\ \le\ \exp\bigl(-n\,D(q\|p)\bigr),
+\qquad
+D(q\|p)=q\log\frac{q}{p}+(1-q)\log\frac{1-q}{1-p}.
+\]
+\end{theorem}
+
+\begin{proof}[证明]
+由 Chernoff 与独立性（矩母函数相乘）：
+\[
+\E\bigl[e^{t\sum_iX_i}\bigr]=\prod_{i=1}^{n}\E\bigl[e^{tX_i}\bigr]
+=\bigl(1-p+pe^{t}\bigr)^{n},
+\]
+故 $\Pr[\sum_iX_i\ge qn]\le\varphi(t)^{n}$，其中 $\varphi(t):=\dfrac{1-p+pe^{t}}{e^{tq}}$。把 $\log\varphi$ 求导置零：
+\[
+\frac{d}{dt}\log\varphi(t)=\frac{pe^{t}}{1-p+pe^{t}}-q=0
+\iff pe^{t}(1-q)=q(1-p)
+\iff e^{t}=\frac{q(1-p)}{p(1-q)} .
+\]
+代回并整理：
+\[
+1-p+pe^{t}=(1-p)\Bigl(1+\frac{q}{1-q}\Bigr)=\frac{1-p}{1-q},
+\]
+\[
+\varphi(t^{*})
+=\frac{(1-p)/(1-q)}{\bigl(q(1-p)/(p(1-q))\bigr)^{q}}
+=\exp\Bigl(q\log\frac{p}{q}+(1-q)\log\frac{1-p}{1-q}\Bigr)
+=e^{-D(q\|p)} .
+\]
+于是 $\Pr[\sum_iX_i\ge qn]\le e^{-nD(q\|p)}$。
+\end{proof}
+
+\begin{example}[$p=\tfrac12$：Hoeffding 型偏差界]
+设 $p=\tfrac12$，$\delta>0$。则
+\[
+\Pr\Bigl[\Bigl|\sum_{i=1}^{n}X_i-\frac{n}{2}\Bigr|\ge\delta n\Bigr]\le 2\exp\bigl(-2\delta^{2}n\bigr),
+\qquad\text{即}\quad
+\Pr\Bigl[\Bigl|\frac{1}{n}\sum_iX_i-\frac12\Bigr|\ge\delta\Bigr]\le 2e^{-2\delta^{2}n}.
+\]
+这是 Hoeffding 不等式在 Bernoulli 情形的特例。
+\end{example}
+
+\begin{remark}[哪个界更紧]
+$\exp\bigl(-nD(q\|p)\bigr)$ 是\textbf{精确指数}（Sanov / 大偏差原理），而 $e^{-2\delta^{2}n}$ 是把指数统一化的粗版本。由 Pinsker 不等式 $D(q\|p)\ge2(q-p)^{2}$（自然对数下），在 $p\approx\tfrac12$ 处二者同阶；$p$ 偏离 $\tfrac12$ 时 Hoeffding 型界偏松，这正是笔记所谓“在 $p\approx\tfrac12$ 紧，其他时候略松”。
+\end{remark}
+
+\begin{theorem}[双侧界（去 $\approx$）]
+设 $q>p$，$X_i$ iid $\sim\Bern(p)$。则
+\[
+\frac{1}{n+1}\exp\bigl(-nD(q\|p)\bigr)
+\ \le\ \Pr\Bigl[\sum_{i=1}^{n}X_i\ge qn\Bigr]
+\ \le\ n\exp\bigl(-nD(q\|p)\bigr).
+\]
+\end{theorem}
+
+\begin{proof}[证明]
+把笔记中带“$\approx$”的那步换成严格估计。
+
+\textbf{(1) 二项式系数的界}：取 $Y_i$ iid $\sim\Bern(q)$，记 $h$ 为 Bernoulli 熵。则
+\[
+\Pr\Bigl[\sum_iY_i=qn\Bigr]=\binom{n}{qn}q^{qn}(1-q)^{(1-q)n}\le1
+\ \Longrightarrow\
+\binom{n}{qn}\le q^{-qn}(1-q)^{-(1-q)n}=e^{nh(q)} .
+\]
+另一方面 $\sum_iY_i$ 只取 $n+1$ 个值，最大值至少是 $1/(n+1)$，故
+\[
+\binom{n}{qn}\ \ge\ \frac{1}{n+1}\,e^{nh(q)} .
+\]
+
+\textbf{(2) 中间项最大}：记 $a_m:=\dbinom{n}{m}p^{m}(1-p)^{n-m}$，则
+\[
+\frac{a_{m+1}}{a_m}=\frac{n-m}{m+1}\cdot\frac{p}{1-p}.
+\]
+当 $m\ge qn>pn$ 时，$\dfrac{n-m}{m+1}\le\dfrac{1-q}{q}$ 且 $\dfrac{1-q}{q}\cdot\dfrac{p}{1-p}<1$（等价于 $q>p$），故 $a_{m+1}<a_m$：$\{a_m\}_{m\ge qn}$ 单调下降，最大项为 $a_{qn}$。
+
+\textbf{(3) 夹逼}：
+\[
+\Pr\Bigl[\sum_iX_i\ge qn\Bigr]=\sum_{m\ge qn}a_m\le n\,a_{qn},
+\qquad\text{且}\qquad
+\Pr\Bigl[\sum_iX_i\ge qn\Bigr]\ge a_{qn}.
+\]
+而
+\[
+a_{qn}=\binom{n}{qn}p^{qn}(1-p)^{(1-q)n}
+\in\Bigl[\tfrac{1}{n+1}e^{-nD(q\|p)},\ e^{-nD(q\|p)}\Bigr],
+\]
+代入即得。
+\end{proof}
+
+\begin{remark}[Stirling 视角]
+用 $n!\sim\sqrt{2\pi n}\,(n/e)^{n}$ 可直接算出
+\[
+\binom{n}{qn}\approx\frac{e^{nh(q)}}{\sqrt{2\pi n\,q(1-q)}},
+\]
+这与上面的两个界相容，并且说明上界中的因子 $n$ 可改进为 $O(\sqrt n)$。笔记里“$n!\sim\sqrt{2\pi n}(n/e)^n$、$\binom{n}{qn}\approx e^{nh(q)n}$、回到 $\max$ 处”走的正是这条路。
+\end{remark}
+
+\section*{类型方法 (Method of Types)}
+
+\begin{definition}[类型]
+设 $\Omega=[k]=\{1,\dots,k\}$，$X_1,\dots,X_n$ iid $\sim P$。令
+\[
+T_j:=\#\{i\mid X_i=j\},\qquad t=(t_1,\dots,t_k),\quad \textstyle\sum_jt_j=n ,
+\]
+称 $t$ 为一个\textbf{类型}（type），对应的经验分布为 $Q_t(j):=t_j/n$。记多项式系数
+\[
+\binom{n}{t}:=\frac{n!}{t_1!\cdots t_k!} .
+\]
+\end{definition}
+
+\begin{proposition}
+\[
+\Pr\bigl[(T_1,\dots,T_k)=t\bigr]=\binom{n}{t}\prod_{j=1}^{k}p_j^{t_j} .
+\]
+\end{proposition}
+
+\begin{theorem}[多项式系数的指数大小]
+\[
+(n+1)^{-(k-1)}\exp\bigl(nH(Q_t)\bigr)\ \le\ \binom{n}{t}\ \le\ \exp\bigl(nH(Q_t)\bigr).
+\]
+\end{theorem}
+
+\begin{proof}[证明]
+设 $Y_i$ iid $\sim Q_t$。则
+\[
+\Pr\bigl[\text{type}(Y)=t\bigr]=\binom{n}{t}\prod_jQ_t(j)^{t_j}
+=\binom{n}{t}\,e^{-nH(Q_t)}\le1,
+\]
+即得右半。另一方面类型总数为 $\binom{n+k-1}{k-1}\le(n+1)^{k-1}$，故每个类型（在 $Y$ 下）的概率至少 $(n+1)^{-(k-1)}$，即得左半。
+\end{proof}
+
+\begin{theorem}[单个类型的概率]
+\[
+(n+1)^{-(k-1)}\exp\bigl(-nD(Q_t\|P)\bigr)
+\ \le\ \Pr\bigl[\text{type}(X)=t\bigr]
+\ \le\ \exp\bigl(-nD(Q_t\|P)\bigr).
+\]
+\end{theorem}
+
+\begin{proof}[证明]
+\[
+\Pr\bigl[\text{type}(X)=t\bigr]=\binom{n}{t}\prod_jp_j^{t_j},
+\qquad
+\prod_jp_j^{t_j}=\exp\Bigl(-n\sum_jQ_t(j)\log\frac{1}{p_j}\Bigr),
+\]
+且
+\[
+-nD(Q_t\|P)=nH(Q_t)+\sum_jt_j\log p_j ,
+\]
+代入上一个定理即得。
+\end{proof}
+
+\begin{theorem}[区域上的质量：Sanov 的雏形]
+设 $\mathrm{Regime}$ 是若干经验分布组成的集合，令
+\[
+Q^{*}=\arg\min_{Q\in\mathrm{Regime}}D(Q\|P).
+\]
+则
+\[
+(n+1)^{-(k-1)}e^{-nD(Q^{*}\|P)}
+\le\Pr\Bigl[\tfrac{1}{n}(T_1,\dots,T_k)\in\mathrm{Regime}\Bigr]
+\le(n+1)^{k-1}e^{-nD(Q^{*}\|P)} .
+\]
+\end{theorem}
+
+\begin{proof}[证明]
+把事件按类型穷举，用“类型个数 $\le(n+1)^{k-1}$”加单个类型的界。指数率只由\textbf{离 $P$ 最近}的那个 $Q^{*}$ 决定。
+\end{proof}
+
+\begin{remark}[最可能的类型]
+固定 $Q$ 时，令 $t'=t+e_1-e_2$（把一个计数从 $2$ 挪到 $1$），则
+\[
+\frac{\Pr_Q[\text{type}=t']}{\Pr_Q[\text{type}=t]}
+=\frac{t_2\,Q(1)}{(t_1+1)\,Q(2)} .
+\]
+故当 $t_1/n<Q(1)$、$t_2/n>Q(2)$ 时概率变大：$\Pr_Q[\text{type}=t]$ 在 $t$ 越靠近 $nQ$ 时越大，最大值在 $t\approx nQ$ 处。这正是\textbf{典型集}的雏形——$X$ 的经验分布几乎必然落在 $P$ 附近，而偏离到 $Q$ 的概率是 $\exp\bigl(-nD(Q\|P)\bigr)$。
+\end{remark}
+
+\section*{数据处理不等式 (Data Processing Inequality)}
+
+\begin{theorem}[互信息版]
+设 $X\to Y\to Z$ 构成 Markov 链，即 $P_{XYZ}=P_XP_{Y\mid X}P_{Z\mid Y}$。则
+\[
+I(X;Z)\le I(X;Y),
+\qquad\text{同理}\qquad I(X;Z)\le I(Y;Z).
+\]
+\end{theorem}
+
+\begin{proof}[证明]
+$X\indep Z\mid Y$ 给出 $I(X;Z\mid Y)=0$。对 $(X;Y,Z)$ 用两次链式法则：
+\[
+I(X;Y,Z)=I(X;Y)+I(X;Z\mid Y)=I(X;Y),
+\]
+另一方面 $I(X;Y,Z)=I(X;Z)+I(X;Y\mid Z)\ge I(X;Z)$，故 $I(X;Z)\le I(X;Y)$。
+\end{proof}
+
+\begin{theorem}[KL 版]
+设 $P,Q$ 是 $X$ 上的两个分布，二者经过\textbf{同一个}转移核 $P_{Y\mid X}$ 得到 $P_Y,Q_Y$。则
+\[
+D(P_Y\|Q_Y)\le D(P_X\|Q_X).
+\]
+\end{theorem}
+
+\begin{proof}[证明]
+交换图如下（横箭头是同一个转移核，竖箭头是各自分布间的 KL 距离）：
+\[
+\begin{tikzpicture}[xscale=1.9, yscale=1.5]
+\node (PX) at (0,1) {$P_X$};
+\node (PY) at (2.6,1) {$P_Y$};
+\node (QX) at (0,0) {$Q_X$};
+\node (QY) at (2.6,0) {$Q_Y$};
+\draw[->] (PX) -- node[above] {$P_{Y\mid X}$} (PY);
+\draw[->] (QX) -- node[below] {$P_{Y\mid X}$} (QY);
+\draw[->] (PX) -- node[left] {$D(\cdot\,\|\,Q_X)$} (QX);
+\draw[->] (PY) -- node[right] {$D(\cdot\,\|\,Q_Y)$} (QY);
+\end{tikzpicture}
+\]
+对 $D(P_XP_{Y\mid X}\|Q_XP_{Y\mid X})$ 用 KL 链式法则，两个方向分别展开：
+\[
+\underbrace{D(P_X\|Q_X)}_{}+\underbrace{D(P_{Y\mid X}\|P_{Y\mid X}\mid P_X)}_{=0}
+=\underbrace{D(P_Y\|Q_Y)}_{}+\underbrace{D(P_{X\mid Y}\|Q_{X\mid Y}\mid P_Y)}_{\ge0},
+\]
+故 $D(P_Y\|Q_Y)\le D(P_X\|Q_X)$。
+\end{proof}
+
+\begin{remark}[“处理不会增加信息”]
+$X\to Y\to Z$ 时 $Y$ 是一手信息、$Z$ 是二手信息：任何后处理都不会让 $Z$ 含有更多关于 $X$ 的信息，也不会让 $P$ 与 $Q$ 更容易区分。等号成立对应“没有丢有用信息”的情形（如 $Y$ 是充分统计量、并对 $Z$ 充分）。
+\end{remark}
+
+\section*{压缩模型与变长码 (Compression and Variable-Length Codes)}
+
+\begin{example}[Morse 码：为什么需要“前缀”]
+摩尔斯码给常见字母更短的码字：$E=\cdot$、$T=-$、$I=\cdot\cdot$、$A=\cdot-$、$M=--$，等等（按字母频率构造出的二叉树）。
+但它\textbf{不是前缀码}：$E=\cdot$ 是 $I=\cdot\cdot$ 的前缀，所以必须靠字母之间的停顿来切分。这提示我们：要让码字串能被唯一地切开，最方便的充分条件是\textbf{没有码字是另一个码字的前缀}。
+\end{example}
+
+\begin{definition}[压缩器与解压器]
+设信源为 $(\Omega,P)$。\textbf{压缩器}是映射 $f:\Omega\to\{0,1\}^{*}$，\textbf{解压器}是 $g:\{0,1\}^{*}\to\Omega$。要求
+\begin{enumerate}
+    \item \textbf{无损}：$g\bigl(f(x)\bigr)=x$，$\forall x\in\Omega$；
+    \item \textbf{码长最短}：最小化 $\E\bigl[|f(X)|\bigr]$，其中 $X\sim P$。
+\end{enumerate}
+记 $L:=|f(X)|$ 为随机码长。
+\end{definition}
+
+\begin{center}
+\begin{tikzpicture}
+\node (O1) at (0,1.6) {$\Omega$};
+\node[draw, minimum width=3.0cm, minimum height=0.8cm] (f) at (0,0.6) {compressor $f$};
+\node (S) at (0,-0.55) {$\{0,1\}^{*}$};
+\node[draw, minimum width=3.0cm, minimum height=0.8cm] (g) at (0,-1.6) {decompressor $g$};
+\node (O2) at (0,-2.7) {$\Omega$};
+\draw[->] (O1) -- (f);
+\draw[->] (f) -- (S);
+\draw[->] (S) -- (g);
+\draw[->] (g) -- (O2);
+\end{tikzpicture}
+\end{center}
+
+\begin{definition}[前缀码]
+$f:\Omega\to\{0,1\}^{*}$ 称为\textbf{前缀码}，若没有码字是另一个码字的前缀。等价地，全体码字可作为某棵二叉树（\textbf{前缀树}）的叶子。
+\end{definition}
+
+\section*{Kraft 不等式}
+
+\begin{theorem}[Kraft]
+$f$ 是前缀码\quad$\iff$\quad
+\[
+\sum_{x\in\Omega}2^{-|f(x)|}\le1 .
+\]
+\end{theorem}
+
+\begin{proof}[证明]
+\textbf{($\Rightarrow$)}：取无限长随机串 $S=(S_1,S_2,\dots)$，$S_i$ iid $\sim\Unif(\{0,1\})$。事件“$f(x)$ 是 $S$ 的前缀”的概率恰为 $2^{-|f(x)|}$；前缀性保证这些事件对不同 $x$ \textbf{互不相交}，故
+\[
+\sum_x2^{-|f(x)|}
+=\sum_x\Pr\bigl[f(x)\text{ 是 }S\text{ 的前缀}\bigr]
+=\Pr\Bigl[\exists x:\ f(x)\text{ 是 }S\text{ 的前缀}\Bigr]\le1 .
+\]
+\textbf{($\Leftarrow$)}：若 $\sum_x2^{-\ell(x)}\le1$，按 $\ell(x)$ 从小到大给每个符号分配一个长为 $2^{-\ell(x)}$ 的二进制区间（互不重叠），区间左端点即码字。这等价于“在树上按深度从左到右逐个分配节点”（笔记：在树上一个个分配即可）。
+\end{proof}
+
+\section*{Huffman 码与最优性}
+
+\begin{theorem}[最优前缀码 $=$ Huffman 码]
+在给定 $P$ 的所有前缀码中，Huffman 码的期望码长最小。
+\end{theorem}
+
+\begin{proof}[证明（交换论证 + 归纳）]
+设 $A,B$ 是概率最小的两个符号。
+
+\textbf{引理 1}：存在最优码，使 $A,B$ 是同一深度的兄弟，且深度最大。\\
+取一个最优树，令 $u,v$ 是最深层的一对兄弟叶。把 $A$ 与 $u$、$B$ 与 $v$ 交换，期望码长的变化为
+\[
+\bigl(p_A-p_u\bigr)\ell_u+\bigl(p_u-p_A\bigr)\ell_A\le0
+\]
+（因 $p_A\le p_u$ 而 $\ell_u\ge\ell_A$），故交换后仍最优，且 $A,B$ 已位于最深层的兄弟处。
+
+\textbf{引理 2}：把 $A,B$ 合并为概率 $p_A+p_B$ 的“超级符号”，此新问题的最优树把该超级符号拆成 $A,B$ 后即原问题最优树，期望码长增加 $p_A+p_B$。
+
+\textbf{结论}：由引理 1、2，最优树可递归地“先合并概率最小的两个符号”得到——这正是 Huffman 算法，归纳即得最优性。
+\end{proof}
+
+\begin{remark}
+笔记中的两步就是引理 1 的操作：(1) 若 $A,B$ 深度相同，把它们调成邻居（兄弟）；(2) 若 $B$ 比 $A$ 深，就把浅的 $A$ 与深的 $B$ 交换，使 $A$ 变浅、$B$ 变深，期望码长不增。
+\end{remark}
+
+\section*{熵与最优码长 (Entropy versus Code Length)}
+
+\begin{theorem}[Shannon 界]
+对任意前缀码，
+\[
+H(P)\ \le\ \E[L]\ <\ H(P)+1
+\]
+（$H$ 以 $2$ 为底，单位 bit）。下界对任意唯一可译码都成立，上界可由 Shannon 码达到。
+\end{theorem}
+
+\begin{proof}[证明]
+\textbf{下界}：令 $K:=\sum_x2^{-|f(x)|}\le1$，$Q(x):=2^{-|f(x)|}/K$（由 Kraft，$Q$ 是分布）。则
+\[
+0\le D(P\|Q)=\sum_xP(x)\log\frac{P(x)}{Q(x)}
+=\sum_xP(x)\log P(x)+\E[L]+\log K
+=-H(P)+\E[L]+\log K ,
+\]
+即 $\E[L]\ge H(P)-\log K\ge H(P)$。
+
+\textbf{上界}：取 $\ell(x)=\Bigl\lceil\log_2\dfrac1{P(x)}\Bigr\rceil$，则
+\[
+\sum_x2^{-\ell(x)}\le\sum_xP(x)=1
+\]
+满足 Kraft，故存在码长恰为 $\ell$ 的前缀码（Shannon 码）；而 $\ell(x)<\log_2\frac1{P(x)}+1$，于是
+\[
+\E[L]\le\E[\ell]<\sum_xP(x)\log_2\frac1{P(x)}+1=H(P)+1 . \qedhere
+\]
+\end{proof}
+
+\begin{remark}[{笔记中那条“$\E[L^{*}]\le H$”的来龙去脉}]
+把符号按概率降序排列 $P(x_1)\ge P(x_2)\ge\cdots$，则前 $i$ 个概率之和不超 $1$，故
+\[
+P(x_i)\le\frac1i\ \Longrightarrow\ \log_2\frac{1}{P(x_i)}\ge\log_2 i .
+\]
+笔记由此用 $\bigl|f^{*}(x_i)\bigr|\approx\lfloor\log_2 i\rfloor$ 推出 $\E[L^{*}]\le H(P)$。按秩取长度确实是“按 $\log(1/P)$ 编码”的量级近似，但 $\sum_i2^{-\lfloor\log_2 i\rfloor}$ 会随层数累积、并不满足 Kraft，所以严格结论应是 $\E[L^{*}]\le H(P)+1$；而 $\E[L^{*}]\ge H(P)$ 恒成立，只有 $P$ 是 $2$ 的负整数幂时才能两端取等。
+\end{remark}
+
+\begin{remark}[另一条更弱的下界]
+把 $(X,L)$ 看成联合分布：$H[P]=H[X]=H[X,L]=H[L]+H[X\mid L]$。给定 $L=\ell$ 时 $X$ 至多 $2^{\ell}$ 种取值，故 $H[X\mid L]\le\E[L]$，于是
+\[
+\E[L]\ \ge\ H[P]-H[L] .
+\]
+由于 $L$ 的分布通常很集中（$H[L]$ 只是 $O(\log H)$ 量级），这条给出 $\E[L]\gtrsim H-O(\log H)$；它比 $\E[L]\ge H$ 弱，但不再需要 Kraft。（笔记：$\E[L]\ge H[P]-H[L]\ge H[P]-\log_2\bigl(e(H(X)+1)\bigr)$。）
+\end{remark}
+
+\section*{块编码 (Block Coding)}
+
+\begin{theorem}
+把信源扩成 $n$ 次独立复制：$\Omega^{n}$、$P^{n}$。对 $\Omega^{n}$ 上的前缀码，
+\[
+n\,H(P)\ \le\ \E[L]\ <\ n\,H(P)+1 .
+\]
+\end{theorem}
+
+\begin{proof}[证明]
+$P^{n}$ 的熵为 $nH(P)$，对块符号直接套用上一节的 Shannon 界。
+\end{proof}
+
+\begin{remark}
+$n$ 大时 $\E[L]/n\to H(P)$：每符号的代价趋于熵。笔记中“希望 $L$ 的分布接近 $nH[P]$，这样可以截去尾部”，正是下一步定长压缩的出发点。
+\end{remark}
+
+\section*{几乎无损的定长压缩 (Almost Lossless Fixed-Length Compression)}
+
+\begin{theorem}[最可能序列法]
+取 $L=n\bigl(H(P)+\varepsilon\bigr)$。在 $\Omega^{n}$ 中取概率最大的 $2^{L}$ 个序列，用序号（$L$ bit）编码，其余序列任取。则
+\[
+\Pr\bigl[g(f(\vec x))\neq\vec x\bigr]
+\le\Pr\Bigl[\log_2\frac{1}{P^{n}(\vec x)}>L\Bigr]\ \longrightarrow\ 0
+\qquad(n\to\infty).
+\]
+\end{theorem}
+
+\begin{proof}[证明]
+若 $P^{n}(\vec x)\ge2^{-L}$，则 $\vec x$ 必在这 $2^{L}$ 个最可能序列之中：否则存在 $2^{L}$ 个概率 $\ge P^n(\vec x)\ge2^{-L}$ 的序列，概率和 $>1$，矛盾。故错误只可能发生在 $P^{n}(\vec x)<2^{-L}$ 上：
+\[
+\Pr\bigl[P^{n}(\vec x)<2^{-L}\bigr]
+=\Pr\Bigl[\sum_{i=1}^{n}\log_2\frac{1}{P(x_i)}>L\Bigr].
+\]
+而 $Y_i:=\log_2\frac1{P(x_i)}$ iid、$\E[Y_i]=H(P)$，由 Chernoff 界（大偏差）
+\[
+\Pr\Bigl[\sum_{i=1}^{n}Y_i>n\bigl(H(P)+\varepsilon\bigr)\Bigr]
+\le e^{-\Theta(n\varepsilon^{2})}\longrightarrow0 . \qedhere
+\]
+\end{proof}
+
+\begin{remark}[只知道 $H$、不知道 $P$：随机压缩]
+若只知道 $H(P)=H$，取码长 $L'=n(H+2\varepsilon)$ 的\textbf{随机压缩}：$f$ 随机映射到 $\{0,1\}^{L'}$，解压取
+\[
+g(s):=\arg\max_{\vec x\in f^{-1}(s)}P^{n}(\vec x),
+\]
+或用\textbf{弱解压}：只在“存在唯一的 $\vec x$ 使 $f(\vec x)=s$ 且 $P^{n}(\vec x)\ge2^{-L}$”时输出 $\vec x$，否则报错。多出的 $n\varepsilon$ 使“典型序列撞到同一码字”的概率指数小，故仍能解压。线性版本：$f(\vec x)=M\vec x$（模 $2$ 的随机矩阵），任意两个不同序列碰撞的概率为 $2^{-L'}$。
+\end{remark}
+
+\section*{Slepian--Wolf：带边信息的压缩}
+
+\begin{theorem}[Slepian--Wolf]
+设 $(X_i,Y_i)$ iid $\sim P_{XY}$。把 $X^{n}$ 压成 $nL_1$ bit、$Y^{n}$ 压成 $nL_2$ bit，解压时\textbf{同时}看到两个码字。则在 $n\to\infty$、错误率 $\to0$ 的意义下可达，当且仅当
+\[
+L_1\ge H(X\mid Y),\qquad L_2\ge H(Y\mid X),\qquad L_1+L_2\ge H(X,Y).
+\]
+\end{theorem}
+
+\begin{proof}[证明]
+\textbf{可达性（分箱 + 覆盖）}：取速率 $H(X\mid Y)+\varepsilon$ 与 $H(Y\mid X)+\varepsilon$。
+\begin{itemize}
+    \item \textbf{$Y$ 侧（覆盖）}：由覆盖率引理，用 $2^{n(H(Y\mid X)+\varepsilon)}$ 个码字即可“盖住”全部 $Y^{n}$（每个 $Y^{n}$ 落在某个码字的条件典型集内）；编码只发该码字下标，译码端据此知道 $Y^{n}$ 大概在哪。
+    \item \textbf{$X$ 侧（分箱）}：把约 $2^{nH(X)}$ 个典型 $x^{n}$ 随机分成 $2^{n(H(X\mid Y)+\varepsilon)}$ 个箱子，每箱约
+    \[
+    \frac{2^{nH(X)}}{2^{n(H(X\mid Y)+\varepsilon)}}=2^{n(I(X;Y)-\varepsilon)}
+    \]
+    条；编码只发箱号。
+    \item \textbf{译码}：在收到的箱里找与 $Y$ 的码字\textbf{联合典型}的唯一序列。真值以概率 $\to1$ 联合典型；而任一条别的 $x'$ 与 $Y^{n}$ 联合典型的概率约为 $2^{-nI(X;Y)}$，故箱内“假候选”个数的期望约为
+    \[
+    2^{n(I(X;Y)-\varepsilon)}\cdot2^{-nI(X;Y)}=2^{-n\varepsilon}\longrightarrow0 .
+    \]
+\end{itemize}
+所以错误率 $\to0$：$X$ 只需传“$Y$ 解释不了的”那部分（$H(X\mid Y)$），而 $Y$ 只需传“$X$ 解释不了的”那部分。
+
+\textbf{必要性}：记 $W_1=f_1(X^{n})$、$W_2=f_2(Y^{n})$；译码器看到 $(W_1,W_2)$，输出 $(\hat X^{n},\hat Y^{n})$。设错误率 $\varepsilon_n\to0$。因为 $(\hat X^{n},\hat Y^{n})$ 是 $(W_1,W_2)$ 的函数，由 Fano 不等式
+\[
+H(X^{n},Y^{n}\mid W_1,W_2)\ \le\ H(X^{n},Y^{n}\mid \hat X^{n},\hat Y^{n})
+\ \le\ 1+n\varepsilon_n\log\bigl(|\mathcal X||\mathcal Y|\bigr)=:n\delta_n,\qquad \delta_n\to0 .
+\]
+
+\textbf{(1) 单个速率}：注意 $W_2$ 是 $Y^{n}$ 的函数，故 $X^{n}\indep W_2\mid Y^{n}$，从而 $H(X^{n}\mid W_2,Y^{n})=H(X^{n}\mid Y^{n})=nH(X\mid Y)$，且
+\[
+H(X^{n}\mid W_2)\ \ge\ H(X^{n}\mid W_2,Y^{n})=nH(X\mid Y).
+\]
+于是
+\[
+nL_1\ \ge\ H(W_1)\ \ge\ H(W_1\mid W_2)\ \ge\ I\bigl(X^{n};W_1\mid W_2\bigr)
+=H(X^{n}\mid W_2)-H(X^{n}\mid W_1,W_2),
+\]
+再用 $H(X^{n}\mid W_1,W_2)\le H(X^{n},Y^{n}\mid W_1,W_2)\le n\delta_n$，得
+\[
+nL_1\ \ge\ nH(X\mid Y)-n\delta_n\ \Longrightarrow\ L_1\ge H(X\mid Y).
+\]
+对称地 $L_2\ge H(Y\mid X)$。
+
+\textbf{(2) 和速率}：两个码字合起来必须几乎确定整个 $(X^{n},Y^{n})$，故
+\[
+n(L_1+L_2)\ \ge\ H(W_1)+H(W_2)\ \ge\ I\bigl((X^{n},Y^{n});(W_1,W_2)\bigr)
+=H(X^{n},Y^{n})-H\bigl(X^{n},Y^{n}\mid W_1,W_2\bigr),
+\]
+代入 $H(X^{n},Y^{n})=nH(X,Y)$ 与 Fano 界 $H(X^{n},Y^{n}\mid W_1,W_2)\le n\delta_n$，即得
+\[
+L_1+L_2\ \ge\ H(X,Y).
+\]
+（用到 $I(A;B)\le H(B)$；这里 $B=(W_1,W_2)$ 至多 $2^{n(L_1+L_2)}$ 个取值。）
+\end{proof}
+
+\begin{remark}
+直觉：$Y$ 是\textbf{边信息}，它已经“说掉”了 $X$ 中可由 $Y$ 解释的那部分，$X$ 剩下的不确定性只有 $H(X\mid Y)$，所以 $L_1$ 可以压到 $H(X\mid Y)$；但两边必须\textbf{合起来}译码才有这个效果——单独看任何一边都解不出。图上“留出小空隙”意思就是速率取在区域内部、比边界高一点点（$+\varepsilon$）即可，而区域外一定做不到。
+\end{remark}
+
+\begin{center}
+\begin{tikzpicture}[scale=1.5]
+\fill[blue!8] (1.3,2.4) -- (2.4,1.3) -- (5.6,1.3) -- (5.6,4.4) -- (1.3,4.4) -- cycle;
+\draw[->] (0,0) -- (6,0) node[below] {$L_1$};
+\draw[->] (0,0) -- (0,4.9) node[left] {$L_2$};
+\draw[very thick] (1.3,0) -- (1.3,4.4);
+\draw[very thick] (0,1.3) -- (5.6,1.3);
+\draw[very thick] (1.3,2.4) -- (2.4,1.3);
+\node[below] at (1.3,0) {\small $H(X\mid Y)$};
+\node[left] at (0,1.3) {\small $H(Y\mid X)$};
+\node at (3.7,3.3) {\small 可解压区};
+\node at (0.62,0.6) {\scriptsize 不可解压};
+\node[align=left,right] at (2.5,1.4) {\scriptsize $L_1+L_2=H(X,Y)$};
+\end{tikzpicture}
+\end{center}
+
+\begin{remark}[三条约束各自在说什么]
+\begin{itemize}
+    \item $L_1\ge H(X\mid Y)$：$X$ 里“$Y$ 解释不了”的部分才需要传；$Y$ 已经知道的内容不必重复编码。
+    \item $L_2\ge H(Y\mid X)$：对称地，$Y$ 的新信息。
+    \item $L_1+L_2\ge H(X,Y)$：两份码字合起来不能少于联合熵，否则联合信息丢掉了。
+\end{itemize}
+注意第三条不是前两条的推论：由于
+\[
+H(X\mid Y)+H(Y\mid X)=2H(X,Y)-H(X)-H(Y)\ \le\ H(X,Y)
+\]
+（等价于 $H(X,Y)\le H(X)+H(Y)$），前两条之和可能严格小于 $H(X,Y)$，所以必须补上第三条，区域才是一个“截角”的多边形而不是一个右上角。
+\end{remark}
+
+\section*{假设检验 (Hypothesis Testing)}
+
+本节及后面的指数界均取 $\log=\ln$，信息量单位为 nat；标明 bit 的信道例子改用 $\log_2$，此时指数界中的 $e^{-t}$ 相应换成 $2^{-t}$。
+
+\begin{definition}[区分器与区分区域]
+设 $X\sim P$ 或 $X\sim Q$（两个已知分布），观察一个样本判断它来自哪个。\textbf{区分器}是一个随机化判决
+\[
+\pi_{Z\mid X}:\quad \Pr[Z=1\mid X=x]=\pi(x),\qquad Z\in\{0,1\},
+\]
+$Z=1$ 表示“判为 $P$”。记
+\[
+\alpha:=P[Z=1],\qquad \beta:=Q[Z=1],
+\]
+则两类错误率分别是
+\[
+\Pr\bigl[\text{第一类}\bigr]=P[Z=0]=1-\alpha\ \ (\text{把 }P\text{ 判成 }Q),\qquad
+\Pr\bigl[\text{第二类}\bigr]=Q[Z=1]=\beta\ \ (\text{把 }Q\text{ 判成 }P),
+\]
+这里取原假设 $H_0=P$、备择假设 $H_1=Q$，故检出力为 $1-\beta$，即在 $Q$ 下正确拒绝 $P$ 的概率；$\alpha$ 是在 $P$ 下正确接受 $P$ 的概率。全体可达的 $(\alpha,\beta)$ 记为
+\[
+R(P,Q):=\bigl\{(\alpha,\beta)\ :\ \exists\,\pi_{Z\mid X}\bigr\}\subseteq[0,1]^{2}.
+\]
+\end{definition}
+
+\begin{proposition}[数据处理]
+若 $(\alpha,\beta)\in R(P,Q)$，则
+\[
+d(\alpha\|\beta):=D\bigl(\Bern(\alpha)\,\|\,\Bern(\beta)\bigr)\ \le\ D(P\|Q).
+\]
+\end{proposition}
+
+\begin{proof}[证明]
+把区分器 $\pi_{Z\mid X}$ 看成一个“信道”：输入 $X$、输出 $Z\in\{0,1\}$，转移概率 $\pi(z\mid x)$。
+
+\textbf{第 1 步：$P_Z$ 的形状}。由全概率公式，
+\[
+P_Z(1)=\sum_{x}P(x)\,\pi(1\mid x)=\E_P\bigl[\pi(X)\bigr]=P[Z=1]=\alpha,
+\qquad P_Z(0)=1-\alpha,
+\]
+故 $P_Z=\Bern(\alpha)$；同理 $Q_Z=\Bern(\beta)$。
+
+\textbf{第 2 步：两端的 KL 是什么}。按定义逐项写开
+\[
+D(P_Z\|Q_Z)=P_Z(1)\log\frac{P_Z(1)}{Q_Z(1)}+P_Z(0)\log\frac{P_Z(0)}{Q_Z(0)}
+=\alpha\log\frac{\alpha}{\beta}+(1-\alpha)\log\frac{1-\alpha}{1-\beta}=d(\alpha\|\beta),
+\]
+而 $D(P_X\|Q_X)=D(P\|Q)$ 就是原来的 KL。
+
+\textbf{第 3 步：套数据处理不等式}。$X\to Z$ 在 $P$、$Q$ 下都是同一个 Markov 核，故前面“数据处理不等式”一节的 KL 版给出
+\[
+D(P_Z\|Q_Z)\ \le\ D(P_X\|Q_X).
+\]
+
+\textbf{第 4 步：合并}。把第 2 步代进第 3 步：
+\[
+d(\alpha\|\beta)=D(P_Z\|Q_Z)\ \le\ D(P_X\|Q_X)=D(P\|Q). \qedhere
+\]
+\end{proof}
+
+\begin{example}[$\Unif(\{1,\dots,6\})$ 与 $\Unif(\{1,\dots,4\})$]
+记 $\pi_i:=\Pr[Z=1\mid X=i]$，则
+\[
+\alpha=\frac16\Bigl(\sum_{i\le4}\pi_i+\pi_5+\pi_6\Bigr),\qquad
+\beta=\frac14\sum_{i\le4}\pi_i .
+\]
+再记 $u:=\sum_{i\le4}\pi_i\in[0,4]$、$v:=\pi_5+\pi_6\in[0,2]$，于是 $\beta=\frac u4$、$\alpha=\frac{u+v}{6}$；$u,v$ 可独立地取遍各自区间，故固定 $\beta$ 时
+\[
+\alpha\in\Bigl[\frac{4\beta}{6},\ \frac{4\beta+2}{6}\Bigr]=\Bigl[\tfrac23\beta,\ \tfrac23\beta+\tfrac13\Bigr].
+\]
+即
+\[
+R(P,Q)=\Bigl\{(\alpha,\beta)\in[0,1]^2:\ \tfrac23\beta\ \le\ \alpha\ \le\ \tfrac23\beta+\tfrac13\Bigr\},
+\]
+一个\textbf{平行四边形}，顶点依次为 $(0,0)\to\bigl(\tfrac13,0\bigr)\to(1,1)\to\bigl(\tfrac23,1\bigr)$。四个顶点对应四个确定性检验：
+\[
+A=\varnothing\Rightarrow(0,0),\quad A=\{5,6\}\Rightarrow\bigl(\tfrac13,0\bigr),\quad
+A=\{1,2,3,4\}\Rightarrow\bigl(\tfrac23,1\bigr),\quad A=\{1,\dots,6\}\Rightarrow(1,1).
+\]
+\end{example}
+
+\begin{center}
+\begin{tikzpicture}[scale=1.15]
+\fill[blue!8] (0,0) -- (1.333,0) -- (4,4) -- (2.667,4) -- cycle;
+\draw[->] (0,0) -- (4.8,0) node[below] {$\alpha=P[Z=1]$};
+\draw[->] (0,0) -- (0,4.9) node[left] {$\beta=Q[Z=1]$};
+\draw[thick] (0,0) -- (1.333,0) -- (4,4) -- (2.667,4) -- cycle;
+\draw[dashed, gray] (0,0) -- (4,4);
+\node[below] at (1.333,0) {\scriptsize $\tfrac13$};
+\node[below left] at (4,0) {\scriptsize $1$};
+\node[left] at (0,4) {\scriptsize $1$};
+\node[above left] at (2.667,4) {\scriptsize $\tfrac23$};
+\node at (3.2,2.2) {\scriptsize $R(P,Q)$};
+\node[above, gray] at (2.0,1.6) {\scriptsize $\alpha=\beta$};
+\end{tikzpicture}
+\end{center}
+
+\begin{example}[两个极端]
+\begin{itemize}
+    \item \textbf{最坏} $P=Q$：任何检验都有 $\alpha=\beta$，故 $R(P,Q)=\{(\alpha,\alpha)\}$ 退化为对角线，且 $D(P\|Q)=0$。
+    \item \textbf{最好} $P\perp Q$（支撑不交）：“$A=\supp P$”给出 $(1,0)$，“$A=\supp Q$”给出 $(0,1)$，加上随机化即得整个单位方块 $R(P,Q)=[0,1]^{2}$。
+\end{itemize}
+\end{example}
+
+\begin{theorem}[Neyman--Pearson：似然比检验最优]
+对 $t\ge0$、$\gamma\in[0,1]$，定义
+\[
+\pi^*(x)=\begin{cases}
+1,&P(x)>tQ(x),\\
+\gamma,&P(x)=tQ(x),\\
+0,&P(x)<tQ(x).
+\end{cases}
+\]
+另加入端点检验 $\pi^*_{\infty}(x)=\mathbf1_{\{Q(x)=0<P(x)\}}$。
+对任意检验 $\pi$，都能从以上检验中选出一个，使
+$\beta^*=\beta$ 且 $\alpha^*\ge\alpha$。
+这给出固定 $\beta$ 时最大的 $\alpha$；在上图横轴为 $\alpha$、纵轴为 $\beta$ 的约定下，是\textbf{右边界}。
+\end{theorem}
+
+\begin{proof}[证明]
+\textbf{第 1 步：选阈值及随机化概率}。在 $Q(x)>0$ 上令 $L(x)=P(x)/Q(x)$。
+对于 $0<\beta<1$，取 $L$ 在 $Q$ 下的一个分位点 $t\ge0$，使
+\[
+Q[L>t]\le\beta\le Q[L\ge t].
+\]
+若 $Q[L=t]>0$，取
+\[
+\gamma=\frac{\beta-Q[L>t]}{Q[L=t]}\in[0,1],
+\]
+便有 $\beta^*=Q[L>t]+\gamma Q[L=t]=\beta$。
+若 $Q[L=t]=0$，上述两界相等，任意 $\gamma$ 均可。
+$\beta=1$ 可取 $t=0,\gamma=1$；$\beta=0$ 取 $\pi^*_{\infty}$。
+可数支撑上似然比可能无上界，因此 $\beta=0$ 未必能由有限阈值实现，必须单独包含此端点。
+
+\textbf{第 2 步：逐点比较}。当 $P(x)-tQ(x)>0$ 时，$\pi^*(x)=1\ge\pi(x)$；
+当 $P(x)-tQ(x)<0$ 时，$\pi^*(x)=0\le\pi(x)$；等于零时乘积为零。因此
+\[
+(\pi^*(x)-\pi(x))(P(x)-tQ(x))\ge0.
+\]
+求和并利用 $\beta^*=\beta$，得
+\begin{align*}
+0&\le\sum_x(\pi^*(x)-\pi(x))(P(x)-tQ(x))\\
+ &=\alpha^*-\alpha-t(\beta^*-\beta)=\alpha^*-\alpha.
+\end{align*}
+对于端点 $\beta=0$，非负性迫使 $\pi(x)=0$ 对所有 $Q(x)>0$ 成立，故
+$\alpha\le\sum_{Q(x)=0}P(x)=\alpha^*_{\infty}$。
+\end{proof}
+
+\begin{remark}[$n$ 次重复；充分统计量]
+下面的指数率推导假设 $P\ne Q$，且二者在同一\textbf{有限}字母表上处处为正。
+这保证所有对数、求导及配分函数均有限；可数或支撑不同的情形需另检查矩母函数与边界条件。
+令单次统计量和总统计量分别为
+\[
+Y(x)=\log\frac{P(x)}{Q(x)},\qquad
+S_n=\sum_{i=1}^nY(X_i)
+=\log\frac{P^n(X^n)}{Q^n(X^n)}.
+\]
+检验只需将 $S_n$ 与 $n\tau$ 比较。在水平集 $A_y=\{x:Y(x)=y\}$ 上，
+$P(x)=e^yQ(x)$，所以
+\[
+P_Y(y)=\sum_{x\in A_y}P(x)=e^y\sum_{x\in A_y}Q(x)=e^yQ_Y(y).
+\]
+进一步，对于 $x\in A_y$，
+\[
+P[X=x\mid Y=y]=\frac{e^yQ(x)}{e^yQ_Y(y)}
+=Q[X=x\mid Y=y].
+\]
+因此给定 $Y$ 后 $X$ 的条件分布与假设无关。对 $X^n$ 的水平集
+$\{x^n:S_n(x^n)=s\}$ 使用 $P^n(x^n)=e^sQ^n(x^n)$，同样得到
+$P[X^n=x^n\mid S_n=s]=Q[X^n=x^n\mid S_n=s]$。
+这就是充分性；给两个假设任意正先验时，可写为 $H\to S_n\to X^n$。
+最后，直接按定义求和得
+\[
+m_P:=\E_PY=D(P\|Q)>0,\qquad
+m_Q:=\E_QY=-D(Q\|P)<0.
+\]
+\end{remark}
+
+\begin{proposition}[两类错误的指数率]
+在上述有限共同支撑假设下，取 $m_Q<\tau<m_P$。
+存在唯一的 $\mu,\lambda\in(0,1)$，满足
+\[
+P_\mu(y)=\frac{P_Y(y)e^{-\mu y}}{Z_P(\mu)},\quad
+Q_\lambda(y)=\frac{Q_Y(y)e^{\lambda y}}{Z_Q(\lambda)},\quad
+\E_{P_\mu}Y=\E_{Q_\lambda}Y=\tau,
+\]
+其中 $Z_P(\mu)=\sum_yP_Y(y)e^{-\mu y}$，$Z_Q(\lambda)=\sum_yQ_Y(y)e^{\lambda y}$。
+记 $I_P(\tau)=D(P_\mu\|P_Y)$、$I_Q(\tau)=D(Q_\lambda\|Q_Y)$，则
+\[
+\lim_{n\to\infty}-\frac1n\log P^n[S_n\le n\tau]=I_P(\tau),\qquad
+\lim_{n\to\infty}-\frac1n\log Q^n[S_n\ge n\tau]=I_Q(\tau).
+\]
+这里的指数等价指 $p_n=\exp\{-nI+o(n)\}$，并不表示 $p_n/e^{-nI}\to1$。
+阈值处如何随机化不改变这两个指数率，因为严格与非严格尾事件有相同指数率。
+\end{proposition}
+
+\begin{proof}[证明：约束优化、乘数与概率界]
+\textbf{第 1 步：写出需要求解的约束优化问题}。
+用 $r_y$ 表示 $Y$ 的一个候选分布。两侧尾事件对应的 KL 最小化问题为
+\[
+\inf_{\substack{r_y\ge0,\ \sum_y r_y=1\\\sum_yyr_y\ge\tau}}D(r\|Q_Y),
+\qquad
+\inf_{\substack{r_y\ge0,\ \sum_y r_y=1\\\sum_yyr_y\le\tau}}D(r\|P_Y).
+\]
+这里先求解这两个变分问题；后面的上下界会直接证明它们确实是概率的指数率。
+
+\textbf{第 2 步：$Q$ 侧的拉格朗日乘数}。
+把均值约束写为 $\tau-\sum_yyr_y\le0$，引入非负乘数 $\lambda$ 和归一化乘数 $a$：
+\[
+\mathcal L_Q(r,a,\lambda)
+=\sum_y r_y\log\frac{r_y}{Q_Y(y)}
++a\Bigl(\sum_y r_y-1\Bigr)
++\lambda\Bigl(\tau-\sum_yyr_y\Bigr).
+\]
+对正坐标 $r_y$ 求偏导，驻点条件给出
+\[
+0=\frac{\partial\mathcal L_Q}{\partial r_y}
+=\log\frac{r_y}{Q_Y(y)}+1+a-\lambda y,
+\quad\Longrightarrow\quad
+r_y=Q_Y(y)e^{\lambda y-1-a}.
+\]
+归一化要求
+\[
+1=e^{-1-a}\sum_yQ_Y(y)e^{\lambda y}
+=e^{-1-a}Z_Q(\lambda),\qquad
+1+a=\log Z_Q(\lambda),
+\]
+故 $r_y=Q_\lambda(y)$。互补松弛条件为
+\[
+\lambda\Bigl(\tau-\sum_yyr_y\Bigr)=0.
+\]
+若 $\lambda=0$，驻点为 $r=Q_Y$，但其均值 $m_Q<\tau$，不满足约束。
+因此所求解具有 $\lambda>0$，于是均值约束取等号：
+\[
+\boxed{\E_{Q_\lambda}Y
+=\frac{\sum_y yQ_Y(y)e^{\lambda y}}{\sum_yQ_Y(y)e^{\lambda y}}=\tau.}
+\]
+这说明 $\lambda$ 是由约束方程解出的乘数，而非任取的参数。
+
+\textbf{第 3 步：$P$ 侧的拉格朗日乘数}。
+这次约束是 $\sum_yyr_y-\tau\le0$，所以乘数项的符号相反：
+\[
+\mathcal L_P(r,b,\mu)
+=\sum_y r_y\log\frac{r_y}{P_Y(y)}
++b\Bigl(\sum_y r_y-1\Bigr)
++\mu\Bigl(\sum_yyr_y-\tau\Bigr),\quad\mu\ge0.
+\]
+逐项求导并归一化得
+\begin{align*}
+0&=\log\frac{r_y}{P_Y(y)}+1+b+\mu y,\\
+r_y&=P_Y(y)e^{-\mu y-1-b},\qquad
+1+b=\log Z_P(\mu),\\
+r_y&=\frac{P_Y(y)e^{-\mu y}}{Z_P(\mu)}=P_\mu(y).
+\end{align*}
+$\mu=0$ 会给出不可行的均值 $m_P>\tau$，所以 $\mu>0$，由互补松弛得到
+\[
+\boxed{\E_{P_\mu}Y
+=\frac{\sum_y yP_Y(y)e^{-\mu y}}{\sum_yP_Y(y)e^{-\mu y}}=\tau.}
+\]
+
+\textbf{第 4 步：证明参数确实存在且唯一}。
+令 $\psi(\lambda)=\log Z_Q(\lambda)$。直接求导：
+\begin{align*}
+\psi'(\lambda)&=\frac{Z_Q'(\lambda)}{Z_Q(\lambda)}=\E_{Q_\lambda}Y,\\
+\psi''(\lambda)&=\frac{Z_Q''Z_Q-(Z_Q')^2}{Z_Q^2}
+=\E_{Q_\lambda}Y^2-(\E_{Q_\lambda}Y)^2
+=\Var_{Q_\lambda}(Y)>0.
+\end{align*}
+严格大于零是因为 $P\ne Q$ 时 $Y$ 不恒定，且倾斜后各点仍有正概率。
+由 $Q_0=Q_Y$、$Q_1=P_Y$，可得 $\psi'(0)=m_Q$、$\psi'(1)=m_P$。
+连续严格递增函数在两端之间恰有一个根 $\psi'(\lambda)=\tau$。
+同理令 $\phi(\mu)=\log Z_P(\mu)$，则
+\[
+\phi'(\mu)=-\E_{P_\mu}Y,\qquad
+\frac{d}{d\mu}\E_{P_\mu}Y=-\Var_{P_\mu}(Y)<0.
+\]
+均值从 $\mu=0$ 时的 $m_P$ 降到 $\mu=1$ 时的 $m_Q$，故唯一的 $\mu\in(0,1)$ 也存在。
+这同时验证了前两步所构造的正驻点及乘数条件。
+
+\textbf{第 5 步：验证全局最优，而不只停留在驻点}。
+由 $\log(Q_\lambda(y)/Q_Y(y))=\lambda y-\psi(\lambda)$，对任意 $r$，
+\begin{align*}
+D(r\|Q_Y)
+&=D(r\|Q_\lambda)+\lambda\E_rY-\psi(\lambda)\\
+&=D(r\|Q_\lambda)+D(Q_\lambda\|Q_Y)
+ +\lambda(\E_rY-\tau).
+\end{align*}
+若 $\E_rY\ge\tau$，右边后加的两项均非负，所以唯一最小值在 $r=Q_\lambda$ 取得。
+类似地
+\[
+D(r\|P_Y)=D(r\|P_\mu)+D(P_\mu\|P_Y)
++\mu(\tau-\E_rY),
+\]
+在 $\E_rY\le\tau$ 时唯一最小值为 $D(P_\mu\|P_Y)$。特别地
+\[
+I_Q(\tau)=\lambda\tau-\psi(\lambda),\qquad
+I_P(\tau)=-\mu\tau-\phi(\mu).
+\]
+
+\textbf{第 6 步：Chernoff 上界及其最优化}。
+对于任意 $u>0$，Markov 不等式和独立性给出
+\begin{align*}
+Q^n[S_n\ge n\tau]
+&\le e^{-nu\tau}\E_Qe^{uS_n}
+=\exp\{-n[u\tau-\psi(u)]\},\\
+P^n[S_n\le n\tau]
+&\le e^{nu\tau}\E_Pe^{-uS_n}
+=\exp\{-n[-u\tau-\phi(u)]\}.
+\end{align*}
+$u=0$ 时直接用概率不超过 $1$，无需把事件等同于指数事件。
+第一行最大化的指数函数导数为 $\tau-\psi'(u)$，二阶导数为 $-\psi''(u)<0$，
+故最优 $u=\lambda$。第二行导数为 $-\tau-\phi'(u)=\E_{P_u}Y-\tau$，
+二阶导数为 $-\Var_{P_u}(Y)<0$，故最优 $u=\mu$。于是
+\[
+Q^n[S_n\ge n\tau]\le e^{-nI_Q(\tau)},\qquad
+P^n[S_n\le n\tau]\le e^{-nI_P(\tau)}.
+\]
+
+\textbf{第 7 步：用换测度补出匹配的指数下界}。
+取充分小的 $\epsilon>0$，使 $\tau+\epsilon<m_P$，并选 $\lambda_\epsilon$ 满足
+$\E_{Q_{\lambda_\epsilon}}Y=\tau+\epsilon$。
+在新分布 $R=Q_{\lambda_\epsilon}$ 的 $n$ 次独立抽样下，大数定律给出
+\[
+R^n[B_n]\longrightarrow1,\qquad
+B_n=\{\tau<S_n/n<\tau+2\epsilon\}.
+\]
+而每个样本序列上
+\[
+\frac{Q_Y^n(y^n)}{R^n(y^n)}
+=\exp\{-\lambda_\epsilon S_n+n\psi(\lambda_\epsilon)\}.
+\]
+故
+\begin{align*}
+Q^n[S_n\ge n\tau]
+&\ge Q^n[B_n]\\
+&=\E_{R^n}\!\left[e^{-\lambda_\epsilon S_n+n\psi(\lambda_\epsilon)}\mathbf1_{B_n}\right]\\
+&\ge e^{-n[\lambda_\epsilon(\tau+2\epsilon)-\psi(\lambda_\epsilon)]}R^n[B_n].
+\end{align*}
+先取 $n\to\infty$，再取 $\epsilon\downarrow0$；由严格单调连续性，
+$\lambda_\epsilon\to\lambda$，因此指数的上极限不超过 $I_Q(\tau)$。
+结合第 6 步给出的下极限，得到 $Q$ 侧的极限。
+
+$P$ 侧也逐项写出：选 $\mu_\epsilon$ 使 $\E_{P_{\mu_\epsilon}}Y=\tau-\epsilon$，令
+$R=P_{\mu_\epsilon}$、$B'_n=\{\tau-2\epsilon<S_n/n<\tau\}$，则 $R^n[B'_n]\to1$，且
+\[
+\frac{P_Y^n(y^n)}{R^n(y^n)}=e^{\mu_\epsilon S_n+n\phi(\mu_\epsilon)}.
+\]
+于是
+\[
+P^n[S_n\le n\tau]
+\ge e^{n[\mu_\epsilon(\tau-2\epsilon)+\phi(\mu_\epsilon)]}R^n[B'_n].
+\]
+同样依次取极限，得到指数 $-\mu\tau-\phi(\mu)=I_P(\tau)$。
+两个下界都使用严格尾事件，因此严格与非严格不等号给出相同指数。
+\end{proof}
+
+\begin{remark}[同一倾斜族、参数关系与边界]
+由 $P_Y(y)=e^yQ_Y(y)$，不仅有比例关系，而且有
+\[
+Z_P(\mu)=Z_Q(1-\mu),\qquad P_\mu=Q_{1-\mu}.
+\]
+均值约束的解唯一，所以
+\[
+\boxed{\mu+\lambda=1,\quad P_\mu=Q_\lambda=:R_\tau.}
+\]
+两类指数之差也可直接计算：
+\[
+I_Q(\tau)-I_P(\tau)
+=\sum_yR_\tau(y)\log\frac{P_Y(y)}{Q_Y(y)}
+=\E_{R_\tau}Y=\tau.
+\]
+若要两类错误都以正指数趋于零，必须取严格区间 $m_Q<\tau<m_P$。
+在 $\tau=m_Q$ 或 $\tau=m_P$，有一侧乘数为零，相应指数为零；非退化有限支撑下，该侧尾概率由中心极限定理趋于 $1/2$。
+若 $\tau<m_Q$ 或 $\tau>m_P$，则相应错误概率由大数定律趋于 $1$。
+不能仅由 $\tau>m_Q$ 就断言有限 $\lambda$ 总存在：$\tau$ 还可能超出 $Y$ 的最大值。
+\end{remark}
+
+\begin{example}[$\Binom(2,\tfrac12)$ 与 $\Unif(\{0,1,2\})$]
+$P$：$(\tfrac14,\tfrac12,\tfrac14)$；$Q$：$(\tfrac13,\tfrac13,\tfrac13)$。似然比只取两值：
+\[
+\log\frac{P(x)}{Q(x)}=\begin{cases}\log\tfrac34,&x=0,2,\\[1mm]\log\tfrac32,&x=1,\end{cases}
+\]
+故 $P_Y=(\tfrac12,\tfrac12)$、$Q_Y=(\tfrac23,\tfrac13)$，并且
+\[
+D(P\|Q)=D(P_Y\|Q_Y)=\tfrac12\log\tfrac98\approx0.059\ \text{nat}\ \ (0.085\ \text{bit}),
+\]
+\[
+D(Q\|P)=D(Q_Y\|P_Y)=\tfrac23\log\tfrac43+\tfrac13\log\tfrac23\approx0.057\ \text{nat}.
+\]
+这两个 KL 等式可直接验证：在 $Y(x)=y$ 的水平集上对数比恒为 $y$，故
+\[
+D(P\|Q)=\sum_xP(x)Y(x)=\sum_yP_Y(y)y
+=\sum_yP_Y(y)\log\frac{P_Y(y)}{Q_Y(y)}.
+\]
+交换 $P,Q$ 同理，这体现了充分统计量不损失区分信息。
+
+还可以在本例中\textbf{显式解出乘数}。记 $a=\ln(3/4)$、$b=\ln(3/2)$，则 $b-a=\ln2$。
+设共同倾斜分布在 $b$ 点的质量为 $r$，均值约束给出
+\[
+(1-r)a+rb=\tau\quad\Longrightarrow\quad r=\frac{\tau-a}{\ln2}.
+\]
+从 $Q_\lambda$ 和 $P_\mu$ 的定义分别取两点概率之比，得
+\[
+\frac{r}{1-r}=\frac{1/3}{2/3}e^{\lambda(b-a)}=2^{\lambda-1},
+\qquad
+\frac{r}{1-r}=\frac{1/2}{1/2}e^{-\mu(b-a)}=2^{-\mu}.
+\]
+所以
+\[
+\boxed{\lambda=1+\frac{\ln(r/(1-r))}{\ln2},\qquad
+\mu=-\frac{\ln(r/(1-r))}{\ln2}.}
+\]
+当 $m_Q<\tau<m_P$ 时，$1/3<r<1/2$，恰有 $0<\lambda,\mu<1$ 且 $\lambda+\mu=1$。
+两侧指数具体为
+\[
+I_Q(\tau)=r\ln\frac{r}{1/3}+(1-r)\ln\frac{1-r}{2/3},\qquad
+I_P(\tau)=r\ln\frac{r}{1/2}+(1-r)\ln\frac{1-r}{1/2}.
+\]
+\end{example}
+
+\section*{信道编码 (Channel Coding)}
+
+以下按笔记的顺序讨论编码模型、容量上界、随机编码、信道例子及 Reed--Solomon 码。
+字母表均有限；默认 $\log=\ln$，$h(u)=-u\ln u-(1-u)\ln(1-u)$。
+以 bit 为单位时使用 $\log_2$ 和 $h_2=h/\ln2$。
+
+\subsection*{编码模型与信道容量}
+
+\begin{center}
+\begin{tikzpicture}[>=stealth]
+\node (w) at (0,0) {$W\in[M]$};
+\node (x) at (3,0) {$X=c_W$};
+\node (y) at (6,0) {$Y$};
+\node (v) at (9,0) {$W'=g(Y)$};
+\draw[->] (w)--node[above]{编码}(x);
+\draw[->] (x)--node[above]{$P_{Y\mid X}$}(y);
+\draw[->] (y)--node[above]{解码}(v);
+\end{tikzpicture}
+\end{center}
+
+\begin{definition}[{$(M,\varepsilon)$-码}]
+消息 $W\sim\Unif([M])$，其中 $[M]=\{1,\ldots,M\}$。
+编码器是码字表 $(c_1,\ldots,c_M)$，解码器是 $g:\mathcal Y\to[M]$。
+平均错误率为
+\[
+\varepsilon=\Pr[g(Y)\ne W]
+=\frac1M\sum_{w=1}^M\sum_{y:g(y)\ne w}P_{Y\mid X}(y\mid c_w).
+\]
+这里先将一次信道输入记为 $X$；使用 $n$ 次信道时，把 $X,Y$ 换成 $X^n,Y^n$，码字 $c_w\in\mathcal X^n$。
+等概率消息下，Bayes 公式给出
+\[
+\Pr[W=w\mid Y=y]
+=\frac{P_{Y\mid X}(y\mid c_w)}{\sum_vP_{Y\mid X}(y\mid c_v)}.
+\]
+因此最大化正确判决概率的\textbf{最大似然解码}为
+$g(y)\in\arg\max_wP_{Y\mid X}(y\mid c_w)$，并列时任选一个。
+\end{definition}
+
+\begin{definition}[信道容量]
+\[
+C=\max_{P_X}I(X;Y),\qquad P_{XY}=P_XP_{Y\mid X}.
+\]
+即在固定信道下，选择输入分布使输入与输出的互信息最大。
+\end{definition}
+
+\begin{proposition}[笔记中的容量上界]
+单次使用信道时，若 $\varepsilon<1$，则
+\[
+\log M\le\frac{C+h(\varepsilon)}{1-\varepsilon}.
+\]
+\end{proposition}
+\begin{proof}[证明]
+由图中的 Markov 链及数据处理，
+$I(W;W')\le I(X;Y)\le C$。
+引入错误指示变量 $E=\mathbf1_{\{W\ne W'\}}\sim\Bern(\varepsilon)$，则
+\begin{align*}
+I(W;W',E)
+&=I(W;W')+I(W;E\mid W')\\
+&\le C+H(E\mid W')\le C+h(\varepsilon).
+\end{align*}
+另一方面，$H(W)=\log M$，且
+\begin{align*}
+H(W\mid W',E)
+&=(1-\varepsilon)H(W\mid W',E=0)
+ +\varepsilon H(W\mid W',E=1)\\
+&\le(1-\varepsilon)\cdot0+\varepsilon\log M.
+\end{align*}
+第一项为零，因为不出错时 $W=W'$；第二项至多 $\log M$，因为消息只有 $M$ 个可能值。
+故
+\[
+I(W;W',E)=H(W)-H(W\mid W',E)\ge(1-\varepsilon)\log M.
+\]
+合并两边，再除以 $1-\varepsilon$ 即得。
+\end{proof}
+
+\subsection*{Shannon 随机编码界}
+
+\begin{theorem}[可达性界]
+对任意输入分布 $P_X$、整数 $M\ge1$ 及 $\tau>0$，存在确定性码满足
+\[
+\varepsilon\le
+\Pr_{(X,Y)\sim P_{XY}}[i(X;Y)\le\log M+\tau]+e^{-\tau},
+\]
+其中\textbf{信息密度}为
+\[
+i(x;y)=\log\frac{P_{XY}(x,y)}{P_X(x)P_Y(y)}
+=\log\frac{P_{Y\mid X}(y\mid x)}{P_Y(y)},\qquad
+\E_{P_{XY}}i(X;Y)=I(X;Y).
+\]
+\end{theorem}
+
+\begin{proof}[按笔记的随机码构造]
+\textbf{1. 随机选码字与阈值解码。}
+独立选取 $c_1,\ldots,c_M\sim P_X$，令 $t=\log M+\tau$。
+如果存在唯一的 $w$ 满足 $i(c_w;y)>t$，就输出 $w$；否则任意输出一个编号。
+以下概率同时对随机码本和信道输出取平均，记平均错误率为 $\bar\varepsilon$。
+
+\textbf{2. 分成两种出错原因。}
+先设发送 $W=1$。真码字与输出满足 $(c_1,Y)\sim P_{XY}$；
+对 $w\ne1$，$c_w$ 与 $Y$ 独立，故 $(c_w,Y)\sim P_X\otimes P_Y$。
+若真码字通过阈值、其余码字都未通过，则一定解码正确。因此由联合界，
+\[
+\Pr[\text{错}\mid W=1]
+\le\Pr_{P_{XY}}[i(X;Y)\le t]
++\sum_{w=2}^M\Pr[i(c_w;Y)>t].
+\]
+
+\textbf{3. 笔记中的换测度引理。}
+令 $(X,Y)\sim P_{XY}$，而 $(X',Y)\sim P_X\otimes P_Y$。
+在 $P_X(x)P_Y(y)>0$ 但 $P_{XY}(x,y)=0$ 时定义 $i(x;y)=-\infty$。
+对非负函数 $f$，在联合分布的正概率支撑上展开求和：
+\begin{align*}
+\E[f(X',Y)\mathbf1_{\{i(X';Y)>-\infty\}}]
+&=\sum_{P_{XY}(x,y)>0}P_X(x)P_Y(y)f(x,y)\\
+&=\sum_{P_{XY}(x,y)>0}P_{XY}(x,y)f(x,y)
+ \frac{P_X(x)P_Y(y)}{P_{XY}(x,y)}\\
+&=\E_{P_{XY}}[f(X,Y)e^{-i(X;Y)}].
+\end{align*}
+取 $f(x,y)=\mathbf1_{\{i(x;y)>t\}}$，得到
+\[
+\Pr[i(X';Y)>t]
+=\E_{P_{XY}}[e^{-i(X;Y)}\mathbf1_{\{i(X;Y)>t\}}]
+\le e^{-t}.
+\]
+这就是每个错误候选码字通过阈值的概率上界。
+
+\textbf{4. 代回并取平均。}
+对每个发送消息都可作同样估计，所以
+\begin{align*}
+\bar\varepsilon
+&\le\Pr_{P_{XY}}[i(X;Y)\le\log M+\tau]+(M-1)e^{-(\log M+\tau)}\\
+&=\Pr_{P_{XY}}[i(X;Y)\le\log M+\tau]+\frac{M-1}{M}e^{-\tau}.
+\end{align*}
+既然码本错误率的平均值不超过此数，就至少有一个确定性码本不超过它，得到结论。
+\end{proof}
+
+\subsection*{$n$ 次独立使用：容量为 $nC$}
+
+无记忆信道满足
+$P_{Y^n\mid X^n}(y^n\mid x^n)=\prod_{j=1}^nP_{Y\mid X}(y_j\mid x_j)$。
+图中各支路表示一次使用，最后联合解码：
+\begin{center}
+\begin{tikzpicture}[>=stealth]
+\node (w) at (0,0) {$W$}; \node (v) at (9,0) {$W'$};
+\node (x1) at (2.5,1) {$X_1$}; \node (y1) at (6.5,1) {$Y_1$};
+\node (x2) at (2.5,0) {$X_2$}; \node (y2) at (6.5,0) {$Y_2$};
+\node at (2.5,-.65) {$\vdots$}; \node at (6.5,-.65) {$\vdots$};
+\node (xn) at (2.5,-1.3) {$X_n$}; \node (yn) at (6.5,-1.3) {$Y_n$};
+\foreach \a/\b in {x1/y1,x2/y2,xn/yn}{
+\draw[->] (w)--(\a); \draw[->] (\a)--node[above]{$P_{Y\mid X}$}(\b); \draw[->] (\b)--(v);}
+\end{tikzpicture}
+\end{center}
+
+对任意输入分布（坐标不必独立），由条件熵的单调性及无记忆性，
+\begin{align*}
+I(X^n;Y^n)
+&=H(Y^n)-H(Y^n\mid X^n)\\
+&\le\sum_jH(Y_j)-\sum_jH(Y_j\mid X_j)
+=\sum_j I(X_j;Y_j)\le nC.
+\end{align*}
+取各坐标独立且均为最优输入 $P_X^*$，上式取等号，故块信道容量恰为 $nC$。
+前面的逆定理因此变成
+\[
+\log M\le\frac{nC+h(\varepsilon)}{1-\varepsilon}.
+\]
+
+再看可达性。取 $c_w$ 独立服从 $(P_X^*)^n$，则
+\[
+i(x^n;y^n)=\log\frac{\prod_jP_{XY}^*(x_j,y_j)}{\prod_jP_X^*(x_j)P_Y^*(y_j)}
+=\sum_{j=1}^ni(x_j;y_j).
+\]
+真实联合分布下各项 iid，且均值为 $C$。固定 $\delta>0$，Chernoff 界给出
+\[
+\Pr\!\left[\sum_ji(X_j;Y_j)\le n(C-\delta)\right]\le e^{-nc(\delta)},
+\qquad c(\delta)>0.
+\]
+这里有限支撑保证信息密度在真实分布下有界；具体可取充分小的 $s>0$，使
+$c(\delta)=s\delta-\log\E e^{-s(i(X;Y)-C)}>0$，因为后一对数在 $s=0$ 处值和导数均为零。
+取 $0<2\delta<C$、$M=\lfloor e^{n(C-2\delta)}\rfloor$、$\tau=n\delta$，得到
+\[
+\bar\varepsilon\le e^{-nc(\delta)}+e^{-n\delta}\longrightarrow0.
+\]
+因此任意低于 $C$ 的正速率都可达；另一方面，逆定理说明错误率趋于零时速率不能超过 $C$。
+
+\subsection*{笔记中的三个信道例子}
+
+\begin{example}[擦除信道 $\mathrm{EC}(\delta)$]
+以概率 $\delta$ 输出擦除符号 $e$，否则原样输出。图中箭头标记转移概率：
+\begin{center}
+\begin{tikzpicture}[>=stealth]
+\node (a) at (0,1) {$0$}; \node (b) at (0,-1) {$1$};
+\node (c) at (4,1.4) {$0$}; \node (d) at (4,0) {$e$}; \node (f) at (4,-1.4) {$1$};
+\draw[->] (a)--node[above]{$1-\delta$}(c);
+\draw[->] (a)--node[below]{$\delta$}(d);
+\draw[->] (b)--node[above]{$\delta$}(d);
+\draw[->] (b)--node[below]{$1-\delta$}(f);
+\end{tikzpicture}
+\end{center}
+未擦除时 $X$ 被确定，擦除时输入分布不变，故
+\[
+H(X\mid Y)=\delta H(X),\qquad I(X;Y)=(1-\delta)H(X).
+\]
+均匀二元输入使 $H(X)$ 最大，因此
+$C=(1-\delta)\ln2$ nat，即 $1-\delta$ bit。
+\end{example}
+
+\begin{example}[二元对称信道 $\mathrm{BSC}(\delta)$]
+以概率 $\delta$ 翻转输入比特：
+\begin{center}
+\begin{tikzpicture}[>=stealth]
+\node (a) at (0,1) {$0$}; \node (b) at (0,-1) {$1$};
+\node (c) at (4,1) {$0$}; \node (d) at (4,-1) {$1$};
+\draw[->] (a)--node[above]{$1-\delta$}(c);
+\draw[->] (b)--node[below]{$1-\delta$}(d);
+\draw[->] (a)--node[pos=.25,below]{$\delta$}(d);
+\draw[->] (b)--node[pos=.25,above]{$\delta$}(c);
+\end{tikzpicture}
+\end{center}
+写成 $Y=X\oplus E$，其中 $E\sim\Bern(\delta)$ 与 $X$ 独立。于是
+\[
+I(X;Y)=H(Y)-H(Y\mid X)=H(Y)-h(\delta)\le\ln2-h(\delta).
+\]
+均匀输入使输出也均匀，上界达到，所以 $C=1-h_2(\delta)$ bit。
+\end{example}
+
+\begin{example}[群上的加性噪声信道]
+在有限阿贝尔群 $G$ 上，令 $Y=X+E$，噪声 $E\sim P_E$ 与 $X$ 独立。
+\begin{center}
+\begin{tikzpicture}[>=stealth]
+\node (x) at (0,0) {$X\in G$}; \node[draw,circle] (sum) at (3,0) {$+$};
+\node (y) at (6,0) {$Y$}; \node (e) at (3,-1.2) {$E\sim P_E$};
+\draw[->] (x)--(sum); \draw[->] (sum)--(y); \draw[->] (e)--(sum);
+\end{tikzpicture}
+\end{center}
+$P_{Y\mid X}(y\mid x)=P_E(y-x)$，给定 $X$ 后平移不改变熵，所以
+\[
+I(X;Y)=H(Y)-H(E)\le\log|G|-H(P_E).
+\]
+取 $X\sim\Unif(G)$，则
+$P(Y=y)=|G|^{-1}\sum_xP_E(y-x)=|G|^{-1}$，上界达到：
+$C=\log|G|-H(P_E)$。
+\end{example}
+
+\subsection*{Z 信道与容量的 KL 表述}
+
+\begin{center}
+\begin{tikzpicture}[>=stealth]
+\node (a) at (0,1) {$0$}; \node (b) at (0,-1) {$1$};
+\node (c) at (4,1) {$0$}; \node (d) at (4,-1) {$1$};
+\draw[->] (a)--node[above]{$1$}(c);
+\draw[->] (b)--node[above,sloped]{$1/2$}(c);
+\draw[->] (b)--node[below]{$1/2$}(d);
+\end{tikzpicture}
+\end{center}
+
+\textbf{求最优输入。} 令 $a=P(X=1)$，则 $P(Y=1)=a/2$。
+本例先用 bit 单位，
+\[
+I(a)=h_2(a/2)-a,\qquad
+I'(a)=\frac12\log_2\frac{1-a/2}{a/2}-1.
+\]
+令 $I'(a)=0$，得 $(1-a/2)/(a/2)=4$，即 $a=2/5$。
+由于 $I''(a)=\tfrac14h_2''(a/2)<0$，此点为最大值，所以
+\[
+P_X^*=\Bern(2/5),\qquad P_Y^*=\Bern(1/5),\qquad
+C=h_2(1/5)-2/5=\log_2(5/4).
+\]
+笔记标出的两个 KL 确实相等（此处也用以 $2$ 为底的 KL）：
+\begin{align*}
+D(P_{Y\mid X=0}\|P_Y^*)&=\log_2\frac1{4/5}=\log_2\frac54,\\
+D(P_{Y\mid X=1}\|P_Y^*)&=\frac12\log_2\frac{1/2}{4/5}
++\frac12\log_2\frac{1/2}{1/5}
+=\frac12\log_2\frac{25}{16}=\log_2\frac54.
+\end{align*}
+
+\textbf{为什么容量可以写成 min--max？}
+以下使用自然对数，全程直接写输入分布、信道及输出分布，不另用字母缩写目标函数或条件分布。
+
+\textbf{1. 先说明每个记号与优化对象。}
+$x$ 是输入字母表中的一个符号，$y$ 是输出字母表中的一个符号。
+$P_{Y\mid X}(y\mid x)$ 是固定信道的转移概率，整个优化过程中不改变。
+$P_X$ 是可以选择的输入分布；选定它后，实际输出分布必须为
+\[
+P_Y(y)=\sum_xP_X(x)P_{Y\mid X}(y\mid x).
+\]
+$Q_Y$ 是另外选择的\textbf{参考分布}，用来计算 KL，并非直接控制信道的实际输出。
+$P_{Y\mid X=x}$ 表示固定输入 $x$ 后，关于 $y$ 的整条概率分布。
+因此
+\[
+D(P_{Y\mid X=x}\|Q_Y)
+=\sum_yP_{Y\mid X}(y\mid x)
+\log\frac{P_{Y\mid X}(y\mid x)}{Q_Y(y)}.
+\]
+$\max_{P_X}$ 表示在所有输入概率分布中取最大值；$\min_{Q_Y}$ 表示在所有参考输出分布中取最小值；
+$\max_x$ 则只是在所有输入符号中选一个。
+以下求和按 $0\log0=0$ 理解；若分子为正而分母为零，相应 KL 为 $+\infty$。
+
+\textbf{2. 展开条件 KL，认出互信息那一项。}
+固定任意输入分布 $P_X$，把所有输入对应的 KL 按输入概率加权：
+\begin{align*}
+&\sum_xP_X(x)D(P_{Y\mid X=x}\|Q_Y)\\
+&=\sum_{x,y}P_X(x)P_{Y\mid X}(y\mid x)
+ \log\frac{P_{Y\mid X}(y\mid x)}{Q_Y(y)}\\
+&=\sum_{x,y}P_X(x)P_{Y\mid X}(y\mid x)
+ \log\frac{P_{Y\mid X}(y\mid x)}{P_Y(y)}\\
+&\quad+\sum_{x,y}P_X(x)P_{Y\mid X}(y\mid x)
+ \log\frac{P_Y(y)}{Q_Y(y)}.
+\end{align*}
+第一项中，$P_X(x)P_{Y\mid X}(y\mid x)=P_{XY}(x,y)$，且在正概率项上
+\[
+\frac{P_{Y\mid X}(y\mid x)}{P_Y(y)}
+=\frac{P_{XY}(x,y)}{P_X(x)P_Y(y)}.
+\]
+因此第一项正是
+\[
+\sum_{x,y}P_{XY}(x,y)\log\frac{P_{XY}(x,y)}{P_X(x)P_Y(y)}=I(X;Y).
+\]
+第二项中，对数比不依赖 $x$，可以先把 $x$ 求和：
+\[
+\sum_y\left(\sum_xP_X(x)P_{Y\mid X}(y\mid x)\right)
+\log\frac{P_Y(y)}{Q_Y(y)}
+=\sum_yP_Y(y)\log\frac{P_Y(y)}{Q_Y(y)}=D(P_Y\|Q_Y).
+\]
+于是
+\[
+\boxed{\sum_xP_X(x)D(P_{Y\mid X=x}\|Q_Y)=I(X;Y)+D(P_Y\|Q_Y).}
+\]
+固定 $P_X$ 时，$I(X;Y)$ 和 $P_Y$ 都已确定；只有 $Q_Y$ 可以改变。
+因为 KL 非负，且取 $Q_Y=P_Y$ 时为零，所以
+\[
+\min_{Q_Y}\sum_xP_X(x)D(P_{Y\mid X=x}\|Q_Y)=I(X;Y).
+\]
+再对输入取最大值，就得到第一个表达式：
+\[
+C=\max_{P_X}\min_{Q_Y}\sum_xP_X(x)D(P_{Y\mid X=x}\|Q_Y).
+\]
+
+\textbf{3. 导数从哪里来：稍微改变最优输入，观察互信息如何变化。}
+取一个达到容量的输入分布 $P_X^*$，星号表示“最优”；它对应的实际输出为
+\[
+P_Y^*(y)=\sum_uP_X^*(u)P_{Y\mid X}(y\mid u).
+\]
+这里 $u$ 也是输入符号的求和变量；用 $u$ 是为了区别于下面\textbf{固定选中的一个输入符号 $x$}。
+固定任意 $x$，把原来的输入分布按比例 $1-t$ 保留，再给符号 $x$ 添加概率 $t$。
+改变后的输入分布逐点写为
+\[
+P_X^{(t)}(u)=(1-t)P_X^*(u)+t\mathbf1_{\{u=x\}},\qquad 0\le t\le1.
+\]
+$\mathbf1_{\{u=x\}}$ 在 $u=x$ 时为 $1$，否则为 $0$。
+上标 $(t)$ 表示随参数 $t$ 改变的分布，不是乘方。
+这是合法概率分布，因为各项非负、总和为 $(1-t)+t=1$。
+相应输出分布不是任意指定的，而是由信道算出：
+\begin{align*}
+P_Y^{(t)}(y)
+&=\sum_uP_X^{(t)}(u)P_{Y\mid X}(y\mid u)\\
+&=(1-t)P_Y^*(y)+tP_{Y\mid X}(y\mid x).
+\end{align*}
+所以
+\[
+\frac{d}{dt}P_X^{(t)}(u)=\mathbf1_{\{u=x\}}-P_X^*(u),\qquad
+\frac{d}{dt}P_Y^{(t)}(y)=P_{Y\mid X}(y\mid x)-P_Y^*(y).
+\]
+我们要求的导数是：\textbf{互信息沿这个具体的输入分布变化方向，对参数 $t$ 的导数}。
+它不是对固定信道求导，也不是把一个概率分布当成普通实数求导。
+
+\textbf{4. 先说明为什么下面可以在最优输出处求导。}
+只保留至少能由某个输入产生的输出符号。
+若某个这样的 $y$ 满足 $P_Y^*(y)=0$，选一个使 $P_{Y\mid X}(y\mid x)>0$ 的输入 $x$，
+沿上述方向移动，则 $P_Y^{(t)}(y)=tP_{Y\mid X}(y\mid x)$。
+在互信息的输出熵项中，这个坐标增加
+\[
+-tP_{Y\mid X}(y\mid x)\log\bigl(tP_{Y\mid X}(y\mid x)\bigr).
+\]
+除以 $t$ 后含有 $-P_{Y\mid X}(y\mid x)\log t\to+\infty$。
+原来为正的输出坐标以及条件熵项，只产生有限的右导数；其它原来为零的坐标也不会产生负的无穷贡献。
+因此互信息的右导数会为 $+\infty$，即添加少量该输入就能提高互信息，与最优性矛盾。
+故最优输出在所有保留的输出符号上都有 $P_Y^*(y)>0$，下面的对数求导合法。
+
+\textbf{5. 把互信息完全展开，再逐项求导。}
+在改变后的联合分布 $P_X^{(t)}P_{Y\mid X}$ 下，互信息为
+\begin{align*}
+I_{P_X^{(t)}P_{Y\mid X}}(X;Y)
+&=\sum_{u,y}P_X^{(t)}(u)P_{Y\mid X}(y\mid u)
+ \log P_{Y\mid X}(y\mid u)\\
+&\quad-\sum_yP_Y^{(t)}(y)\log P_Y^{(t)}(y).
+\end{align*}
+互信息的下标只是说明按哪个联合分布计算，没有定义新的目标函数。
+第一项中信道及其对数都不随 $t$ 改变；第二项使用
+$\frac{d}{dv}(v\log v)=\log v+1$ 以及链式法则。
+代入上一段两个概率的导数，在 $t=0$ 处得到
+\begin{align*}
+&\left.\frac{d}{dt}I_{P_X^{(t)}P_{Y\mid X}}(X;Y)\right|_{t=0+}\\
+&=\sum_yP_{Y\mid X}(y\mid x)\log P_{Y\mid X}(y\mid x)\\
+&\quad-\sum_{u,y}P_X^*(u)P_{Y\mid X}(y\mid u)\log P_{Y\mid X}(y\mid u)\\
+&\quad-\sum_y\bigl(P_{Y\mid X}(y\mid x)-P_Y^*(y)\bigr)
+ \bigl(\log P_Y^*(y)+1\bigr).
+\end{align*}
+$0+$ 表示从 $t>0$ 一侧靠近零，因为我们只需要合法方向 $t\ge0$。
+由于两个输出分布的总概率都是 $1$，
+\[
+\sum_y\bigl(P_{Y\mid X}(y\mid x)-P_Y^*(y)\bigr)=1-1=0,
+\]
+所以上式中乘以 $1$ 的部分消失。把余下项按固定输入和平均输入分别合并：
+\begin{align*}
+&\left.\frac{d}{dt}I_{P_X^{(t)}P_{Y\mid X}}(X;Y)\right|_{t=0+}\\
+&=\sum_yP_{Y\mid X}(y\mid x)
+ \log\frac{P_{Y\mid X}(y\mid x)}{P_Y^*(y)}\\
+&\quad-\left[\sum_{u,y}P_X^*(u)P_{Y\mid X}(y\mid u)
+ \log P_{Y\mid X}(y\mid u)-\sum_yP_Y^*(y)\log P_Y^*(y)\right]\\
+&=D(P_{Y\mid X=x}\|P_Y^*)-I_{P_X^*P_{Y\mid X}}(X;Y)\\
+&=D(P_{Y\mid X=x}\|P_Y^*)-C.
+\end{align*}
+最后一步使用 $P_X^*$ 达到容量。
+
+\textbf{6. 为什么导数不大于零，又为什么正质量输入必须取等号？}
+$t=0$ 时已经达到最大互信息 $C$，而每个 $t\ge0$ 对应合法输入，所以
+\[
+I_{P_X^{(t)}P_{Y\mid X}}(X;Y)\le C
+=I_{P_X^*P_{Y\mid X}}(X;Y).
+\]
+两边相减、除以 $t>0$ 再取极限，右导数必不大于零。因此对每个输入符号 $x$，
+\[
+D(P_{Y\mid X=x}\|P_Y^*)\le C.
+\]
+另一方面，互信息定义给出这些 KL 的加权平均恰为 $C$：
+\[
+\sum_xP_X^*(x)D(P_{Y\mid X=x}\|P_Y^*)=C.
+\]
+各项都不超过 $C$，平均又等于 $C$，因此任何具有正权重的项都不能严格小于 $C$。
+即
+\[
+\boxed{P_X^*(x)>0\ \Longrightarrow\ D(P_{Y\mid X=x}\|P_Y^*)=C.}
+\]
+零权重的输入不影响平均，因此只要求其 KL 不超过 $C$。
+
+\textbf{7. 用上下界证明可以交换优化顺序。}
+一般不能直接交换 max 和 min，这里分别证明交换后的数不大于和不小于 $C$。
+
+先固定参考分布为 $P_Y^*$。由上一段每个输入的 KL 都不超过 $C$，对任意 $P_X$ 都有
+\[
+\sum_xP_X(x)D(P_{Y\mid X=x}\|P_Y^*)\le\sum_xP_X(x)C=C.
+\]
+取 $P_X=P_X^*$ 时等号成立，所以
+\[
+\max_{P_X}\sum_xP_X(x)D(P_{Y\mid X=x}\|P_Y^*)=C.
+\]
+对参考分布取最小值，当然不超过这个特定选择的值，故
+\[
+\min_{Q_Y}\max_{P_X}\sum_xP_X(x)D(P_{Y\mid X=x}\|Q_Y)\le C.
+\]
+反过来，对任意参考分布 $Q_Y$，最大化时至少可以选 $P_X^*$，因此由第 2 步的分解，
+\begin{align*}
+\max_{P_X}\sum_xP_X(x)D(P_{Y\mid X=x}\|Q_Y)
+&\ge\sum_xP_X^*(x)D(P_{Y\mid X=x}\|Q_Y)\\
+&=C+D(P_Y^*\|Q_Y)\ge C.
+\end{align*}
+这个下界对所有 $Q_Y$ 都成立，所以再取最小值仍不小于 $C$。
+与刚才的上界合并，就证明
+\[
+\min_{Q_Y}\max_{P_X}\sum_xP_X(x)D(P_{Y\mid X=x}\|Q_Y)=C.
+\]
+
+\textbf{8. 为什么最后可以把 $\max_{P_X}$ 写成 $\max_x$？}
+固定 $Q_Y$ 后，每个 $D(P_{Y\mid X=x}\|Q_Y)$ 都是确定的数。
+任何概率加权平均都不超过其中最大的数：
+\[
+\sum_xP_X(x)D(P_{Y\mid X=x}\|Q_Y)
+\le\max_xD(P_{Y\mid X=x}\|Q_Y).
+\]
+把输入概率全部放在取得最大值的那个符号上，就达到该最大值。
+因此最大化加权平均等于取最大项，最终得到
+\begin{align*}
+C
+&=\max_{P_X}\min_{Q_Y}\sum_xP_X(x)D(P_{Y\mid X=x}\|Q_Y)\\
+&=\min_{Q_Y}\max_{P_X}\sum_xP_X(x)D(P_{Y\mid X=x}\|Q_Y)\\
+&=\min_{Q_Y}\max_xD(P_{Y\mid X=x}\|Q_Y).
+\end{align*}
+最后一行的意思是：选择参考输出分布，让所有输入所对应的输出分布中，最大的 KL 距离尽可能小；所得数值恰好就是容量。
+
+\subsection*{把随机编码看成假设检验}
+
+按笔记选 $c_1,\ldots,c_M$ iid $\sim(P_X^*)^n$。
+对候选码字 $c_1$，考察它与输出组成的二元组 $(c_1,Y^n)$。
+\textbf{对随机码本取平均后}，笔记中两种假设对应：
+\[
+\begin{array}{c|c|c}
+ &W=1&W\ne1\\ \hline
+(c_1,Y^n)\text{ 的分布}
+ &(P_X^*P_{Y\mid X})^n&(P_X^*\otimes P_Y^*)^n
+\end{array}
+\]
+左边码字与输出相关；右边候选码字未被发送，因而与输出独立。
+这两个分布的对数似然比恰为信息密度
+\[
+L=\log\frac{P_{Y^n\mid X^n}(Y^n\mid c_1)}{(P_Y^*)^n(Y^n)}
+=i(c_1;Y^n),\qquad \E[L\mid W=1]=nC.
+\]
+取阈值 $n(C-\delta)$。真码字未通过的概率至多 $e^{-nc(\delta)}$；
+错误候选通过的概率由换测度引理至多为 $e^{-n(C-\delta)}$。
+因此
+\[
+\bar\varepsilon\le e^{-nc(\delta)}+(M-1)e^{-n(C-\delta)}.
+\]
+取 $M=\lfloor e^{n(C-2\delta)}\rfloor$，两项都趋于零。
+这里把笔记第一项中的 $e^{-n\delta}$ 写成 $e^{-nc(\delta)}$，因为其指数一般不等于阈值裕量 $\delta$。
+对 Z 信道，$C=\ln(5/4)$，而正质量输入上的 KL 均等于 $C$，所以固定码字还满足
+\[
+D(P_{Y^n\mid X^n=c_1}\|(P_Y^*)^n)
+=\sum_{j=1}^nD(P_{Y\mid X=c_{1,j}}\|P_Y^*)=nC,
+\]
+这对应笔记中将块 KL 化为 $nC$ 的一步。
+
+\textbf{无需全部独立：随机矩阵编码。}
+均匀二元输入时，可把消息写成 $w\in\mathbb F_2^m$，取随机矩阵和独立均匀偏移：
+\[
+A\in\mathbb F_2^{n\times m},\qquad r\in\mathbb F_2^n,\qquad c_w=Aw+r.
+\]
+$A$ 的元素独立均匀。对 $w\ne v$，$A(w-v)$ 均匀；而给定 $A$ 后 $Av+r$ 仍均匀，故
+\[
+\Pr[c_w=u,c_v=z]=\Pr[A(w-v)=u-z,Av+r=z]=2^{-2n}.
+\]
+所以码字两两独立且均匀，足够用于上述逐个候选的联合界；偏移使零消息的码字也均匀。
+这解释笔记中的“联合均匀即可”，此构造对应均匀输入。
+
+\subsection*{Reed--Solomon 码}
+
+\begin{definition}[码的参数]
+$[n,m,d]_q$ 线性码是在 $\mathbb F_q^n$ 中的 $m$ 维子空间，含 $q^m$ 个码字。
+其中 $n$ 是码长，$m$ 是消息长度，$q$ 是字母表大小，$d$ 是最小 Hamming 距离：
+\[
+d=\min_{c\ne c'}\mathrm{dist}_H(c,c'),\qquad
+\mathrm{dist}_H(c,c')=|\{i:c_i\ne c_i'\}|.
+\]
+可恢复 $d-1$ 个擦除，或纠正 $\lfloor(d-1)/2\rfloor$ 个错误。
+擦除位置已知，两个候选若在其余坐标相同，就只能在少于 $d$ 个位置不同，矛盾。
+错误位置未知；若两个码字距收到的字都不超过 $t$，则它们彼此距离至多 $2t$，所以 $2t<d$ 保证唯一。
+\end{definition}
+
+\textbf{构造。} 取 $\mathbb F=\mathrm{GF}(q)$、$1\le m\le n\le q$，以及不同的 $a_1,\ldots,a_n\in\mathbb F$。
+消息和编码为
+\[
+w=(w_0,\ldots,w_{m-1})\ \longmapsto\
+f_w(x)=\sum_{j=0}^{m-1}w_jx^j\ \longmapsto\
+(f_w(a_1),\ldots,f_w(a_n)).
+\]
+非零的次数至多 $m-1$ 的多项式最多有 $m-1$ 个根，所以求值映射单射，像为 $m$ 维线性空间。
+两个不同多项式之差也最多有 $m-1$ 个根，因此对应码字至少在 $n-m+1$ 个位置不同。
+
+\textbf{为什么 $n-m+1$ 最优：Singleton 界。}
+$q^m$ 个码字只有 $q^{m-1}$ 种前 $m-1$ 位前缀，故存在两个不同码字前缀相同。
+\begin{center}
+\begin{tikzpicture}
+\draw (0,0) rectangle (10,.55); \fill[gray!25] (4,0) rectangle (10,.55);
+\draw (4,0)--(4,.55); \draw (0,0) rectangle (10,.55);
+\node at (2,.275) {相同}; \node at (7,.275) {可能不同};
+\node[below] at (2,0) {$m-1$ 个坐标};
+\node[below] at (7,0) {$n-m+1$ 个坐标};
+\node[above] at (5,.55) {共 $n$ 个坐标};
+\end{tikzpicture}
+\end{center}
+这两个码字的距离至多 $n-m+1$，所以任何这样的码都有 $d\le n-m+1$。
+RS 码达到下界与上界，故是 $[n,m,n-m+1]_q$ 码。
+
+\textbf{解码 1：擦除后插值。}
+最多擦除 $d-1=n-m$ 个位置后，还剩至少 $m$ 个正确求值。
+次数小于 $m$ 的多项式由 $m$ 个不同点的值唯一确定，因此插值即可恢复消息系数。
+
+\textbf{解码 2：错误位置未知。}
+令 $t=\lfloor(d-1)/2\rfloor=\lfloor(n-m)/2\rfloor$，收到 $y_1,\ldots,y_n$，错误集 $S$ 满足 $|S|\le t$。
+先想象知道 $S$，令
+\[
+g_0(x)=\prod_{i\in S}(x-a_i).
+\]
+正确位置有 $f_w(a_i)=y_i$，错误位置有 $g_0(a_i)=0$，所以所有位置都满足
+$f_w(a_i)g_0(a_i)=y_ig_0(a_i)$。
+因此实际解码时，将 $g,F$ 都当作未知多项式，解
+\[
+\deg g\le t,\quad \deg F\le m-1+t,\quad
+F(a_i)=y_ig(a_i)\quad(i=1,\ldots,n),\qquad g\ne0.
+\]
+这是关于系数的线性方程。可把 $g$ 规定为首一的 $t$ 次多项式以排除零解；
+真实解存在，因为可取 $g=x^{t-|S|}g_0$、$F=f_wg$。
+对求得的任意解，在至少 $n-t$ 个正确位置都有 $(F-f_wg)(a_i)=0$，而
+\[
+\deg(F-f_wg)\le m-1+t<n-t
+\quad\text{（因为 }2t\le n-m\text{）}.
+\]
+根数超过次数，故 $F=f_wg$，从而用多项式除法恢复 $f_w=F/g$。
+唯一的是商 $f_w$，不必要求解对 $(F,g)$ 只差常数倍。
+
+% 依据本次 14 页手写笔记追加；两份主文档均保留独立可编译的正文。
+\clearpage
+\newcommand{\mcpoint}[1]{\par\medskip\Needspace{4\baselineskip}\noindent\textbf{#1}\quad}
+
+\section*{Markov 链：从转移规则到平稳分布}
+\label{mc:basics}
+
+\mcpoint{本部分要解决什么}
+给定一个随机过程的一步规则，怎样描述它走很多步后的分布？有没有一个分布在转移后保持不变？
+若有，是否唯一，从任意起点出发是否都会趋近它，趋近需要多久？
+手写笔记的顺序是：先建立有限 Markov 链的基本定理，再算几个模型，最后用耦合估计混合时间。
+除特别说明外，状态空间 $\Omega$ 有限，时间 $t$ 取非负整数。本部分的 $\ln$ 均为自然对数。
+
+\subsection*{Markov 性、转移矩阵与分布的演化}
+\begin{definition}[齐次 Markov 链]
+随机过程 $(X_t)_{t\ge0}$ 满足 Markov 性，是指在所条件化事件概率为正时，
+\[
+\Pr(X_{t+1}=y\mid X_0=x_0,\ldots,X_t=x)
+=\Pr(X_{t+1}=y\mid X_t=x).
+\]
+如果右边还不依赖 $t$，就称为\textbf{时间齐次}，记作 $P(x,y)$。
+矩阵 $P=(P(x,y))_{x,y\in\Omega}$ 称为转移矩阵或转移核，满足
+\[
+P(x,y)\ge0,\qquad \sum_{y\in\Omega}P(x,y)=1.
+\]
+\end{definition}
+“只依赖当前状态”是对\emph{下一步条件分布}的描述，不是说相邻时刻独立。
+而“齐次”指转移规则不随时间改变，也不表示 $X_t$ 的分布不变。
+初始分布 $\mu$ 与转移核 $P$ 一起确定整条路径的分布：
+\[
+\Pr_\mu(X_0=x_0,\ldots,X_t=x_t)
+=\mu(x_0)\prod_{s=0}^{t-1}P(x_s,x_{s+1}).
+\]
+这里 $\Pr_\mu,\E_\mu$ 表示 $X_0\sim\mu$；下标为状态 $x$ 时表示 $X_0=x$。
+
+\mcpoint{为什么分布要乘 $P$}
+固定终点 $y$，按前一步所在位置 $x$ 分解，得到
+\[
+\Pr_\mu(X_1=y)=\sum_x\mu(x)P(x,y)=(\mu P)(y).
+\]
+本部分把\textbf{分布写成行向量}，把状态上的\textbf{函数写成列向量}。因此
+\[
+\boxed{\ \mathcal L_\mu(X_t)=\mu P^t,\qquad
+P^t(x,y)=\Pr_x(X_t=y).\ }
+\]
+$P^0=I$，点质量 $\delta_x$ 是在 $x$ 处取 $1$、其余取 $0$ 的分布。
+矩阵乘法的公式
+\[
+P^{s+t}(x,y)=\sum_zP^s(x,z)P^t(z,y)
+\]
+正是“先走 $s$ 步到中间点 $z$，再走 $t$ 步”的全概率公式。
+对函数 $f$，则有
+\[
+(Pf)(x)=\sum_yP(x,y)f(y)=\E_x[f(X_1)].
+\]
+
+\subsection*{可达、互通、常返与吸收}
+称 $x$ \textbf{可达} $y$，记为 $x\to y$，若存在 $t\ge0$ 使 $P^t(x,y)>0$。
+若 $x\to y$ 且 $y\to x$，称二者\textbf{互通}。互通是等价关系，将状态空间划分成互通类。
+如果所有状态互通，链称为\textbf{不可约}（irreducible）。
+互通类 $C$ 称为\textbf{闭类}，若 $x\in C$ 时 $P(x,C)=1$，即走进去后不会离开。
+
+定义首次到达时间与首次正返回时间
+\[
+\tau_x=\inf\{t\ge0:X_t=x\},\qquad
+\tau_x^+=\inf\{t\ge1:X_t=x\},\qquad \inf\varnothing=\infty.
+\]
+状态 $x$ \textbf{常返}（recurrent）是指 $\Pr_x(\tau_x^+<\infty)=1$；否则称为暂留（transient）。
+因此“有可能回来”还不足以叫常返。
+对于\textbf{有限链}，一个状态常返当且仅当它所在的互通类为闭类。
+闭类内是有限不可约链，后文的分块估计保证一定返回；
+若类不闭，则存在一条离开该类且途中不回到 $x$ 的正概率路径，离开后不可能再回到 $x$，故返回概率小于 $1$。
+
+\begin{center}
+\begin{tikzpicture}[>=stealth, every node/.style={font=\small},scale=.95]
+\node[draw,circle] (a) at (0,0) {$a$};
+\node[draw,circle] (b) at (2,0) {$b$};
+\node[draw,circle] (c) at (4,0) {$c$};
+\node[draw,circle] (d) at (7,.7) {$d$};
+\node[draw,circle] (e) at (7,-.7) {$e$};
+\draw[->] (a)--(b); \draw[->] (a) to[bend left=24] (d);
+\draw[->] (a) to[bend right=24] (e);
+\draw[->] (b) to[bend left=20] (c); \draw[->] (c) to[bend left=20] (b);
+\draw[->] (d) edge[loop right] (d); \draw[->] (e) edge[loop right] (e);
+\draw[dashed,rounded corners] (1.3,-.8) rectangle (4.7,.65);
+\node at (3,-.55) {闭互通类};
+\node at (0,-1.1) {暂留}; \node at (7,-1.65) {两个吸收态};
+\end{tikzpicture}
+\end{center}
+图只画正概率边，每个顶点的出边概率需合计为 $1$。
+状态 $x$ 是\textbf{吸收态}，若 $P(x,x)=1$；若每个状态都能到达某个吸收态，称链为吸收链。
+有限不可约链的所有状态都常返，但不可约不意味着无周期。
+吸收态本身常返且无周期；吸收链里的暂留状态却不一定无周期。
+例如 $a$ 以概率 $1/2$ 到 $b$、以概率 $1/2$ 到吸收态 $c$，$b$ 必到 $a$，则 $a,b$ 只能在偶数步返回。
+
+\subsection*{有限不可约链的到达时间为什么有有限期望}
+\begin{lemma}[分块中的统一成功概率]
+若链有限且不可约，则对任意目标状态 $z$，存在整数 $L\ge1$ 和 $\eta>0$，使任意初始分布 $\mu$ 都满足
+\[
+\Pr_\mu(\tau_z^+>kL)\le(1-\eta)^k\quad(k\ge0),
+\qquad \E_\mu[\tau_z^+]\le\frac L\eta<\infty.
+\]
+\end{lemma}
+\begin{proof}
+对每个起点 $x$，选一条正概率路径在某个正时间 $\ell_x$ 到达 $z$。
+$x=z$ 时选一条正长度返回路径。
+由于状态数有限，可取
+\[
+L=\max_x\ell_x,\qquad \eta=\min_xP^{\ell_x}(x,z)>0.
+\]
+于是从任何状态出发，未来 $L$ 步内访问 $z$ 的概率至少为 $\eta$。
+已知前 $kL$ 步都未访问 $z$，再按 $X_{kL}$ 条件化，Markov 性给出
+\[
+\Pr_\mu(\tau_z^+>(k+1)L)\le
+(1-\eta)\Pr_\mu(\tau_z^+>kL).
+\]
+归纳得到尾界。再用非负整数变量的尾和公式，
+\[
+\E_\mu[\tau_z^+]
+=\sum_{t=0}^{\infty}\Pr_\mu(\tau_z^+>t)
+\le L\sum_{k=0}^{\infty}(1-\eta)^k=\frac L\eta.
+\]
+\end{proof}
+\mcpoint{为什么要分块}
+并不容易直接算出每一步的命中概率；但只要给链足够长的一段时间，每个起点都有一条通向目标的路。
+有限性让这些不同的路共享一个长度上界和一个正的概率下界，随后就能用几何级数控制等待时间。
+这里每一块的成功事件不必独立，所需的是给定过去后成功概率仍至少为 $\eta$。
+
+\subsection*{平稳分布的存在：数一段返回周期中的访问次数}
+\begin{definition}[平稳分布]
+概率分布 $\pi$ 满足 $\pi P=\pi$ 时称为平稳分布（stationary distribution）。
+若 $X_0\sim\pi$，则所有 $t$ 都有 $X_t\sim\pi$。
+\end{definition}
+
+\mcpoint{构造的动机}
+从状态 $z$ 出发，到第一次回到 $z$，得到一段首尾相接的随机路径。
+若统计这段路径在各状态停留的次数，把每个时刻向后移一步，
+只会删掉起点 $z$、补上终点 $z$，所以各状态的总计数不变。
+这正对应“转移一次以后不变”。
+
+设 $\tau=\tau_z^+$，定义未归一化的占据测度
+\[
+\widetilde\pi(y)=\E_z\left[\sum_{i=0}^{\tau-1}\mathbf1_{\{X_i=y\}}\right].
+\]
+上一引理保证 $\sum_y\widetilde\pi(y)=\E_z\tau<\infty$，且 $\widetilde\pi(z)=1$。
+下面验证 $\widetilde\pi P=\widetilde\pi$。由于各项非负，可以交换求和与期望：
+\begin{align*}
+(\widetilde\pi P)(y)
+&=\sum_x\sum_{i=0}^{\infty}\Pr_z(X_i=x,\ i<\tau)P(x,y)\\
+&=\sum_{i=0}^{\infty}\Pr_z(X_{i+1}=y,\ i<\tau)\\
+&=\E_z\left[\sum_{i=1}^{\tau}\mathbf1_{\{X_i=y\}}\right]
+=\widetilde\pi(y).
+\end{align*}
+第二个等号用到 $\{i<\tau\}$ 只由前 $i$ 步决定，因此给定历史后下一步仍按 $P(X_i,\cdot)$ 转移。
+最后一个等号用到 $X_0=X_\tau=z$。
+于是归一化得到
+\[
+\boxed{\quad
+\pi(y)=\frac{\E_z\left[\sum_{i=0}^{\tau_z^+-1}\mathbf1_{\{X_i=y\}}\right]}
+{\E_z[\tau_z^+]},\qquad
+\pi(z)=\frac1{\E_z[\tau_z^+]}.\quad}
+\]
+这也解释了为什么一个经常返回的状态会有较大的平稳质量。
+
+\begin{center}
+\begin{tikzpicture}[>=stealth,every node/.style={font=\small}]
+\foreach \x/\lab in {0/z,2/x_1,4/x_2,6/\cdots,8/z}
+  \node[draw,circle,minimum size=8mm] (v\x) at (\x,0) {$\lab$};
+\foreach \a/\b in {0/2,2/4,4/6,6/8} \draw[->] (v\a)--(v\b);
+\draw[blue,thick] (-.4,-.65)--(6.4,-.65);
+\draw[red!70!black,thick] (1.6,-1.15)--(8.4,-1.15);
+\node[blue,right] at (8.7,-.65) {$[0,\tau)$};
+\node[red!70!black,right] at (8.7,-1.15) {$(0,\tau]$};
+\end{tikzpicture}
+\end{center}
+两段计数只在端点处不同，而端点状态相同。
+
+任意有限链也存在平稳分布：把互通类缩成点后得到有限无环有向图，它至少有一个无出边的类，即闭类。
+在这个闭类上用上述构造，再把类外的概率设为零即可。
+但若有多个闭类，平稳分布一般不唯一，例如两个吸收态各自的点质量都是平稳分布。
+
+\subsection*{唯一性：调和函数的最大值原理}
+\begin{lemma}
+有限不可约链上，若函数 $f:\Omega\to\mathbb R$ 满足 $Pf=f$，则 $f$ 为常数。
+\end{lemma}
+\begin{proof}
+取 $x$ 使 $f(x)=M=\max_yf(y)$。因为
+\[
+M=f(x)=\sum_yP(x,y)f(y)\le\sum_yP(x,y)M=M,
+\]
+平均值达到最大值，所有满足 $P(x,y)>0$ 的 $y$ 都必须有 $f(y)=M$。
+沿正概率路径重复这个结论，再用不可约性，就得到处处 $f=M$。
+\end{proof}
+设 $m=|\Omega|$。由于 $P\mathbf1=\mathbf1$，上述引理说明
+$\ker(P-I)=\operatorname{span}\{\mathbf1\}$，所以 $\operatorname{rank}(P-I)=m-1$。
+矩阵与其转置秩相同，故左零空间也只有一维。
+所有平稳分布都在这个一维左零空间内，而总质量都为 $1$，因此只能有一个。
+
+\[
+\boxed{\text{有限链：平稳分布存在；有限不可约链：平稳分布唯一。}}
+\]
+不可约时这个分布处处为正：选 $x$ 使 $\pi(x)>0$，对任意 $y$ 选 $t$ 使 $P^t(x,y)>0$，则
+$\pi(y)=(\pi P^t)(y)\ge\pi(x)P^t(x,y)>0$。
+到这里尚未证明 $\mu P^t\to\pi$；例如两状态确定性交替运动虽有唯一均匀平稳分布，从点出发的分布却一直交替。
+
+\section*{周期、收敛与时间反演}
+\label{mc:convergence}
+\subsection*{周期：为什么还需要排除按时间余数振荡}
+对有正概率返回路径的状态 $x$，定义
+\[
+T_x=\{t\ge1:P^t(x,x)>0\},\qquad d(x)=\gcd T_x.
+\]
+$d(x)$ 称为周期；$d(x)=1$ 时称 $x$ 无周期（aperiodic）。
+两状态交替链的返回时间是 $2,4,6,\ldots$，周期为 $2$。
+若 $P(x,x)>0$，则 $1\in T_x$，所以 $d(x)=1$；但没有自环也可能无周期，例如同时存在长度 $2$ 和 $3$ 的返回路径。
+
+\mcpoint{互通状态有相同周期}
+若从 $x$ 到 $y$ 有长度 $r$ 的路径，从 $y$ 回 $x$ 有长度 $s$ 的路径，则
+$r+s\in T_x$，且对任意 $k\in T_y$，$r+k+s\in T_x$。
+于是 $d(x)$ 同时整除这两个数，也整除它们的差 $k$；故 $d(x)\mid d(y)$。
+交换 $x,y$ 得反向整除，因而 $d(x)=d(y)$。不可约链可以据此谈统一的周期。
+
+\begin{lemma}[返回时间最终填满允许的余数]
+若非空集合 $A\subseteq\{1,2,\ldots\}$ 对加法封闭，且 $\gcd A=1$，
+则所有充分大的整数都属于 $A$。
+\end{lemma}
+\begin{proof}
+选有限多个 $a_1,\ldots,a_m\in A$，使其最大公因数为 $1$，记 $a=a_1$。
+这样的有限选择总能做到：不断加入元素时，当前最大公因数只能在有限次严格下降后达到 $1$。
+由整数线性组合的性质，这些数模 $a$ 可以生成所有余数。
+把组合中的负系数加上足够大的 $a$ 的倍数，就能使系数非负而不改变余数。
+因此对每个 $r\in\{0,\ldots,a-1\}$，可选一个非负组合 $b_r\equiv r\pmod a$；
+余数 $0$ 可取 $b_0=a$，从而每个 $b_r\in A$。
+若 $n\ge\max_rb_r$，选 $r\equiv n\pmod a$，则 $n=b_r+ka$，$k\ge0$，由加法封闭性 $n\in A$。
+\end{proof}
+返回时间集合 $T_x$ 对加法封闭，因为 $P^{r+s}(x,x)\ge P^r(x,x)P^s(x,x)$。
+所以无周期时，$P^t(x,x)>0$ 对一切充分大的 $t$ 成立。
+先从 $x$ 走到 $y$，再在 $y$ 返回若干步，就得到：
+\[
+\boxed{\text{有限、不可约、无周期}\ \Longrightarrow\
+\exists N,\ \forall n\ge N,\ \forall x,y,\ P^n(x,y)>0.}
+\]
+这里能用同一个 $N$，再次依赖于只有有限多个状态对 $(x,y)$。
+
+\subsection*{收敛定理：每一块都抽出相同的一部分分布}
+\begin{theorem}[有限 Markov 链的收敛]
+有限、不可约、无周期链有唯一平稳分布 $\pi$，并且存在 $N\ge1$、$\varepsilon\in(0,1]$，使
+\[
+\boxed{\quad
+\TVD(\mu P^t,\pi)\le(1-\varepsilon)^{\lfloor t/N\rfloor}
+\quad(t\ge N),\qquad \mu P^t\longrightarrow\pi.\quad}
+\]
+\end{theorem}
+\begin{proof}
+选 $N$ 使 $Q=P^N$ 所有元素严格为正。由于 $\pi(y)>0$，可定义
+\[
+\varepsilon=\min_{x,y}\frac{Q(x,y)}{\pi(y)}>0.
+\]
+对任意一行求和可知 $\varepsilon\le1$。
+若 $\varepsilon=1$，每行 $Q(x,\cdot)$ 都等于 $\pi$，走满 $N$ 步后已经平稳。
+以下设 $\varepsilon<1$，令
+\[
+R(x,y)=\frac{Q(x,y)-\varepsilon\pi(y)}{1-\varepsilon}.
+\]
+$R$ 非负、每行和为 $1$，是另一个转移核；由 $\pi Q=\pi$ 得 $\pi R=\pi$。
+把每行都等于 $\pi$ 的矩阵记作 $\Pi$，则
+\[
+Q=\varepsilon\Pi+(1-\varepsilon)R,
+\qquad \Pi R=R\Pi=\Pi.
+\]
+归纳展开可得，对 $k\ge1$，
+\[
+\mu Q^k=\bigl[1-(1-\varepsilon)^k\bigr]\pi
++(1-\varepsilon)^k\mu R^k.
+\]
+因此 $\TVD(\mu Q^k,\pi)=(1-\varepsilon)^k\TVD(\mu R^k,\pi)
+\le(1-\varepsilon)^k$。
+一般地写 $t=kN+r$，$0\le r<N$，把初始分布换成 $\mu P^r$ 即得结论。
+\end{proof}
+
+\mcpoint{这个证明怎样想到}
+直接展开 $P^t$ 会出现大量路径，但我们只关心它是否忘掉起点。
+若所有行都含有同一份质量 $\varepsilon\pi$，就能把一次 $N$ 步转移理解为：
+以概率 $\varepsilon$ 直接按 $\pi$ 重新抽样，以其余概率按 $R$ 走。
+一旦抽到这份共同分布，之后仍保持平稳；经过 $k$ 块还没抽到的概率仅为 $(1-\varepsilon)^k$。
+这个证明给出收敛，但从最小转移概率得到的常数可能很差；后面的耦合会针对模型给出更好的上界。
+
+\begin{center}
+\begin{tikzpicture}[>=stealth,every node/.style={font=\small,align=center}]
+\node[draw,rounded corners] (q) at (0,0) {$Q(x,\cdot)$\\走 $N$ 步};
+\node[draw,rounded corners] (pi) at (4.7,.8) {$\pi$\\忘掉起点};
+\node[draw,rounded corners] (r) at (4.7,-.8) {$R(x,\cdot)$\\剩余转移};
+\draw[->] (q)--node[above,sloped] {概率 $\varepsilon$} (pi);
+\draw[->] (q)--node[below,sloped] {概率 $1-\varepsilon$} (r);
+\node at (9,0) {$k$ 块后仍未重抽的概率\\$(1-\varepsilon)^k$};
+\end{tikzpicture}
+\end{center}
+
+\subsection*{时间反演与细致平衡}
+设 $\pi(x)>0$ 且 $X_0\sim\pi$。Bayes 公式给出
+\[
+\Pr(X_t=x\mid X_{t+1}=y)=\frac{\pi(x)P(x,y)}{\pi(y)}.
+\]
+定义反向核
+\[
+P^{\leftarrow}(x,y)=\frac{\pi(y)P(y,x)}{\pi(x)}.
+\]
+平稳性保证其行和为 $1$：
+$\sum_yP^{\leftarrow}(x,y)=(\pi P)(x)/\pi(x)=1$。
+而且 $\pi P^{\leftarrow}=\pi$。
+反向核确实描述倒放的平稳路径，因为
+\[
+\pi(x_0)\prod_{i=0}^{t-1}P(x_i,x_{i+1})
+=\pi(x_t)\prod_{i=0}^{t-1}P^{\leftarrow}(x_{i+1},x_i),
+\]
+代入定义后所有中间的 $\pi$ 因子恰好约掉。
+
+若 $P=P^{\leftarrow}$，则称链关于 $\pi$ \textbf{可逆}，等价条件为\textbf{细致平衡}：
+\[
+\boxed{\quad \pi(x)P(x,y)=\pi(y)P(y,x)\qquad(\forall x,y).\quad}
+\]
+它表示每一对状态之间的平稳概率流相等。对 $x$ 求和立刻得到 $\pi P=\pi$。
+但平稳性只要求每个状态的总流入等于总流出，并不要求每条边双向抵消。
+例如三个状态沿有向环依次转移，均匀分布平稳，反向边的流量却为零，因此不可逆。
+
+\begin{center}
+\begin{tikzpicture}[>=stealth,every node/.style={font=\small}]
+\node[draw,circle] (x) at (0,0) {$x$};
+\node[draw,circle] (y) at (5,0) {$y$};
+\draw[->] (x) to[bend left=23] node[above] {$\pi(x)P(x,y)$} (y);
+\draw[->] (y) to[bend left=23] node[below] {$\pi(y)P(y,x)$} (x);
+\node at (9,0) {细致平衡：两股流量相等};
+\end{tikzpicture}
+\end{center}
+
+若目标权重写成 $\pi(x)\propto e^{-E(x)}$，细致平衡要求（当双向概率非零时）
+\[
+\frac{P(x,y)}{P(y,x)}=\frac{\pi(y)}{\pi(x)}=e^{E(x)-E(y)}.
+\]
+指数的符号由目标权重决定。只要知道未归一化权重之比，就可以设计满足细致平衡的转移，
+这正是后文 Metropolis 方法的出发点。
+
+\section*{笔记中的随机过程模型}
+\label{mc:examples}
+\subsection*{赌徒破产：先按第一步列方程}
+考虑 $\{0,1,\ldots,n\}$ 上的对称随机游走，$0,n$ 为吸收态，内部状态满足
+\[
+P(k,k-1)=P(k,k+1)=\frac12\quad(1\le k\le n-1).
+\]
+设 $\tau=\inf\{t\ge0:X_t\in\{0,n\}\}$。
+从任意内部状态连续向左走，至多 $n$ 步可到 $0$，概率至少为 $2^{-n}$；
+因此同样的分块论证保证 $\E_k\tau<\infty$。
+
+\begin{center}
+\begin{tikzpicture}[>=stealth,every node/.style={font=\small}]
+\draw (0,0)--(10,0);
+\foreach \x/\lab in {0/0,2/1,4/\cdots,6/k,8/\cdots,10/n}
+ \node[draw,circle,fill=white,minimum size=7mm] at (\x,0) {$\lab$};
+\node[below] at (0,-.45) {吸收}; \node[below] at (10,-.45) {吸收};
+\draw[->] (6,.45) to[bend right=20] node[above] {$1/2$} (4.6,.45);
+\draw[->] (6,.45) to[bend left=20] node[above] {$1/2$} (7.4,.45);
+\end{tikzpicture}
+\end{center}
+
+\mcpoint{先求到右端的概率}
+记 $h(k)=\Pr_k(X_\tau=n)$。边界为 $h(0)=0,h(n)=1$。
+从内部状态先走一步后，剩下的仍是同一个问题，因此
+\[
+h(k)=\tfrac12h(k-1)+\tfrac12h(k+1).
+\]
+改写成 $h(k+1)-h(k)=h(k)-h(k-1)$，发现相邻差为常数，即 $h$ 是一次函数。
+边界条件确定斜率，故
+\[
+\boxed{\Pr_k(X_\tau=n)=\frac{k}{n},\qquad
+\Pr_k(X_\tau=0)=1-\frac{k}{n}.}
+\]
+
+\mcpoint{再求吸收时间的期望}
+记 $e(k)=\E_k\tau$。边界为 $e(0)=e(n)=0$，内部满足
+\[
+e(k)=1+\tfrac12e(k-1)+\tfrac12e(k+1).
+\]
+多出的 $1$ 是已经走掉的第一步，不能遗漏。
+令 $\Delta_k=e(k)-e(k-1)$，则 $\Delta_{k+1}-\Delta_k=-2$，从而
+\[
+\Delta_k=\Delta_1-2(k-1),\qquad
+e(k)=k\Delta_1-k(k-1).
+\]
+由 $e(n)=0$ 得 $\Delta_1=n-1$，所以
+\[
+\boxed{\E_k\tau=k(n-k)\le\frac{n^2}{4}.}
+\]
+看到“首次到达某集合”的概率或期望，先按第一步条件化通常比枚举所有路径更容易。
+概率满足调和方程；时间期望满足多一个常数 $1$ 的方程。
+
+\subsection*{半直线吸收与反射原理}
+现在只有 $0$ 吸收，正整数处仍各以概率 $1/2$ 向左右走。
+为在吸收后仍能讨论终点的正负，引入\textbf{不吸收的}整数线随机游走
+\[
+S_0=k>0,\qquad S_t=k+\xi_1+\cdots+\xi_t,
+\qquad \Pr(\xi_i=1)=\Pr(\xi_i=-1)=\tfrac12,
+\]
+其中增量独立，$\tau_0=\inf\{t\ge0:S_t=0\}$。
+吸收链可以写成 $X_t=S_{t\wedge\tau_0}$；到达 $0$ 之前两者相同。
+下面涉及负终点的概率一律指自由游走 $S_t$，不能换成吸收后的 $X_t$。
+
+\mcpoint{反射怎样消掉“曾经到过 $0$”这个条件}
+对 $i>0$，考虑满足 $\tau_0\le r$ 且 $S_r=i$ 的路径。
+保持首次到达 $0$ 前的部分不变，把此后每一步左右互换，即把后半段相对于高度 $0$ 反射。
+新路径仍从 $k$ 出发，但终点变成 $-i$。
+反过来，从 $k>0$ 到 $-i<0$ 的最近邻路径一定经过 $0$，可作同样的反射恢复原路径。
+这是一个双射，而长度 $r$ 的每条自由路径概率都是 $2^{-r}$，故
+\[
+\Pr_k(\tau_0\le r,\ S_r=i)=\Pr_k(S_r=-i)\qquad(i>0).
+\]
+
+\begin{center}
+\begin{tikzpicture}[x=.95cm,y=.55cm,>=stealth,every node/.style={font=\small}]
+\draw[->] (0,0)--(10,0) node[right] {时间};
+\draw[->] (0,-3.4)--(0,4) node[above] {位置};
+\draw[thick] (0,3)--(1,2)--(2,3)--(3,2)--(4,1)--(5,0);
+\draw[blue,thick] (5,0)--(6,1)--(7,2)--(8,1)--(9,2);
+\draw[red!70!black,thick,dashed] (5,0)--(6,-1)--(7,-2)--(8,-1)--(9,-2);
+\node[left] at (0,3) {$k$}; \node[above left] at (5,0) {$\tau_0$};
+\node[right,blue] at (9,2) {$i$}; \node[right,red!70!black] at (9,-2) {$-i$};
+\end{tikzpicture}
+\end{center}
+
+按 $S_r\le0$ 和 $S_r>0$ 分解。前者必然已经经过 $0$，后者应用反射双射：
+\begin{align*}
+\Pr_k(\tau_0\le r)
+&=\Pr_k(S_r\le0)+\sum_{i>0}\Pr_k(\tau_0\le r,S_r=i)\\
+&=\Pr_k(S_r\le0)+\Pr_k(S_r<0).
+\end{align*}
+又因为 $S_r-k$ 关于 $0$ 对称，$\Pr_k(S_r<0)=\Pr_k(S_r>2k)$。取补集得到精确恒等式
+\[
+\boxed{\quad \Pr_k(\tau_0>r)=\Pr_k(0<S_r\le2k).\quad}
+\]
+路径限制变成了终点落在一个有限区间内的概率；这就是反射原理在这里的作用。
+
+终点分布是平移后的二项分布：
+\[
+\Pr_k(S_r=j)=
+\begin{cases}
+2^{-r}\displaystyle\binom r{(r+j-k)/2},& (r+j-k)/2\in\{0,\ldots,r\},\\
+0,&\text{其余情形}.
+\end{cases}
+\]
+二项系数在中央最大，Stirling 估计给出一个足够用的粗界
+\[
+\sup_j\Pr_k(S_r=j)
+=2^{-r}\binom r{\lfloor r/2\rfloor}\le\frac3{\sqrt r}\qquad(r\ge1).
+\]
+区间 $(0,2k]$ 内至多有 $2k$ 个整数，所以
+\[
+\boxed{\quad \Pr_k(\tau_0>r)\le
+\min\left\{1,\frac{6k}{\sqrt r}\right\},\qquad
+\Pr_k(\tau_0<\infty)=1.\quad}
+\]
+这里保留手稿中的常数 $6$，不追求最优。
+\textbf{奇偶性修正：}不能总用 $\Pr_k(S_r=k)$ 控制最大单点概率；$r$ 为奇数时该概率为零。
+因此必须用上面的上确界或中央二项系数。
+几乎必然吸收也不意味着期望吸收时间有限：对任意 $n>k$，到 $\{0,n\}$ 的时间不超过 $\tau_0$，
+故 $\E_k\tau_0\ge k(n-k)$，令 $n\to\infty$ 得 $\E_k\tau_0=\infty$。
+
+\subsection*{Coupon collector：把集齐时间拆成逐个发现的等待时间}
+每次独立、均匀抽取 $[n]=\{1,\ldots,n\}$ 中一个编号，记抽到的编号为 $C_1,C_2,\ldots$。
+令 $S_0=\varnothing$，$S_t=\{C_1,\ldots,C_t\}$ 为已经出现的编号集合，
+\[
+\tau=\min\{t:S_t=[n]\},\qquad
+\tau_i=\min\{t:|S_t|\ge i\}\quad(0\le i\le n).
+\]
+于是 $\tau_0=0,\tau_1=1,\tau_n=\tau$。
+集合过程 $S_t$ 是 Markov 链，因为下一步只需知道哪些编号已收集，而不需要知道发现它们的先后次序。
+
+已收集 $i$ 种时，下一次出现新编号的概率为 $(n-i)/n$。
+等待时间 $\tau_{i+1}-\tau_i$ 是取值于 $\{1,2,\ldots\}$ 的几何变量，故
+\[
+\E[\tau_{i+1}-\tau_i]=\frac n{n-i}\quad(0\le i<n).
+\]
+利用望远镜求和与期望线性性，
+\[
+\boxed{\quad \E\tau=\sum_{i=0}^{n-1}\frac n{n-i}
+=nH_n,\qquad H_n=\sum_{j=1}^n\frac1j.\quad}
+\]
+这一求期望步骤并不需要先证明各阶段等待时间独立。
+$H_n$ 与 $\ln n$ 同阶，因此集齐时间的尺度是 $n\ln n$；最后几种编号最难等到。
+
+\mcpoint{尾界为什么用并集界}
+“尚未集齐”等价于“至少有一个编号一直没出现”。对某个固定编号 $a$，前 $r$ 次都没抽到的概率为 $(1-1/n)^r$，所以对整数 $r\ge1$，
+\[
+\Pr(\tau>r)
+\le\sum_{a=1}^n\Pr(C_s\ne a\text{ 对所有 }s\le r)
+=n\left(1-\frac1n\right)^r
+\le ne^{-r/n}.
+\]
+当 $c\ge0$ 时，取整数时间 $r=\lceil n\ln n+cn\rceil$，得到
+\[
+\boxed{\Pr\bigl(\tau>\lceil n\ln n+cn\rceil\bigr)\le e^{-c}.}
+\]
+$n=1,c=0$ 时上界为 $1$，可直接验证。
+用向上取整避免把离散时间直接写成任意实数；后面的超立方体混合上界会原样用到这个结论。
+
+\subsection*{超立方体、惰性化与重量投影}
+$n$ 维超立方体的顶点集为 $\Omega=\{0,1\}^n$，两个顶点相邻当且仅当恰有一个坐标不同，
+即 $\|x-y\|_1=1$。
+简单随机游走每步均匀选一个坐标并翻转，转移核为
+\[
+P(x,y)=\begin{cases}1/n,&\|x-y\|_1=1,\\0,&\text{其余情形}.
+\end{cases}
+\]
+它不可约，且因 $P$ 对称，均匀分布 $\pi(x)=2^{-n}$ 满足细致平衡。
+但是每走一步，$1$ 的个数的奇偶性都会翻转，故返回只能发生在偶数步；又可以两步返回，所以周期为 $2$。
+
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\scriptsize},>=stealth]
+\coordinate (a) at (0,0); \coordinate (b) at (2,0);
+\coordinate (c) at (2,2); \coordinate (d) at (0,2);
+\coordinate (e) at (.8,.7); \coordinate (f) at (2.8,.7);
+\coordinate (g) at (2.8,2.7); \coordinate (h) at (.8,2.7);
+\draw (a)--(b)--(c)--(d)--cycle (b)--(f)--(g)--(c) (d)--(h)--(g);
+\draw[dashed] (a)--(e)--(f) (e)--(h);
+\foreach \v/\lab/\pos in {a/000/below,b/100/below,c/110/right,d/010/left,e/001/left,f/101/right,g/111/right,h/011/above}
+ {\fill (\v) circle (2pt); \node[\pos] at (\v) {$\lab$};}
+\node[align=left,font=\small] at (7,1.4) {每步选择一个坐标\\翻转：简单随机游走\\重新抽公平比特：惰性随机游走};
+\end{tikzpicture}
+\end{center}
+
+为了消除周期，可\textbf{惰性化}：以概率 $1/2$ 不动，以概率 $1/2$ 按原核转移，得到
+\[
+P_{\mathrm L}=\frac{I+P}{2},\qquad
+P_{\mathrm L}(x,y)=
+\begin{cases}
+1/(2n),&\|x-y\|_1=1,\\
+1/2,&x=y,\\
+0,&\text{其余情形}.
+\end{cases}
+\]
+平稳分布仍为 $\pi$，并且每个状态有自环，故不可约、无周期。
+一个等价实现是：均匀选一个坐标，然后用独立的公平比特重写这个坐标。
+新比特以概率 $1/2$ 与原值相同，以概率 $1/2$ 翻转。
+
+\mcpoint{把向量投影成一个整数}
+对非惰性链，令 $W_t=\|X_t\|_1=\sum_{i=1}^nX_t(i)$，即当前 $1$ 的个数。
+若 $W_t=w$，有 $n-w$ 个坐标可使重量增加，有 $w$ 个可使重量减少，因此
+\[
+K(w,w+1)=\frac{n-w}{n},\qquad K(w,w-1)=\frac wn.
+\]
+这些概率只依赖重量 $w$，与具体哪些坐标为 $1$ 无关，所以 $W_t$ 确实也是 Markov 链。
+\emph{一般函数投影未必保留 Markov 性}，这里能成立正是因为所有同重量状态有相同的投影转移概率。
+若原链为惰性链，则上、下概率各减半，留在原地的概率为 $1/2$。
+也可把每个坐标看成一只带编号的球，$0,1$ 表示球在哪个盒子，每次选一球移到另一盒；
+这就是 Ehrenfest 两盒模型，$W_t$ 记录其中一盒的球数。
+
+\subsection*{生灭链的平稳分布：沿相邻边递推}
+状态空间为 $\{0,\ldots,n\}$，只允许向相邻状态移动或停留：
+\[
+P(k,k+1)=p_k,\quad P(k,k-1)=q_k,\quad
+P(k,k)=r_k=1-p_k-q_k.
+\]
+边界条件为 $q_0=p_n=0$；假设 $p_k>0$ 对 $k<n$ 成立、$q_k>0$ 对 $k>0$ 成立，保证不可约。
+与其同时解全部平稳方程，不如让每条相邻边的双向流量相等：
+\[
+\pi(k)p_k=\pi(k+1)q_{k+1},\qquad
+\frac{\pi(k+1)}{\pi(k)}=\frac{p_k}{q_{k+1}}.
+\]
+令 $w_0=1$，$w_k=\prod_{i=0}^{k-1}p_i/q_{i+1}$，则
+\[
+\boxed{\qquad \pi(k)=\frac{w_k}{\sum_{j=0}^nw_j},\qquad
+w_k=\prod_{i=0}^{k-1}\frac{p_i}{q_{i+1}}.\qquad}
+\]
+空乘积为 $1$。这构造出满足细致平衡的概率分布，因此它就是唯一的平稳分布。
+事实上任意平稳分布在此都满足细致平衡：对集合 $\{0,\ldots,k\}$，
+平稳时流出总量等于流入总量，而越过这个集合边界的边只有 $k\leftrightarrow k+1$。
+
+应用到超立方体的重量投影，
+\[
+w_k=\prod_{i=0}^{k-1}\frac{n-i}{i+1}=\binom nk,
+\qquad
+\boxed{\pi_W(k)=2^{-n}\binom nk.}
+\]
+这也可直接理解为：均匀超立方体顶点的各坐标是独立公平比特，其重量服从 $\Binom(n,1/2)$。
+惰性化同时把 $p_i,q_{i+1}$ 减半，不改变比值，所以平稳分布也不变。
+
+\subsection*{P\'olya 抽球：状态选取与“均匀”的准确含义}
+起初有一黑一白两只球。每一步均匀抽一只球，放回它，并加入一只同色球。
+记 $B_t,W_t$ 为完成 $t$ 次操作后的黑、白球数，则 $B_0=W_0=1$、$B_t+W_t=t+2$。
+仅看黑球数时，
+\[
+\Pr(B_{t+1}=i+1\mid B_t=i)=\frac{i}{t+2},\qquad
+\Pr(B_{t+1}=i\mid B_t=i)=1-\frac{i}{t+2}.
+\]
+这是一个时间\emph{非齐次} Markov 链，因为转移概率还依赖 $t$。
+把状态扩为 $(B_t,W_t)$，则得到齐次核
+\[
+P\bigl((b,w),(b+1,w)\bigr)=\frac b{b+w},\qquad
+P\bigl((b,w),(b,w+1)\bigr)=\frac w{b+w}.
+\]
+状态空间是无限的，球的总数每次增加，因而这里不能直接套用前面的有限链平稳定理。
+
+\mcpoint{两种颜色的精确分布}
+从 $(1,1)$ 出发，有
+\[
+\boxed{\qquad \Pr(B_t=j)=\frac1{t+1},\quad j=1,\ldots,t+1.\qquad}
+\]
+归纳证明：$t=0$ 显然。内部位置 $2\le j\le t+1$ 可由前一步的 $j$ 或 $j-1$ 到达，所以
+\begin{align*}
+\Pr(B_{t+1}=j)
+&=\frac1{t+1}\frac{t+2-j}{t+2}
++\frac1{t+1}\frac{j-1}{t+2}
+=\frac1{t+2}.
+\end{align*}
+端点 $j=1,t+2$ 只有一个来源，代入也为 $1/(t+2)$。
+“均匀”指的是\textbf{所有可能黑球数等概率}，并不是黑白比例会固定趋近 $1/2$。
+实际上 $B_t/(t+2)$ 在越来越密的等距点上均匀，依分布趋于 $[0,1]$ 上的均匀分布。
+
+\mcpoint{多颜色版本}
+有 $c$ 种颜色，初始每色一只。状态 $x=(x_1,\ldots,x_c)$ 满足
+\[
+P(x,x+e_i)=\frac{x_i}{\sum_jx_j},
+\]
+其中 $e_i$ 是第 $i$ 个单位向量。
+经过 $t$ 步，设各色新加入的球数为 $k_i\ge0$，$\sum_ik_i=t$。
+任何一个具有这些颜色次数的有序抽取序列，其概率均为
+\[
+\frac{\prod_i k_i!}{c(c+1)\cdots(c+t-1)}.
+\]
+原因是颜色 $i$ 每次被抽到时贡献的分子依次是 $1,2,\ldots,k_i$，分母只由总步数决定。
+这样的序列共有 $t!/\prod_i k_i!$ 个，故
+\[
+\boxed{\Pr(X_t=(1+k_1,\ldots,1+k_c))
+=\frac{t!(c-1)!}{(t+c-1)!}
+=\binom{t+c-1}{c-1}^{-1}.}
+\]
+所有满足总和为 $t$ 的非负整数配分等概率。这个公式解释了手稿中的均匀性，并保留了它成立所需的“初始每色一只”条件。
+
+\section*{Markov chain Monte Carlo：设计具有目标平稳分布的链}
+\label{mc:mcmc}
+\subsection*{Metropolis 方法：把细致平衡变成接受概率}
+设有限状态空间上的目标分布 $\pi$ 处处为正。
+我们可能只知道 $\pi(x)=w(x)/\sum_zw(z)$ 中的权重 $w(x)$，而无法高效计算归一化常数。
+目标是构造容易模拟的 $P$，使 $\pi P=\pi$，再让链运行足够长时间得到近似服从 $\pi$ 的状态。
+
+选一个容易抽样的\textbf{对称提议核} $\psi$，即
+$\psi(x,y)=\psi(y,x)$，且每行和为 $1$。
+先提议 $y\sim\psi(x,\cdot)$，再以概率 $a(x,y)$ 接受；拒绝时留在 $x$。
+这样最终转移核为
+\[
+P(x,y)=
+\begin{cases}
+\psi(x,y)a(x,y),&y\ne x,\\
+1-\displaystyle\sum_{z\ne x}\psi(x,z)a(x,z),&y=x.
+\end{cases}
+\]
+为了满足细致平衡，对 $x\ne y$ 需要
+\[
+\pi(x)\psi(x,y)a(x,y)=\pi(y)\psi(y,x)a(y,x).
+\]
+利用提议核的对称性，剩下的约束只有
+$\pi(x)a(x,y)=\pi(y)a(y,x)$。
+
+\mcpoint{为什么接受率取最小值}
+概率流不能超过 $\pi(x)\psi(x,y)$，也不能超过反方向的 $\pi(y)\psi(y,x)$。
+因此让共同流量达到两者的较小值，就同时满足平衡并尽可能接受这对状态间的提议。
+具体取
+\[
+\boxed{\qquad a(x,y)=\min\left\{1,\frac{\pi(y)}{\pi(x)}\right\}
+=\min\left\{1,\frac{w(y)}{w(x)}\right\}.\qquad}
+\]
+验证只需一行：
+\[
+\pi(x)P(x,y)=\psi(x,y)\min\{\pi(x),\pi(y)\}
+=\pi(y)P(y,x).
+\]
+归一化常数在比值里消失，这使方法在状态数极大时仍可能使用。
+往较高权重状态移动总接受；往较低权重状态移动按权重比接受。
+并不是所有向低权重的移动都拒绝，否则容易把链困在局部区域。
+
+若直接在整个 $\Omega$ 上均匀提议，则 $\psi(x,y)=1/|\Omega|$。
+对权重 $\pi(x)\propto e^{-E(x)}$，相应的非对角转移就是
+\[
+P(x,y)=\frac1{|\Omega|}\min\{1,e^{E(x)-E(y)}\}\qquad(y\ne x),
+\]
+对角概率仍补足到行和为 $1$。这是前面时间反演一节所述权重比的直接应用。
+
+\textbf{对手稿假设的补充：}“均匀分布是 $\psi$ 的平稳分布”并不足以推出 $\psi(x,y)=\psi(y,x)$。
+这里需要对称性，等价于关于均匀分布的细致平衡；前面的有向三环就是两者不同的例子。
+若提议核不对称，接受率须相应使用
+$\min\{1,\pi(y)\psi(y,x)/(\pi(x)\psi(x,y))\}$
+（在 $\psi(x,y)>0$ 时），这才是一般的 Metropolis--Hastings 比值。
+
+若 $\psi$ 不可约，则目标权重处处正保证 $P$ 也不可约。
+无周期性则需另行保证，例如采用 $(I+P)/2$。
+此时前面的收敛定理说明 $\mu P^t\to\pi$；收敛多快正是下一节的混合时间问题。
+
+\subsection*{Ising 权重与单点翻转}
+给定有限无向简单图 $G=(V,E)$，一个状态是给每个顶点赋一个自旋，
+\[
+\Omega=\{x:V\to\{-1,+1\}\}.
+\]
+沿用手稿记号，定义
+\[
+E(x)=\sum_{\{u,v\}\in E}x(u)x(v),\qquad
+\pi_\beta(x)=\frac1{Z_\beta}e^{\beta E(x)},\qquad
+Z_\beta=\sum_{z\in\Omega}e^{\beta E(z)}.
+\]
+这里图的边集与函数 $E(x)$ 由上下文区分，$\beta\ge0$ 为参数。
+相邻自旋相同对 $E(x)$ 贡献 $+1$，不同贡献 $-1$，故正 $\beta$ 偏好相邻一致的配置。
+本式是 $e^{+\beta E(x)}$ 的约定；若将物理能量定义为 $H(x)=-E(x)$，同一权重也可写成 $e^{-\beta H(x)}$。
+
+\mcpoint{提议不是初始分布}
+配置空间本身就是一个 $|V|$ 维超立方体。选择其简单随机游走作为\emph{提议核}，
+即均匀选择一个顶点 $u$，只翻转 $x(u)$。这是对称核，与链从什么初始分布启动是两回事。
+记翻转后的配置为 $x^{(u)}$，则
+\[
+P\bigl(x,x^{(u)}\bigr)=\frac1{|V|}
+\min\left\{1,\exp\bigl(\beta[E(x^{(u)})-E(x)]\bigr)\right\},
+\]
+\[
+P(x,x)=1-\sum_{u\in V}P\bigl(x,x^{(u)}\bigr),
+\qquad P(x,y)=0\quad\text{若 }x,y\text{ 不相邻且不同}.
+\]
+必须使用\textbf{指数权重的比值}，不能使用 $E(y)/E(x)$；后者可能为负或分母为零。
+
+只有与 $u$ 相连的边会改变贡献，且每条的乘积变号，因此
+\[
+E(x^{(u)})-E(x)=-2x(u)\sum_{v:\{u,v\}\in E}x(v).
+\]
+于是接受率可以直接按 $u$ 的邻居计算：
+\[
+\boxed{\quad a\bigl(x,x^{(u)}\bigr)=
+\min\left\{1,\exp\left(-2\beta x(u)\sum_{v:\{u,v\}\in E}x(v)\right)\right\}.\quad}
+\]
+无需重算全图的权重，也无需知道 $Z_\beta$。
+为了统一保证无周期，可每一步先以概率 $1/2$ 留在原地，其余时候执行上述提议和接受步骤。
+这个条件不能仅凭“有拒绝步骤”就略去：$\beta=0$ 时所有提议都接受，未经惰性化的链就是周期为 $2$ 的超立方体游走。
+
+\section*{混合时间与耦合的基本工具}
+\label{mc:coupling}
+\subsection*{用全变差距离衡量离平稳还有多远}
+回顾前面的全变差距离：对离散分布 $\mu,\nu$，
+\[
+\TVD(\mu,\nu)=\frac12\sum_{z\in\Omega}|\mu(z)-\nu(z)|
+=\max_{A\subseteq\Omega}|\mu(A)-\nu(A)|.
+\]
+设有限链不可约、无周期，平稳分布为 $\pi$。定义最坏起点的距离
+\[
+d(t)=\max_{x\in\Omega}\TVD(\delta_xP^t,\pi),
+\qquad
+\boxed{\quad t_{\mathrm{mix}}(\varepsilon)
+=\min\{t\in\mathbb Z_{\ge0}:d(t)\le\varepsilon\},\quad 0<\varepsilon<1.\quad}
+\]
+由于任何初始分布是点质量的混合，$\mu P^t=\sum_x\mu(x)\delta_xP^t$，由绝对值三角不等式，
+\[
+\TVD(\mu P^t,\pi)
+\le\sum_x\mu(x)\TVD(\delta_xP^t,\pi)\le d(t).
+\]
+取达到最大值的点质量可取等，故
+$d(t)=\max_\mu\TVD(\mu P^t,\pi)$。
+所以控制最坏起点就已经控制了所有初始分布。
+
+全变差距离经过同一个 Markov 核不会增加：
+\begin{align*}
+\TVD(\mu P,\nu P)
+&=\tfrac12\sum_y\left|\sum_x(\mu(x)-\nu(x))P(x,y)\right|\\
+&\le\tfrac12\sum_x|\mu(x)-\nu(x)|\sum_yP(x,y)
+=\TVD(\mu,\nu).
+\end{align*}
+由 $\pi P=\pi$ 知 $d(t)$ 随 $t$ 不增；达到误差阈值后不会又变差。
+
+\mcpoint{不显式用到平稳分布的距离}
+定义
+\[
+\overline d(t)=\max_{x,y}\TVD(\delta_xP^t,\delta_yP^t)
+=\max_{\mu,\nu}\TVD(\mu P^t,\nu P^t).
+\]
+第二个等号用相同的凸组合论证：将差写成
+$\sum_{x,y}\mu(x)\nu(y)(\delta_xP^t-\delta_yP^t)$。
+它与 $d(t)$ 满足
+\[
+\boxed{\qquad d(t)\le\overline d(t)\le2d(t).\qquad}
+\]
+右边是三角不等式，在两分布之间插入 $\pi$ 即得；左边用
+$\pi=\pi P^t=\sum_y\pi(y)\delta_yP^t$，将平稳分布看成从各起点出发的分布之混合。
+这说明：若能证明任意两个起点走 $t$ 步后的分布彼此接近，就能推出它们都接近平稳。
+
+\subsection*{分布的耦合与最大耦合}
+\begin{definition}[耦合]
+分布 $\mu,\nu$ 的一个耦合是同一概率空间上的随机变量对 $(X,Y)$，满足
+$X\sim\mu$、$Y\sim\nu$。
+只规定边缘分布，不要求 $X,Y$ 独立；如何安排它们的相关性正是我们可以选择的部分。
+\end{definition}
+
+\begin{theorem}[耦合刻画全变差距离]
+对有限或可数状态空间上的分布，
+\[
+\boxed{\qquad \TVD(\mu,\nu)=
+\min_{(X,Y)\text{ 为 }\mu,\nu\text{ 的耦合}}\Pr(X\ne Y).\qquad}
+\]
+\end{theorem}
+\begin{proof}
+先证明每个耦合都给出上界。对任意事件 $A$，
+\[
+|\mu(A)-\nu(A)|
+=|\E[\mathbf1_{\{X\in A\}}-\mathbf1_{\{Y\in A\}}]|
+\le\Pr(X\ne Y).
+\]
+对 $A$ 取最大值，得到 $\TVD(\mu,\nu)\le\Pr(X\ne Y)$。
+
+再构造达到等号的耦合。令 $m(z)=\min\{\mu(z),\nu(z)\}$、$\alpha=\sum_zm(z)$。
+由 $|a-b|=a+b-2\min(a,b)$ 得 $\TVD(\mu,\nu)=1-\alpha$。
+当 $0<\alpha<1$ 时，以概率 $\alpha$ 从 $m/\alpha$ 抽一个状态，并令 $X=Y$；
+以概率 $1-\alpha$ 分别从
+\[
+\frac{\mu-m}{1-\alpha},\qquad \frac{\nu-m}{1-\alpha}
+\]
+独立抽 $X,Y$。
+两份剩余分布的支撑互不相交，所以第二种情况下必有 $X\ne Y$。
+边缘分布分别还原为 $\mu,\nu$，且不相等概率恰为 $1-\alpha$。
+$\alpha=1$ 时直接令 $X=Y\sim\mu$；$\alpha=0$ 时两者支撑已经不交，任意耦合均不相等。
+\end{proof}
+
+\mcpoint{使用时不必找到最优耦合}
+最大耦合证明最小值正好是全变差距离，但估计上界时，任何容易分析的耦合都够用。
+特别是 Markov 链中，我们往往逐步构造一个好模拟的共同演化规则，再估计两条链相遇的时间。
+逐步构造的耦合不必在每个时刻都是最大耦合。
+
+\subsection*{Markov 耦合核与相遇后保持一致}
+在 $\Omega\times\Omega$ 上构造转移核 $\widehat P$，要求对任意 $x,y,u,v$，
+\[
+\sum_v\widehat P\bigl((x,y),(u,v)\bigr)=P(x,u),\qquad
+\sum_u\widehat P\bigl((x,y),(u,v)\bigr)=P(y,v).
+\]
+也就是说，给定当前两个位置后，各自下一步的边缘分布必须仍是原链的正确转移。
+据此生成的 $(X_t,Y_t)$ 是一条乘积空间上的 Markov 链，而两个坐标各自都按 $P$ 演化。
+若初始边缘分别为 $\mu,\nu$，则
+\[
+X_t\sim\mu P^t,\qquad Y_t\sim\nu P^t,
+\qquad
+\TVD(\mu P^t,\nu P^t)\le\Pr(X_t\ne Y_t).
+\]
+
+通常进一步令\textbf{相遇后永远一起走}：当 $x=y$ 时，抽 $u\sim P(x,\cdot)$，令两个新位置都为 $u$。
+设 $T=\inf\{t\ge0:X_t=Y_t\}$，则这种耦合下
+\[
+\{X_t\ne Y_t\}=\{T>t\},\qquad
+\boxed{\TVD(\mu P^t,\nu P^t)\le\Pr(T>t).}
+\]
+若第二条链从 $\pi$ 出发，始终有 $Y_t\sim\pi$；因此对所有 $x$ 构造这样的耦合，就有
+\[
+d(t)\le\max_x\Pr_{X_0=x,\,Y_0\sim\pi}(T>t).
+\]
+也可以先对每对确定起点建立统一上界，控制 $\overline d(t)$，再用 $d(t)\le\overline d(t)$。
+关键是相遇前保留正确的边缘，相遇后使用共同随机性；仅让两条轨迹看起来靠近而改变单条链的转移规律不构成合法耦合。
+
+\section*{耦合的三个应用：整数线、环与超立方体}
+\label{mc:applications}
+\subsection*{整数线上的惰性游走：把位置差变成吸收游走}
+考虑 $\mathbb Z$ 上的惰性简单随机游走
+\[
+P(x,x-1)=P(x,x+1)=\tfrac14,\qquad P(x,x)=\tfrac12.
+\]
+从 $a,b$ 出发构造两条链。当 $x\ne y$ 时，四种转移各以概率 $1/4$ 发生：
+\[
+\begin{array}{c|c|c}
+X_{t+1}&Y_{t+1}&\text{概率}\\\hline
+x+1&y&1/4\\
+x-1&y&1/4\\
+x&y+1&1/4\\
+x&y-1&1/4
+\end{array}
+\]
+当 $x=y$ 时，令两者共同不动，概率 $1/2$；共同向左或向右，概率各 $1/4$。
+检查第一条链：在前两行它各向左右移动一次，在后两行保持不动，所以边缘恰为原来的惰性核；第二条链同理。
+
+\mcpoint{为什么这样安排移动}
+目标不是要求两条链每一步都缩短距离，而是让\emph{差过程}成为已经会分析的模型。
+每次只让一条链移动，保证差只增加或减少 $1$；如果从始至终让两条链使用相同增量，距离反而完全不会改变。
+
+令 $Z_t=X_t-Y_t$。在 $Z_t\ne0$ 时，上表中两种情况使差增加 $1$，另外两种使差减少 $1$，故
+\[
+\Pr(Z_{t+1}=z+1\mid Z_t=z)
+=\Pr(Z_{t+1}=z-1\mid Z_t=z)=\tfrac12.
+\]
+在 $Z_t=0$ 时永远保持 $0$。
+因此 $Z_t$ 就是在 $0$ 吸收的对称随机游走，初始距离为 $k=|a-b|$。
+初始差为负时用左右对称性取绝对值；$a=b$ 时两条链从一开始便一致。
+直接引用反射原理的尾界，得到对 $t\ge1$，
+\[
+\Pr_{a,b}(X_t\ne Y_t)=\Pr_k(\tau_0>t)\le\frac{6|a-b|}{\sqrt t},
+\]
+从而
+\[
+\boxed{\TVD(\delta_aP^t,\delta_bP^t)
+\le\min\left\{1,\frac{6|a-b|}{\sqrt t}\right\}.}
+\]
+这里比较的是\emph{两个起点的分布}。整数线上的这条链没有平稳概率分布，不能将此结果误写成到平稳分布的混合上界。
+确实，平稳方程要求 $\pi(x+1)-\pi(x)=\pi(x)-\pi(x-1)$，使 $\pi(x)$ 在整条整数线上为仿射函数；
+非负且可求和的这种函数只能恒为零，不可能总和为 $1$。
+
+\subsection*{有限环上的惰性游走：用赌徒破产计算相遇时间}
+令 $\Omega=\mathbb Z/n\mathbb Z$，$n\ge3$，加减均模 $n$。
+核仍为 $P(x,x\pm1)=1/4$、$P(x,x)=1/2$。
+它有限、不可约、无周期；又因转移对称，关于均匀分布 $\pi(x)=1/n$ 满足细致平衡。
+
+\begin{center}
+\begin{tikzpicture}[>=stealth,every node/.style={font=\small}]
+\foreach \i in {0,...,7} {\node[draw,circle,fill=white,minimum size=6mm] (c\i) at ({90-45*\i}:1.4) {$\i$};}
+\foreach \a/\b in {0/1,1/2,2/3,3/4,4/5,5/6,6/7,7/0} \draw (c\a)--(c\b);
+\draw[->] (2.3,0)--(4.2,0) node[midway,above] {切开 $0$};
+\draw (5,-.1)--(10,-.1);
+\foreach \x/\lab in {5/0,7.3/k,10/n} \node[draw,circle,fill=white] at (\x,-.1) {$\lab$};
+\node at (7.5,-.9) {两端吸收的差过程};
+\end{tikzpicture}
+\end{center}
+
+使用整数线的耦合规则，但所有位置取模 $n$。
+相遇前的差 $X_t-Y_t\pmod n$ 每步以概率 $1/2$ 向两侧移动；相遇后差为 $0$ 并吸收。
+把初始模差选为 $k\in\{0,\ldots,n-1\}$，将环在 $0$ 处切开，
+便等价于 $\{0,\ldots,n\}$ 上从 $k$ 出发、在 $0,n$ 吸收的对称游走。
+两个端点都代表模 $n$ 意义下的相遇。
+根据赌徒破产的期望公式，
+\[
+\E_{a,b}T=k(n-k)\le\frac{n^2}{4}.
+\]
+再对非负变量 $T$ 用 Markov 不等式，$t\ge1$ 时
+\[
+\TVD(\delta_aP^t,\delta_bP^t)
+\le\Pr_{a,b}(T>t)\le\frac{\E_{a,b}T}{t}\le\frac{n^2}{4t}.
+\]
+取最坏起点对，再用 $d(t)\le\overline d(t)$，得到
+\[
+\boxed{\quad d(t)\le\min\left\{1,\frac{n^2}{4t}\right\},\qquad
+t_{\mathrm{mix}}(\varepsilon)\le
+\left\lceil\frac{n^2}{4\varepsilon}\right\rceil.\quad}
+\]
+这里得到的是一个上界，不宣称误差参数的依赖最优。
+证明的连接点是：正确耦合 $\to$ 差过程吸收 $\to$ 已算出的吸收时间期望 $\to$ Markov 尾界。
+手稿中“不一定细致平衡”适用于一般链；本例的对称惰性环游走本身确实满足细致平衡。
+
+\subsection*{超立方体上的惰性游走：用共同比特逐个消除分歧}
+回到 $\Omega=\{0,1\}^n$，采用 $P_{\mathrm L}(x,x)=1/2$、邻点概率 $1/(2n)$ 的惰性游走。
+从任意固定 $X_0=a$ 和均匀分布 $Y_0\sim\pi$ 出发，每步使用以下共同随机性：
+\begin{enumerate}[leftmargin=*,itemsep=.3ex]
+\item 独立、均匀选择坐标 $I\in[n]$。
+\item 独立抽取公平比特 $B\sim\Bern(1/2)$。
+\item 把两条链的第 $I$ 个坐标同时设为 $B$，其余坐标保持不变。
+\end{enumerate}
+无论该坐标原本相同还是不同，都采用同一个新比特。
+对单条链来说，这是前面已经验证过的“选坐标并重抽比特”实现，因此两个边缘都恰好是 $P_{\mathrm L}$。
+特别地，$Y_t$ 始终保持均匀分布。
+
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\small},>=stealth]
+\node[left] at (0,1) {$X_t$}; \node[left] at (0,0) {$Y_t$};
+\foreach \i/\a/\b in {1/0/0,2/1/0,3/0/1,4/1/1,5/0/0}
+ {\node[draw,minimum size=6mm] at (\i,1) {$\a$};
+  \node[draw,minimum size=6mm] at (\i,0) {$\b$};}
+\draw[blue,thick] (2.6,-.4) rectangle (3.4,1.4);
+\draw[->] (5.7,.5)--(7,.5) node[midway,above] {$I=3$};
+\node[draw,minimum size=6mm] at (8,1) {$B$};
+\node[draw,minimum size=6mm] at (8,0) {$B$};
+\node[align=left] at (10.1,.5) {该坐标一致\\以后也保持一致};
+\end{tikzpicture}
+\end{center}
+
+\mcpoint{为什么集齐坐标就足够}
+一个坐标一旦被选过，两条链在这个坐标上便相同。
+以后不选它时都不变，再选它时又同时重写为同一个值，因此一致性不会被破坏。
+当所有坐标至少被选过一次后，所有坐标都一致，两条链必然相遇。
+设 $T_{\mathrm{all}}$ 为所有坐标首次选齐的时间，则相遇时间 $T\le T_{\mathrm{all}}$。
+它可能严格更小，因为有些坐标在初始时已经相同。
+
+每步选择的坐标独立均匀，故 $T_{\mathrm{all}}$ 正是 $n$ 种编号的 coupon collector 时间。
+直接引用其尾界，对整数 $t\ge1$，
+\[
+\TVD(\delta_aP_{\mathrm L}^{,t},\pi)
+\le\Pr(T>t)\le\Pr(T_{\mathrm{all}}>t)
+\le n\left(1-\frac1n\right)^t\le ne^{-t/n}.
+\]
+这对所有起点 $a$ 都成立，因此
+\[
+\boxed{\quad d(t)\le\min\{1,ne^{-t/n}\},\qquad
+t_{\mathrm{mix}}(\varepsilon)
+\le\left\lceil n\ln n+n\ln\frac1\varepsilon\right\rceil.\quad}
+\]
+特别地，对 $c>0$，
+\[
+\boxed{\quad t_{\mathrm{mix}}(e^{-c})\le\lceil n\ln n+cn\rceil.\quad}
+\]
+这正对应手稿最后的结论。先前分析集齐时间并非独立的一道例题，它给出了这次耦合需要的相遇时间尾界。
+
+\subsection*{回看证明时应抓住的几个连接点}
+\begin{enumerate}[leftmargin=*,itemsep=.6ex]
+\item \textbf{平稳、唯一、收敛分别需要什么？}
+有限性保证平稳分布存在；加上不可约性得到唯一性；再加无周期性，才保证从任意初始分布收敛。
+\item \textbf{为什么返回周期给出平稳分布？}
+周期内的状态计数向后平移一步，只是用同一个 $z$ 替换端点，故期望计数在转移下不变。
+\item \textbf{为什么能把很多步看成一次“重抽平稳分布”？}
+无周期与不可约性保证某个 $P^N$ 的每一项都为正，从而每一行都能抽出相同的正质量 $\varepsilon\pi$。
+\item \textbf{细致平衡为什么适合设计链？}
+它把整组平稳方程分解为逐对状态的流量相等；权重的归一化常数又会在比值中消失。
+\item \textbf{反射原理解决什么困难？}
+将“路径曾触及边界且终点为正”的限制，通过等概率路径双射变成负终点事件，最终只需估计二项分布的单点质量。
+\item \textbf{耦合先检查什么，再估计什么？}
+先检查两条链各自的转移边缘正确，再安排相遇后不分开，最后估计相遇时间的尾概率。
+\item \textbf{三个耦合例子的相遇时间怎样计算？}
+整数线用半直线吸收尾界；有限环用赌徒破产的期望加 Markov 不等式；超立方体用集齐坐标的 coupon collector 尾界。
+\end{enumerate}
+
+\mcpoint{对照资料}
+本部分以这次手写笔记为主，相关基础定理与模型可对照
+\href{https://pages.uoregon.edu/dlevin/MARKOV/}{Levin 与 Peres，\textit{Markov Chains and Mixing Times}（第二版，作者页面）}
+的第 1--5 章。这里的符号、推导顺序与所保留的粗常数均按手稿组织。
+
+
+\end{document}
