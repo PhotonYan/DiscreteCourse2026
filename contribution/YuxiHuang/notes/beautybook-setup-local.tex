@@ -87,6 +87,32 @@
 \RemoveLayersFromPageStyle{scrheadings}{scth.outermargin.fg.even,scth.outermargin.fg.odd}
 \RemoveLayersFromPageStyle{plain.scrheadings}{scth.outermargin.fg.even,scth.outermargin.fg.odd}
 
+% Review marks sit in the gutter between the text and the page band.
+% Strict page checking follows the paragraph through later page breaks.
+\usepackage{changepage}
+\strictpagecheck
+\newcommand{\readingfocusstar}{%
+  \draw[outermarginfgcolor,fill=white,line width=.55pt,line join=round]
+    (90:1.6mm)--(126:.72mm)--(162:1.6mm)--(198:.72mm)--
+    (234:1.6mm)--(270:.72mm)--(306:1.6mm)--(342:.72mm)--
+    (18:1.6mm)--(54:.72mm)--cycle;}
+\newcommand{\readingfocusicon}{%
+  \tikz[baseline=-.55ex]{\readingfocusstar}}
+\newcommand{\readingfocus}{%
+  \leavevmode\checkoddpage
+  \begin{tikzpicture}[remember picture,overlay]
+    \coordinate (coursefocusline) at (0,.7ex);
+    \ifoddpage
+      \coordinate (coursefocusmark) at
+        ([xshift=-17.8mm]current page.east |- coursefocusline);
+    \else
+      \coordinate (coursefocusmark) at
+        ([xshift=17.8mm]current page.west |- coursefocusline);
+    \fi
+    \begin{scope}[shift={(coursefocusmark)}]\readingfocusstar\end{scope}
+  \end{tikzpicture}%
+  \ignorespaces}
+
 \newtcolorbox{wenxintishi}{enhanced,breakable,sharp corners,
   colback=outermarginbgcolor!15,colframe=outermarginfgcolor!70,boxrule=.35pt,
   colbacktitle=outermarginbgcolor!15,coltitle=black,
