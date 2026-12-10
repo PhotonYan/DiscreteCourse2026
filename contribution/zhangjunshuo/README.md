@@ -1,6 +1,6 @@
 # Zhangjunshuo：图离散课程笔记
 
-这里按课程讲次保存整理后的入口文件。每一讲的 `lecXX.md` 是主要阅读入口，`lecXX.tex` 用于排版，`lecXX.pdf` 是对应的编译结果；各目录下的 `sections/*.md` 是分节编辑来源，配套的 `sections/*.tex` 需与其同步。
+这里按课程讲次保存整理后的入口文件。大多数讲次的 `lecXX.md` 是主要阅读入口，`lecXX.tex` 用于排版，`lecXX.pdf` 是对应的编译结果；Lec23–24 直接归档用户提供的完整课堂笔记 PDF，暂无 Markdown/TeX 分节稿。
 
 本人选课较晚，Lec 01–02 没有可用的课堂记录，相关笔记主要依据作业、参考资料和已有推导整理，不能视为课堂逐字记录。
 
@@ -25,10 +25,12 @@
 | Lec 19 | 无损压缩、Huffman 与侧信息：变长码、Kraft、定长典型集、Slepian–Wolf | [lec19.md](lec19/lec19.md) | [lec19.tex](lec19/lec19.tex) | [lec19.pdf](lec19/lec19.pdf) |
 | Lec 20 | 二元假设检验与错误指数：NP 区域、LRT、充分统计量、Stein/Chernoff | [lec20.md](lec20/lec20.md) | [lec20.tex](lec20/lec20.tex) | [lec20.pdf](lec20/lec20.pdf) |
 | Lec 21 | 信道编码、容量与 Reed–Solomon：逆定理、随机编码、BEC/BSC、RS 解码 | [lec21.md](lec21/lec21.md) | [lec21.tex](lec21/lec21.tex) | [lec21.pdf](lec21/lec21.pdf) |
+| Lec 23 | 马尔可夫链基础、稳态分布与 MCMC（2026-12-01） | [导读](lec23/README.md) | — | [lec23.pdf](lec23/lec23.pdf) |
+| Lec 24 | 随机游走、优惠券收集、MCMC 与混合时间（2026-12-03） | [导读](lec24/README.md) | — | [lec24.pdf](lec24/lec24.pdf) |
 
 ## 目录约定
 
-- `lec01-02/`、`lec03/`、`lec04/`、`lec05/`、`lec06/`、`lec07/`、`lec08/`、`lec09/`、`lec10/`、`lec11/`、`lec12/`、`lec13/`、`lec14/`、`lec16/`、`lec17/`、`lec18/`、`lec19/`、`lec20/`、`lec21/` 分别对应课程讲次；Lec 01 与 Lec 02 因材料来源合并整理，Lec15 未整理，11 月 10 日按 Lec16、11 月 12 日按 Lec17、11 月 17 日按 Lec18、11 月 19 日按 Lec19、11 月 24 日按 Lec20、11 月 26 日按 Lec21 归档。
+- `lec01-02/`、`lec03/`、`lec04/`、`lec05/`、`lec06/`、`lec07/`、`lec08/`、`lec09/`、`lec10/`、`lec11/`、`lec12/`、`lec13/`、`lec14/`、`lec16/`、`lec17/`、`lec18/`、`lec19/`、`lec20/`、`lec21/`、`lec23/`、`lec24/` 分别对应课程讲次；Lec 01 与 Lec 02 因材料来源合并整理，Lec15 未整理，11 月 10 日按 Lec16、11 月 12 日按 Lec17、11 月 17 日按 Lec18、11 月 19 日按 Lec19、11 月 24 日按 Lec20、11 月 26 日按 Lec21 归档；12 月 1 日、12 月 3 日按用户提供的 PDF 标注为 Lec23、Lec24，Lec22 暂无本地记录。
 - `手写稿/` 保存各讲课堂手写原稿 PDF，映射见 [手写稿/README.md](手写稿/README.md)。
 - Lec 06 统一收录 Oct 9 的群与正规子群、Oct 14 的群同态与同构定理；手写页首标为“Lec05”，但其内容是群论，现有 Lec 05 保留为数论。
 - Lec 11 的手写稿页首写的是日期“10.20”而非“Lec11”；按讲次顺序归档为 Lec 11。
