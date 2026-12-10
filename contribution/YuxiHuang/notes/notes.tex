@@ -49,7 +49,7 @@
 }
 
 \begin{document}
-\makecoursecover{2026 年 9 月 8 日至 12 月 8 日}
+\makecoursecover{2026 年 9 月 8 日至 12 月 10 日}
 \setstretch{1.12}
 \frontmatter
 \tableofcontents
@@ -15644,18 +15644,23 @@ $\Pr[X_t=Y_t]\le\sum_z\min\{\Pr[X_t=z],\Pr[Y_t=z]\}$；对可数和的各项均�
 \end{wenxintishi}
 前一章借助耦合比较两个分布。本章换一个角度：先为有限群上的函数选择一组适合加法结构的正交基，再在这组基下计算分布之差。第~\ref{sec:fourier-characters} 节从特征标建立 Fourier 展开，说明反演、平方和恒等式及卷积公式。第~\ref{sec:fourier-boolean} 节把它用于布尔函数，回答一个平衡函数至少有多容易受单个输入比特影响。
 
-第~\ref{sec:fourier-randomness} 节回到分布比较：独立噪声相加对应卷积，频域中的乘积使偏离逐步缩小。随机权重隐藏比特、两个随机置换的异或，都是这个思路的应用。第~\ref{sec:fourier-residues} 节再研究二次剩余给出的符号序列，通过字符和估计证明每一种有限模式都会出现。
+第~\ref{sec:fourier-randomness} 节回到分布比较：独立噪声相加对应卷积，频域中的乘积使偏离逐步缩小。随机权重隐藏比特、两个随机置换的异或，都是这个思路的应用；分层 Fourier 估计将后者推进到查询半个定义域时的误差界。第~\ref{sec:fourier-residues} 节通过字符和估计证明二次剩余的每一种短符号模式都会出现，再联系平移集合族的 VC 维数、精确模式计数与密码学伪随机性。
+
+最后回到布尔函数本身：第~\ref{sec:boolean-polynomial-testing} 节把 Fourier 展开写成多重线性多项式，用三点查询检验线性并进行局部纠错；第~\ref{sec:boolean-noise-structure} 节从低次谱集中走向噪声算子，证明 KKL 与 Nisan--Szegedy 两个结构定理，分别回答“某个坐标的影响量至少有多大”与“低次函数至多依赖多少坐标”。
 \begin{center}
 \begin{tikzpicture}[>=Stealth,every node/.style={align=center,font=\small}]
 \node (a) at (0,1.7) {有限 Abel 群、特征标\\正交基与 Fourier 展开};
 \node (b) at (6,1.7) {反演、Parseval、卷积\\\S\ref{sec:fourier-characters}};
 \node (c) at (0,-.2) {布尔函数与坐标翻转\\影响量的平方和表达\\\S\ref{sec:fourier-boolean}};
-\node (d) at (6,-.2) {独立和与全变差\\随机权重、置换异或\\\S\ref{sec:fourier-randomness}};
-\node (e) at (6,-2.3) {二次剩余与乘法特征标\\字符和估计、模式计数\\\S\ref{sec:fourier-residues}};
+\node (d) at (6,-.2) {独立和与全变差\\随机权重、置换异或误差\\\S\ref{sec:fourier-randomness}};
+\node (e) at (6,-2.3) {二次剩余与乘法特征标\\模式计数、VC 维数、伪随机性\\\S\ref{sec:fourier-residues}};
+\node (f) at (0,-2.3) {多重线性表示、BLR 测试\\相关量与局部纠错\\\S\ref{sec:boolean-polynomial-testing}};
+\node (g) at (0,-4.4) {低次谱与噪声、离散导数\\KKL 与 Nisan--Szegedy\\\S\ref{sec:boolean-noise-structure}};
 \draw[->] (a)--(b);\draw[->] (b)--(c);\draw[->] (b)--(d);\draw[->] (d)--(e);
+\draw[->] (c)--(f);\draw[->] (f)--(g);
 \end{tikzpicture}
 \end{center}
-这里处理有限集合上的复值函数，所有求和均为有限和。特征标的代数背景可参看 Lang《Algebra》第 VI.4 节；末节所需的字符和估计及乘积展开方法参看 Jukna《Extremal Combinatorics》第二版第 10.6 节。我们先使用平均归一化的 Fourier 系数，进入概率应用时再明确换成求和归一化，两个约定之间的因子会逐一写出。
+特征标的代数背景参看 Lang《Algebra》第 VI.4 节，字符和估计参看 Jukna《Extremal Combinatorics》第二版第 10.6 节，布尔函数分析参看参考文献~\ref{bib:odonnell-boolean}。本章所有求和均为有限和；先用平均归一化的 Fourier 系数，概率应用再换成求和归一化，并逐一写出换算因子。
 
 \section{特征标、正交展开与卷积}\label{sec:fourier-characters}
 \paragraph{什么样的函数适合描述群上的平移}
@@ -16139,7 +16144,7 @@ $|\omega^{-a}-1|=2\sin(\pi d_a)\le2\pi d_a<\frac{4\pi}{B}$。
 
 两个置换独立，输出向量也独立；逐点异或正是群 $V^q$ 中相加。由命题~\ref{prop:fourier-tv}，其分布为卷积，变换为两个相同系数的乘积。再与均匀分布比较，平方模长就变为 $|\mathcal F\nu_q(a)|^4$。
 \end{proof}
-这是卷积使非零频率进一步减小的另一种体现。不过频率空间有 $N^q$ 个点；仅知道每个系数小于某个常数，并不能控制上面的总和。若要讨论 $q$ 达到 $\frac N2$ 这样的尺度，就必须进一步估计整个四次和。上述命题给出的是精确的分析目标，并未由独立性直接断言该尺度下的误差趋于零。这里也固定了查询点，尚未把结论推广到根据已有输出选择下一输入的自适应查询。
+这把课堂的问题归结为一个具体目标：控制不放回抽样的全部非零 Fourier 系数的四次和。先看两次查询的精确计算，再说明自适应查询的归约以及一般查询量的估计。
 
 \begin{example}[两次查询时的改善可以精确算出]\label{ex:xor-permutations-two-queries}
 设 $q=2$、$N\ge2$。单个随机置换的两次输出与独立均匀输出的全变差为 $\frac1N$；两个独立随机置换的异或则满足
@@ -16170,6 +16175,189 @@ $|\omega^{-a}-1|=2\sin(\pi d_a)\le2\pi d_a<\frac{4\pi}{B}$。
 \]
 这把“系数相乘以后更小”的思路具体落实为一个精确概率，同时保留了输出并非完全独立的事实。
 \end{proof}
+
+\paragraph{自适应查询为什么仍归结为同一个分布}
+上面的计算固定了输入点。实际区分时，也可以看完前几次输出，再选择下一次输入。先把要比较的量说清楚。
+\begin{definition}[查询区分优势]\label{def:query-distinguishing-advantage}
+\index{zh-qufenyoushi@区分优势|hyperpage}\index{zh-zishiyingchaxun@自适应查询|hyperpage}
+设 $F$ 是上述两个随机置换的异或，$R$ 是独立均匀随机函数。算法 $\mathcal A$ 只能查询所给函数的值，最后输出 $0$ 或 $1$；它可以使用自己的随机比特，并根据已见输出选择后续输入。定义至多 $q$ 次查询的区分优势为
+\[
+ \operatorname{Adv}_q(F,R)
+ =\sup_{\mathcal A}\left|\Pr[\mathcal A^F=1]-\Pr[\mathcal A^R=1]\right|.
+\]
+上确界遍历所有这样的经典算法，不限制计算时间，只限制查询次数。这里不向算法提供 $P_1,P_2$ 各自的查询接口。
+\end{definition}
+优势是两种情形下接受概率的差。若两种情形先验各为一半，最优猜测成功率就是 $\frac12(1+\operatorname{Adv}_q)$。
+
+\begin{proposition}[查询点的适应性不增加区分优势]\label{prop:xor-adaptive-queries}
+对 $1\le q\le N$，沿用命题~\ref{prop:xor-permutations-fourier} 的 $\mu_q$，有
+\[
+ \operatorname{Adv}_q(F,R)=\operatorname{TV}(\mu_q,U_{V^q}).
+\]
+\end{proposition}
+\begin{proof}
+先说明为什么可以只记录新输入依次得到的输出。重复查询同一个输入时，答案已被之前的记录确定，不会得到新信息；不足 $q$ 个新输入时，可以在算法结束后补足，再忽略多余答案。因此只需分析依次出现的 $q$ 个不同输入。
+
+均匀随机置换可以逐步产生：每遇到一个新输入，就从尚未使用的输出中均匀抽取一个；全部输入确定后，这恰好给出均匀随机置换。即使下一输入依赖历史，这条规则也成立。因为固定此前已赋值的输入及输出后，每一种剩余双射仍有相同概率；下一个尚未赋值的输入叫什么名字，不影响它的像在剩余集合上均匀这一事实。
+
+对两个置换分别执行这条规则。若暂时连同算法看不到的两个置换各自的历史一起固定，则两个剩余输出分别从各自尚未使用的集合中独立均匀抽取；只保留算法实际看到的异或历史，相当于再对这些隐含历史取平均。因此可以预先独立抽取两个均匀不放回序列
+\[
+ (U_1,\ldots,U_q),\qquad (W_1,\ldots,W_q),
+\]
+在第 $i$ 个新输入处返回 $U_i\oplus W_i$，并缓存重复输入的答案。这个过程与真实查询给出相同的分布，其新答案向量服从 $\mu_q$。随机函数的对应过程则预先抽取 $q$ 个独立均匀输出。
+
+固定算法自己的随机比特后，查询记录和最终答案都是这段预抽样向量的函数。回忆全变差的事件刻画：对分布施加同一个确定映射，只会把待检验事件取逆像，不能增大全变差。对算法的随机比特再平均，也不增加上界。于是每个算法的区分优势都至多为 $\operatorname{TV}(\mu_q,U_{V^q})$。
+
+反过来，固定任意 $q$ 个不同输入，得到输出向量 $y$ 后，在事件 $\{y:\mu_q(y)>N^{-q}\}$ 上输出 $1$，就达到这个全变差。这里允许不限制计算时间，因而该事件检验属于定义中的算法。两边合起来即得等式。
+\end{proof}
+
+\paragraph{从单个系数到整个四次和}
+现在继续命题~\ref{prop:xor-permutations-fourier} 的路线。困难在于频率有 $N^q$ 个，必须同时控制系数的大小和各类系数的总量。适合的分类不是频率的数值，而是它涉及多少个查询位置。对 $a=(a_1,\ldots,a_q)$，定义
+\[
+ \operatorname{supp}(a)=\{i:a_i\ne0\},\qquad |\operatorname{supp}(a)|=k.
+\]
+这种频率只考察 $k$ 个输出的相关性。均匀不放回抽样的任意 $k$ 个坐标仍是均匀不放回抽样，故删掉零坐标后，其系数就是 $\mathcal F\nu_k$ 的相应系数。令
+\[
+ M_k=\max_{a_1,\ldots,a_k\ne0}|\mathcal F\nu_k(a)|,
+ \qquad
+ W_k=\sum_{a_1,\ldots,a_k\ne0}|\mathcal F\nu_k(a)|^2.
+\]
+$M_k$ 控制单个系数，$W_k$ 控制这一层的平方和。选择参与的 $k$ 个位置有 $\binom qk$ 种，因此
+\begin{equation}\label{eq:xor-fourth-levels}
+ \sum_{a\ne0}|\mathcal F\nu_q(a)|^4
+ \le\sum_{k=1}^q\binom qk M_k^2W_k.
+\end{equation}
+每项不等式只是 $|c|^4\le M_k^2|c|^2$，但它把原先巨大的频率空间归结为 $q$ 层的估计。
+
+\begin{lemma}[不放回抽样的分层 Fourier 估计]\label{lem:dinur-injection-levels}
+设 $N=2^n$。在下列指标满足 $k<\frac N2$ 时，有
+\[
+ W_1=0,\qquad M_2=\frac1{N-1},\qquad
+ W_2=\frac1{N-1},\qquad W_3=\frac4{(N-1)(N-2)}.
+\]
+对 $3\le k<\frac N2$，有 $M_k^2\le\frac1{\binom Nk}$；对 $4\le k<\frac N2$，还有
+\[
+ W_k\le\left(\frac{k+1}{N-k-1}\right)^{\frac k2}\le1.
+\]
+\end{lemma}
+$W_1=0$ 来自单个输出均匀；$M_2,W_2$ 已由例~\ref{ex:xor-permutations-two-queries} 的系数计算得到。其余估计在此不加证明，参见 Dinur 文献~\ref{bib:dinur-xop} 第 3.1 节引理 1--2、第 3.2 节所用简化界；证明见该文第 4--5 节及附录 A--B。论文使用相对于均匀分布的密度 $\rho_k=N^k\nu_k$ 及平均 Fourier 系数，而这里使用概率质量及求和变换；两者满足 $\widehat\rho_k=\mathcal F\nu_k$，所以这些界可以直接代入，不再额外乘 $N^k$。
+
+\begin{theorem}[两个随机置换异或的显式误差界]\label{thm:xor-permutations-dinur}
+设 $N=2^n\ge1000$、$1\le q<\frac N2$。则
+\begin{equation}\label{eq:xor-dinur-bound}
+ \sum_{a\ne0}|\mathcal F\nu_q(a)|^4\le\frac{q^2}{(N-1)^3},
+ \qquad
+ \operatorname{Adv}_q(F,R)\le\frac{q}{2(N-1)^{\frac32}}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+第二个结论由第一个结论、命题~\ref{prop:xor-permutations-fourier} 和命题~\ref{prop:xor-adaptive-queries} 立即得到。以下沿 Dinur 第 3.2 节的分层方法，把第一个结论的求和过程写出。$q=1$ 时所有非零系数为零，故只考虑 $q\ge2$，记四次和为 $S_q$。
+
+\emph{先保留最主要的二阶项。} 将引理~\ref{lem:dinur-injection-levels} 代入式~\eqref{eq:xor-fourth-levels}，得到
+\[
+ S_q\le\frac{\binom q2}{(N-1)^3}
+       +\sum_{k=3}^q\frac{\binom qk}{\binom Nk}W_k.
+\]
+其中第一层没有贡献。对 $0\le j<k$，由 $q\le N$ 有 $\frac{q-j}{N-j}\le\frac qN$，所以
+\[
+ \frac{\binom qk}{\binom Nk}
+ =\prod_{j=0}^{k-1}\frac{q-j}{N-j}
+ \le\left(\frac qN\right)^k.
+\]
+这一步同时计算了有多少组坐标，以及每组系数能有多大，避免仅用单个系数上界再乘 $N^q$。
+
+\emph{再把较低层与尾部分开。} 由于 $q<\frac N2$，有 $\frac qN<\frac12$。第三层单独代入 $W_3$；对 $4\le k\le q$，因为 $N$ 为偶数、$k\le\frac N2-1$，
+\[
+ W_k\le\left(\frac{2(k+1)}N\right)^{\frac k2},\qquad W_k\le1.
+\]
+在 $k\le4n$ 时使用第一个界，在 $k>4n$ 时使用第二个界，便有
+\begin{align*}
+ S_q
+ &\le\frac{q^2}{(N-1)^2}
+ \left(\frac1{2(N-1)}+\frac2{(N-1)(N-2)}
+       +4\sum_{k=4}^{4n}\left(\frac{k+1}{2N}\right)^{\frac k2}\right)
+       +\sum_{k=4n+1}^{\infty}2^{-k}\\
+ &=\frac{q^2}{(N-1)^2}
+ \left(\frac1{2(N-1)}+\frac2{(N-1)(N-2)}
+       +4\sum_{k=4}^{4n}\left(\frac{k+1}{2N}\right)^{\frac k2}\right)+N^{-4}.
+\end{align*}
+若 $q<4n$，把有限和延长到 $4n$ 只是增加非负项。这里抽出 $\frac{q^2}{(N-1)^2}$ 时使用了 $\frac{q^2}{N^2}\le\frac{q^2}{(N-1)^2}$；因而低层剩下的因子至多为 $2^{-(k-2)}$。分界 $4n$ 的作用是使高层尾和成为 $2^{-4n}=N^{-4}$。
+
+\emph{最后控制留下的短和。} 设 $b_k=\left(\frac{k+1}{2N}\right)^{\frac k2}$。相邻项满足
+\[
+ \left(\frac{b_{k+1}}{b_k}\right)^2
+ =\frac{k+2}{2N}\left(1+\frac1{k+1}\right)^k
+ \le\frac{e(k+2)}{2N}.
+\]
+由 $N=2^n\ge1000$ 可知 $n\ge10$；在 $k\le4n$ 时，右侧不超过 $\frac14$。这个数值界在 $n=10$ 已成立，此后分母每次翻倍而分子只线性增加。因此相邻项之比至多为 $\frac12$，
+\[
+ \sum_{k=4}^{4n}b_k\le2b_4
+ =2\left(\frac5{2N}\right)^2=\frac{25}{2N^2}.
+\]
+又有 $N^{-4}\le\frac{q^2}{(N-1)^2}\frac1{N^2}$，故
+\[
+ S_q\le\frac{q^2}{(N-1)^2}
+ \left(\frac1{2(N-1)}+\frac2{(N-1)(N-2)}
+       +\frac{50}{N^2}+\frac1{N^2}\right).
+\]
+当 $N\ge1000$ 时，括号内后三项分别不超过 $\frac1{8(N-1)}$；括号整体至多为 $\frac1{N-1}$。于是得到所需的 $\frac{q^2}{(N-1)^3}$。
+\end{proof}
+
+\paragraph{半个定义域的结论及后续进展}
+定理~\ref{thm:xor-permutations-dinur} 已说明：当 $q$ 与 $N$ 同阶但严格小于 $\frac N2$ 时，误差按 $\frac1{\sqrt N}$ 衰减。要覆盖课堂中恰好 $q=\frac N2$ 的取值，可以使用适用范围更广的下述结果。
+\begin{theorem}[Eberhard 的不放回抽样卷积估计]\label{thm:eberhard-injection-convolution}
+设 $G$ 为任意 $N$ 阶有限 Abel 群，$1\le q<N$，$\nu_q$ 为互异 $q$ 元组上的均匀概率质量。存在与 $G,N,q$ 无关的常数 $C$，使
+\[
+ \left(\frac1{N^q}\sum_{y\in G^q}
+       |N^q(\nu_q\star\nu_q)(y)-1|^2\right)^{\frac12}
+ \le C\frac q{N^{\frac32}}.
+\]
+\end{theorem}
+此处不加证明地给出；参见 Eberhard 文献~\ref{bib:eberhard-bijections} 定理 1.5，证明见第 6 节。这是 2017 年的结果。Dinur 的 2024 年论文对异或情形给出上面所用的分层分析与显式常数；前者覆盖更广的查询范围，后者提供具体的分层工具与常数。
+
+\begin{corollary}[查询半个定义域仍接近随机函数]\label{cor:xor-half-domain}
+对 $V=\{0,1\}^n$、$N=2^n$ 及两个独立均匀置换的异或 $F$，所有经典自适应算法均满足
+\[
+ \operatorname{Adv}_q(F,R)=O\left(\frac q{N^{\frac32}}\right)
+ \quad(1\le q<N).
+\]
+特别地，$q=\frac N2$ 时优势为 $O\left(\frac1{\sqrt N}\right)=O(2^{-\frac n2})$；其中比较对象是 $q$ 个独立均匀的 $n$ 比特块，也就是 $nq$ 个独立公平比特。
+\end{corollary}
+\begin{proof}
+记 $\mu_q=\nu_q\star\nu_q$。把全变差改写成均匀分布下的平均，再使用 Cauchy--Schwarz 不等式，
+\[
+ \operatorname{TV}(\mu_q,U_{V^q})
+ =\frac12\,\frac1{N^q}\sum_y|N^q\mu_q(y)-1|
+ \le\frac12\left(\frac1{N^q}\sum_y|N^q\mu_q(y)-1|^2\right)^{\frac12}
+ \le\frac C2\frac q{N^{\frac32}}.
+\]
+再由命题~\ref{prop:xor-adaptive-queries} 得到全部自适应算法的界。代入 $q=\frac N2$，右侧为 $\frac C{4\sqrt N}$，随 $n\to\infty$ 趋于零。$V^q$ 的均匀分布是 $q$ 个独立均匀的 $n$ 比特块，也就是 $nq$ 个独立公平比特。
+\end{proof}
+这个结论与生日攻击形成对照：单个置换约 $\sqrt N$ 次查询就能被以常数优势区分；异或两个独立置换后，即使查询 $\frac N2$ 个不同输入，优势仍趋于零。
+
+但不能把 $q<N$ 改成 $q\le N$。查询全部输入时，
+\[
+ \bigoplus_{x\in V}F(x)
+ =\left(\bigoplus_{y\in V}y\right)\oplus
+  \left(\bigoplus_{y\in V}y\right)=0.
+\]
+均匀随机函数的全部输出异或却是均匀的：固定其余 $N-1$ 个输出后，最后一个仍独立均匀。因此“全部输出异或为零”这一事件给出 $1-\frac1N$ 的区分优势。局部输出接近独立，并不消除完整函数表的这个整体约束。
+
+\begin{remark}[更多置换与小查询量的精细界]\label{rem:xor-recent-refinement}
+Bhaumik、Guo、Guo 与 Jha 的 2026 年预印本文献~\ref{bib:bhaumik-permutations} 第 3.1 节定理 2 将这一分析统一到任意有限 Abel 群。固定 $r\ge2$，令 $F_r=P_1+\cdots+P_r$，其中各置换独立均匀，则经典查询优势满足
+\[
+ \operatorname{Adv}_q(F_r,R)\le
+ \begin{cases}
+ 0,&0\le q\le1,\\
+ O_r\left(\frac{q^2}{N^r}\right),&2\le q\le\sqrt N,\\
+ O_r\left(\frac q{N^{r-\frac12}}\right),&\sqrt N<q<N.
+ \end{cases}
+\]
+$O_r$ 中的常数可以依赖固定的 $r$，不依赖 $N,q$；该结果在此不加证明地给出。它仍沿用课堂的卷积路线：$r$ 个独立置换使系数变为 $r$ 次幂，平方和中便出现 $2r$ 次幂。小查询量时，再把涉及两个位置的系数单独处理，利用输出碰撞计数，而不对所有层一次性使用 Cauchy--Schwarz。
+
+取 $r=2,q=2$，新界为 $O\left(\frac1{N^2}\right)$，与例~\ref{ex:xor-permutations-two-queries} 的精确值 $\frac1{N(N-1)}$ 相符；取 $q$ 约为 $\sqrt N$，两段界都为 $O\left(\frac1N\right)$；取 $q=\frac N2$，则回到 $O\left(\frac1{\sqrt N}\right)$。论文还研究量子查询，但那是另一种访问函数的模型，不属于定义~\ref{def:query-distinguishing-advantage} 的经典查询结论。
+\end{remark}
+
 
 \section{二次剩余与符号模式}\label{sec:fourier-residues}
 前一节通过随机选择构造接近均匀的分布。另一个问题是：能否用一个简单的代数规则，生成包含所有短比特模式的长序列？二次剩余提供了这样的规则。这里的特征标作用于有限域的\emph{乘法群}，与前面加法群上的指数特征标要区分开。
@@ -16276,9 +16464,855 @@ $\lambda(ab)=\lambda(a)\lambda(b)$ 对任意 $a,b\in\mathbb F_p$ 成立。非零
 
 固定 $n$ 后，主项按 $p$ 增长、误差按 $\sqrt p$ 增长，所以每种模式的相对频率趋于 $\frac1{2^n}$。例如 $p=7$ 时，$\lambda(1),\ldots,\lambda(6)$ 依次为 $1,1,-1,1,-1,-1$；起点 $1,2,3,5$ 已分别给出长度二的 $++,+-,-+,--$ 四种模式，说明一般充分界可以很宽松。
 
-若要实际寻找给定模式，可依次检查 $x$，跳过含零的窗口，再用 Euler 判别计算每个符号。模幂可以用反复平方计算；存在性定理保证在整个循环中一定能找到。这里证明的是模式覆盖和计数，没有把这一确定序列宣称为密码学意义下不可预测的序列。
+若要实际寻找给定模式，可依次检查 $x$，跳过含零的窗口，再用 Euler 判别计算每个符号。模幂可以用反复平方计算；存在性定理保证在整个循环中一定能找到。下面沿同一计数展开，进一步考察任意位置、精确频数及伪随机性的不同含义。
 
-本章三类应用使用了同一个步骤：先选择能利用代数结构的函数，再把所关心的量写成这些函数的和或乘积。布尔函数的影响量变为带权平方和，独立噪声的分布变为 Fourier 系数的乘积，而符号模式的计数变为若干字符和。正交性、集中界和字符和估计各自控制其中的一步，使代数描述最终落到可计算的概率或计数结论上。
+\paragraph{任意位置的模式与 VC 维数}
+连续位置 $0,1,\ldots,n-1$ 只是上面论证的一种选择。证明真正用到的是各平移互异，从而展开后的一次因子具有不同根。这使课堂的模式计数自然进入集合族的组合复杂度问题。
+\begin{corollary}[任意互异位置的符号模式]\label{cor:legendre-arbitrary-offsets}
+设 $a_1,\ldots,a_n\in\mathbb F_p$ 两两不同，$n<p$，$\varepsilon\in\{1,-1\}^n$。记
+\[
+ N_\varepsilon(a_1,\ldots,a_n)
+ =|\{x\in\mathbb F_p:\lambda(x+a_i)=\varepsilon_i\ (1\le i\le n)\}|.
+\]
+则与连续位置一样，
+\[
+ \left|N_\varepsilon(a_1,\ldots,a_n)-\frac p{2^n}\right|
+ \le\left(\frac n2-1+\frac1{2^n}\right)\sqrt p+\frac n2.
+\]
+\end{corollary}
+\begin{proof}
+令 $A_\varepsilon(x)=\frac1{2^n}\prod_{i=1}^n(1+\varepsilon_i\lambda(x+a_i))$。除去 $E=\{-a_1,\ldots,-a_n\}$ 后，它正是指定模式的指示变量；在 $E$ 的每个点上，它介于 $0$ 与 $\frac12$ 之间。因此总和与真实计数的差介于 $0$ 与 $\frac n2$ 之间。
+
+展开乘积时，非空指标集 $J\subseteq\{1,\ldots,n\}$ 给出多项式 $\prod_{j\in J}(X+a_j)$。由于 $a_j$ 两两不同，它有 $|J|$ 个不同根，定理~\ref{thm:weil-distinct-linear} 给出的误差仍为 $(|J|-1)\sqrt p$。按 $|J|=r$ 分组的项数仍是 $\binom nr$，于是误差之和仍为 $\frac1{2^n}\sum_{r=1}^n\binom nr(r-1)\sqrt p$。这正是定理~\ref{thm:legendre-pattern-count} 中算出的系数，再加零点修正即得结论。
+\end{proof}
+
+\begin{definition}[打散与 VC 维数]\label{def:vc-dimension}
+\index{en-vc-dimension@VC 维数|hyperpage}\index{zh-dasan@打散|hyperpage}
+设 $\mathcal C$ 是集合 $\Omega$ 的一族子集。如果有限集 $Y\subseteq\Omega$ 满足
+\[
+ \{C\cap Y:C\in\mathcal C\}=\mathcal P(Y),
+\]
+就称 $\mathcal C$ \emph{打散} $Y$。也就是说，对 $Y$ 中元素的每一种“选入或不选入”的指定，都有某个 $C\in\mathcal C$ 恰好实现它。被打散的有限集的大小的上确界称为 $\mathcal C$ 的 \emph{VC 维数}，记作 $\operatorname{VCdim}(\mathcal C)$。
+\end{definition}
+现在令 $R_p=\{u^2:u\in\mathbb F_p^\times\}$ 为非零平方的集合，考虑它的全部加法平移
+\[
+ \mathcal C_p=\{t+R_p:t\in\mathbb F_p\}.
+\]
+对固定 $Y=\{y_1,\ldots,y_n\}$，判断 $y_i\in t+R_p$，就是判断 $\lambda(y_i-t)=1$。因此，若所有符号模式 $(\lambda(y_1-t),\ldots,\lambda(y_n-t))$ 都能由某个不等于各 $y_i$ 的 $t$ 实现，$\mathcal C_p$ 就打散 $Y$。模式计数中的平移变量在这里取 $x=-t$。
+
+\begin{theorem}[二次剩余平移族的 VC 维数界]\label{thm:quadratic-residue-vc}
+对每个固定的 $0<\epsilon<\frac12$，当奇素数 $p$ 足够大时，$\mathcal C_p$ 打散每一个满足
+\[
+ |Y|\le\left(\frac12-\epsilon\right)\log_2p
+\]
+的 $Y\subseteq\mathbb F_p$。特别地，
+\[
+ \left\lfloor\left(\frac12-\epsilon\right)\log_2p\right\rfloor
+ \le\operatorname{VCdim}(\mathcal C_p)\le\lfloor\log_2p\rfloor.
+\]
+\end{theorem}
+这是 McDonald、Sahay 与 Wyman 文献~\ref{bib:quadratic-residue-vc} 定理 1.4 在素数域中的结论。下述证明直接使用课堂已有的字符和工具。
+\begin{proof}
+\emph{先证明所有小集合都能被打散。} 取 $n=|Y|\ge1$，把 $Y$ 的元素作为推论~\ref{cor:legendre-arbitrary-offsets} 的平移位置。任意指定符号模式的计数至少为
+\[
+ \frac p{2^n}-\frac n2\sqrt p-\frac n2.
+\]
+为证明它为正，将误差除以主项。因为 $2^n\le p^{\frac12-\epsilon}$，有
+\[
+ \frac{\frac n2\sqrt p+\frac n2}{\frac p{2^n}}
+ \le\frac n2p^{-\epsilon}+\frac n2p^{-\frac12-\epsilon}
+ \longrightarrow0.
+\]
+这里 $n\le\frac12\log_2p$，而任意固定正幂的 $p$ 都比 $\log p$ 增长快。因而对足够大的 $p$，所有模式的计数都为正；界同时适用于所有位置集合和所有符号选择。
+
+具体地，对任意 $A\subseteq Y$，在 $y_i\in A$ 时指定 $\varepsilon_i=1$，其余位置指定 $-1$。选择实现这一模式的 $x$，令 $t=-x$。所有符号都非零，所以 $y_i\ne t$，且
+\[
+ y_i\in t+R_p\quad\Longleftrightarrow\quad\lambda(y_i-t)=1
+ \quad\Longleftrightarrow\quad y_i\in A.
+\]
+于是 $(t+R_p)\cap Y=A$。这证明的是任意这样大小的 $Y$ 都可被打散，当然也给出 VC 维数的下界。
+
+\emph{上界只需计数。} 平移参数 $t$ 只有 $p$ 种，所以 $\mathcal C_p$ 至多有 $p$ 个集合。若它打散一个 $n$ 元集，必须实现该集合的全部 $2^n$ 个不同子集；一个平移集合在 $Y$ 上只有一种交集，因此必有 $2^n\le p$。取以 $2$ 为底的对数，再利用 $n$ 为整数，得到上界。
+\end{proof}
+这也说明两个问题的关系：连续模式覆盖是在一个特定位置集 $\{0,1,\ldots,n-1\}$ 上实现全部标记；VC 维数考察能够被打散的集合有多大，而上述下界甚至保证所有足够小的位置集都可以。因子 $\frac12$ 来自主项 $\frac p{2^n}$ 与 $\sqrt p$ 级字符和误差的比较。
+
+\paragraph{从误差上界到精确计数}
+模式存在性只需误差小于主项。若想知道某一种模式到底出现多少次，就不能在展开之后立刻对每一项取绝对值：那些字符和的符号及相互关系还包含更多信息。下面先用长度二把这个区别算清楚。
+\begin{example}[长度二的四种模式]\label{ex:legendre-pairs-exact}
+设 $p$ 为奇素数，$\eta=\lambda(-1)=(-1)^{\frac{p-1}{2}}$。按先后顺序指定符号 $\varepsilon_0,\varepsilon_1\in\{1,-1\}$，则连续模式的精确出现次数为
+\[
+ N_{\varepsilon_0,\varepsilon_1}
+ =\frac{p-2-\varepsilon_0\varepsilon_1-\varepsilon_1-\eta\varepsilon_0}{4}.
+\]
+因此四个计数为
+\[
+ \begin{array}{c|cccc}
+ &++&+-&-+&--\\\hline
+ p\equiv1\pmod4&\frac{p-5}{4}&\frac{p-1}{4}&\frac{p-1}{4}&\frac{p-1}{4}\\[3pt]
+ p\equiv3\pmod4&\frac{p-3}{4}&\frac{p+1}{4}&\frac{p-3}{4}&\frac{p-3}{4}
+ \end{array}
+\]
+\end{example}
+\begin{proof}
+先精确求出二阶字符和。对每个 $x$，方程 $y^2=x(x+1)$ 的解数为 $1+\lambda(x(x+1))$：右侧为零时有一个解，为非零平方时有两个解，为非平方时没有解。因此该方程的点数为
+\[
+ p+\sum_x\lambda(x(x+1)).
+\]
+另一方面，方程可以改写为 $(2x+1)^2-(2y)^2=1$。令 $u=2x+1-2y$、$v=2x+1+2y$，它就成为 $uv=1$。因为 $p$ 为奇数，反变换 $x=\frac{u+v-2}{4}$、$y=\frac{v-u}{4}$ 合法；每个 $u\ne0$ 唯一对应 $v=u^{-1}$，所以点数为 $p-1$。两种计数相等，得到
+\[
+ \sum_x\lambda(x(x+1))=-1.
+\]
+
+再展开模式乘积。两个一次字符和都为零，故
+\[
+ W=\frac14\sum_x(1+\varepsilon_0\lambda(x))(1+\varepsilon_1\lambda(x+1))
+ =\frac{p-\varepsilon_0\varepsilon_1}{4}.
+\]
+这个和仍包含不能作为有效模式的 $x=0,-1$。在 $0$ 处的贡献为 $\frac{1+\varepsilon_1}{4}$，在 $-1$ 处的贡献为 $\frac{1+\eta\varepsilon_0}{4}$；逐一减去便得到所列公式。由 Euler 判别，$p\equiv1\pmod4$ 时 $\eta=1$，$p\equiv3\pmod4$ 时 $\eta=-1$，代入四种符号即得表格。四项之和为 $p-2$，也与合法起点总数一致。
+\end{proof}
+例如 $p=7$ 时，四种模式依次出现 $1,2,1,1$ 次。它们全部出现，但频数并非恰好相同；课堂的 $\frac p4$ 是主项，零点和字符和提供精确修正。
+
+上面的点数计算可以用于一般长度。对非空 $J\subseteq\{1,\ldots,n\}$，令
+\[
+ f_J(X)=\prod_{j\in J}(X+a_j),\qquad
+ M_J=|\{(x,y)\in\mathbb F_p^2:y^2=f_J(x)\}|.
+\]
+同样逐个固定 $x$ 计算 $y$，就有
+\begin{equation}\label{eq:character-sum-point-count}
+ \sum_{x\in\mathbb F_p}\lambda(f_J(x))=M_J-p.
+\end{equation}
+因此模式计数的完整展开为
+\begin{equation}\label{eq:legendre-exact-point-count}
+ N_\varepsilon
+ =\frac p{2^n}
+ +\frac1{2^n}\sum_{\emptyset\ne J\subseteq\{1,\ldots,n\}}
+      \left(\prod_{j\in J}\varepsilon_j\right)(M_J-p)
+ -\sum_{x\in E}A_\varepsilon(x).
+\end{equation}
+最后一项正是已经计算过的零点修正，介于 $0$ 与 $\frac n2$ 之间。这是精确恒等式：课堂的 Weil 估计逐项控制 $|M_J-p|$，再用三角不等式得到覆盖结论；若进一步掌握这些点数，就能保留抵消关系并算出精确频数。
+
+Buchaev 与 Tsfasman 的 2026 年预印本文献~\ref{bib:quadratic-patterns-2026} 沿这个方向，给出了连续长度 $4$、$5$ 的全部模式的显式计数公式，见第 3--4 节定理 1--2 及相应表格。其公式利用相关曲线的 Frobenius 迹表达点数误差；对一条光滑射影曲线 $C$，这里的迹记号对应 $a_C=p+1-|C(\mathbb F_p)|$\index{en-frobenius-trace@Frobenius 迹|hyperpage}，与式~\eqref{eq:character-sum-point-count} 的仿射点数相比，还要计入无穷远点。那些曲线的分解不在本章展开，但“字符和等于点数偏差”这一步已由上述逐点计数严格得到。
+
+该文还研究素数变化时长度 $4$ 的归一化误差 $\frac{N_\varepsilon-\frac p{16}}{\sqrt p}$ 的极限分布。其第 5 节定理 3 \emph{以相关曲线的乘积满足广义 Sato--Tate 猜想为前提}；这与前面的无条件计数恒等式及 Weil 误差界是不同层次的结论。
+
+\paragraph{模式覆盖、统计均匀与密码学伪随机}
+“包含全部短模式”首先是一个存在性结论。为了讨论分布，还要说明随机性来自哪里：固定 $p$ 和位置 $a_1,\ldots,a_n$，从 $\mathbb F_p\setminus E$ 均匀抽取起点 $X$，令 $D$ 为符号向量 $(\lambda(X+a_i))_{i=1}^n$ 的分布。于是
+\[
+ D(\varepsilon)=\frac{N_\varepsilon}{p-n}.
+\]
+由推论~\ref{cor:legendre-arbitrary-offsets}，若记 $c_n=\frac n2-1+\frac1{2^n}$，便有
+\begin{align*}
+ \left|D(\varepsilon)-\frac1{2^n}\right|
+ &=\frac1{p-n}\left|N_\varepsilon-\frac p{2^n}+\frac n{2^n}\right|\\
+ &\le\frac{c_n\sqrt p+\frac n2+\frac n{2^n}}{p-n}.
+\end{align*}
+对全部 $2^n$ 个模式求和再除以 $2$，得到
+\begin{equation}\label{eq:legendre-statistical-tv}
+ \operatorname{TV}(D,U_{\{1,-1\}^n})
+ \le\frac{2^{n-1}}{p-n}
+       \left(c_n\sqrt p+\frac n2+\frac n{2^n}\right).
+\end{equation}
+固定 $n$、让 $p\to\infty$，右侧趋于零；更一般地，对固定 $\epsilon>0$，若 $n\le(\frac12-\epsilon)\log_2p$，它也趋于零。这才是由计数推出的统计均匀性，而不只是每种模式至少出现一次。
+
+当输出长度继续增加时，还会出现直接的障碍。上面至多有 $p-n$ 个合法起点，输出分布的支撑 $B$ 至多有 $p-n$ 个向量；于是 $D(B)=1$，而均匀分布在 $B$ 上的质量至多为 $\frac{p-n}{2^n}$。由全变差的事件刻画，
+\[
+ \operatorname{TV}(D,U_{\{1,-1\}^n})\ge1-\frac{p-n}{2^n}.
+\]
+所以从很短的随机种子确定地产生很长的串，通常不能要求它在全变差意义下接近均匀。密码学改为限制检验者的计算能力。
+
+\begin{definition}[计算不可区分与弱伪随机函数]\label{def:computational-pseudorandomness}
+\index{zh-jisuanbukequfen@计算不可区分|hyperpage}\index{zh-weisuijixing@伪随机性|hyperpage}\index{en-weak-prf@weak PRF（弱伪随机函数）|hyperpage}
+以 $\kappa$ 表示安全参数。函数 $\delta(\kappa)\ge0$ 若对每个固定 $c>0$ 都满足 $\kappa^c\delta(\kappa)\to0$，称为\emph{可忽略函数}。\index{zh-kehuluehanshu@可忽略函数|hyperpage}两个随机变量族 $Z_\kappa,Z'_\kappa$ 若对每个运行时间关于 $\kappa$ 为多项式的随机算法 $\mathcal A$，都有
+\[
+ \left|\Pr[\mathcal A(Z_\kappa)=1]-\Pr[\mathcal A(Z'_\kappa)=1]\right|
+\]
+是可忽略函数，就称它们\emph{计算不可区分}。
+
+带秘密随机密钥 $K$ 的函数族 $L_K$ 若满足：对任意多项式个独立均匀随机输入 $A_1,\ldots,A_\ell$，公开样本 $(A_i,L_K(A_i))_{i=1}^\ell$ 与 $(A_i,R(A_i))_{i=1}^\ell$ 计算不可区分，其中 $R$ 为独立均匀随机函数，就称它为\emph{弱伪随机函数}。这里输入随机产生；允许检验者自行选择输入的是更强的要求。
+\end{definition}
+前面的全变差界控制所有事件检验，不限制时间，因而必然控制多项式时间检验；反过来，计算不可区分并不要求全变差小。支撑集合虽然能区分两个分布，但判断一个给定串是否属于该支撑，可能需要太长的计算时间。
+
+要陈述 Legendre 符号的相关密码学结论，还需给出它所依赖的数论假设。取两个不同的秘密 $\kappa$ 比特素数 $p,q$，均满足 $p,q\equiv3\pmod4$，公开 $M=pq$。记
+\[
+ \operatorname{QR}_M=\{u^2:u\in(\mathbb Z/M\mathbb Z)^\times\},\qquad
+ J_M=\{z\in(\mathbb Z/M\mathbb Z)^\times:\lambda_p(z)\lambda_q(z)=1\}.
+\]
+这里 $\lambda_p,\lambda_q$ 分别为模 $p,q$ 的 Legendre 符号；其乘积是模 $M$ 的 Jacobi 符号。\index{en-jacobi-symbol@Jacobi 符号|hyperpage}中国剩余定理说明，$\operatorname{QR}_M$ 对应两个符号都为 $1$，而 $J_M\setminus\operatorname{QR}_M$ 对应两个符号都为 $-1$。\emph{二次剩余假设}指：仅得到 $M$ 及一个样本 $z$ 时，从这两个集合均匀取样所产生的分布，对多项式时间算法计算不可区分；概率还对随机选择的 $p,q$ 取平均。\index{zh-ercishengyujiashe@二次剩余假设|hyperpage}
+已知素数 $p$ 时，可以用 Euler 判别有效计算 $\lambda_p$；假设困难的是不知道分解的合数 $M$ 下的这个判定问题。
+
+\begin{theorem}[隐藏素数与随机偏移下的 Legendre 伪随机性]\label{thm:hidden-prime-legendre-prf}
+假设二次剩余假设成立。独立均匀选择秘密 $\kappa$ 比特素数 $p\equiv3\pmod4$ 和秘密整数 $x\in\{1,\ldots,2^\kappa\}$。输入域取 $\{1,\ldots,2^{3\kappa}\}$，定义
+\[
+ L_{p,x}(a)=\lambda_p(x+a),
+\]
+并在 $p\mid x+a$ 时把输出固定为 $1$。则这是一个弱伪随机函数族。特别地，对任意多项式长度 $\ell=\ell(\kappa)$，独立均匀抽取并公开偏移 $A_1,\ldots,A_\ell$ 后，
+\[
+ (A_1,\ldots,A_\ell,L_{p,x}(A_1),\ldots,L_{p,x}(A_\ell))
+\]
+与具有相同公开偏移、但最后 $\ell$ 个符号独立均匀取自 $\{1,-1\}$ 的向量计算不可区分。
+\end{theorem}
+\Needspace{6\baselineskip}
+此处不加证明地给出弱伪随机函数结论；参见 Corrigan-Gibbs 与 Wu 文献~\ref{bib:legendre-prg} 第 4.1 节定义 4.1、定理 4.2，以及第 4.2 节定理 4.5。其核心是把有效区分器转化为二次剩余判定算法；具体归约见该文第 3--4 节。该归约把 $\ell$ 个样本的区分优势控制为某个二次剩余判定优势的 $2\ell$ 倍，再加一个可忽略项。由于 $\ell$ 为多项式，可忽略函数乘以 $2\ell$ 后仍可忽略，因此数论假设推出这里的计算不可区分。概率也对公开偏移的随机选择取平均。这里的安全参数写成 $\kappa$，以免与本节 Legendre 符号 $\lambda$ 混淆。
+
+由弱伪随机函数到最后一个向量结论的步骤可以直接验证。独立抽取 $\ell$ 个偏移时，出现重复的概率至多为 $\frac{\binom\ell2}{2^{3\kappa}}$；在没有重复时，随机函数在这些输入上的值就是独立均匀符号。因此，弱伪随机函数的理想样本与独立符号样本之间只有可忽略的差别。
+
+零值的处理也不影响结论：固定 $p,x$ 后，一个均匀偏移使 $p\mid x+A_i$ 的概率至多为 $\frac1p+\frac1{2^{3\kappa}}$。对 $\ell$ 个偏移用并集界，任何零值约定造成的分布差异至多为
+\[
+ \ell\left(\frac1p+\frac1{2^{3\kappa}}\right)
+ \le\ell\left(2^{1-\kappa}+2^{-3\kappa}\right),
+\]
+对多项式长度 $\ell$ 而言可忽略。
+
+这个结果与课堂序列共享 Legendre 符号，却回答不同的问题。课堂固定素数并考察连续偏移，利用 Weil 估计无条件地证明短模式覆盖和频率接近均匀。密码学定理则把素数及平移作为秘密，公开足够大范围内的随机偏移，并在二次剩余假设下限制多项式时间检验者。因而它不能直接用于把课堂的固定连续偏移 $0,1,\ldots,n-1$ 宣称为安全的密码学发生器；它说明，要从模式计数走向计算伪随机性，还需要怎样的模型和假设。
+
+本章的应用由此连成一条主线：正交展开把函数和分布转成系数，卷积使独立和的系数相乘，分层平方和把这种衰减转成置换异或的区分界；符号模式的乘积展开则把计数转成字符和，进一步通向任意位置的打散、精确点数和计算伪随机性。每一步的目标分别是概率误差、组合覆盖或计算困难性，所需的估计与假设也随之明确。接下来重新研究布尔函数的内部结构，利用同一套正交展开分析线性、噪声和变量依赖。
+
+
+\section{布尔多项式与线性测试}\label{sec:boolean-polynomial-testing}
+前两节把 Fourier 变换用于随机分布和二次剩余。现在回到第~\ref{sec:fourier-boolean} 节的布尔函数：一个函数的 Fourier 系数，能否告诉我们它具有怎样的代数结构？先从一个可以直接检验的问题入手：随机检查几次加法关系，能否判断函数是否接近某个线性函数？为此，先把奇偶性基写成多项式，再把检验的接受概率写成 Fourier 系数的表达式。
+
+\paragraph{从比特到符号，再到多项式}
+把 $u\in\{0,1\}^n$ 改写为 $x\in\{-1,1\}^n$，约定
+\[
+ x_i=(-1)^{u_i}=1-2u_i.
+\]
+比特的异或对应符号的逐坐标乘法。若 $S=\{i:a_i=1\}$，则原来的特征标变成
+\[
+ (-1)^{a\cdot u}=\prod_{i\in S}x_i=:\chi_S(x),
+ \qquad \chi_\varnothing(x)=1.
+\]
+因此，回忆定理~\ref{thm:fourier-inversion-parseval} 的正交展开，任意实值函数 $f:\{-1,1\}^n\to\R$ 都能唯一写成
+\begin{equation}\label{eq:boolean-multilinear}
+ f(x)=\sum_{S\subseteq[n]}\widehat f(S)\prod_{i\in S}x_i,
+ \qquad
+ \widehat f(S)=\mathbb E[f(X)\chi_S(X)],
+\end{equation}
+其中 $X$ 在超立方体上均匀分布。右边每个变量的次数至多为 $1$，称为\emph{多重线性多项式}。唯一性指这种多重线性表示唯一：一般多项式在超立方体上还可以利用 $x_i^2=1$ 化简。
+
+\begin{definition}[布尔函数的次数]\label{def:boolean-degree}
+\index{zh-duochongxianxingduoxiangshi@多重线性多项式|hyperpage}\index{en-fourier-degree@Fourier 次数|hyperpage}
+非零函数 $f:\{-1,1\}^n\to\R$ 的\emph{次数}或\emph{Fourier 次数}为
+\[
+ \deg f=\max\{|S|:\widehat f(S)\ne0\}.
+\]
+非零常数函数的次数为 $0$；零函数约定次数为 $-\infty$。此次数是实系数多重线性表示的次数。
+\end{definition}
+若原函数为 $h:\{0,1\}^n\to\{0,1\}$，同时改写输入和输出后得到
+\[
+ f(x)=1-2h(u),\qquad u_i=\frac{1-x_i}{2}.
+\]
+输入改写只把基函数换成 $\chi_S(x)$；输出改写则把非空集合对应的系数乘以 $-2$，把常数项变成 $1-2\widehat h(\varnothing)$。这正是例~\ref{ex:walsh-characters} 的系数换算。
+
+\begin{example}[三变量多数函数]\label{ex:majority-three-fourier}
+\index{zh-duoshuhanshu@多数函数|hyperpage}
+\begin{enumerate}[(a)]
+\item 令 $h(u)=\mathbbm{1}_{\{u_1+u_2+u_3\ge2\}}$，计算它在 $\{0,1\}^3$ 上的全部 Fourier 系数。
+\item 改用符号输入及符号输出，求
+\[
+ \operatorname{Maj}_3(x)=
+ \begin{cases}1,&x_1+x_2+x_3>0,\\-1,&x_1+x_2+x_3<0\end{cases}
+\]
+的多重线性表示，并计算各坐标的影响量。
+\end{enumerate}
+\end{example}
+\begin{proof}
+(a) $h$ 在 $110,101,011,111$ 四个点上取 $1$，在其余四点上取 $0$，所以 $\widehat h(\varnothing)=\frac12$。由变量对称性，只需分别计算集合大小为 $1,2,3$ 的一个代表：
+\begin{align*}
+ \widehat h(\{1\})&=\frac18(-1-1+1-1)=-\frac14,\\
+ \widehat h(\{1,2\})&=\frac18(1-1-1+1)=0,\\
+ \widehat h(\{1,2,3\})&=\frac18(1+1+1-1)=\frac14.
+\end{align*}
+因此同一大小的集合有同一系数，四种大小已经覆盖全部八个系数。
+
+(b) 在 $x_i=1-2u_i$ 的对应下，至少两个 $u_i$ 为 $1$，恰好意味着至少两个 $x_i$ 为 $-1$，所以符号输出确为 $1-2h(u)$。按上述系数换算，常数项为 $0$，三个一次项系数都是 $\frac12$，三个二次项系数都是 $0$，三次项系数为 $-\frac12$。故
+\begin{equation}\label{eq:majority-three-polynomial}
+ \operatorname{Maj}_3(x)=\frac12(x_1+x_2+x_3)-\frac12x_1x_2x_3.
+\end{equation}
+翻转第一位能够改变多数结果，当且仅当另外两位恰好一正一负。该事件的概率为 $\frac12$，另两位同理。也可回忆命题~\ref{prop:fourier-influence}：包含第一位的非零系数来自 $\{1\}$ 和 $\{1,2,3\}$，平方和为 $\frac14+\frac14=\frac12$。所以总影响量为 $\frac32$，平均影响量为 $\frac12$。
+\end{proof}
+\begin{center}
+\begin{tikzpicture}[scale=1.05,every node/.style={font=\small}]
+\coordinate (a) at (0,0);\coordinate (b) at (2.5,0);
+\coordinate (c) at (0,2.1);\coordinate (d) at (2.5,2.1);
+\coordinate (e) at (1.1,.8);\coordinate (f) at (3.6,.8);
+\coordinate (g) at (1.1,2.9);\coordinate (h) at (3.6,2.9);
+\draw[gray] (a)--(b) (a)--(c) (a)--(e) (d)--(h) (f)--(h) (g)--(h);
+\draw[teal,very thick] (b)--(d) (b)--(f) (c)--(d) (c)--(g) (e)--(f) (e)--(g);
+\foreach \v/\t/\pos in {a/000/below left,b/100/below right,c/010/left,e/001/left}
+ \node[circle,draw,fill=white,inner sep=2pt,label=\pos:{$\t$}] at (\v) {};
+\foreach \v/\t/\pos in {d/110/right,f/101/right,g/011/above left,h/111/above right}
+ \node[circle,draw,fill=teal!40,inner sep=2pt,label=\pos:{$\t$}] at (\v) {};
+\node[align=left,anchor=west] at (4.5,1.5) {顶点按比特输入 $u$ 标记\\浅色点：$h(u)=0$\\深色点：$h(u)=1$\\青色边：翻转一位改变输出};
+\end{tikzpicture}
+\end{center}
+每个坐标方向有四条边，其中两条跨越两类输出。按均匀输入计算影响量时，每条无向边被两个端点各计一次，因而仍得到 $\frac24=\frac12$。
+
+\begin{proposition}[均值、方差与距离的谱表达]\label{prop:boolean-moments-distance}
+对实值函数 $f,g:\{-1,1\}^n\to\R$，有
+\begin{align*}
+ \mathbb E[f]&=\widehat f(\varnothing),\\
+ \operatorname{Var}(f)&=\sum_{S\ne\varnothing}\widehat f(S)^2,\\
+ \operatorname{Cov}(f,g)&=\sum_{S\ne\varnothing}\widehat f(S)\widehat g(S).
+\end{align*}
+若 $f,g$ 都取值于 $\{-1,1\}$，定义它们的相对距离为
+\[
+ \operatorname{dist}(f,g)=\Pr[f(X)\ne g(X)].
+\]
+则
+\[
+ \mathbb E[fg]=1-2\operatorname{dist}(f,g),\qquad
+ \mathbb E[(f-g)^2]=4\operatorname{dist}(f,g).
+\]
+特别地，$\operatorname{dist}(f,\chi_S)=\frac{1-\widehat f(S)}2$。
+\end{proposition}
+\begin{proof}
+常数函数就是 $\chi_\varnothing$，所以均值为常数项。减去均值后只剩非空集合对应的项，再用 Parseval 恒等式得到方差和协方差。对于符号值函数，$fg$ 在两者相等时为 $1$、不等时为 $-1$；$(f-g)^2$ 在这两种情形下分别为 $0,4$。按两个事件取平均即得最后的公式。令 $g=\chi_S$，其相关量就是 $\widehat f(S)$。
+\end{proof}
+
+\paragraph{三次查询为什么能检测线性}
+这里暂时回到 $\mathbb F_2^n$ 上的比特表示。一个函数 $h:\mathbb F_2^n\to\mathbb F_2$ 是\emph{线性函数}，指
+\[
+ h(u+v)=h(u)+h(v)\qquad(\text{加法均在 }\mathbb F_2\text{ 中}).
+\]
+这等价于存在 $c\in\mathbb F_2^n$ 使 $h(u)=c\cdot u$：令 $c_i=h(e_i)$，逐次展开 $u=\sum_i u_ie_i$ 即得。改用符号输出 $F(u)=(-1)^{h(u)}$ 后，线性函数对应 $F=\chi_c$，加法关系对应 $F(u+v)=F(u)F(v)$。这里的“线性”是在 $\mathbb F_2$ 上说的；$\chi_S(x)=\prod_{i\in S}x_i$ 作为实多项式却有次数 $|S|$，两者不矛盾。
+
+\begin{definition}[到线性函数的距离]\label{def:distance-to-linearity}
+\index{zh-xianxingceshi@线性测试|hyperpage}\index{zh-xingzhiceshi@性质测试|hyperpage}
+对比特值函数仍定义 $\operatorname{dist}(h,\ell)=\Pr[h(U)\ne\ell(U)]$，其中 $U$ 均匀。若存在 $c\in\mathbb F_2^n$ 使 $\operatorname{dist}(h,c\cdot u)\le\varepsilon$，称 $h$ \emph{$\varepsilon$-接近线性}；若到每个线性函数的距离均大于 $\varepsilon$，称它\emph{$\varepsilon$-远离线性}。
+\end{definition}
+“随机一次加法检查大概率通过”是一个可观测性质；“存在一个线性函数与它在绝大多数输入上一致”是一个整体结构结论。BLR 测试把二者联系起来。
+\begin{algorithm}[H]
+\caption{BLR 线性测试}\label{alg:blr-linearity}
+\index{en-blr@BLR 线性测试|hyperpage}
+\begin{algorithmic}[1]
+\Require 可查询的函数 $h:\mathbb F_2^n\to\mathbb F_2$
+\State 独立均匀抽取 $U,V\in\mathbb F_2^n$
+\State 查询 $h(U),h(V),h(U+V)$
+\If{$h(U+V)=h(U)+h(V)$}
+\State \Return 接受
+\Else
+\State \Return 拒绝
+\EndIf
+\end{algorithmic}
+\end{algorithm}
+
+\begin{theorem}[BLR 测试的保证]\label{thm:blr-linearity}
+设 $0\le\varepsilon\le1$。
+\begin{enumerate}[(a)]
+\item 若 $h$ 是线性的，测试总是接受。若 $h$ $\varepsilon$-接近线性，则接受概率至少为 $1-3\varepsilon$。
+\item 若测试的接受概率至少为 $1-\varepsilon$，则 $h$ $\varepsilon$-接近线性。
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) 设线性函数 $\ell$ 与 $h$ 不一致的输入比例至多为 $\varepsilon$。$U,V,U+V$ 各自都均匀，所以它们落入不一致集合的概率各自至多为 $\varepsilon$。虽然三个输入不相互独立，并集界仍给出
+\[
+ \Pr[\text{三次查询中至少一次 }h\ne\ell]\le3\varepsilon.
+\]
+若三次查询都与 $\ell$ 一致，线性等式就成立，故结论成立。$h=\ell$ 时没有拒绝的可能。
+
+(b) 记实际拒绝概率为 $\eta\le\varepsilon$，并令 $F(u)=(-1)^{h(u)}$。测试接受当且仅当 $F(U+V)F(U)F(V)=1$，所以
+\[
+ 1-\eta
+ =\mathbb E\left[\frac{1+F(U+V)F(U)F(V)}2\right].
+\]
+移项后，$1-2\eta=\mathbb E[F(U+V)F(U)F(V)]$。现在回忆定义~\ref{def:normalized-convolution} 的平均卷积和命题~\ref{prop:fourier-convolution}。在 $\mathbb F_2^n$ 中减法就是加法，固定 $U=u$ 后，
+\[
+ \mathbb E_V[F(V)F(u+V)]=(F*F)(u).
+\]
+因此依次用条件平均、Parseval 和卷积公式，得到
+\begin{align*}
+ 1-2\eta
+ &=\mathbb E_U[F(U)(F*F)(U)]\\
+ &=\sum_{S\subseteq[n]}\widehat F(S)\widehat{F*F}(S)
+  =\sum_{S\subseteq[n]}\widehat F(S)^3.
+\end{align*}
+这一步把三点之间的加法检查变成了单个 Fourier 系数的三次和。设 $M=\max_S\widehat F(S)$。每个平方 $\widehat F(S)^2$ 非负，而 $F^2=1$，故
+\[
+ \sum_S\widehat F(S)^3
+ \le M\sum_S\widehat F(S)^2=M.
+\]
+选择达到最大值的 $S_*$，则 $\widehat F(S_*)\ge1-2\eta$。由命题~\ref{prop:boolean-moments-distance} 的相关量与距离公式，
+\[
+ \Pr[F(U)\ne\chi_{S_*}(U)]
+ =\frac{1-\widehat F(S_*)}2\le\eta\le\varepsilon.
+\]
+将输出改回比特，$\chi_{S_*}$ 对应线性函数 $\ell(u)=\sum_{i\in S_*}u_i$，所以 $h$ 与这个固定的 $\ell$ 的距离至多为 $\varepsilon$。
+\end{proof}
+测试的随机性来自所抽取的输入，并不是把未知函数本身当作随机变量后计算“它是线性的概率”。定理的逆否命题说明：若函数 $\varepsilon$-远离线性，一次测试的拒绝概率大于 $\varepsilon$。独立重复 $r$ 次仍全部接受的概率至多为 $(1-\varepsilon)^r\le e^{-\varepsilon r}$。这解释了为什么只查询函数值的一小部分，就能检验一个整体性质。
+
+\begin{proposition}[线性函数的局部纠错]\label{prop:blr-local-correction}
+\index{zh-jubujiaocuo@局部纠错|hyperpage}
+若 $h$ 与线性函数 $\ell$ 的距离至多为 $\varepsilon$，则对每个固定输入 $z\in\mathbb F_2^n$，独立均匀抽取 $Y$ 后返回
+\[
+ h(z+Y)+h(Y)
+\]
+（在 $\mathbb F_2$ 中相加），返回值等于 $\ell(z)$ 的概率至少为 $1-2\varepsilon$。
+\end{proposition}
+\begin{proof}
+$Y$ 与 $z+Y$ 都均匀，故两次查询中至少一次与 $\ell$ 不一致的概率至多为 $2\varepsilon$。两次都一致时，线性性给出
+\[
+ h(z+Y)+h(Y)=\ell(z+Y)+\ell(Y)=\ell(z)+2\ell(Y)=\ell(z).
+\]
+这里不需要 $Y$ 与 $z+Y$ 独立，只需要它们各自均匀。结论对每个预先指定的 $z$ 成立，即使直接查询 $h(z)$ 恰好会得到错误值，也能以这一概率恢复 $\ell(z)$。
+\end{proof}
+BLR 测试证明附近存在一个线性函数，局部纠错则恢复它在指定位置的值。两者都不要求先列出这个线性函数的全部系数；参考文献~\ref{bib:odonnell-boolean} 第 1.6 节给出这一联系。
+
+\section{噪声、影响量与少变量结构}\label{sec:boolean-noise-structure}
+上一节用大 Fourier 系数找到了附近的奇偶性函数。现在的问题更一般：如果 Fourier 质量集中在低次项，或者函数不容易受到输入噪声影响，我们能否判断哪些坐标重要？本节以两个结论为目标：KKL 定理给出某个坐标的影响量下界，Nisan--Szegedy 定理则把低次数转成真正依赖的变量数上界。前者需要噪声平滑，后者需要低次多项式的非零概率估计；二者共享同一个基础，即影响量的平方和公式。
+
+\paragraph{用离散导数识别真正相关的变量}
+以下默认定义域为 $\{-1,1\}^n$，输入均匀。记 $x^{\oplus i}$ 为翻转第 $i$ 位后的点，$x^{(i\gets b)}$ 为把第 $i$ 位固定成 $b\in\{-1,1\}$ 后的点。
+\begin{definition}[离散导数、总影响量与最大影响量]\label{def:boolean-derivative-total}
+\index{zh-lisandaoshu@离散导数|hyperpage}\index{zh-zongyingxiangliang@总影响量|hyperpage}\index{zh-zuidayingxiangliang@最大影响量|hyperpage}
+对实值函数 $f$，定义第 $i$ 个\emph{离散导数}
+\[
+ \partial_i f(x)=\frac{f(x^{(i\gets1)})-f(x^{(i\gets-1)})}{2}.
+\]
+它不依赖 $x_i$。定义
+\[
+ \operatorname{Inf}_i(f)=\mathbb E[(\partial_i f)^2],\qquad
+ I(f)=\operatorname{Inf}_{\mathrm{tot}}(f)=\sum_{i=1}^n\operatorname{Inf}_i(f),\qquad
+ \operatorname{Inf}_{\max}(f)=\max_{1\le i\le n}\operatorname{Inf}_i(f).
+\]
+若 $f$ 为符号值布尔函数，则 $\partial_i f\in\{-1,0,1\}$，且
+\[
+ \operatorname{Inf}_i(f)=\Pr[f(X)\ne f(X^{\oplus i})].
+\]
+因此该定义与第~\ref{sec:fourier-boolean} 节一致，而平均影响量仍为 $\operatorname{Inf}_{\mathrm{av}}(f)=\frac{I(f)}n$。
+\end{definition}
+前面证明影响量公式时使用的翻转半差，在符号坐标下满足
+\[
+ \frac{f(x)-f(x^{\oplus i})}{2}=x_i\partial_i f(x).
+\]
+两者的平方相同，都能计算影响量；但 $\partial_i f$ 去掉了因子 $x_i$，因而能使次数下降。这一点将在最后的变量数估计中起关键作用。
+
+\begin{definition}[相关坐标与 junta]\label{def:boolean-junta}
+\index{en-junta@junta（少变量函数）|hyperpage}\index{zh-xiangguanzuobiao@相关坐标|hyperpage}
+若存在 $x$ 使 $f(x)\ne f(x^{\oplus i})$，称 $i$ 是 $f$ 的一个\emph{相关坐标}。若存在 $J\subseteq[n]$、$|J|\le k$，使得
+\[
+ x_i=y_i\ (i\in J)\quad\Longrightarrow\quad f(x)=f(y),
+\]
+称 $f$ 为一个 \emph{$k$-junta}，即至多依赖 $k$ 个坐标的函数。常数函数就是 $0$-junta。
+\end{definition}
+
+\begin{proposition}[导数、影响量和依赖坐标的 Fourier 刻画]\label{prop:boolean-derivative-spectrum}
+对实值函数 $f$，有
+\begin{align*}
+ \partial_i f(x)&=\sum_{S\ni i}\widehat f(S)\chi_{S\setminus\{i\}}(x),\\
+ \operatorname{Inf}_i(f)&=\sum_{S\ni i}\widehat f(S)^2,\qquad
+ I(f)=\sum_S|S|\widehat f(S)^2.
+\end{align*}
+$f$ 只依赖 $J$ 中的坐标，当且仅当 $\widehat f(S)=0$ 对每个 $S\nsubseteq J$ 成立。特别地，$k$-junta 的次数至多为 $k$。对非零 $f$，还有
+\[
+ \operatorname{Var}(f)\le I(f)\le(\deg f)\mathbb E[f^2].
+\]
+符号值布尔函数因 $f^2=1$ 而满足 $I(f)\le\deg f$。
+\end{proposition}
+\begin{proof}
+逐项作用于式~\eqref{eq:boolean-multilinear}：不含 $x_i$ 的项在半差中相消，含 $x_i$ 的项则留下其余变量的乘积。这就得到导数展开；对其使用 Parseval，再对 $i$ 求和，得到影响量的两个表达式。
+
+$i$ 不相关，当且仅当 $\partial_i f$ 恒为零，也当且仅当 $\sum_{S\ni i}\widehat f(S)^2=0$。每项非负，所以这等价于所有含 $i$ 的系数均为零。若 $f$ 只依赖 $J$，每个 $i\notin J$ 都不相关，故只有 $S\subseteq J$ 的系数可能非零。反过来，若仅有这些项，展开式直接表明 $f$ 只依赖 $J$。
+
+最后，非空集合满足 $|S|\ge1$，而非零系数对应的集合满足 $|S|\le\deg f$。把这两个界分别代入 $I(f)$ 的平方和表达，再使用命题~\ref{prop:boolean-moments-distance}，即得两个不等式。
+\end{proof}
+
+\begin{proposition}[单调函数的总影响量与多数函数]\label{prop:monotone-majority-influence}
+\index{zh-dandiaobuerhanshu@单调布尔函数|hyperpage}
+称 $f:\{-1,1\}^n\to\{-1,1\}$ \emph{单调}，指逐坐标 $x_i\le y_i$ 时有 $f(x)\le f(y)$。若 $f$ 单调，则
+\[
+ \operatorname{Inf}_i(f)=\widehat f(\{i\}),\qquad
+ I(f)=\mathbb E\left[f(X)\sum_{i=1}^nX_i\right]
+ \le\mathbb E\left[\left|\sum_{i=1}^nX_i\right|\right].
+\]
+当 $n$ 为奇数时，多数函数 $\operatorname{Maj}_n(x)=\operatorname{sgn}(\sum_i x_i)$ 达到等号，因而在单调布尔函数中有最大的\emph{总影响量}。
+\end{proposition}
+\begin{proof}
+单调性使 $\partial_i f$ 只能取 $0,1$，故
+\[
+ \operatorname{Inf}_i(f)=\mathbb E[(\partial_i f)^2]
+ =\mathbb E[\partial_i f]=\widehat f(\{i\}).
+\]
+最后一个等号取自导数展开的常数项。对 $i$ 求和，并用 $\widehat f(\{i\})=\mathbb E[f(X)X_i]$，得到总影响量的期望表达。逐点有 $f(x)\sum_i x_i\le|\sum_i x_i|$；奇数个符号之和不会为零，多数函数在每个输入上都使它成为等号。
+\end{proof}
+这里最大化的是总和，不是最大的单坐标影响量。多数函数的某一位只有在其余 $n-1$ 位正负各半时才能改变结果，故奇数 $n$ 时
+\[
+ \operatorname{Inf}_i(\operatorname{Maj}_n)
+ =\frac{\binom{n-1}{\frac{n-1}{2}}}{2^{n-1}},
+ \qquad
+ I(\operatorname{Maj}_n)
+ =n\frac{\binom{n-1}{\frac{n-1}{2}}}{2^{n-1}}.
+\]
+相对地，函数 $f(x)=x_1$ 的最大影响量为 $1$，总影响量却只有 $1$。这也说明总和、平均与最大值必须分别记录。
+
+\paragraph{低次集中意味着什么样的近似}
+\begin{definition}[分层 Fourier 质量与低次集中]\label{def:fourier-level-weight}
+\index{zh-dicipujizhong@低次谱集中|hyperpage}\index{en-fourier-weight@Fourier 质量|hyperpage}
+对实值函数 $f$，记
+\[
+ W^j[f]=\sum_{|S|=j}\widehat f(S)^2,\qquad
+ W^{>k}[f]=\sum_{|S|>k}\widehat f(S)^2.
+\]
+若 $W^{>k}[f]\le\varepsilon$，称 $f$ 的 Fourier 谱\emph{$\varepsilon$-集中在 $k$ 次及以下}。记低次截断为
+\[
+ f^{\le k}(x)=\sum_{|S|\le k}\widehat f(S)\chi_S(x).
+\]
+\end{definition}
+由 Parseval，$\mathbb E[(f-f^{\le k})^2]=W^{>k}[f]$，所以这里的集中是\emph{均方误差}意义的近似。事实上，若 $p$ 是任意次数至多为 $k$ 的多重线性多项式，则
+\[
+ \mathbb E[(f-p)^2]
+ =W^{>k}[f]+\sum_{|S|\le k}(\widehat f(S)-\widehat p(S))^2.
+\]
+因此截断给出了所有低次多项式中最小的均方误差。它本身可以取任意实数，不必仍是布尔函数。若 $f$ 为符号值函数，令 $g(x)=1$ 当 $f^{\le k}(x)\ge0$，其余情形令 $g(x)=-1$，则 $g(x)\ne f(x)$ 必使 $|f(x)-f^{\le k}(x)|\ge1$，从而
+\[
+ \Pr[g(X)\ne f(X)]\le W^{>k}[f].
+\]
+但取符号之后，$g$ 自身的 Fourier 次数未必仍至多为 $k$。
+
+\begin{proposition}[总影响量控制高次质量]\label{prop:total-influence-concentration}
+对实值函数 $f$ 和整数 $k\ge0$，
+\[
+ W^{>k}[f]\le\frac{I(f)}{k+1}.
+\]
+因此对任意 $\varepsilon>0$，取 $k=\lfloor\frac{I(f)}\varepsilon\rfloor$，即可使 $W^{>k}[f]\le\varepsilon$。
+\end{proposition}
+\begin{proof}
+每个被计入尾部的集合都有 $|S|\ge k+1$，故
+\[
+ (k+1)W^{>k}[f]
+ \le\sum_{|S|>k}|S|\widehat f(S)^2\le I(f).
+\]
+若 $I(f)>0$，上述 $k$ 满足 $k+1>\frac{I(f)}\varepsilon$；若 $I(f)=0$，$f$ 为常数，尾部本来就是零。
+\end{proof}
+对布尔函数，$\sum_jW^j[f]=1$，可以把这些非负数看成次数上的概率分布，总影响量就是它的平均次数。回忆命题~\ref{prop:markov-chebyshev} 的 Markov 不等式，非负随机变量超过阈值的概率不大于均值除以阈值；对这里的随机次数取阈值 $k+1$，恰好得到上一命题。低次数只限制每一项涉及多少变量，junta 则限制所有非零项合起来涉及多少变量，两个条件还需要进一步联系。
+
+\paragraph{噪声怎样削弱高次项}
+\begin{definition}[相关噪声、稳定性与敏感性]\label{def:boolean-noise}
+\index{zh-zaoshengsuanzi@噪声算子|hyperpage}\index{zh-zaoshengwendingxing@噪声稳定性|hyperpage}\index{zh-zaoshengminganxing@噪声敏感性|hyperpage}
+给定 $x\in\{-1,1\}^n$ 和 $0\le\rho\le1$，独立处理各个坐标：以概率 $\rho$ 保留 $x_i$，以概率 $1-\rho$ 重新均匀抽取一个符号，所得 $Y$ 的分布记为 $N_\rho(x)$。称 $X$ 均匀、$Y\mid X\sim N_\rho(X)$ 为一对\emph{$\rho$-相关输入}。
+
+对实值函数 $f$，定义\emph{噪声算子}和\emph{噪声稳定性}
+\[
+ T_\rho f(x)=\mathbb E[f(Y)\mid X=x],\qquad
+ \operatorname{Stab}_\rho[f]=\mathbb E[f(X)f(Y)].
+\]
+若 $f$ 为符号值布尔函数，给定 $0\le\delta\le\frac12$，独立以概率 $\delta$ 翻转 $X$ 的每个坐标，定义\emph{噪声敏感性}
+\[
+ \operatorname{NS}_\delta[f]=\Pr[f(X)\ne f(Y)].
+\]
+此时 $Y\mid X\sim N_{1-2\delta}(X)$，所以
+\begin{equation}\label{eq:noise-sensitivity-stability}
+ \operatorname{NS}_\delta[f]=\frac{1-\operatorname{Stab}_{1-2\delta}[f]}2.
+\end{equation}
+\end{definition}
+重抽样不一定改变符号，只有其中一半的情形会翻转。因此单个坐标的转移概率是
+\[
+ \Pr[Y_i=x_i\mid X=x]=\frac{1+\rho}{2},\qquad
+ \Pr[Y_i=-x_i\mid X=x]=\frac{1-\rho}{2},
+ \qquad \mathbb E[Y_i\mid X=x]=\rho x_i.
+\]
+相关参数 $\rho$ 越大，保留的信息越多；翻转概率 $\delta$ 越大，扰动越强。式~\eqref{eq:noise-sensitivity-stability} 来自 $f(X)f(Y)$ 在输出相同、不同两种事件上分别取 $1,-1$，必须同时注意这两个参数的换算。
+
+以两个坐标为例，在 $x=(1,1)$ 处记 $a=\frac{1+\rho}{2}$、$b=\frac{1-\rho}{2}$。$T_\rho f(1,1)$ 是下图四个函数值按对应概率的加权平均，权重之和为 $(a+b)^2=1$。
+\begin{center}
+\begin{tikzpicture}[>=Stealth,every node/.style={font=\small,align=center}]
+\node[draw,rounded corners,fill=teal!5] (x) at (0,0) {固定输入\\$(1,1)$};
+\node (a) at (3.5,1.4) {$(1,1)$：$f(1,1)$};
+\node (b) at (3.5,.45) {$(1,-1)$：$f(1,-1)$};
+\node (c) at (3.5,-.5) {$(-1,1)$：$f(-1,1)$};
+\node (d) at (3.5,-1.45) {$(-1,-1)$：$f(-1,-1)$};
+\draw[->] (x)--node[above,sloped] {$a^2$}(a);
+\draw[->] (x)--node[above,sloped] {$ab$}(b);
+\draw[->] (x)--node[below,sloped] {$ab$}(c);
+\draw[->] (x)--node[below,sloped] {$b^2$}(d);
+\node[draw,rounded corners,fill=teal!5] (v) at (7.5,0) {按概率求和\\$T_\rho f(1,1)$};
+\draw[->] (a.east)--(v);\draw[->] (b.east)--(v);
+\draw[->] (c.east)--(v);\draw[->] (d.east)--(v);
+\end{tikzpicture}
+\end{center}
+
+\begin{proposition}[噪声算子的 Fourier 表达]\label{prop:boolean-noise-spectrum}
+对实值函数 $f$，有
+\begin{align}
+ T_\rho f&=\sum_S\rho^{|S|}\widehat f(S)\chi_S,\label{eq:noise-fourier-multiplier}\\
+ \operatorname{Stab}_\rho[f]
+ &=\langle f,T_\rho f\rangle
+  =\sum_S\rho^{|S|}\widehat f(S)^2
+  =\sum_{j=0}^n\rho^jW^j[f].\label{eq:noise-stability-spectrum}
+\end{align}
+并且 $T_\rho T_\sigma=T_{\rho\sigma}$，以及 $\langle g,T_\rho f\rangle=\langle T_\rho g,f\rangle$；这里的内积为均匀输入下的平均内积。
+\end{proposition}
+\begin{proof}
+先看一个特征标。固定输入后，各噪声坐标独立，故
+\[
+ T_\rho\chi_S(x)
+ =\mathbb E\left[\prod_{i\in S}Y_i\,\middle|\,X=x\right]
+ =\prod_{i\in S}\mathbb E[Y_i\mid X=x]
+ =\rho^{|S|}\chi_S(x).
+\]
+利用线性性展开 $f$，就得到式~\eqref{eq:noise-fourier-multiplier}。再先对 $Y$ 取条件平均，
+\[
+ \mathbb E[f(X)f(Y)]
+ =\mathbb E[f(X)\mathbb E[f(Y)\mid X]]
+ =\langle f,T_\rho f\rangle.
+\]
+用 Parseval 并按 $|S|$ 分组，即得稳定性公式。连续作用两次时，每个系数乘上 $\rho^{|S|}\sigma^{|S|}=(\rho\sigma)^{|S|}$，证明了合成公式；而
+\[
+ \langle g,T_\rho f\rangle
+ =\sum_S\rho^{|S|}\widehat g(S)\widehat f(S)
+ =\langle T_\rho g,f\rangle,
+\]
+证明了内积中的交换关系，即 $T_\rho$ 的自伴性。
+\end{proof}
+当 $0<\rho<1$ 时，高次项被乘上更小的因子；$\rho=1$ 时不改变函数，$\rho=0$ 时只留下均值。因而噪声算子把“输入的随机扰动”变成了频域中十分直接的逐层衰减。对例~\ref{ex:majority-three-fourier}，
+\[
+ T_\rho\operatorname{Maj}_3
+ =\frac\rho2(x_1+x_2+x_3)-\frac{\rho^3}{2}x_1x_2x_3,
+ \qquad
+ \operatorname{Stab}_\rho[\operatorname{Maj}_3]
+ =\frac34\rho+\frac14\rho^3.
+\]
+这里 $W^1=\frac34$、$W^3=\frac14$，所以一次截断的均方误差为 $\frac14$；取该截断的符号却恰好恢复多数函数。这是多项式的均方近似与取符号后的分类误差可以不同的具体例子。
+
+\begin{proposition}[噪声敏感性控制高次质量]\label{prop:noise-low-degree}
+设 $f:\{-1,1\}^n\to\{-1,1\}$，$0<\delta\le\frac12$，并令 $k=\lfloor\frac1\delta\rfloor$。则
+\[
+ W^{>k}[f]\le\frac{2}{1-e^{-2}}\operatorname{NS}_\delta[f]
+ \le3\operatorname{NS}_\delta[f].
+\]
+\end{proposition}
+\begin{proof}
+由 $\sum_jW^j[f]=1$ 及式~\eqref{eq:noise-sensitivity-stability}、\eqref{eq:noise-stability-spectrum}，
+\[
+ 2\operatorname{NS}_\delta[f]
+ =\sum_{j=0}^n\bigl(1-(1-2\delta)^j\bigr)W^j[f].
+\]
+这些项都非负。只保留 $j>k$ 的项，此时 $j>\frac1\delta$。当 $\delta<\frac12$ 时，利用 $1-t\le e^{-t}$ 得
+\[
+ (1-2\delta)^j\le e^{-2\delta j}\le e^{-2},
+\]
+而 $\delta=\frac12$ 时左边为零，同样成立。因此每一项的权重至少为 $1-e^{-2}$，从而
+\[
+ 2\operatorname{NS}_\delta[f]\ge(1-e^{-2})W^{>k}[f].
+\]
+除以正数 $1-e^{-2}$ 即得第一个界；$e^2>3$ 给出 $\frac{2}{1-e^{-2}}<3$，得到第二个界。
+\end{proof}
+这一命题的含义是：若在一定强度的扰动下输出很少改变，高次项的总平方质量就不能太大。它与命题~\ref{prop:total-influence-concentration} 分别从多位噪声和单坐标变化控制低次近似，参见参考文献~\ref{bib:odonnell-boolean} 第 3.1 节。
+
+\paragraph{为 KKL 准备：小支撑函数在噪声下怎样衰减}
+平衡函数满足 $I(f)\ge1$，因而仅由平均值只能保证某一位的影响量至少为 $\frac1n$。KKL 要再多得到一个对数量级的因子。关键是利用布尔值限制：若第 $i$ 位影响量很小，则 $\partial_i f$ 只在一个很小的输入集合上非零；噪声会进一步削弱这种函数。下面完整证明所需的超收缩特例，不需要先建立一般的超收缩理论。
+
+对 $p\ge1$，记平均意义的范数
+\[
+ \|h\|_p=\bigl(\mathbb E[|h(X)|^p]\bigr)^{\frac1p}.
+\]
+后面需要的 Hölder 不等式\index{en-holder@Hölder 不等式|hyperpage}为
+\begin{equation}\label{eq:holder-four-thirds}
+ |\mathbb E[ab]|\le\|a\|_{\frac43}\|b\|_4.
+\end{equation}
+其有限空间证明可直接由 Young 不等式给出：对 $s,t\ge0$，$st\le\frac34s^{\frac43}+\frac14t^4$，因为右边减左边作为 $t$ 的函数在 $t=s^{\frac13}$ 处取最小值 $0$。在两个范数都非零时，将 $a,b$ 分别除以各自范数，逐点应用这一不等式再取平均，右边成为 $\frac34+\frac14=1$；有一个范数为零时结论显然。
+
+\begin{lemma}[Bonami 超收缩估计的所需特例]\label{lem:boolean-hypercontractivity}
+\index{zh-chaoshousuo@超收缩|hyperpage}\index{en-bonami@Bonami 超收缩估计|hyperpage}
+设 $T=T_{\frac1{\sqrt3}}$。对每个实值函数 $h:\{-1,1\}^n\to\R$，
+\[
+ \|Th\|_4\le\|h\|_2,
+ \qquad
+ \|Th\|_2\le\|h\|_{\frac43}.
+\]
+特别地，若 $h$ 只取 $-1,0,1$，并且 $\alpha=\Pr[h(X)\ne0]$，则
+\begin{equation}\label{eq:small-support-noise}
+ \left\|T_{\frac1{\sqrt3}}h\right\|_2^2\le\alpha^{\frac32}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+先对维数 $n$ 归纳证明第一个不等式。零维时函数是常数，等号成立。设结论对 $n-1$ 维成立，将最后一个变量分离：
+\[
+ h(x',x_n)=a(x')+x_nb(x'),\qquad
+ a(x')=\frac{h(x',1)+h(x',-1)}2,\quad
+ b(x')=\frac{h(x',1)-h(x',-1)}2.
+\]
+记 $A=\mathbb E[a^2]$、$B=\mathbb E[b^2]$。先对均匀的 $x_n$ 平均，含奇数次 $x_n$ 的项消失，得到 $\mathbb E[h^2]=A+B$。令 $u=Ta$、$v=Tb$，此处 $T$ 作用于前 $n-1$ 位。由噪声的 Fourier 乘子公式，
+\[
+ Th=u+\frac{x_n}{\sqrt3}v.
+\]
+展开四次方，仍先对 $x_n$ 平均，
+\[
+ \mathbb E[(Th)^4]
+ =\mathbb E[u^4]+2\mathbb E[u^2v^2]+\frac19\mathbb E[v^4].
+\]
+归纳假设给出 $\mathbb E[u^4]\le A^2$、$\mathbb E[v^4]\le B^2$，而 Cauchy--Schwarz 给出
+\[
+ \mathbb E[u^2v^2]
+ \le\sqrt{\mathbb E[u^4]\mathbb E[v^4]}\le AB.
+\]
+于是
+\[
+ \mathbb E[(Th)^4]\le A^2+2AB+\frac19B^2
+ \le(A+B)^2=\mathbb E[h^2]^2.
+\]
+取四次方根，归纳完成。系数 $\frac1{\sqrt3}$ 的作用正在这里：四次展开的混合项系数 $6$ 被缩成了 $2$。
+
+再证明第二个不等式。回忆命题~\ref{prop:boolean-noise-spectrum}，$T$ 可在内积两侧交换。用式~\eqref{eq:holder-four-thirds} 及刚证出的第一个不等式，
+\[
+ \|Th\|_2^2
+ =\langle Th,Th\rangle
+ =\langle h,T(Th)\rangle
+ \le\|h\|_{\frac43}\|T(Th)\|_4
+ \le\|h\|_{\frac43}\|Th\|_2.
+\]
+若 $\|Th\|_2=0$ 则结论成立，否则约去该正因子即得。
+
+最后，$h\in\{-1,0,1\}$ 时有 $|h|^{\frac43}=\mathbbm{1}_{\{h\ne0\}}$，所以
+\[
+ \|h\|_{\frac43}^2
+ =\left(\mathbb E[|h|^{\frac43}]\right)^{\frac32}
+ =\alpha^{\frac32}.
+\]
+代入第二个不等式并平方，即得式~\eqref{eq:small-support-noise}。
+\end{proof}
+普通的平方范数只有 $\|h\|_2^2=\alpha$；当 $\alpha$ 很小时，$\alpha^{\frac32}$ 比它更小。对 $h=\partial_i f$，这就把“第 $i$ 位很少改变输出”转成一个比原影响量更强的噪声后平方和上界。上述论证对应参考文献~\ref{bib:odonnell-boolean} 第 9.2 节。
+
+\begin{theorem}[Kahn--Kalai--Linial 定理：平衡情形]\label{thm:kkl-balanced}
+\index{en-kkl@KKL 定理|hyperpage}
+设 $n\ge2$，$f:\{-1,1\}^n\to\{-1,1\}$ 为平衡函数，即 $\mathbb E[f]=0$。则存在坐标 $i$，使
+\[
+ \operatorname{Inf}_i(f)\ge\frac{\ln n}{8(\ln3)n}.
+\]
+因此存在与 $n,f$ 无关的常数 $c>0$，使最大影响量至少为 $c\frac{\log n}{n}$；任意固定的对数底数只改变 $c$。
+\end{theorem}
+\begin{proof}
+记 $I=I(f)$、$M=\operatorname{Inf}_{\max}(f)$。平衡性和 Parseval 给出
+\[
+ \widehat f(\varnothing)=0,\qquad
+ \sum_{S\ne\varnothing}\widehat f(S)^2=1,\qquad I\ge1.
+\]
+证明分成两步：先说明总影响量小会迫使某一位的影响量大，再把这个结论与平均值下界 $M\ge\frac In$ 合用。
+
+\emph{第一步：由小总影响量推出一个大坐标。}
+对每个 $i$，$\partial_i f$ 只取 $-1,0,1$，非零概率为 $\operatorname{Inf}_i(f)$。应用引理~\ref{lem:boolean-hypercontractivity}，再对 $i$ 求和，得到
+\begin{equation}\label{eq:kkl-upper-smoothed}
+ \sum_{i=1}^n\left\|T_{\frac1{\sqrt3}}\partial_i f\right\|_2^2
+ \le\sum_{i=1}^n\operatorname{Inf}_i(f)^{\frac32}
+ \le\sqrt M\sum_{i=1}^n\operatorname{Inf}_i(f)=\sqrt M\,I.
+\end{equation}
+最后一步逐项用了 $\sqrt{\operatorname{Inf}_i(f)}\le\sqrt M$。另一方面，导数中 $S\ni i$ 的项次数是 $|S|-1$，噪声后系数乘以 $3^{-\frac{|S|-1}{2}}$。平方并对 $i$ 求和时，每个非空 $S$ 被计数 $|S|$ 次，因此
+\begin{align*}
+ \sum_i\left\|T_{\frac1{\sqrt3}}\partial_i f\right\|_2^2
+ &=\sum_{S\ne\varnothing}|S|3^{-(|S|-1)}\widehat f(S)^2\\
+ &\ge3\sum_{S\ne\varnothing}3^{-|S|}\widehat f(S)^2.
+\end{align*}
+回忆有限 Jensen 不等式，即命题~\ref{prop:finite-jensen}。这里各 $\widehat f(S)^2$ 非负、总和为 $1$，恰好可以作为权重；函数 $t\mapsto3^{-t}$ 为凸函数，故
+\[
+ \sum_{S\ne\varnothing}3^{-|S|}\widehat f(S)^2
+ \ge3^{-\sum_S|S|\widehat f(S)^2}=3^{-I}.
+\]
+把下界与式~\eqref{eq:kkl-upper-smoothed} 接起来，
+\[
+ 3\cdot3^{-I}\le\sqrt M\,I,
+ \qquad\text{从而}\qquad
+ M\ge\frac{9^{1-I}}{I^2}.
+\]
+这就是关键的定量关系：总影响量若只有常数量级，就一定存在一个影响量不随 $n$ 消失的坐标。
+
+\emph{第二步：得到对数因子。}
+先把上一界略微放宽，以便明确选择常数。因 $I\ge1$，$\ln I\le I-1\le I$，且 $\ln9>2$，所以 $I^2\le9^I$。于是
+\begin{equation}\label{eq:kkl-exponential-lower}
+ M\ge9^{1-2I}\ge3^{-4I}.
+\end{equation}
+现在分两种情形。若 $I\ge\frac{\ln n}{8\ln3}$，则
+\[
+ M\ge\frac In\ge\frac{\ln n}{8(\ln3)n}.
+\]
+若 $I<\frac{\ln n}{8\ln3}$，则式~\eqref{eq:kkl-exponential-lower} 给出
+\[
+ M\ge e^{-4I\ln3}>e^{-\frac12\ln n}=\frac1{\sqrt n}.
+\]
+而 $\ln n=2\ln\sqrt n\le2\sqrt n$，故
+\[
+ \frac{\ln n}{8(\ln3)n}
+ \le\frac1{4(\ln3)\sqrt n}<\frac1{\sqrt n}.
+\]
+第二种情形也满足所需下界，定理得证。
+\end{proof}
+\begin{remark}[KKL 证明中的两条路线]
+当总影响量已经达到 $\ln n$ 量级时，取平均就足够。真正需要超收缩的是总影响量较小的情形：若每个坐标的影响量也都很小，则每个离散导数都只在小集合上非零，式~\eqref{eq:kkl-upper-smoothed} 迫使噪声后的平方和很小；但小总影响量意味着 Fourier 质量不能全部位于高次，Jensen 给出的下界又不允许这个平方和太小。两者合起来，迫使至少一个坐标有较大的影响量。
+
+定理估计的是\emph{最大}影响量。它不意味着平衡函数的\emph{平均}影响量总有 $\frac{\log n}{n}$ 量级的下界：$f(x)=x_1$ 的平均影响量仍然恰为 $\frac1n$，而最大影响量为 $1$。证明路线参见参考文献~\ref{bib:odonnell-boolean} 第 9.6 节；这里把最后的常数选择也逐步写出。
+\end{remark}
+
+\paragraph{从低次数到少变量：Nisan--Szegedy 定理}
+KKL 找到一个重要坐标，却没有限制相关坐标的总数。现在加上严格的次数上界，沿另一条路线控制这个数目。回忆命题~\ref{prop:boolean-derivative-spectrum}，次数至多为 $k$ 的布尔函数满足 $I(f)\le k$。如果还能证明\emph{每个相关坐标的影响量都有一个正下界}，那么总和就容不下太多相关坐标。下面的非零概率引理正好提供这一点。
+
+\begin{lemma}[低次非零多项式的非零概率]\label{lem:low-degree-nonzero}
+若 $p:\{-1,1\}^n\to\R$ 不恒为零，且 $\deg p\le k$，其中 $k\ge0$ 为整数，则
+\[
+ \Pr[p(X)\ne0]\ge2^{-k}.
+\]
+\end{lemma}
+\begin{proof}
+对变量数 $n$ 归纳，并同时对所有 $k$ 证明。若 $n=0$，函数只有一个值，非零概率为 $1$。若 $k=0$，则 $p$ 为非零常数，结论同样成立。
+
+设 $n\ge1$、$k\ge1$。分离最后一个变量，写成
+\[
+ p(x',x_n)=a(x')+x_nb(x'),
+ \qquad \deg a\le k,\quad \deg b\le k-1.
+\]
+若 $b$ 恒为零，则 $a$ 不恒为零，且 $p$ 不依赖 $x_n$，由 $n-1$ 维归纳假设直接有 $\Pr[p\ne0]=\Pr[a\ne0]\ge2^{-k}$。
+
+若 $b$ 不恒为零，则归纳假设给出 $\Pr[b(X')\ne0]\ge2^{-(k-1)}$。对每个满足 $b(x')\ne0$ 的固定 $x'$，$a(x')+b(x')$ 与 $a(x')-b(x')$ 不可能同时为零，否则相减将得到 $2b(x')=0$。所以在这两个等可能的 $x_n$ 中，至少一个使 $p(x',x_n)\ne0$。先固定 $X'$，再平均 $X_n$，得到
+\[
+ \Pr[p(X)\ne0]
+ \ge\frac12\Pr[b(X')\ne0]
+ \ge\frac12\,2^{-(k-1)}=2^{-k}.
+\]
+这就完成了归纳。
+\end{proof}
+这个界能够达到：当 $n\ge k$ 时，$p(x)=\prod_{i=1}^k\frac{1+x_i}{2}$ 的次数为 $k$，只在前 $k$ 个坐标全为 $1$ 时非零，该事件的概率正是 $2^{-k}$。
+
+\begin{proposition}[低次布尔函数的影响量间隙]\label{prop:low-degree-influence-gap}
+若 $f:\{-1,1\}^n\to\{-1,1\}$ 且 $\deg f\le k$，其中 $k\ge1$，则对每个坐标 $i$，
+\[
+ \operatorname{Inf}_i(f)=0
+ \quad\text{或者}\quad
+ \operatorname{Inf}_i(f)\ge2^{1-k}.
+\]
+\end{proposition}
+\begin{proof}
+不相关的坐标影响量为零。若 $i$ 相关，则 $\partial_i f$ 不恒为零，且导数展开中的每个集合均由原集合去掉 $i$ 而来，所以 $\deg(\partial_i f)\le k-1$。应用引理~\ref{lem:low-degree-nonzero}，
+\[
+ \operatorname{Inf}_i(f)
+ =\Pr[\partial_i f(X)\ne0]
+ \ge2^{-(k-1)}=2^{1-k}.
+\]
+这里使用了 $\partial_i f\in\{-1,0,1\}$，使非零概率恰好等于平方的期望。
+\end{proof}
+如果只对 $f(x)-f(x^{\oplus i})$ 使用 $k$ 次多项式的非零概率界，会得到较弱的 $2^{-k}$。去掉因子 $x_i$ 后使用 $k-1$ 次的离散导数，才得到上面更精确的 $2^{1-k}$。
+
+\begin{theorem}[Nisan--Szegedy 定理]\label{thm:nisan-szegedy}
+\index{en-nisan-szegedy@Nisan--Szegedy 定理|hyperpage}
+若 $f:\{-1,1\}^n\to\{-1,1\}$ 且 $\deg f\le k$，其中 $k\ge1$，则 $f$ 是一个 $k2^{k-1}$-junta。$k=0$ 时，$f$ 为常数，即 $0$-junta。
+\end{theorem}
+\begin{proof}
+令 $J$ 为全部相关坐标的集合。由命题~\ref{prop:low-degree-influence-gap}，每个 $i\in J$ 对总影响量至少贡献 $2^{1-k}$，所以
+\[
+ |J|\,2^{1-k}
+ \le\sum_{i\in J}\operatorname{Inf}_i(f)
+ =I(f).
+\]
+另一方面，回忆命题~\ref{prop:boolean-derivative-spectrum} 的平方和表达。$\deg f\le k$ 使所有非零项满足 $|S|\le k$，而 $f^2=1$ 使平方质量总和为 $1$，故
+\[
+ I(f)=\sum_S|S|\widehat f(S)^2
+ \le k\sum_S\widehat f(S)^2=k.
+\]
+两式合并得到 $|J|\le k2^{k-1}$。最后说明这确实给出一个 junta：若两个输入在 $J$ 上一致，可逐位翻转其余不同的坐标，把一个输入变为另一个；这些坐标均不相关，每次翻转都不改变函数值。因此 $f$ 只依赖 $J$，结论成立。
+\end{proof}
+\begin{remark}[为什么布尔值条件不可省略]
+实多项式 $x_1+\cdots+x_n$ 只有一次，却依赖任意多个变量。Nisan--Szegedy 定理能排除这种现象，是因为符号值限制同时给出两个条件：总平方质量固定为 $1$，以及导数的非零概率等于影响量。它们把次数、每个相关坐标的最小贡献和相关坐标总数连接起来。低次\emph{近似}只要求尾部质量小，不能直接代替这里的严格次数条件。
+
+例如一次布尔函数至多依赖一个变量，因而只能是常数或 $\pm x_i$；三变量多数函数的三次项并非可以在精确表示中随意删去。Nisan--Szegedy 定理及上述两个准备结果，分别对应参考文献~\ref{bib:odonnell-boolean} 第 3.1 节的定理 3.4、引理 3.5 和命题 3.6。
+\end{remark}
+
+这两条结构结论都从影响量的 Fourier 表达出发：KKL 利用噪声与超收缩，在“总影响量大”与“存在大坐标”之间建立选择；Nisan--Szegedy 利用离散导数降次，在“总影响量有限”与“每个相关坐标有最小贡献”之间完成计数。这样，Fourier 系数不仅能计算随机扰动后的误差，也能揭示函数究竟由哪些输入坐标控制。
 
 
 \FloatBarrier
@@ -16369,6 +17403,42 @@ $\lambda(ab)=\lambda(a)\lambda(b)$ 对任意 $a,b\in\mathbb F_p$ 成立。非零
 
 \item David A. Levin and Yuval Peres, with contributions by Elizabeth L. Wilmer. \emph{Markov Chains and Mixing Times}. 第二版。
 第 1.1 节用于 Markov 性质、转移矩阵与路径分布；第 1.3 节用于不可约、周期与惰性化，第 1.5 节用于到达时间、回返周期构造稳态分布、调和函数与唯一性，第 1.6 节用于时间反演及细致平衡，第 1.7 节及其补充用于闭互通类与整数的非负组合。第 4.3 节用于以共同稳态质量证明收敛，第 3.1--3.2 节用于 MCMC 的动机及对称提议下的 Metropolis 转移。第 2.1--2.5 节用于赌徒破产、优惠券、超立方体与 Ehrenfest 投影、P\'olya 球罐、出生死亡链；第 2.7 节及附录 A.6 用于反射原理、到达尾界和 Stirling 的常数估计。第 3.3 节用于 Ising 配置与局部权重，第 4.4--4.5 节用于最坏初态误差及混合时间，第 5.1--5.3 节用于 Markov 耦合、相遇时间与圆环、超立方体的混合上界。讲义保留课堂的回返访问次数、共同稳态质量分解、首次到零后反射、只移动一条链的间隔过程和坐标共同重抽样等证明路线；对可数状态的例子另行核对适用条件。
+\item\label{bib:dinur-xop} Itai Dinur. \emph{Tight Indistinguishability Bounds for the XOR of Independent Random Permutations by Fourier Analysis}. EUROCRYPT 2024，Part I，LNCS 14651，Springer，2024，第 33--62 页。
+\href{https://doi.org/10.1007/978-3-031-58716-0_2}{DOI: 10.1007/978-3-031-58716-0\_2}；\href{https://eprint.iacr.org/2024/338}{作者完整版，ePrint 2024/338}。
+
+第 2.3 节用于经典自适应查询与固定输入输出分布的归约；第 3.1 节引理 1--2、第 3.2 节定理 1 用于不放回抽样的分层 Fourier 估计与两个置换异或的显式误差界，底层估计的证明见第 4--5 节及附录 A--B。正文明确换算密度与概率质量的归一化，并逐步展开由分层估计到四次和上界的求和。
+
+\item\label{bib:eberhard-bijections} Sean Eberhard. \emph{More on additive triples of bijections}. 2017 年预印本。
+\href{https://arxiv.org/abs/1704.02407}{arXiv:1704.02407}。
+
+定理 1.5 及第 6 节用于任意有限 Abel 群上两个均匀随机单射之和的均匀 $L^2$ 估计，适用于所有 $q<N$；第 8 节讨论密码学应用。正文用这一范围覆盖恰好查询半个定义域的情形，并说明查询全部输入时的整体约束。
+
+\item\label{bib:bhaumik-permutations} Ritam Bhaumik, Chun Guo, Xiaoning Guo and Ashwin Jha. \emph{Indistinguishability of Sum of Permutations: A Fourier Analytic Route to Classical and Quantum Security}. 2026 年预印本，v1，2026 年 9 月 28 日。
+\href{https://arxiv.org/abs/2609.35421}{arXiv:2609.35421}。
+
+第 3.1 节定理 2 用于多个独立随机置换求和的经典查询分段界，区分生日尺度以下与以上的误差；证明用到该节引理及附录 A--B 的矩估计。正文只引用经典结论，并说明它与两次查询算例、半个定义域结论的关系，不混用第 3.2--3.3 节的量子查询模型。
+
+\item\label{bib:quadratic-residue-vc} Brian McDonald, Anurag Sahay and Emmett L. Wyman. \emph{The VC dimension of quadratic residues in finite fields}. Discrete Mathematics，348(1)，2025，文章 114192。
+\href{https://doi.org/10.1016/j.disc.2024.114192}{DOI: 10.1016/j.disc.2024.114192}；\href{https://arxiv.org/abs/2210.03789v2}{作者稿 arXiv:2210.03789v2，2024 年 7 月 31 日}。
+
+第 1 节定义与定理 1.4、第 2 节字符和估计及第 3 节证明用于二次剩余平移族的打散与 VC 维数。正文保留素数域范围，由课堂的任意互异平移模式计数直接证明下界；使用非零平方作为实际集合，并选择避开零点的实现参数。
+
+\item\label{bib:quadratic-patterns-2026} Abdulkadyr Buchaev and Michael Tsfasman. \emph{Quadratic residue patterns of length 4 and 5}. 2026 年预印本，v1，2026 年 7 月 19 日。
+\href{https://arxiv.org/abs/2607.17418}{arXiv:2607.17418}。
+
+第 2 节给出一般点数表达，第 3--4 节定理 1--2 及表格给出长度 4、5 的精确模式计数；第 5 节定理 3 的长度 4 误差分布以相应广义 Sato--Tate 猜想成立为前提。正文通过仿射曲线逐点计数解释字符和与点数误差的联系，并完整计算长度二的四种模式，不展开曲线分解。
+
+\item\label{bib:legendre-prg} Henry Corrigan-Gibbs and David J. Wu. \emph{The Pseudorandomness of Legendre Symbols under the Quadratic-Residuosity Assumption}. TCC 2025，Part III，Springer，2025，第 298--322 页。
+\href{https://doi.org/10.1007/978-3-032-12296-4_10}{DOI: 10.1007/978-3-032-12296-4\_10}；\href{https://eprint.iacr.org/2024/1252}{作者完整版，ePrint 2024/1252}。
+
+第 2.1 节用于二次剩余假设的分布，第 4.1 节定义 4.1、定理 4.2 及第 4.2 节定理 4.5 用于隐藏素数、公开随机大偏移下的弱伪随机函数及发生器；核心归约见第 3--4 节。正文区分模式覆盖、统计接近均匀和计算不可区分，并验证重复输入与零值约定只带来可忽略误差。
+
+
+\item\label{bib:odonnell-boolean} Ryan O’Donnell. \emph{Analysis of Boolean Functions}. Cambridge University Press，2014；本地文件为 2021 年 5 月修订的 arXiv 版，以下页码按该版正文标示。
+
+第 1.1--1.4 节用于符号编码、多重线性展开与均值、方差；第 1.6 节定理 1.30、命题 1.31（第 31--33 页）用于 BLR 线性测试和局部纠错。第 2.2--2.4 节（第 46--57 页）用于离散导数、影响量、单调性、相关噪声及稳定性。第 3.1 节命题 3.2--3.3、定理 3.4、引理 3.5、命题 3.6（第 69--71 页）用于低次谱集中与 Nisan--Szegedy 定理；非零概率引理按第 3.6 节习题 3.4 的归纳方向完整证明。第 9.2 节（第 253--255 页）的两种超收缩特例和第 9.6 节（第 265--268 页）的 KKL 证明用于最后的最大影响量下界，正文展开归纳、Hölder 换算、Jensen 和两种情形的常数选择。
+
+
 \end{enumerate}
 
 \clearpage
