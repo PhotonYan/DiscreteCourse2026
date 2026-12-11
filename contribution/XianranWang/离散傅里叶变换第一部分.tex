@@ -1,0 +1,363 @@
+% !TeX program = xelatex
+% Overleaf 单文件版：编译器选择 XeLaTeX。
+\documentclass[UTF8,a4paper,11pt,fontset=fandol]{ctexart}
+\usepackage[left=29mm,right=25mm,top=23mm,bottom=24mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\definecolor{pnRed}{HTML}{A62930}
+\definecolor{pnBlue}{HTML}{253C68}
+\definecolor{pnGold}{HTML}{BD8D24}
+\definecolor{pnDefinitionBg}{HTML}{F0E3D7}
+\definecolor{pnPropositionBg}{HTML}{F8F5EF}
+\definecolor{pnExampleBg}{HTML}{EFE5CB}
+\newcommand{\pnE}{\mathbb E}
+\newcommand{\pnVar}{\operatorname{Var}}
+\newcommand{\pnCov}{\operatorname{Cov}}
+\newcommand{\pnIndicator}{\mathbf 1}
+\newcounter{pnstatement}[section]
+\renewcommand{\thepnstatement}{\thesection.\arabic{pnstatement}}
+\tcbset{pnbase/.style={enhanced,breakable,sharp corners,boxrule=0pt,
+ borderline west={1.2pt}{0pt}{pnBlue},left=9pt,right=9pt,top=7pt,bottom=7pt,
+ before skip=10pt,after skip=10pt,fonttitle=\bfseries,coltitle=pnBlue,
+ attach title to upper={\quad},title after break={},
+ overlay unbroken and first={\fill[tcbcolframe] ([xshift=-9pt,yshift=-9pt]frame.north west) rectangle ++(4pt,4pt);}}}
+\newenvironment{pnDefinition}[1]{\refstepcounter{pnstatement}\begin{tcolorbox}[
+ pnbase,colback=pnDefinitionBg,colframe=pnRed,coltitle=pnRed,
+ borderline west={1.2pt}{0pt}{pnRed},title={定义~\thepnstatement\ (#1).}]}{\end{tcolorbox}}
+\newenvironment{pnProposition}[1]{\refstepcounter{pnstatement}\begin{tcolorbox}[
+ pnbase,colback=pnPropositionBg,colframe=pnBlue,
+ title={命题~\thepnstatement\ (#1).}]}{\end{tcolorbox}}
+\newenvironment{pnExample}[1]{\refstepcounter{pnstatement}\begin{tcolorbox}[
+ pnbase,colback=pnExampleBg,colframe=pnGold,coltitle=pnGold,
+ borderline west={1.2pt}{0pt}{pnGold},title={例~\thepnstatement\ (#1).}]}{\end{tcolorbox}}
+\newenvironment{pnRemark}[1]{\par\medskip\noindent
+ \refstepcounter{pnstatement}\textcolor{pnRed}{注~\thepnstatement\ (#1).}\ }{\par\medskip}
+\renewcommand{\proofname}{证明}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usepackage{eso-pic}
+\usepackage[unicode,hidelinks]{hyperref}
+\ctexset{section={format=\Large\bfseries\color{pnRed}},
+ subsection={format=\large\bfseries\color{pnRed}}}
+\setlength{\parskip}{0.4em}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\small\color{gray}离散数学与结构（I）}
+\fancyfoot[R]{\small\color{gray}\thepage}
+\AddToShipoutPictureBG{\begin{tikzpicture}[remember picture,overlay]
+ \fill[pnExampleBg!55] ([xshift=10.5mm,yshift=-19mm]current page.north west)
+ rectangle ([xshift=15mm,yshift=20mm]current page.south west);
+ \foreach \x in {10.5,12,15}{\draw[pnGold!55,line width=0.3pt]
+ ([xshift=\x mm,yshift=-19mm]current page.north west) --
+ ([xshift=\x mm,yshift=20mm]current page.south west);}
+\end{tikzpicture}}
+\hypersetup{pdftitle={离散傅里叶变换第一部分}}
+\begin{document}
+% 正文片段；配合 lecture_style.tex 使用。
+\section{离散傅里叶变换：有限群上的展开}
+\label{sec:dft1-main}
+
+离散傅里叶变换将函数写成一组简单振荡函数的线性组合。
+在有限阿贝尔群上，这些基本函数就是群的特征标。
+它们一方面给出函数空间的正交基，另一方面把卷积变成逐点乘法，
+因而适合分析独立随机变量之和以及布尔函数。
+
+\subsection{有限阿贝尔群与特征标}
+
+设 $G$ 为有限阿贝尔群，用加法表示群运算，记 $N=|G|$。
+有限阿贝尔群的结构定理允许我们选取一个同构
+\[
+ G\cong\mathbb Z_{n_1}\times\cdots\times\mathbb Z_{n_k}.
+\]
+以下用这个坐标表示群元素。函数空间 $\mathbb C^G$ 的维数为 $N$。
+
+\begin{pnDefinition}{特征标（character）}
+从 $G$ 到单位圆 $\mathbb S^1=\{z\in\mathbb C:|z|=1\}$ 的群同态
+$\chi$ 称为特征标，即
+\[
+ \chi(x+y)=\chi(x)\chi(y).
+\]
+对 $a=(a_1,\ldots,a_k)\in G$，定义
+\[
+ \chi_a(x)=\prod_{j=1}^k\exp\left(\frac{2\pi\mathrm i\,a_jx_j}{n_j}\right).
+\]
+其中 $\mathrm i^2=-1$。特别地，$\chi_0\equiv1$ 是平凡特征标。
+\end{pnDefinition}
+
+由定义可得
+\[
+ \chi_a\chi_b=\chi_{a+b},\qquad
+ \overline{\chi_a(x)}=\chi_a(x)^{-1}=\chi_{-a}(x)=\chi_a(-x),
+ \qquad \chi_a(x)=\chi_x(a).
+\]
+最后一个对称式使用了刚才选定的乘积坐标。
+所有特征标在逐点乘法下组成对偶群 $\widehat G$。
+下面说明上述 $N$ 个 $\chi_a$ 已经给出了全部特征标。
+
+\begin{pnProposition}{特征标求和与正交性}
+对任意特征标 $\chi$，
+\[
+ \sum_{x\in G}\chi(x)=
+ \begin{cases}N,&\chi\equiv1,\\0,&\chi\not\equiv1.\end{cases}
+\]
+因此在均匀平均内积
+$\langle f,g\rangle=N^{-1}\sum_xf(x)\overline{g(x)}$ 下，
+\[
+ \langle\chi_a,\chi_b\rangle=\pnIndicator_{\{a=b\}}.
+\]
+$\{\chi_a:a\in G\}$ 构成 $\mathbb C^G$ 的一组标准正交基。
+\end{pnProposition}
+\begin{proof}
+若 $\chi$ 非平凡，取 $z$ 使 $\chi(z)\ne1$。记 $S=\sum_x\chi(x)$，
+利用平移是 $G$ 上的双射，有
+$\chi(z)S=\sum_x\chi(x+z)=S$，故 $S=0$。
+再将求和公式用于 $\chi_a\overline{\chi_b}=\chi_{a-b}$，便得到正交性。
+这些特征标有 $N$ 个，恰等于函数空间的维数，因而构成一组基。
+任何其他特征标若与它们都不同，就会与整组基正交，只能是零函数，矛盾。
+\end{proof}
+
+\subsection{Fourier 系数、反演与范数}
+
+\begin{pnDefinition}{平均归一化的 Fourier 变换}
+对 $f:G\to\mathbb C$，定义
+\[
+ \widehat f(a)=\langle f,\chi_a\rangle
+ =\frac1N\sum_{x\in G}f(x)\overline{\chi_a(x)}.
+\]
+对应的反演公式为
+\[
+ f(x)=\sum_{a\in G}\widehat f(a)\chi_a(x).
+\]
+系数按频率 $a$ 编排得到的函数 $\widehat f$，就是 $f$ 的 Fourier 变换。
+\end{pnDefinition}
+
+反演公式来自正交基展开；也可以直接将系数代入，利用
+$\sum_a\chi_a(x-y)=N\pnIndicator_{\{x=y\}}$ 验证。
+变换保留了函数的全部信息。
+对复值函数必须保留共轭：
+\[
+ \langle f,g\rangle
+ =\sum_a\widehat f(a)\overline{\widehat g(a)},\qquad
+ \frac1N\sum_x|f(x)|^2=\sum_a|\widehat f(a)|^2.
+\]
+前一式称为 Plancherel 公式，后一式是 Parseval 公式。
+若在两侧都使用计数范数 $\|h\|_{2,\mathrm c}^2=\sum|h|^2$，则后一式写成
+\[
+ \|f\|_{2,\mathrm c}^2=N\|\widehat f\|_{2,\mathrm c}^2.
+\]
+
+\begin{pnRemark}{另一种对称归一化}
+也可以定义
+\[
+ \widehat f_{\mathrm u}(a)=\frac1{\sqrt N}\sum_xf(x)\overline{\chi_a(x)}
+ =\sqrt N\,\widehat f(a).
+\]
+此时反演公式带有 $1/\sqrt N$，并且计数内积满足
+$\sum_xf(x)\overline{g(x)}=\sum_a\widehat f_{\mathrm u}(a)
+\overline{\widehat g_{\mathrm u}(a)}$。
+这只是将比例因子平均分配到正变换与逆变换。本讲后面使用前一种 $1/N$ 的系数定义。
+\end{pnRemark}
+
+\subsection{卷积对应频域乘法}
+
+\begin{pnDefinition}{归一化卷积}
+对 $f,g:G\to\mathbb C$，定义
+\[
+ (f*g)(x)=\frac1N\sum_{y\in G}f(y)g(x-y).
+\]
+这里的 $*$ 表示卷积，$fg$ 则表示逐点乘积。
+\end{pnDefinition}
+
+对两个特征标，有
+\begin{align*}
+ (\chi_a*\chi_b)(x)
+ &=\chi_b(x)\frac1N\sum_y\chi_a(y)\overline{\chi_b(y)}\\
+ &=\pnIndicator_{\{a=b\}}\chi_a(x).
+\end{align*}
+将 $f,g$ 分别展开，再使用卷积的双线性性，得到
+\[
+ f*g=\sum_a\widehat f(a)\widehat g(a)\chi_a,
+ \qquad \widehat{f*g}(a)=\widehat f(a)\widehat g(a).
+\]
+类似地，由 $\chi_a\chi_b=\chi_{a+b}$ 可得
+\[
+ \widehat{fg}(c)=\sum_{a\in G}\widehat f(a)\widehat g(c-a).
+\]
+所以时域的卷积对应频域的逐点乘法，而时域的逐点乘法对应频域的非归一化卷积。
+此外，Fourier 变换是线性的：
+$\widehat{\alpha f+\beta g}=\alpha\widehat f+\beta\widehat g$。
+
+\subsection{从概率质量函数到概率密度}
+
+独立随机变量之和的分布是卷积，但概率中的求和通常不带 $1/N$。
+需要先分清两个对象。
+
+\begin{pnDefinition}{相对于均匀分布的密度}
+对 $G$ 值随机变量 $X$，记其概率质量函数为
+$p_X(x)=\Pr[X=x]$，定义相对密度
+\[
+ \phi_X(x)=Np_X(x).
+\]
+于是 $\sum_xp_X(x)=1$，而 $\pnE_{x\sim\operatorname{Unif}(G)}\phi_X(x)=1$。
+定义频域量
+\[
+ \Phi_X(a)=\pnE[\overline{\chi_a(X)}]
+ =\widehat{\phi_X}(a)=N\widehat{p_X}(a).
+\]
+\end{pnDefinition}
+
+若 $X,Y$ 独立，则
+\[
+ p_{X+Y}(z)=\sum_xp_X(x)p_Y(z-x),\qquad
+ \phi_{X+Y}=\phi_X*\phi_Y,
+\]
+因此
+\[
+ \Phi_{X+Y}(a)=\Phi_X(a)\Phi_Y(a).
+\]
+对多个独立变量同样有 $\Phi_{\sum_iX_i}(a)=\prod_i\Phi_{X_i}(a)$。
+若坚持对概率质量函数直接使用 $\widehat{\phantom f}$，相应公式应为
+$\widehat{p_{X+Y}}=N\widehat{p_X}\widehat{p_Y}$。
+
+\begin{pnExample}{随机子集和}
+设 $X_1,\ldots,X_n$ 独立且服从 $\operatorname{Bern}(1/2)$，
+$c_1,\ldots,c_n\in\{1,\ldots,B\}$ 为给定整数。
+也可以先独立均匀抽取这些系数，再在给定系数的条件下分析。
+取 $m>nB+1$，在 $\mathbb Z_m$ 上考虑
+\[
+ S=\sum_{i=1}^nc_iX_i\pmod m.
+\]
+由于整数和在 $[0,nB]$ 中，取模没有合并不同的整数和值。
+令 $\omega_m=e^{2\pi\mathrm i/m}$，则
+\[
+ p_{c_iX_i}=\tfrac12(\delta_0+\delta_{c_i}),\qquad
+ \Phi_{c_iX_i}(a)=\frac{1+\omega_m^{-ac_i}}2,
+\]
+从而
+\[
+ \Phi_S(a)=\prod_{i=1}^n\frac{1+\omega_m^{-ac_i}}2,
+ \qquad
+ p_S(z)=\frac1m\sum_{a\in\mathbb Z_m}\Phi_S(a)\omega_m^{az}.
+\]
+这里 $\delta_c$ 表示点质量的概率质量函数。
+\end{pnExample}
+
+这个表达式还便于比较相邻平移。
+由 $\Phi_{S+1}(a)=\omega_m^{-a}\Phi_S(a)$，有
+\[
+ \widehat{p_{S+1}-p_S}(a)
+ =\frac1m(\omega_m^{-a}-1)
+       \prod_i\frac{1+\omega_m^{-ac_i}}2.
+\]
+所以差分也被拆成了若干简单因子的乘积。
+若要计算子集和的熵，可将反演所得的 $p_S$ 代入
+\[
+ H(S)=-\sum_zp_S(z)\log_2p_S(z).
+\]
+它满足 $H(S)\leq\min\{n,\log_2m\}$，且 $H(S+1)=H(S)$。
+这里的熵针对固定系数；若系数先被随机抽取，则应理解为相应的条件熵。
+
+\subsection{布尔立方体上的特征标}
+
+取 $G=\mathbb F_2^n$，即按位异或的二元向量空间。此时所有特征标都为实数：
+\[
+ \chi_a(x)=(-1)^{a\cdot x},\qquad a\cdot x=\sum_{i=1}^na_ix_i\pmod2.
+\]
+对 $a$ 的支持集 $A=\{i:a_i=1\}$，也写作 $\chi_A$。
+在符号编码 $u_i=(-1)^{x_i}$ 下，
+\[
+ \chi_A(u)=\prod_{i\in A}u_i.
+\]
+向量空间的加法于是对应符号向量的逐坐标乘法。
+
+\begin{pnExample}{二维布尔立方体的变换矩阵}
+将点与频率均按 $00,01,10,11$ 排列，特征标矩阵为
+\[
+ H_2=\begin{pmatrix}
+ 1&1&1&1\\1&-1&1&-1\\1&1&-1&-1\\1&-1&-1&1
+ \end{pmatrix},\qquad H_2H_2^{\mathsf T}=4I.
+\]
+把函数值排成列向量，则 $\widehat f=\frac14H_2f$，$f=H_2\widehat f$。
+\end{pnExample}
+
+对取值为 $0,1$ 的布尔函数 $b$，可以令
+$f=(-1)^b=1-2b$，使其取值为 $\{-1,1\}$。
+两种输出编码的 Fourier 系数满足
+\[
+ \widehat f(a)=
+ \begin{cases}1-2\widehat b(0),&a=0,\\-2\widehat b(a),&a\ne0.\end{cases}
+\]
+在符号编码下，翻转输入的第 $i$ 位记作 $u^{\oplus i}$。
+坐标 $i$ 的影响度是
+\[
+ \operatorname{Inf}_i(f)=\Pr_u[f(u)\ne f(u^{\oplus i})].
+\]
+随机均匀选一个坐标再翻转，输出变化的概率为
+$n^{-1}\sum_i\operatorname{Inf}_i(f)$；不除以 $n$ 的和称为总影响度。
+这些量的 Fourier 表达将在下一讲展开。
+
+\subsection{固定坐标与随机限制}
+
+除了改变函数的表示，还可以通过固定部分输入来简化函数。
+设 $A\subseteq[n]$，$z\in\{-1,1\}^A$，令 $R=[n]\setminus A$。
+在保留全部 $n$ 个输入位置的记法下，定义
+\[
+ F_{A\leftarrow z}(u)=f(v),\qquad
+ v_i=\begin{cases}z_i,&i\in A,\\u_i,&i\in R.\end{cases}
+\]
+这个函数实际上不依赖 $u_A$，故其 Fourier 系数在 $S\cap A\ne\varnothing$ 时为零。
+将 $z$ 在 $\{-1,1\}^A$ 上均匀随机选取，有
+\[
+ \pnE_z\widehat{F_{A\leftarrow z}}(S)
+ =\begin{cases}\widehat f(S),&S\cap A=\varnothing,\\0,&S\cap A\ne\varnothing.\end{cases}
+\]
+这是因为含有任一固定坐标的单项式，在对该坐标的随机赋值取平均后会消失。
+进一步，若各坐标独立地以概率 $1-p$ 被固定，则
+\[
+ \pnE_{A,z}\widehat{F_{A\leftarrow z}}(S)=p^{|S|}\widehat f(S).
+\]
+高次项因此衰减得更快。下一讲会把这一现象写成噪声算子的形式，
+并分析限制后在较低维空间中的单个 Fourier 系数。
+
+\subsection{另一个例子：二次剩余与符号序列}
+
+\begin{pnDefinition}{二次剩余与 Legendre 符号}
+设 $p$ 为奇素数。在乘法群 $\mathbb F_p^\times$ 中，非零平方组成集合
+\[
+ Q=\{a\in\mathbb F_p^\times:\exists b\in\mathbb F_p^\times,\ a=b^2\}.
+\]
+定义
+\[
+ L_p(x)=\left(\frac xp\right)=
+ \begin{cases}0,&x=0,\\1,&x\in Q,\\-1,&x\in\mathbb F_p^\times\setminus Q.\end{cases}
+\]
+\end{pnDefinition}
+
+每个非零平方恰有两个平方根，所以 $|Q|=(p-1)/2$。
+Euler 判别准则给出
+\[
+ x^{(p-1)/2}\equiv L_p(x)\pmod p\qquad(x\ne0).
+\]
+例如取乘法群的生成元 $g$，写 $x=g^r$，则 $x$ 为平方当且仅当 $r$ 为偶数，
+而 $g^{(p-1)/2}=-1$，便得到该式。
+由此也可见 $L_p(xy)=L_p(x)L_p(y)$：
+它在乘法群上是特征标，并非加法群 $\mathbb Z_p$ 上前面定义的 $\chi_a$。
+
+可以考察连续移位产生的符号串
+\[
+ \bigl(L_p(x),L_p(x+1),\ldots,L_p(x+\ell-1)\bigr).
+\]
+若要把它视为 $\{-1,1\}^\ell$ 中的串，就要排除出现零项的起点。
+令 $D=\{x\in\mathbb F_p:x+j\ne0\ (0\leq j<\ell)\}$。
+对给定符号模式 $\varepsilon\in\{-1,1\}^\ell$，其出现次数可准确写为
+\[
+ \#\{x\in D:L_p(x+j)=\varepsilon_j\ \forall j\}
+ =\frac1{2^\ell}\sum_{x\in D}
+       \prod_{j=0}^{\ell-1}\bigl(1+\varepsilon_jL_p(x+j)\bigr).
+\]
+这个表达式把模式计数转成了符号乘积的求和，是把序列问题交给分析方法的一种方式。
+
+\end{document}

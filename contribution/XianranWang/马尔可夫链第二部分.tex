@@ -1,0 +1,427 @@
+% !TeX program = xelatex
+% Overleaf 单文件版：编译器选择 XeLaTeX。
+\documentclass[UTF8,a4paper,11pt,fontset=fandol]{ctexart}
+\usepackage[left=29mm,right=25mm,top=23mm,bottom=24mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\definecolor{pnRed}{HTML}{A62930}
+\definecolor{pnBlue}{HTML}{253C68}
+\definecolor{pnGold}{HTML}{BD8D24}
+\definecolor{pnDefinitionBg}{HTML}{F0E3D7}
+\definecolor{pnPropositionBg}{HTML}{F8F5EF}
+\definecolor{pnExampleBg}{HTML}{EFE5CB}
+\newcommand{\pnE}{\mathbb E}
+\newcommand{\pnVar}{\operatorname{Var}}
+\newcommand{\pnCov}{\operatorname{Cov}}
+\newcommand{\pnIndicator}{\mathbf 1}
+\newcounter{pnstatement}[section]
+\renewcommand{\thepnstatement}{\thesection.\arabic{pnstatement}}
+\tcbset{pnbase/.style={enhanced,breakable,sharp corners,boxrule=0pt,
+ borderline west={1.2pt}{0pt}{pnBlue},left=9pt,right=9pt,top=7pt,bottom=7pt,
+ before skip=10pt,after skip=10pt,fonttitle=\bfseries,coltitle=pnBlue,
+ attach title to upper={\quad},title after break={},
+ overlay unbroken and first={\fill[tcbcolframe] ([xshift=-9pt,yshift=-9pt]frame.north west) rectangle ++(4pt,4pt);}}}
+\newenvironment{pnDefinition}[1]{\refstepcounter{pnstatement}\begin{tcolorbox}[
+ pnbase,colback=pnDefinitionBg,colframe=pnRed,coltitle=pnRed,
+ borderline west={1.2pt}{0pt}{pnRed},title={定义~\thepnstatement\ (#1).}]}{\end{tcolorbox}}
+\newenvironment{pnProposition}[1]{\refstepcounter{pnstatement}\begin{tcolorbox}[
+ pnbase,colback=pnPropositionBg,colframe=pnBlue,
+ title={命题~\thepnstatement\ (#1).}]}{\end{tcolorbox}}
+\newenvironment{pnExample}[1]{\refstepcounter{pnstatement}\begin{tcolorbox}[
+ pnbase,colback=pnExampleBg,colframe=pnGold,coltitle=pnGold,
+ borderline west={1.2pt}{0pt}{pnGold},title={例~\thepnstatement\ (#1).}]}{\end{tcolorbox}}
+\newenvironment{pnRemark}[1]{\par\medskip\noindent
+ \refstepcounter{pnstatement}\textcolor{pnRed}{注~\thepnstatement\ (#1).}\ }{\par\medskip}
+\renewcommand{\proofname}{证明}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usepackage{eso-pic}
+\usepackage[unicode,hidelinks]{hyperref}
+\ctexset{section={format=\Large\bfseries\color{pnRed}},
+ subsection={format=\large\bfseries\color{pnRed}}}
+\setlength{\parskip}{0.4em}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\small\color{gray}离散数学与结构（I）}
+\fancyfoot[R]{\small\color{gray}\thepage}
+\AddToShipoutPictureBG{\begin{tikzpicture}[remember picture,overlay]
+ \fill[pnExampleBg!55] ([xshift=10.5mm,yshift=-19mm]current page.north west)
+ rectangle ([xshift=15mm,yshift=20mm]current page.south west);
+ \foreach \x in {10.5,12,15}{\draw[pnGold!55,line width=0.3pt]
+ ([xshift=\x mm,yshift=-19mm]current page.north west) --
+ ([xshift=\x mm,yshift=20mm]current page.south west);}
+\end{tikzpicture}}
+\hypersetup{pdftitle={马尔科夫链第二部分}}
+\begin{document}
+% 正文片段；配合 lecture_style.tex 使用。
+\section{马尔科夫链：模型、采样与耦合}
+\label{sec:mc2-main}
+
+上一讲讨论了平稳分布的存在、唯一性及收敛条件。
+本讲通过具体模型说明转移核怎样产生，再用细致平衡设计采样算法，
+最后通过耦合估计收敛所需要的时间。
+仍将分布写成行向量，$P(x,y)$ 表示从 $x$ 到 $y$ 的一步转移概率。
+
+\subsection{集齐优惠券的时间}
+
+\begin{pnExample}{Coupon collector}
+每次独立、均匀地从 $[n]$ 抽取一种优惠券。设第 $t$ 次抽取后已见过的种类集合为
+$S_t$，$S_0=\varnothing$，并令 $K_t=|S_t|$。
+则 $K_t$ 是 $\{0,1,\ldots,n\}$ 上的马尔科夫链，满足
+\[
+ P(k,k+1)=\frac{n-k}{n},\qquad P(k,k)=\frac kn.
+\]
+状态 $n$ 是吸收状态。记集齐全部种类的时间为
+$\tau=\min\{t:K_t=n\}$。
+\end{pnExample}
+
+令 $\tau_k=\min\{t:K_t=k\}$，则 $\tau_0=0$、$\tau_1=1$。
+已有 $k$ 种时，再得到一种新品种的等待时间为成功概率 $(n-k)/n$ 的几何随机变量，故
+\[
+ \pnE(\tau_{k+1}-\tau_k)=\frac n{n-k},\qquad
+ \pnE\tau=n\sum_{j=1}^n\frac1j=nH_n.
+\]
+除了期望，还可以直接控制尾概率：$\tau>t$ 意味着至少有一种券在前 $t$ 次都没出现。
+由并集界，
+\[
+ \Pr[\tau>t]\leq n\left(1-\frac1n\right)^t\leq ne^{-t/n}.
+\]
+因此对 $c\geq0$，取整数 $t\geq n\ln n+cn$ 就有 $\Pr[\tau>t]\leq e^{-c}$。
+这里的 $\ln$ 为自然对数。
+
+\subsection{超立方体、投影与生灭链}
+
+\begin{pnExample}{超立方体上的简单随机游走}
+状态空间为 $\{0,1\}^n$，每一步均匀选取一个坐标并翻转。
+若 $d_{\mathrm H}(x,y)$ 表示汉明距离，则
+\[
+ P(x,y)=\frac1n\pnIndicator_{\{d_{\mathrm H}(x,y)=1\}}.
+\]
+它的懒惰版本为 $P_{\mathrm L}=(I+P)/2$，即
+\[
+ P_{\mathrm L}(x,y)=
+ \begin{cases}1/(2n),&d_{\mathrm H}(x,y)=1,\\1/2,&x=y,\\0,&\text{其他情形}.\end{cases}
+\]
+\end{pnExample}
+
+两条链均以均匀分布为平稳分布。简单游走每步改变汉明重量的奇偶性，周期为 $2$；
+懒惰链有自环，从而无周期。
+将简单游走投影为汉明重量 $W_t=\sum_iX_{t,i}$，则
+\[
+ P_W(w,w+1)=\frac{n-w}{n},\qquad P_W(w,w-1)=\frac wn.
+\]
+这正是 Ehrenfest 双盒模型：有 $n$ 个球，每次均匀选一个球，将它从所在盒移到另一盒，
+$W_t$ 记录其中一个盒中的球数。
+该投影仍然是马尔科夫链，因为上述转移概率只取决于当前重量，而不取决于具体哪些位为 $1$。
+一般的状态投影不一定有这个性质。
+
+\begin{pnDefinition}{生灭链（birth-and-death chain）}
+在 $\{0,1,\ldots,n\}$ 上，若一步只能保持不动或移动到相邻状态，记
+\[
+ P(k,k+1)=p_k,\quad P(k,k-1)=q_k,\quad
+ P(k,k)=1-p_k-q_k,
+\]
+其中 $p_n=q_0=0$、$p_k,q_k\geq0$、$p_k+q_k\leq1$，则称为生灭链。
+\end{pnDefinition}
+
+若内部相邻转移均为正，利用细致平衡
+$\pi(k)p_k=\pi(k+1)q_{k+1}$，得到
+\[
+ w_0=1,\qquad w_k=\prod_{j=0}^{k-1}\frac{p_j}{q_{j+1}},
+ \qquad \pi(k)=\frac{w_k}{\sum_{r=0}^nw_r}.
+\]
+对于 Ehrenfest 链，$w_k=\binom nk$，因此
+$\pi(k)=2^{-n}\binom nk$。这也等于均匀超立方体状态的重量分布。
+懒惰化只使两侧移动概率同乘 $1/2$，不改变平稳分布。
+
+\subsection{图上的游走、吸收游走与 P\'olya 罐}
+
+\begin{pnExample}{无向图上的随机游走}
+设有限无向连通图 $G=(V,E)$ 没有孤立点。每一步均匀选一个邻居，
+\[
+ P(x,y)=\frac{\pnIndicator_{\{\{x,y\}\in E\}}}{\deg(x)}.
+\]
+由 $\sum_x\deg(x)=2|E|$，分布 $\pi(x)=\deg(x)/(2|E|)$ 满足
+$\pi(x)P(x,y)=1/(2|E|)$ 对每条有向的相邻转移成立，故满足细致平衡。
+\end{pnExample}
+
+在整数轴上，简单对称随机游走每步以各 $1/2$ 的概率加一或减一；
+懒惰版本则以各 $1/4$ 的概率向两侧移动，以 $1/2$ 的概率不动。
+若只关心首次到达零以前的过程，可以把零改成吸收状态：在正整数上保持相同的相邻转移，
+并令 $P(0,0)=1$。后面的耦合分析会把两条链的距离转成这种吸收游走。
+这些无限状态模型不能直接套用有限不可约链的结论。
+
+\begin{pnExample}{多色 P\'olya 罐模型}
+罐中有 $r$ 种颜色的球，初始每色一个。
+每次均匀抽一个球，放回并额外加入一个同色球。
+以各色球数 $x=(x_1,\ldots,x_r)$ 为状态，初始为 $(1,\ldots,1)$，则
+\[
+ P(x,x+e_i)=\frac{x_i}{\sum_{j=1}^rx_j}.
+\]
+一步后的分布只依赖当前的各色数量，因此球数向量构成时齐马尔科夫链。
+它的状态空间无限，且总球数每步增加，和前面有有限平稳分布的模型有所不同。
+\end{pnExample}
+
+\subsection{用细致平衡设计 MCMC}
+
+设希望从给定的目标分布 $\pi$ 中抽样。
+即使归一化常数难以计算，若能计算比值 $\pi(y)/\pi(x)$，仍可设计以 $\pi$ 为平稳分布的链。
+MCMC（Markov chain Monte Carlo）的基本思路就是先设计链，再运行到接近平稳。
+
+\begin{pnProposition}{对称提议下的 Metropolis 构造}
+设有限状态空间上 $\pi(x)>0$，$Q$ 为对称提议核，即 $Q(x,y)=Q(y,x)$。
+定义接受概率
+\[
+ A(x,y)=\min\left\{1,\frac{\pi(y)}{\pi(x)}\right\},
+\]
+并令
+\[
+ P(x,y)=Q(x,y)A(x,y)\quad(y\ne x),\qquad
+ P(x,x)=1-\sum_{y\ne x}P(x,y).
+\]
+则 $P$ 关于 $\pi$ 满足细致平衡，因而 $\pi P=\pi$。
+\end{pnProposition}
+\begin{proof}
+非对角元素非负且不超过对应的提议概率，所以对角元素也非负。
+对 $x\ne y$，
+\[
+ \pi(x)P(x,y)=Q(x,y)\min\{\pi(x),\pi(y)\}
+             =\pi(y)P(y,x).
+\]
+对角处等式自动成立。将细致平衡式对 $x$ 求和，即得平稳性。
+\end{proof}
+
+操作上，先从 $Q(x,\cdot)$ 产生候选状态 $y$，再按 $A(x,y)$ 接受，拒绝则留在 $x$。
+提议核关于均匀分布可逆，恰好等价于这里的对称性。
+若提议图连通，目标分布处处为正，则所得链不可约。
+为确保无周期，可以再将它懒惰化；平稳性本身并不足以保证采样分布收敛。
+
+\begin{pnRemark}{关于非均匀基准分布的提议核}
+更一般地，若 $Q$ 关于正分布 $\nu$ 可逆，即
+$\nu(x)Q(x,y)=\nu(y)Q(y,x)$，则接受概率应为
+\[
+ A(x,y)=\min\left\{1,\frac{\pi(y)\nu(x)}{\pi(x)\nu(y)}\right\}.
+\]
+因为此时两个方向的平稳流量均等于
+$\nu(x)Q(x,y)\min\{\pi(x)/\nu(x),\pi(y)/\nu(y)\}$。
+不能在任意不对称提议核上直接省略这个修正。
+\end{pnRemark}
+
+\begin{pnExample}{图上的自旋配置}
+设 $G=(V,E)$，每个顶点带一个自旋 $x(v)\in\{-1,1\}$。
+状态空间为 $\{-1,1\}^V$，令
+\[
+ E(x)=\sum_{\{u,v\}\in E}x(u)x(v),\qquad
+ \pi(x)=\frac{e^{\beta E(x)}}{Z_\beta}.
+\]
+这里沿用正号 $\beta E(x)$；对 $\beta>0$，相邻自旋更一致的配置有更高权重。
+每步均匀选 $v\in V$，提出翻转该自旋的候选配置 $x^{\oplus v}$，接受概率为
+\[
+ A(x,x^{\oplus v})=
+ \min\{1,e^{\beta(E(x^{\oplus v})-E(x))}\}.
+\]
+其中
+$E(x^{\oplus v})-E(x)=-2x(v)\sum_{u:\{u,v\}\in E}x(u)$，
+所以只需查看 $v$ 的邻居，无须重算整个配置的权重，归一化常数也被消掉了。
+\end{pnExample}
+
+\subsection{混合时间}
+
+本节定义混合时间时，设链有限、不可约且无周期，$\pi$ 是其唯一平稳分布。
+对两个分布，使用总变差距离
+\[
+ \|\mu-\nu\|_{\mathrm{TV}}
+ =\frac12\sum_x|\mu(x)-\nu(x)|=\max_{A\subseteq\Omega}|\mu(A)-\nu(A)|.
+\]
+
+\begin{pnDefinition}{最坏初始状态的距离与混合时间}
+定义
+\begin{align*}
+ d(t)&=\max_x\|\delta_xP^t-\pi\|_{\mathrm{TV}}
+      =\max_\mu\|\mu P^t-\pi\|_{\mathrm{TV}},\\
+ \overline d(t)&=\max_{x,y}\|\delta_xP^t-\delta_yP^t\|_{\mathrm{TV}}
+      =\max_{\mu,\nu}\|\mu P^t-\nu P^t\|_{\mathrm{TV}}.
+\end{align*}
+对 $0<\varepsilon<1$，混合时间为
+\[
+ t_{\mathrm{mix}}(\varepsilon)
+ =\min\{t\in\mathbb Z_{\geq0}:d(t)\leq\varepsilon\}.
+\]
+\end{pnDefinition}
+
+每个初始分布都是点质量的凸组合。用总变差距离的凸性即可证明上述两个等价表达式。
+又因为 $\pi=\sum_y\pi(y)\delta_yP^t$，有
+\[
+ d(t)\leq\overline d(t)\leq2d(t).
+\]
+第一侧由凸组合得到，第二侧由经过 $\pi$ 的三角不等式得到。
+随机核不增加总变差距离，所以这两个函数都随 $t$ 不增。
+这也解释了混合时间的含义：从该时刻起，任意初始分布都一直处于所需误差内。
+
+\subsection{耦合与最优耦合}
+
+\begin{pnDefinition}{两个分布的耦合}
+分布 $\mu,\nu$ 的一个耦合，是边缘分布分别为 $\mu,\nu$ 的联合分布。
+若 $(X,Y)$ 服从这个联合分布，则要求 $X\sim\mu$、$Y\sim\nu$，
+但不要求 $X,Y$ 独立。
+\end{pnDefinition}
+
+\begin{pnProposition}{耦合刻画总变差距离}
+对任意耦合 $(X,Y)$，
+\[
+ \|\mu-\nu\|_{\mathrm{TV}}\leq\Pr[X\ne Y].
+\]
+而且存在达到等号的耦合，因此
+\[
+ \|\mu-\nu\|_{\mathrm{TV}}
+ =\min_{\substack{X\sim\mu,\ Y\sim\nu\\\text{联合分布任意}}}\Pr[X\ne Y].
+\]
+\end{pnProposition}
+\begin{proof}
+对任意集合 $A$，两个指示函数只在 $X\ne Y$ 时才可能不同，故
+$|\Pr[X\in A]-\Pr[Y\in A]|\leq\Pr[X\ne Y]$。
+再构造达到下界的耦合。令
+\[
+ m(x)=\min\{\mu(x),\nu(x)\},\qquad
+ r(x)=\mu(x)-m(x),\quad s(x)=\nu(x)-m(x).
+\]
+记 $\delta=\|\mu-\nu\|_{\mathrm{TV}}$，则
+$\sum m=1-\delta$、$\sum r=\sum s=\delta$。
+以概率 $1-\delta$ 从 $m/(1-\delta)$ 抽取一个值并令 $X=Y$；
+以概率 $\delta$ 分别从 $r/\delta,s/\delta$ 抽样。
+剩余分布的支持集不相交，所以后一种情形必有 $X\ne Y$，达到所需等号。
+当 $\delta=0$ 或 $1$ 时，直接省去概率为零的分支即可。
+\end{proof}
+
+\begin{pnExample}{Bernoulli 分布的最优耦合}
+若 $X\sim\operatorname{Bern}(p)$、$Y\sim\operatorname{Bern}(q)$，
+取 $U\sim\operatorname{Unif}[0,1]$，并令
+$X=\pnIndicator_{\{U\leq p\}}$、$Y=\pnIndicator_{\{U\leq q\}}$。
+则 $\Pr[X\ne Y]=|p-q|$，恰好等于两分布的总变差距离。
+其共同的 $(1,1)$ 概率为 $\min(p,q)$，共同的 $(0,0)$ 概率为 $1-\max(p,q)$，
+其余质量全部位于 $(1,0)$ 或 $(0,1)$ 中的一项。
+\end{pnExample}
+
+\subsection{马尔科夫耦合与相遇时间}
+
+\begin{pnDefinition}{马尔科夫耦合核}
+在乘积空间 $\Omega\times\Omega$ 上，若随机核 $K$ 满足
+\[
+ \sum_{y'}K((x,y),(x',y'))=P(x,x'),\qquad
+ \sum_{x'}K((x,y),(x',y'))=P(y,y'),
+\]
+则按 $K$ 演化的两个坐标过程各自都是转移核为 $P$ 的马尔科夫链。
+这样的联合过程称为一个马尔科夫耦合。
+\end{pnDefinition}
+
+若进一步约定两链相遇后始终一起移动，令
+$\tau=\inf\{t\geq0:X_t=Y_t\}$，就有
+$\{X_t\ne Y_t\}=\{\tau>t\}$。
+因此，对 $X_0=x$、$Y_0\sim\pi$ 的这种耦合，
+\[
+ \|\delta_xP^t-\pi\|_{\mathrm{TV}}\leq\Pr[\tau>t].
+\]
+若对每对确定起点构造耦合，则同样有
+\[
+ \overline d(t)\leq\max_{x,y}\Pr_{x,y}[\tau>t].
+\]
+单个时刻的最优耦合不必与其他时刻相容；估计混合时间时，
+关键是构造一整条具有正确边缘转移规律的联合轨迹。
+
+\subsection{懒惰游走：用距离链估计相遇时间}
+
+考虑整数轴上的懒惰游走，每步以各 $1/4$ 的概率向两侧移动，以 $1/2$ 的概率不动。
+对尚未相遇的状态 $(x,y)$，使用如下四个等概率动作：
+\[
+ (x+1,y),\quad(x-1,y),\quad(x,y+1),\quad(x,y-1).
+\]
+相遇后，两个坐标使用同一个懒惰步长。
+每个坐标单独看都具有所需转移概率。
+相遇前，差值 $Z_t=X_t-Y_t$ 每步以各 $1/2$ 的概率加一或减一；
+到达零后不再离开。因此差值是一条在零吸收的简单对称游走。
+
+\begin{pnProposition}{整数轴上两个起点的分布距离}
+存在绝对常数 $C$，使懒惰游走从 $a,b\in\mathbb Z$ 出发时满足
+\[
+ \|\delta_aP^t-\delta_bP^t\|_{\mathrm{TV}}
+ \leq\min\left\{1,\frac{C|a-b|}{\sqrt{t+1}}\right\}.
+\]
+\end{pnProposition}
+\begin{proof}
+令 $k=|a-b|$。上述耦合把问题化为简单游走从 $k$ 到零的时间 $\tau_0$。
+记 $p_t(j)$ 为简单对称游走从零出发在第 $t$ 步位于 $j$ 的概率。
+反射原理给出，对 $j>0$，
+\[
+ \Pr_k[Z_t=j,\tau_0>t]=p_t(j-k)-p_t(j+k).
+\]
+将首次到零后的路径反射，就得到被减去的那一类路径。
+对 $j>0$ 求和，右端望远镜相消，剩下
+\[
+ \Pr_k[\tau_0>t]=\sum_{r=1-k}^{k}p_t(r)
+ \leq2k\max_rp_t(r).
+\]
+二项系数的中心项估计给出 $\max_rp_t(r)\leq C_0/\sqrt{t+1}$，
+再使用耦合不等式即可。$a=b$ 时让两链始终同步即可。
+\end{proof}
+
+这个尾界也说明简单对称游走从任意整数出发，几乎必然会到达零。
+这里比较的是两个时刻分布，不依赖整数轴上存在平稳概率分布。
+
+\subsection{环上的混合时间}
+
+\begin{pnExample}{$\mathbb Z_n$ 上的懒惰游走}
+设 $n\geq3$，每步以各 $1/4$ 的概率走到相邻点，以 $1/2$ 的概率不动。
+它的平稳分布为环上的均匀分布。使用上一节同样的四动作耦合，
+只是坐标和差值都按模 $n$ 计算。
+两链相遇前，差值在环上作简单随机游走，零为吸收状态。
+\end{pnExample}
+
+将非零差值记为 $k\in\{1,\ldots,n-1\}$，
+相遇等价于区间 $[0,n]$ 上的简单游走到达边界。
+其期望吸收时间 $h(k)$ 满足
+\[
+ h(0)=h(n)=0,\qquad
+ h(k)=1+\frac{h(k-1)+h(k+1)}2.
+\]
+代入并解这个二阶差分方程，得到
+\[
+ h(k)=k(n-k)\leq\frac{n^2}4.
+\]
+从每个内部状态出发，在接下来 $n$ 步内到达边界的概率都有正的统一下界，
+故吸收时间有几何尾界，期望有限。因此上述方程可用一步分析合法建立，
+其解由边界条件唯一确定。
+结合 Markov 不等式和耦合界，对 $t\geq1$ 有
+\[
+ d(t)\leq\overline d(t)\leq\frac{n^2}{4t},\qquad
+ t_{\mathrm{mix}}(\varepsilon)
+ \leq\left\lceil\frac{n^2}{4\varepsilon}\right\rceil.
+\]
+这将原来两条链的分布比较，化成了一个一维吸收时间问题。
+
+\subsection{超立方体上的耦合与优惠券收集}
+
+最后回到超立方体上的懒惰游走。它有一个等价实现：
+每步均匀选取一个坐标，将该位重新赋为独立公平比特。
+所选位有一半概率改变、一半概率不变，所以这确实对应 $P_{\mathrm L}$。
+
+对两条链，每步选取同一个坐标，并使用同一个公平比特更新该位。
+其他位保持不动。每个坐标一旦被更新过，两链在该位就相同，并且以后一直相同。
+因此若 $T_{\mathrm{all}}$ 是所有坐标都至少被选过一次的时刻，
+两链的相遇时间满足 $\tau\leq T_{\mathrm{all}}$。
+这个覆盖时间正是前面的优惠券收集时间，因而
+\[
+ d(t)\leq\overline d(t)\leq
+ \Pr[T_{\mathrm{all}}>t]\leq ne^{-t/n}.
+\]
+于是
+\[
+ t_{\mathrm{mix}}(\varepsilon)
+ \leq\left\lceil n\ln n+n\ln\frac1\varepsilon\right\rceil.
+\]
+特别地，$t_{\mathrm{mix}}(e^{-c})\leq\lceil n\ln n+cn\rceil$。
+这里的结论针对懒惰链；每步必翻转一位的简单游走有周期，不能直接使用同一个收敛结论。
+
+\end{document}

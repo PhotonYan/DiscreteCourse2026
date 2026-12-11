@@ -1,0 +1,541 @@
+% !TeX program = xelatex
+% Overleaf 单文件版：编译器选择 XeLaTeX。
+\documentclass[UTF8,a4paper,11pt,fontset=fandol]{ctexart}
+\usepackage[left=29mm,right=25mm,top=23mm,bottom=24mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\definecolor{pnRed}{HTML}{A62930}
+\definecolor{pnBlue}{HTML}{253C68}
+\definecolor{pnGold}{HTML}{BD8D24}
+\definecolor{pnDefinitionBg}{HTML}{F0E3D7}
+\definecolor{pnPropositionBg}{HTML}{F8F5EF}
+\definecolor{pnExampleBg}{HTML}{EFE5CB}
+\newcommand{\pnE}{\mathbb E}
+\newcommand{\pnVar}{\operatorname{Var}}
+\newcommand{\pnCov}{\operatorname{Cov}}
+\newcommand{\pnIndicator}{\mathbf 1}
+\newcounter{pnstatement}[section]
+\renewcommand{\thepnstatement}{\thesection.\arabic{pnstatement}}
+\tcbset{pnbase/.style={enhanced,breakable,sharp corners,boxrule=0pt,
+ borderline west={1.2pt}{0pt}{pnBlue},left=9pt,right=9pt,top=7pt,bottom=7pt,
+ before skip=10pt,after skip=10pt,fonttitle=\bfseries,coltitle=pnBlue,
+ attach title to upper={\quad},title after break={},
+ overlay unbroken and first={\fill[tcbcolframe] ([xshift=-9pt,yshift=-9pt]frame.north west) rectangle ++(4pt,4pt);}}}
+\newenvironment{pnDefinition}[1]{\refstepcounter{pnstatement}\begin{tcolorbox}[
+ pnbase,colback=pnDefinitionBg,colframe=pnRed,coltitle=pnRed,
+ borderline west={1.2pt}{0pt}{pnRed},title={定义~\thepnstatement\ (#1).}]}{\end{tcolorbox}}
+\newenvironment{pnProposition}[1]{\refstepcounter{pnstatement}\begin{tcolorbox}[
+ pnbase,colback=pnPropositionBg,colframe=pnBlue,
+ title={命题~\thepnstatement\ (#1).}]}{\end{tcolorbox}}
+\newenvironment{pnExample}[1]{\refstepcounter{pnstatement}\begin{tcolorbox}[
+ pnbase,colback=pnExampleBg,colframe=pnGold,coltitle=pnGold,
+ borderline west={1.2pt}{0pt}{pnGold},title={例~\thepnstatement\ (#1).}]}{\end{tcolorbox}}
+\newenvironment{pnRemark}[1]{\par\medskip\noindent
+ \refstepcounter{pnstatement}\textcolor{pnRed}{注~\thepnstatement\ (#1).}\ }{\par\medskip}
+\renewcommand{\proofname}{证明}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usepackage{eso-pic}
+\usepackage[unicode,hidelinks]{hyperref}
+\ctexset{section={format=\Large\bfseries\color{pnRed}},
+ subsection={format=\large\bfseries\color{pnRed}}}
+\setlength{\parskip}{0.4em}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\small\color{gray}离散数学与结构（I）}
+\fancyfoot[R]{\small\color{gray}\thepage}
+\AddToShipoutPictureBG{\begin{tikzpicture}[remember picture,overlay]
+ \fill[pnExampleBg!55] ([xshift=10.5mm,yshift=-19mm]current page.north west)
+ rectangle ([xshift=15mm,yshift=20mm]current page.south west);
+ \foreach \x in {10.5,12,15}{\draw[pnGold!55,line width=0.3pt]
+ ([xshift=\x mm,yshift=-19mm]current page.north west) --
+ ([xshift=\x mm,yshift=20mm]current page.south west);}
+\end{tikzpicture}}
+\hypersetup{pdftitle={离散傅里叶变换第二部分}}
+\begin{document}
+% 正文片段；配合 lecture_style.tex 使用。
+\section{离散傅里叶变换：布尔函数分析}
+\label{sec:dft2-main}
+
+在布尔立方体上，Fourier 展开就是将函数写成唯一的实多线性多项式。
+频谱中的不同部分分别反映函数的均值、坐标影响、对噪声的敏感程度，以及能否用简单模型近似。
+本讲先用这些基本公式证明 BLR 线性检验，再讨论影响度、噪声、谱结构和学习算法。
+
+\subsection{两种输入编码与多线性展开}
+
+用 $b\in\mathbb F_2^n$ 表示二进制输入，用 $x_i=(-1)^{b_i}$ 表示相应的符号输入。
+则按位相加 $b+c$ 对应逐坐标相乘 $x\odot y$。
+对 $S\subseteq[n]$，奇偶特征标为
+\[
+ \chi_S(b)=(-1)^{\sum_{i\in S}b_i},\qquad
+ \chi_S(x)=\prod_{i\in S}x_i,\qquad \chi_\varnothing\equiv1.
+\]
+除非特别说明，概率和期望均相对于立方体上的均匀分布。
+在内积 $\langle f,g\rangle=\pnE_x[f(x)g(x)]$ 下，这些特征标构成标准正交基。
+
+\begin{pnProposition}{布尔立方体上的 Fourier 展开}
+每个 $f:\{-1,1\}^n\to\mathbb R$ 都唯一地写成
+\[
+ f(x)=\sum_{S\subseteq[n]}\widehat f(S)\chi_S(x),\qquad
+ \widehat f(S)=\pnE_x[f(x)\chi_S(x)].
+\]
+这也是唯一的实多线性多项式表示。
+\end{pnProposition}
+
+正交性可由
+$\chi_S\chi_T=\chi_{S\triangle T}$ 与
+$\pnE\chi_U=\pnIndicator_{\{U=\varnothing\}}$ 直接推出。
+从插值的角度，每个点 $a\in\{-1,1\}^n$ 的指示函数为
+\[
+ \pnIndicator_{\{x=a\}}=\prod_{i=1}^n\frac{1+a_ix_i}2,
+\]
+将 $f(a)$ 乘上这些指示函数再对 $a$ 求和，也得到同一个多线性展开。
+
+\begin{pnExample}{两个小例子}
+二元最大值函数与三元多数函数分别满足
+\[
+ \max(x_1,x_2)=\frac{1+x_1+x_2-x_1x_2}2,
+\]
+\[
+ \operatorname{Maj}_3(x)
+ =\frac{x_1+x_2+x_3-x_1x_2x_3}2.
+\]
+后者的三个一次系数均为 $1/2$，三次系数为 $-1/2$，其余系数为零。
+这里直接使用实数大小定义最大值，不额外约定哪一个符号表示逻辑真。
+\end{pnExample}
+
+\subsection{基本公式与 Fourier 权重}
+
+\begin{pnProposition}{从频谱读取均值、方差与距离}
+对实值函数 $f,g$，
+\begin{align*}
+ \pnE f&=\widehat f(\varnothing),&
+ \langle f,g\rangle&=\sum_S\widehat f(S)\widehat g(S),\\
+ \pnE f^2&=\sum_S\widehat f(S)^2,&
+ \pnVar(f)&=\sum_{S\ne\varnothing}\widehat f(S)^2,\\
+ \pnCov(f,g)&=\sum_{S\ne\varnothing}\widehat f(S)\widehat g(S).
+\end{align*}
+若 $f,g$ 均取值于 $\{-1,1\}$，定义
+$\operatorname{dist}(f,g)=\Pr[f(x)\ne g(x)]$，则
+\[
+ \operatorname{dist}(f,g)=\frac{1-\langle f,g\rangle}2,
+ \qquad \sum_S\widehat f(S)^2=1.
+\]
+\end{pnProposition}
+
+前几式来自正交展开；距离公式利用了 $fg$ 在相同时为 $1$、不同时为 $-1$。
+特别地，$\Pr[f=\chi_S]=(1+\widehat f(S))/2$。
+若 $\pnE f=0$，称 $f$ 平衡，此时其常数项为零。
+
+\begin{pnDefinition}{分层权重与谱样本}
+定义第 $k$ 层的 Fourier 权重及低次部分为
+\[
+ W_k(f)=\sum_{|S|=k}\widehat f(S)^2,\qquad
+ f^{\leq k}=\sum_{|S|\leq k}\widehat f(S)\chi_S.
+\]
+记 $W_{>k}(f)=\sum_{|S|>k}\widehat f(S)^2$。
+对符号值函数，$\widehat f(S)^2$ 在所有子集上组成概率分布，
+按该分布抽取的随机集合称为谱样本 $\mathcal S_f$。
+于是 $W_k(f)=\Pr[|\mathcal S_f|=k]$。
+函数的实次数为 $\deg(f)=\max\{|S|:\widehat f(S)\ne0\}$，常数函数次数取零。
+\end{pnDefinition}
+
+在符号输入下，归一化卷积可写为
+\[
+ (f*g)(x)=\pnE_y[f(y)g(x\odot y)],\qquad
+ \widehat{f*g}(S)=\widehat f(S)\widehat g(S).
+\]
+概率密度指非负且均值为 $1$ 的函数 $\phi$，相应概率质量为 $2^{-n}\phi(x)$。
+两个独立符号向量的逐位乘积，其密度就是原密度的卷积。
+这与上一讲在 $\mathbb F_2^n$ 上分析随机变量之和是同一件事。
+
+\subsection{BLR 线性检验：局部一致推出整体接近}
+
+对 $b:\mathbb F_2^n\to\mathbb F_2$，线性性有两种等价表述：
+\[
+ b(u+v)=b(u)+b(v)\quad\forall u,v;
+ \qquad
+ b(u)=a\cdot u\quad\text{对某个 }a\in\mathbb F_2^n.
+\]
+第二个表述可由第一个对标准基向量的取值推出。
+现在只要求第一个等式在绝大多数随机输入对上成立，是否还能推出 $b$ 接近某个线性函数？
+
+\begin{pnDefinition}{BLR 检验}
+独立均匀抽取 $u,v\in\mathbb F_2^n$，查询
+$b(u),b(v),b(u+v)$，当且仅当
+$b(u+v)=b(u)+b(v)$ 时接受。
+检验只查询三个函数值。
+\end{pnDefinition}
+
+\begin{pnProposition}{BLR 的可靠性}
+若 BLR 检验的接受概率为 $1-\varepsilon$，则存在一个线性函数
+$\ell(u)=a\cdot u$，使 $\Pr[b(u)\ne\ell(u)]\leq\varepsilon$。
+\end{pnProposition}
+\begin{proof}
+将输出编码为 $f(u)=(-1)^{b(u)}$。接受事件等价于
+$f(u+v)f(u)f(v)=1$，因而
+\begin{align*}
+ 1-2\varepsilon
+ &=\pnE_{u,v}[f(u+v)f(u)f(v)]\\
+ &=\langle f,f*f\rangle
+ =\sum_S\widehat f(S)^3\\
+ &\leq\left(\max_S\widehat f(S)\right)\sum_S\widehat f(S)^2
+ =\max_S\widehat f(S).
+\end{align*}
+取使系数最大的 $S$，由距离公式，
+$\operatorname{dist}(f,\chi_S)=(1-\widehat f(S))/2\leq\varepsilon$。
+再把符号输出还原为二进制输出即可。
+\end{proof}
+
+反方向也容易理解：若 $b$ 与某个线性函数只在比例 $\delta$ 的输入上不同，
+检验失败要求三个查询位置中至少有一个落在差异集合内，故失败概率至多为 $3\delta$。
+BLR 因此把一个全局的“接近线性”性质与一个三点局部检验联系起来。
+
+\begin{pnRemark}{局部纠正}
+若已知 $b$ 与线性函数 $\ell$ 的距离至多为 $\varepsilon$，
+即使 $b(u)$ 在某个指定输入 $u$ 上恰好错误，仍可随机选取 $v$，用
+\[
+ b(u+v)+b(v)\pmod2
+\]
+估计 $\ell(u)$。对每个固定的 $u$，$v$ 与 $u+v$ 都均匀分布，
+所以以至少 $1-2\varepsilon$ 的概率，这两个查询值分别等于对应的线性函数值，
+其和就是 $\ell(u)$。当 $\varepsilon<1/4$ 时，独立重复并取多数即可提高纠正的可靠性。
+\end{pnRemark}
+
+\subsection{离散导数与坐标影响度}
+
+\begin{pnDefinition}{导数、平均与影响度}
+记 $x^{\oplus i}$ 为翻转第 $i$ 位所得向量，$x^{i\leftarrow s}$ 为将该位改为 $s$。
+定义
+\[
+ D_if(x)=\frac{f(x^{i\leftarrow1})-f(x^{i\leftarrow-1})}2,
+ \qquad
+ E_if(x)=\frac{f(x^{i\leftarrow1})+f(x^{i\leftarrow-1})}2.
+\]
+二者都不依赖 $x_i$，且 $f=x_iD_if+E_if$。
+对实值函数定义 $\operatorname{Inf}_i(f)=\pnE(D_if)^2$；
+若 $f$ 取符号值，它等于 $\Pr[f(x)\ne f(x^{\oplus i})]$。
+\end{pnDefinition}
+
+对多线性展开直接求导，得到
+\[
+ D_if=\sum_{S\ni i}\widehat f(S)\chi_{S\setminus\{i\}},\qquad
+ \operatorname{Inf}_i(f)=\sum_{S\ni i}\widehat f(S)^2.
+\]
+坐标有影响，当且仅当有一个非零 Fourier 项包含它。
+若符号值函数 $f$ 单调，即逐坐标增大输入不会减小输出，则 $D_if\in\{0,1\}$，因而
+\[
+ \operatorname{Inf}_i(f)=\pnE D_if=\widehat f(\{i\}).
+\]
+这条简化公式需要单调性；一般函数的影响度不能直接用一次系数代替。
+
+\begin{pnDefinition}{总影响度与 Laplace 算子}
+定义
+\[
+ I(f)=\sum_i\operatorname{Inf}_i(f),\qquad
+ L_i=\mathrm{Id}-E_i,\qquad L=\sum_iL_i,
+\]
+其中 $\mathrm{Id}$ 表示恒等算子。
+有 $L_if=x_iD_if=(f(x)-f(x^{\oplus i}))/2$。
+\end{pnDefinition}
+
+\begin{pnProposition}{总影响度的谱表达与 Poincar\'e 不等式}
+对实值函数，
+\[
+ Lf=\sum_S|S|\widehat f(S)\chi_S,
+ \qquad
+ I(f)=\langle f,Lf\rangle=\sum_S|S|\widehat f(S)^2,
+\]
+因此
+\[
+ \pnVar(f)\leq I(f).
+\]
+对符号值函数，$I(f)$ 还等于每个输入的关键坐标数的平均值，
+也等于谱样本的平均大小 $\pnE|\mathcal S_f|$。
+\end{pnProposition}
+
+证明只需注意：包含 $i$ 的权重项在对 $i$ 求和时共被计算 $|S|$ 次，
+而非空集合满足 $|S|\geq1$。立方体边界边所占比例为 $I(f)/n$。
+例如常数函数的总影响度为零，坐标函数 $x_i$ 的总影响度为 $1$，
+奇偶函数 $\chi_S$ 的总影响度为 $|S|$，而 $I(\operatorname{Maj}_3)=3/2$。
+对较小的集合，还有更强的边界下界：若
+$\alpha=\min\{\Pr[f=1],\Pr[f=-1]\}$，则
+$I(f)\geq2\alpha\log_2(1/\alpha)$，零概率处按极限理解。
+
+\subsection{噪声算子、稳定性与敏感性}
+
+\begin{pnDefinition}{相关输入与噪声算子}
+对 $-1\leq\rho\leq1$，给定 $x$ 后，各坐标独立地令
+\[
+ y_i=\begin{cases}x_i,&\text{概率 }(1+\rho)/2,\\-x_i,&\text{概率 }(1-\rho)/2.\end{cases}
+\]
+记作 $y\sim N_\rho(x)$。若 $x$ 均匀，则 $x,y$ 的边缘都均匀，且
+$\pnE[x_iy_i]=\rho$。定义
+\[
+ T_\rho f(x)=\pnE[f(y)\mid x],\qquad
+ \operatorname{Stab}_\rho(f)=\pnE[f(x)f(y)].
+\]
+\end{pnDefinition}
+
+由各坐标的条件独立性，$T_\rho\chi_S=\rho^{|S|}\chi_S$，所以
+\[
+ T_\rho f=\sum_S\rho^{|S|}\widehat f(S)\chi_S,
+ \qquad
+ \operatorname{Stab}_\rho(f)=\langle f,T_\rho f\rangle
+ =\sum_k\rho^kW_k(f).
+\]
+当 $0\leq\rho\leq1$ 时，也可以把噪声理解为：每位以概率 $\rho$ 保留，
+否则重新抽一个公平符号。因此 $T_\rho f$ 正是随机固定其他坐标后，
+再对那些固定值取平均的结果，与上一讲的随机限制相衔接。
+
+对符号值函数，若每位以概率 $\delta$ 翻转，定义噪声敏感性
+\[
+ \operatorname{NS}_\delta(f)=\Pr[f(x)\ne f(y)]
+ =\frac{1-\operatorname{Stab}_{1-2\delta}(f)}2.
+\]
+奇偶函数的稳定性为 $\rho^{|S|}$，说明高次信息更容易被噪声破坏。
+对平衡函数和 $0<\rho<1$，$\operatorname{Stab}_\rho(f)\leq\rho$；
+等号只在正、负坐标函数上达到。
+稳定性的导数也有含义：
+\[
+ \left.\frac{\mathrm d}{\mathrm d\rho}\operatorname{Stab}_\rho(f)\right|_{\rho=0}=W_1(f),
+ \qquad
+ \left.\frac{\mathrm d}{\mathrm d\rho}\operatorname{Stab}_\rho(f)\right|_{\rho=1}=I(f).
+\]
+于是 $\left.\frac{\mathrm d}{\mathrm d\delta}\operatorname{NS}_\delta(f)\right|_{\delta=0}=I(f)$。
+多数函数则满足极限公式
+$\lim_{n\to\infty,\,n\text{ 奇}}\operatorname{Stab}_\rho(\operatorname{Maj}_n)
+=(2/\pi)\arcsin\rho$；此处只记录结论，不展开其正态近似证明。
+
+还可以定义平滑后的影响度
+\[
+ \operatorname{Inf}_i^{(\rho)}(f)
+ =\operatorname{Stab}_\rho(D_if)
+ =\sum_{S\ni i}\rho^{|S|-1}\widehat f(S)^2\quad(0\leq\rho\leq1),
+\]
+在 $\rho=0$ 处约定 $0^0=1$。
+若 $\pnVar(f)\leq1$，则对 $0<\eta,\gamma\leq1$，
+\[
+ \#\{i:\operatorname{Inf}_i^{(1-\eta)}(f)\geq\gamma\}
+ \leq\frac1{\eta\gamma}.
+\]
+因为这些影响度之和为 $\sum_{k\geq1}k(1-\eta)^{k-1}W_k(f)\leq1/\eta$。
+这说明在固定噪声尺度下，显著影响的坐标不会太多。
+
+\subsection{应用：三候选人的 Arrow 定理}
+
+把 $f:\{-1,1\}^n\to\{-1,1\}$ 看成两候选人的投票规则。
+坐标函数 $f(x)=x_i$ 称为独裁规则；若
+$f(1,\ldots,1)=1$、$f(-1,\ldots,-1)=-1$，称规则满足一致同意性。
+对三位候选人 $a,b,c$，分别对 $a$ 与 $b$、$b$ 与 $c$、$c$ 与 $a$ 使用同一个规则 $f$。
+每位选民给出一个无循环的严格排序，其三个比较结果不会全部相同。
+但社会的三个比较结果可能全部相同，产生 Condorcet 循环。
+
+\begin{pnProposition}{Arrow 定理的同一规则形式}
+若规则 $f$ 满足一致同意性，而且对任意选民排序，三候选人的两两比较总能产生
+击败另外两人的 Condorcet 胜者，则 $f$ 必为某个独裁规则。
+\end{pnProposition}
+\begin{proof}
+令各选民独立均匀选择六种严格排序之一。
+记三个比较向量为 $x,y,z$，则任一对向量都是 $-1/3$ 相关的。
+对符号 $u,v,w$，非全同谓词的指示函数为
+\[
+ \operatorname{NAE}(u,v,w)=\frac34-\frac14(uv+uw+vw).
+\]
+所以存在 Condorcet 胜者的概率为
+\[
+ \frac34-\frac34\operatorname{Stab}_{-1/3}(f)
+ =\frac34-\frac34\sum_k(-1/3)^kW_k(f).
+\]
+若该概率为 $1$，由于所有权重非负、总和为 $1$，且
+$(-1/3)^k\geq-1/3$ 只在 $k=1$ 取等号，必有 $W_1(f)=1$。
+于是 $f(x)=\sum_i a_ix_i$。再由 $f^2\equiv1$，所有不同坐标的乘积系数
+$2a_ia_j$ 都必须为零，且 $\sum_i a_i^2=1$。
+故 $f=\pm x_i$；一致同意性排除了负号。
+\end{proof}
+
+这里的结论针对上述三候选人、同一两两比较规则的模型。
+Fourier 分析把“总不出现循环”转成了全部谱权重必须集中在一次项上的刚性条件。
+
+\subsection{低次谱集中与少变量函数}
+
+\begin{pnDefinition}{谱集中与 junta}
+若 $W_{>k}(f)\leq\varepsilon$，称频谱以误差 $\varepsilon$ 集中在次数至多 $k$ 的部分。
+若函数只依赖至多 $r$ 个输入坐标，称为 $r$-junta，即少变量函数。
+\end{pnDefinition}
+
+截断多项式 $f^{\leq k}$ 是次数至多 $k$ 的最佳平方误差近似，且
+\[
+ \|f-f^{\leq k}\|_2^2=W_{>k}(f)\leq\frac{I(f)}{k+1}.
+\]
+对符号值函数，这也是对谱样本大小应用 Markov 不等式。
+噪声敏感性同样能控制尾部：对 $0<\delta\leq1/2$，
+\[
+ W_{>1/\delta}(f)
+ \leq\frac{2}{1-e^{-2}}\operatorname{NS}_\delta(f)
+ \leq3\operatorname{NS}_\delta(f).
+\]
+因为次数大于 $1/\delta$ 的每项，在 $2\operatorname{NS}_\delta(f)$ 的表达式中
+都有至少 $1-e^{-2}$ 的乘数。
+
+\begin{pnProposition}{低实次数限制相关坐标的数量}
+若符号值函数 $f$ 的实次数至多为 $k\geq1$，则 $f$ 是至多 $k2^{k-1}$-junta。
+\end{pnProposition}
+\begin{proof}
+一个非零、次数至多为 $d$ 的多线性多项式，非零点比例至少为 $2^{-d}$。
+该事实可按变量归纳：若某变量的导数不恒为零，固定其余变量后，
+导数非零时两个取值中至少有一个使原多项式非零。
+对有影响的坐标 $i$，$D_if$ 非零且次数至多为 $k-1$，因此
+$\operatorname{Inf}_i(f)=\Pr[D_if\ne0]\geq2^{1-k}$。
+另一方面，$I(f)=\sum_S|S|\widehat f(S)^2\leq k$，所以这样的坐标至多有 $k2^{k-1}$ 个。
+\end{proof}
+
+\subsection{子空间与决策树的频谱}
+
+此处切回 $\mathbb F_2^n$ 的加法记号，频率记为向量 $\gamma$。
+设 $H\leq\mathbb F_2^n$ 为余维数 $r$ 的子空间，
+$H^\perp=\{\gamma:\gamma\cdot h=0\ \forall h\in H\}$。
+对仿射子空间 $A=a+H$，有
+\[
+ \widehat{\pnIndicator_A}(\gamma)
+ =\begin{cases}2^{-r}\chi_\gamma(a),&\gamma\in H^\perp,\\0,&\gamma\notin H^\perp.\end{cases}
+\]
+相对密度 $\phi_A=2^r\pnIndicator_A$ 的非零系数就是这些符号。
+由 Plancherel 公式还得到有限群形式的 Poisson 求和公式：
+\[
+ \pnE_{h\sim\operatorname{Unif}(H)}f(h+a)
+ =\sum_{\gamma\in H^\perp}\widehat f(\gamma)\chi_\gamma(a).
+\]
+
+\begin{pnDefinition}{决策树与谱复杂度}
+决策树在每个内部节点查询一个输入坐标，按查询结果沿相应分支行进，
+最终输出叶子的标签。一条根到叶路径上不必重复查询同一坐标。
+树的深度为最长路径的查询次数，大小为叶子数。
+定义谱稀疏度和谱 $\ell_1$ 范数为
+\[
+ \operatorname{sp}(f)=\#\{S:\widehat f(S)\ne0\},\qquad
+ \|\widehat f\|_1=\sum_S|\widehat f(S)|.
+\]
+\end{pnDefinition}
+
+每条叶路径固定若干坐标，因而对应一个子立方体 $C$。
+将叶子标签记为 $v_C$，就有 $f=\sum_Cv_C\pnIndicator_C$。
+由子立方体指示函数的展开可得：若树的大小为 $s$、深度为 $k$，则
+\[
+ \deg(f)\leq k,\qquad
+ \operatorname{sp}(f)\leq s2^k\leq4^k,\qquad
+ \|\widehat f\|_1\leq s\|f\|_\infty.
+\]
+对符号值函数，还可由在第 $k$ 层截断树并输出条件均值得到
+$W_{>k}(f)\leq s2^{-k}$。
+所以叶子数不多的树，绝大部分谱权重位于低次项。
+
+\subsection{固定输入后，Fourier 系数怎样改变}
+
+令 $[n]=J\sqcup A$，保留 $J$ 中的坐标，将 $A$ 中的坐标固定为 $z$。
+限制函数记为 $f_{J\mid z}(y)=f(y,z)$，其 Fourier 系数由 $S\subseteq J$ 编号。
+直接在多线性展开中代入固定值，得到
+\[
+ \widehat{f_{J\mid z}}(S)
+ =\sum_{T\subseteq A}\widehat f(S\cup T)\chi_T(z).
+\]
+这比上一讲保留全部输入位置的写法更适合分析一个限制函数本身。
+若 $z$ 均匀随机，则正交性给出
+\[
+ \pnE_z\widehat{f_{J\mid z}}(S)=\widehat f(S),\qquad
+ \pnE_z\widehat{f_{J\mid z}}(S)^2
+ =\sum_{T\subseteq A}\widehat f(S\cup T)^2.
+\]
+第一式描述平均系数，第二式描述一整组原始频率的总权重。
+这个第二矩公式也是下面寻找大 Fourier 系数的关键。
+
+\subsection{通过 Fourier 近似学习函数}
+
+学习的目标是从未知函数的部分信息构造预测函数 $h$，使
+$\Pr[h(x)\ne f(x)]$ 小。
+随机样本模型只提供独立均匀的 $(x,f(x))$；查询模型则允许主动选择 $x$ 并请求 $f(x)$。
+以下都以均匀分布下的预测误差衡量学习效果。
+
+由于 $\widehat f(S)=\pnE[f(x)\chi_S(x)]$，
+对给定 $S$，可用样本均值估计该系数。
+要以至少 $1-\delta$ 的概率达到加性误差 $\eta$，
+$O(\eta^{-2}\ln(1/\delta))$ 个样本就足够。
+
+\begin{pnProposition}{谱集中给出的学习方法}
+设已知一个集合族 $\mathcal F$，使
+$\sum_{S\notin\mathcal F}\widehat f(S)^2\leq\varepsilon/2$，且 $f$ 为符号值函数。
+估计 $\mathcal F$ 中的系数并构造
+\[
+ g(x)=\sum_{S\in\mathcal F}\widetilde f(S)\chi_S(x),\qquad h(x)=\operatorname{sgn}g(x),
+\]
+就能以高概率得到 $\operatorname{dist}(f,h)\leq\varepsilon$，
+所需时间关于 $n,|\mathcal F|,1/\varepsilon$ 为多项式。
+\end{pnProposition}
+\begin{proof}
+令 $m=|\mathcal F|>0$，同时把每个系数估计到误差至多 $\sqrt{\varepsilon/(2m)}$。
+由并集界，可以使这些估计同时成功。
+Parseval 公式给出
+\[
+ \|f-g\|_2^2
+ =\sum_{S\in\mathcal F}(\widehat f(S)-\widetilde f(S))^2
+  +\sum_{S\notin\mathcal F}\widehat f(S)^2\leq\varepsilon.
+\]
+在 $h(x)\ne f(x)$ 的点，$|f(x)-g(x)|\geq1$，所以分类错误概率不超过该平方误差。
+在 $g(x)=0$ 处任意指定一个符号不影响不等式。
+\end{proof}
+
+若谱集中在次数至多 $k$ 的部分，只需取
+$\mathcal F=\{S:|S|\leq k\}$，得到时间为
+$\operatorname{poly}(\sum_{j=0}^k\binom nj,n,1/\varepsilon)$ 的低次学习算法。
+例如 $I(f)\leq t$ 时可取 $k=O(t/\varepsilon)$，复杂度为 $n^{O(t/\varepsilon)}$；
+大小为 $s$ 的决策树可用随机样本在 $n^{O(\log(s/\varepsilon))}$ 时间内学习。
+这里困难不在估计一个已知系数，而在找到应当估计的少量频率。
+
+\subsection{Goldreich--Levin：寻找所有大系数}
+
+\begin{pnProposition}{Goldreich--Levin 定理}
+给定对符号值函数 $f$ 的查询权限和 $0<\tau\leq1$，存在
+$\operatorname{poly}(n,1/\tau)$ 时间的随机算法，以高概率输出列表 $\mathcal L$，满足
+\[
+ |\widehat f(S)|\geq\tau\ \Longrightarrow\ S\in\mathcal L,
+ \qquad
+ S\in\mathcal L\ \Longrightarrow\ |\widehat f(S)|\geq\tau/2.
+\]
+由 Parseval 公式，列表长度至多为 $4/\tau^2$。
+\end{pnProposition}
+
+关键是不用逐个检查全部 $2^n$ 个系数，而是先估计一整组系数的总权重。
+对 $S\subseteq J\subseteq[n]$，定义频率桶
+\[
+ \mathcal B_{J,S}=\{U\subseteq[n]:U\cap J=S\},\qquad
+ w(J,S)=\sum_{T\subseteq[n]\setminus J}\widehat f(S\cup T)^2.
+\]
+由随机限制的第二矩公式，取独立均匀的 $y,y'\in\{-1,1\}^J$ 和
+$z\in\{-1,1\}^{[n]\setminus J}$，有
+\[
+ w(J,S)=\pnE_{z,y,y'}
+ [f(y,z)\chi_S(y)\,f(y',z)\chi_S(y')].
+\]
+右端是可通过两次查询采样的符号值随机变量，因此可高效估计。
+
+算法从包含全部频率的大桶开始，依次按“下一个坐标是否属于频率集合”将桶二分。
+将每个桶的权重估计到误差至多 $\tau^2/4$，
+丢弃估计值不超过 $\tau^2/2$ 的桶。
+含有大系数 $|\widehat f(S)|\geq\tau$ 的桶不会被丢弃；
+而每个保留桶的真实权重至少为 $\tau^2/4$，所以同一层至多保留 $4/\tau^2$ 个桶。
+经过 $n$ 层后，每个桶只有一个频率，便得到所需列表。
+将候选桶数量超出这一上界的运行视为失败，可同时保证运行时间的多项式上界。
+将单次估计失败概率取得足够小，再对多项式次估计作并集界，就能保证整体高概率正确。
+
+结合前面的近似学习方法，只要频谱以误差 $\varepsilon/4$ 集中在某个大小至多为 $M$ 的未知集合族上，
+就可以通过查询，在关于 $n,M,1/\varepsilon$ 的多项式时间内学习。
+特别地，若 $\|\widehat f\|_1\leq s$，小于阈值 $\theta$ 的系数总平方权重至多为
+$\theta\|\widehat f\|_1\leq\theta s$。
+取 $\theta$ 为 $\varepsilon/s$ 的适当常数倍即可找到足够多的谱权重。
+因此大小为 $s$ 的决策树可在查询模型下以 $\operatorname{poly}(n,s,1/\varepsilon)$ 的时间学习，
+比只用随机样本的低次算法有更好的参数依赖。
+
+\end{document}
