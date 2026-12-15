@@ -18,7 +18,7 @@
 \algrenewcommand\algorithmicreturn{\textbf{返回}}
 \algrenewcommand\textproc{\textsf}
 \AtBeginEnvironment{algorithmic}{\setstretch{1.12}}
-\hypersetup{pdftitle={离散数学与结构},pdfauthor={},pdfsubject={集合、逻辑、可计算性、集合论、初等数论、抽象代数、组合数学、Galois 理论、概率、熵、集中不等式、数据压缩、假设检验、信道编码、Markov 链与离散 Fourier 变换}}
+\hypersetup{pdftitle={离散数学与结构},pdfauthor={},pdfsubject={集合、逻辑、可计算性、集合论、初等数论、抽象代数、组合数学、Galois 理论、概率、熵、集中不等式、数据压缩、假设检验、信道编码、Markov 链、离散 Fourier 变换与图论}}
 \newcommand{\N}{\mathbb N}
 \newcommand{\Q}{\mathbb Q}
 \newcommand{\R}{\mathbb R}
@@ -49,7 +49,7 @@
 }
 
 \begin{document}
-\makecoursecover{2026 年 9 月 8 日至 12 月 10 日}
+\makecoursecover{2026 年 9 月 8 日至 12 月 15 日}
 \setstretch{1.12}
 \frontmatter
 \tableofcontents
@@ -17316,6 +17316,831 @@ KKL 找到一个重要坐标，却没有限制相关坐标的总数。现在加�
 
 
 \FloatBarrier
+
+\chapter{图论}\label{chap:graphs}
+\begin{wenxintishi}
+两个状态之间可以一步转移，两个比特串只相差一位，两个地区共用一段边界，都可以用一条边表示。只知道哪些点相邻，能推知整张图的哪些性质？
+\end{wenxintishi}
+先从一张线路图出发。若要使任意两站互通而又没有多余的线路，我们要找一棵生成树。若线路有方向，起点和终点都已指定，我们关心的是从起点到终点共有多少条路。两个问题都能交给矩阵处理，区别在于前者要从全部边中选出一组边，后者要依次决定每一步往哪里走。
+
+地图着色还有一条可以利用的信息，即边可以画在平面上而不相交。Euler 公式把这个几何条件转化为对顶点度数的限制。找到度数小的顶点后，先删去它，给较小的图着色，再设法把它放回来。
+\begin{center}
+\begin{tikzpicture}[>=Stealth,every node/.style={align=center,font=\small}]
+\node (a) at (0,0) {邻接、连通与树\quad\S\ref{sec:graph-trees}};
+\node (b) at (-5,-1.37) {选出一棵生成树\\关联矩阵与行列式\quad\S\ref{sec:graph-matrix-tree}};
+\node (c) at (0,-1.37) {按长度数有向游走\\邻接矩阵的幂与逆\quad\S\ref{sec:graph-dag}};
+\node (d) at (5,-1.37) {从地图到平面图\\着色与 Euler 公式\quad\S\ref{sec:graph-plane}};
+\node (e) at (5,-2.84) {放电、合并与五色定理\quad\S\ref{sec:graph-five-colors}};
+\draw[->] (a.west) to[out=180,in=90] (b.north);
+\draw[->] (a.south)--(c.north);
+\draw[->] (a.east) to[out=0,in=90] (d.north);
+\draw[->] (d.south)--(e.north);
+\end{tikzpicture}
+\end{center}
+图论术语参见参考文献~\ref{bib:jukna-graphs} 第 xiv--xv 页，树、平面图及有向图参见参考文献~\ref{bib:brualdi-graphs} 第 11--13 章。
+
+\tikzset{graphpoint/.style={circle,draw=teal!75!black,fill=white,inner sep=1pt,minimum size=5.5mm,font=\small},
+ graphline/.style={draw=black!75,semithick},graphfocus/.style={draw=teal!80!black,very thick}}
+\section{图、连通性与树}\label{sec:graph-trees}
+\begin{definition}[简单图与顶点的度]\label{def:graph-simple}
+\index{zh-jiandantu@简单图|hyperpage}\index{zh-du@度|hyperpage}\index{zh-linjie@邻接|hyperpage}
+有限无向\emph{简单图} $G=(V,E)$ 由顶点集 $V$ 和边集 $E$ 构成，记
+\[
+ n=|V|,\qquad m=|E|,\qquad E\subseteq\binom{V}{2}=\{S\subseteq V:|S|=2\}.
+\]
+一条边 $uv=\{u,v\}$ 连接两个不同的点，端点不分先后，同一对点间至多有一条边。若 $uv\in E$，称 $u,v$ \emph{相邻}。点 $v$ 的\emph{邻域}为 $N(v)=\{u\in V:uv\in E\}$，\emph{度}为 $\deg(v)=|N(v)|$。度为 $0$ 的点称为\emph{孤立点}。\index{zh-gulidian@孤立点|hyperpage}
+\end{definition}
+以下无向图均指有限简单图。把所有顶点的度相加，每条边被数了几次？
+\begin{lemma}[握手引理]\label{lem:graph-handshake}
+\index{zh-woshouyinli@握手引理|hyperpage}
+图 $G=(V,E)$ 中所有顶点的度数之和等于边数的两倍，即 $\sum_{v\in V}\deg(v)=2m$。
+\end{lemma}
+\begin{proof}
+数点边对 $(v,e)$，其中 $v\in e$。每个点贡献 $\deg(v)$ 对，每条边贡献两对。
+\end{proof}
+\begin{definition}[子图与点诱导子图]\label{def:graph-subgraph}
+\index{zh-zitu@子图|hyperpage}\index{zh-shengchengzitu@生成子图|hyperpage}\index{zh-dianyoudaozitu@点诱导子图|hyperpage}
+若 $V'\subseteq V$ 且 $E'\subseteq E\cap\binom{V'}{2}$，则 $(V',E')$ 是 $G$ 的\emph{子图}。有两种常用的取法。
+\begin{enumerate}[(a)]
+\item 选边。给定 $E'\subseteq E$，取 $(V,E')$，保留全部顶点，包括删边后留下的孤立点。这种边子图也称为\emph{生成子图}。
+\item 选点。给定 $V'\subseteq V$，保留原图中两个端点都在 $V'$ 的全部边，得到\emph{点诱导子图}
+$G[V']=(V',E\cap\binom{V'}{2})$。记 $G-v=G[V\setminus\{v\}]$。
+\end{enumerate}
+\end{definition}
+\begin{definition}[游走、路径与圈]\label{def:graph-walk}
+\index{zh-youzou@游走|hyperpage}\index{zh-lujing@路径|hyperpage}\index{zh-quan@圈|hyperpage}
+\index{en-Hamilton path@Hamilton 路径|hyperpage}\index{en-Hamilton cycle@Hamilton 圈|hyperpage}
+设 $v_0,\ldots,v_k$ 是一列顶点。
+\begin{enumerate}[(a)]
+\item 若对每个 $0\le i<k$ 都有 $v_iv_{i+1}\in E$，称它为一条长为 $k$ 的\emph{游走}（walk）。长度计算走过的边数，允许重复经过同一点或同一条边。单个顶点给出长为 $0$ 的游走。
+\item 顶点两两不同的游走称为\emph{路径}（path）。若 $k\ge 3$，$v_k=v_0$ 且 $v_0,\ldots,v_{k-1}$ 两两不同，则称这条闭游走为\emph{圈}（cycle）。
+\item 经过全部顶点的路径称为 \emph{Hamilton 路径}，经过全部顶点的圈称为 \emph{Hamilton 圈}。在圈的写法中，末尾重复写一次起点表示回到出发处。
+\end{enumerate}
+\end{definition}
+\begin{definition}[连通与连通分支]\label{def:graph-components}
+\index{zh-liantong@连通|hyperpage}\index{zh-liantongfenzhi@连通分支|hyperpage}
+若存在从 $u$ 到 $v$ 的游走，称 $u,v$ \emph{连通}，记作 $u\sim v$。若任意两点都连通，则称 $G$ 为\emph{连通图}。关系 $\sim$ 的等价类组成 $V/{\sim}$，每个等价类所诱导的子图称为一个\emph{连通分支}（connected component）。
+\end{definition}
+这里自反性来自零步游走，对称性来自把游走倒过来，传递性来自把两段游走首尾相接。孤立点单独构成一个分支。也可以用路径定义连通。若一条游走中 $v_i=v_j$ 且 $i<j$，便可删去 $v_{i+1},\ldots,v_j$。删去后两个端点不变，长度严格减少。反复如此，最后就得到一条路径。
+
+\Needspace{8\baselineskip}
+\begin{example}[共用一个顶点的两个三角形]\label{ex:graph-bowtie}
+下图有五个顶点、六条边，两个三角形共用顶点 $c$。
+\begin{enumerate}[(a)]
+\item 取出点集 $\{a,b,c\}$ 所诱导的子图，与只保留三条边 $ab,bc,ca$ 的生成子图有何区别？
+\item 图中有没有 Hamilton 路径和 Hamilton 圈？删掉 $c$ 会留下几个连通分支？
+\end{enumerate}
+\begin{center}
+\begin{tikzpicture}[graphline]
+\foreach \v/\x/\y in {a/-1.9/.7,b/-1.9/-.7,c/0/0,d/1.9/.7,e/1.9/-.7}
+ \node[graphpoint] (\v) at (\x,\y) {$\v$};
+\draw (a)--(c)--(e);
+\draw[graphfocus] (a)--(b)--(c)--(d)--(e);
+\end{tikzpicture}
+\end{center}
+\end{example}
+\begin{proof}
+(a) 点诱导子图只有三角形 $abc$。生成子图保留全部五个顶点，除了三角形，还有两个孤立点 $d,e$。
+
+(b) 加粗的边依次给出 Hamilton 路径 $a,b,c,d,e$。沿两个三角形走一遍得到的闭游走 $c,a,b,c,d,e,c$ 在中途已经回到过 $c$，因而不成圈。要排除其他走法，注意删去 $c$ 后只剩 $ab,de$ 两条分离的边，恰有两个分支。若有 Hamilton 圈，从圈上删去 $c$ 和与它相接的两条边，余下的路径仍能把其余四点连在一起，矛盾。
+\end{proof}
+
+\paragraph{连通所有顶点至少要选多少条边}
+从一个顶点出发，每次用一条边把一个新点接到已经到达的部分。新点只靠这一条边接进来，不会产生圈。这一过程同时解释了树为什么有 $n-1$ 条边，以及树为什么能刻画连通所需的最少边数。
+
+\begin{definition}[树、森林与生成树]\label{def:graph-tree}
+\index{zh-shu@树|hyperpage}\index{zh-senlin@森林|hyperpage}\index{zh-shengchengshu@生成树|hyperpage}
+连通且无圈的非空图称为\emph{树}。无圈的图称为\emph{森林}，它的每个连通分支都是树。若 $T=(V,S)$ 是 $G=(V,E)$ 的生成子图且 $T$ 是树，就称 $T$ 为 $G$ 的一棵\emph{生成树}（spanning tree）。
+\end{definition}
+\begin{proposition}[树的四种刻画]\label{prop:graph-tree-equivalences}
+对于有 $n\ge 1$ 个顶点的图 $G$，下列条件等价。
+\begin{enumerate}[(a)]
+\item $G$ 连通且无圈。
+\item $G$ 连通且有 $n-1$ 条边。
+\item $G$ 无圈且有 $n-1$ 条边。
+\item 对任意两点 $u,v$，从 $u$ 到 $v$ 恰有一条路径。
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+先证明每个连通图都含有一棵恰有 $n-1$ 条边的生成树。从任一点开始，记已接入的点集为 $U$。若 $U\ne V$，由连通性，从 $U$ 内一点到 $U$ 外一点的路径上必有第一条离开 $U$ 的边。选取这条边和它在 $U$ 外的端点。如此加点时已有部分始终连通，且新点只接入一条边，不可能参与新圈。加入 $n-1$ 个新点后即得所求的树 $T$。
+
+若 (a) 成立，$G$ 在 $T$ 之外不能还有边 $uv$，否则它与 $T$ 中从 $u$ 到 $v$ 的路径合起来就是一个圈。故 $G=T$，得到 (b)。若 (b) 成立，$T$ 已经用完 $G$ 的全部边，同样有 $G=T$，得到 (a)。
+
+设无圈图有 $c$ 个分支，各分支的顶点数为 $n_1,\ldots,n_c$。由刚证的 (a) 推出 (b)，对每个分支分别计数得
+\[
+ m=\sum_{j=1}^c(n_j-1)=n-c.
+\]
+所以无圈图恰有 $n-1$ 条边当且仅当 $c=1$，即 (c) 与 (a) 等价。
+
+最后，若两条不同的 $u$ 到 $v$ 的路径在某点首次分开，沿第一条路径走到它再次遇到第二条路径的第一个点。这两点之间的两段路径内部不交，合成一个圈。故 (a) 保证路径存在且唯一。反过来，(d) 给出连通性，而圈上两点之间沿圈的两个方向各有一条路径，故 (d) 也排除了圈。
+\end{proof}
+回到例~\ref{ex:graph-bowtie}。若从六条边中选出四条，选 $ab,bc,ca,de$ 会留下一个三角形和一条与它分离的边。这说明边数恰好是 $n-1$，仍可能既有圈又不连通。把 $ca$ 改成 $cd$ 后，原先的圈被打开，两个分支也连了起来，得到路径 $a,b,c,d,e$。
+
+因此在选定 $n-1$ 条边以后，检查连通与检查无圈只需做一件。下一节将把后一项检查写成行列式，使每个无圈的候选边集恰好贡献一次。
+
+\Needspace{14\baselineskip}
+\section{用矩阵计数生成树}\label{sec:graph-matrix-tree}
+\paragraph{从点与点的关系到点与边的关系}
+把顶点编号为 $1,\ldots,n$。每个顶点对应一行，先用列记录它和哪些点相邻。
+\begin{definition}[邻接矩阵与 Laplace 矩阵]\label{def:graph-laplacian}
+\index{zh-linjiejuzhen@邻接矩阵|hyperpage}\index{en-Laplace matrix@Laplace 矩阵|hyperpage}
+图 $G$ 的\emph{邻接矩阵} $A$ 是 $n$ 阶矩阵，$A_{ij}=\mathbbm{1}_{\{j\in N(i)\}}$。它对称，主对角线为零，第 $i$ 行的和为 $\deg(i)$。令 $D=\operatorname{diag}(\deg(1),\ldots,\deg(n))$，称
+\[
+ L=D-A,\qquad
+ L_{ij}=\begin{cases}
+ \deg(i),&i=j,\\
+ -1,&ij\in E,\\
+ 0,&\text{其余情形}
+ \end{cases}
+\]
+为 $G$ 的 \emph{Laplace 矩阵}。
+\end{definition}
+若把顶点上的函数 $h$ 写成列向量，则 $(Ah)(v)$ 是邻点处函数值的和，$(Lh)(v)$ 是各个差 $h(v)-h(u)$ 对 $u\in N(v)$ 的和。特别地，常值向量被 $L$ 送到零，所以当 $n\ge 1$ 时 $\det L=0$。
+
+\begin{example}[超立方体上的邻点求和]\label{ex:graph-cube-fourier}
+把 $\{0,1\}^d$ 中恰有一位不同的两个串连边。邻接矩阵 $A$ 作用在特征标 $\chi_S$ 上会得到什么？
+\end{example}
+\begin{proof}
+回忆第~\ref{sec:fourier-boolean} 节，$\chi_S(x)=(-1)^{\sum_{i\in S}x_i}$。从 $x$ 到一个邻点恰好翻转一位。翻转 $S$ 中的一位使函数值变号，翻转其余位置则不变，故
+\[
+ (A\chi_S)(x)=\sum_{i=1}^d\chi_S(x\oplus e_i)
+ =(d-|S|)\chi_S(x)-|S|\chi_S(x)=(d-2|S|)\chi_S(x).
+\]
+每个顶点都有 $d$ 个邻点，因而 $L\chi_S=2|S|\chi_S$。上一章的 Fourier 基在这里恰好同时给出了 $A$ 和 $L$ 的一组特征向量。
+\end{proof}
+
+现在记 $\tau(G)$ 为 $G$ 的生成树数，按所选边集区分不同的树。虽然 $\det L=0$，但将第 $i$ 行和第 $i$ 列一起删去，所得矩阵 $L_{-i}$ 恰好满足
+\[
+ \det L_{-i}=\tau(G).
+\]
+等式左边没有直接出现“选边”。要看出边集藏在何处，先把 $L$ 分解成两个矩阵的乘积，让乘积中间的求和指标跑遍边集。
+\begin{definition}[关联矩阵]\label{def:graph-incidence}
+\index{zh-guanlianjuzhen@关联矩阵|hyperpage}
+依次列出 $m$ 条边，临时给每条边选定一个方向。对从 $u$ 指向 $v$ 的边，取列向量 $e_v-e_u$，其中 $e_j$ 是 $\R^n$ 的第 $j$ 个标准基向量。把这些列排成的 $n\times m$ 矩阵记为 $\mathcal E$，称为图的\emph{带符号关联矩阵}。改变边的次序只会交换列，反转一条边只会给对应列变号。
+\end{definition}
+\begin{lemma}[Laplace 矩阵的分解]\label{lem:graph-incidence-product}
+任意上述选法都给出 $\mathcal E\mathcal E^{\mathsf T}=L$。记 $\mathcal E_{-i}$ 为删去第 $i$ 行后的矩阵，则
+$L_{-i}=\mathcal E_{-i}\mathcal E_{-i}^{\mathsf T}$。
+\end{lemma}
+\begin{proof}
+乘积的第 $(i,j)$ 项是 $\mathcal E$ 第 $i,j$ 行的内积。若 $i=j$，每条与 $i$ 关联的边贡献 $1$，共得 $\deg(i)$。若 $i\ne j$，只有同时以 $i,j$ 为端点的边才有贡献，而这一列在两行的符号相反，贡献 $-1$。这恰好给出 $D-A$。再去掉第 $i$ 行参与的所有内积，就同时删去了乘积的第 $i$ 行和第 $i$ 列。
+\end{proof}
+
+\paragraph{把乘积的行列式拆成对边集的求和}
+$\mathcal E_{-i}$ 有 $n-1$ 行，但一般不止 $n-1$ 列。若能每次选出 $n-1$ 列来计算一个方阵的行列式，列的选择就对应了生成树的候选边集。
+\begin{lemma}[Cauchy--Binet 公式]\label{lem:graph-cauchy-binet}
+\index{en-Cauchy-Binet@Cauchy--Binet 公式|hyperpage}
+设 $B$ 为 $r\times m$ 矩阵，$C$ 为 $m\times r$ 矩阵。对 $S\subseteq[m]$，按下标递增的次序取出 $B$ 中相应的列和 $C$ 中相应的行，分别记作 $B_{:,S}$ 和 $C_{S,:}$。则
+\[
+ \det(BC)=\sum_{\substack{S\subseteq[m]\\|S|=r}}\det(B_{:,S})\det(C_{S,:}).
+\]
+\end{lemma}
+\begin{proof}
+记 $B$ 的各列为 $b_1,\ldots,b_m$。乘积的第 $j$ 列是 $\sum_{i=1}^m C_{ij}b_i$。对各列分别用线性性展开，
+\[
+ \det(BC)=\sum_{i_1,\ldots,i_r\in[m]}
+ \det(b_{i_1},\ldots,b_{i_r})\prod_{j=1}^r C_{i_j,j}.
+\]
+只要两个下标相同，行列式就有两列相同，该项为零。余下各项按所用下标组成的集合 $S=\{s_1<\cdots<s_r\}$ 分组。同组内的下标依次为 $s_{\pi(1)},\ldots,s_{\pi(r)}$，其中 $\pi$ 跑遍 $r$ 个元素的置换。把各列排回递增次序，行列式带出一个符号 $\operatorname{sgn}(\pi)$。于是这一组的和为
+\[
+ \det(B_{:,S})\sum_{\pi\in S_r}\operatorname{sgn}(\pi)
+ \prod_{j=1}^r C_{s_{\pi(j)},j}
+ =\det(B_{:,S})\det(C_{S,:}).
+\]
+对 $S$ 求和即得结论。若 $m<r$，每项都有重复下标，右端为空和，仍然成立。
+\end{proof}
+
+\begin{theorem}[矩阵树定理]\label{thm:graph-matrix-tree}
+\index{zh-juzhenshudingli@矩阵树定理|hyperpage}\index{en-Kirchhoff@Kirchhoff 矩阵树定理|hyperpage}
+设 $G$ 有 $n\ge 1$ 个顶点。对其 Laplace 矩阵 $L$ 和任意 $i\in[n]$，有 $\tau(G)=\det L_{-i}$。
+\end{theorem}
+\begin{proof}
+同时重排顶点对应的行与列不改变相应主子式的值，可设删去的是第 $1$ 行和第 $1$ 列。把边集与 $[m]$ 对应，记 $\mathcal E_{-1,S}$ 为删去第 $1$ 行后只保留 $S$ 中各列的矩阵。由引理~\ref{lem:graph-incidence-product} 及引理~\ref{lem:graph-cauchy-binet}，
+\[
+ \det L_{-1}
+ =\det(\mathcal E_{-1}\mathcal E_{-1}^{\mathsf T})
+ =\sum_{\substack{S\subseteq[m]\\|S|=n-1}}
+    \det(\mathcal E_{-1,S})^2.
+\]
+平方来自第二个因子恰好选出了第一个方阵的转置。下面固定一组 $n-1$ 条边，考察它在和式中的贡献。
+
+\emph{若 $(V,S)$ 不是树}，由命题~\ref{prop:graph-tree-equivalences} 的 (c)，这 $n-1$ 条边中必有一个圈。顺着圈走一周，把方向不一致的列变号。以三角形 $u_0,u_1,u_2,u_0$ 为例，对应的三列在这三行上为
+\[
+ \begin{pmatrix}
+ -1&0&1\\
+ 1&-1&0\\
+ 0&1&-1
+ \end{pmatrix}.
+\]
+三列相加为零。一般地，沿圈每经过一个顶点，进入时出现的 $+1$ 与离开时出现的 $-1$ 恰好抵消。删去任何一行，这个非平凡线性关系仍然成立。因此 $\det(\mathcal E_{-1,S})=0$。
+
+\Needspace{9\baselineskip}
+\emph{若 $(V,S)$ 是树}，以被删行对应的顶点 $1$ 为根。由路径唯一性，每个非根顶点 $v$ 在从根到它的路径上都有唯一的前一个顶点，称为它的父亲 $p(v)$。把每条边定向为从父亲指向孩子，并按孩子编号排列各列。这些操作至多改变行列式的符号。
+
+用 $e_2,\ldots,e_n$ 表示删行后余下各坐标的标准基，约定 $e_1=0$。此时第 $v$ 个非根顶点对应的列是 $c_v=e_v-e_{p(v)}$。先看根的孩子，它们的列已经是 $e_v$。再按离根的距离从小到大处理各层。处理 $v$ 时，父亲的列已经变为 $e_{p(v)}$，因此只须做一次列加法
+\[
+ c_v\ \longleftarrow\ c_v+c_{p(v)}
+   =(e_v-e_{p(v)})+e_{p(v)}=e_v.
+\]
+\begin{center}
+\begin{tikzpicture}[>=Stealth,graphline]
+\node[graphpoint,fill=black!8,dashed] (r) at (0,1.9) {$1$};
+\foreach \v/\x/\y in {2/-1.15/.9,5/1.15/.9,3/-1.8/-.2,4/-.5/-.2,6/.5/-.2,7/1.8/-.2}
+ \node[graphpoint] (v\v) at (\x,\y) {$\v$};
+\foreach \a/\b in {r/v2,r/v5,v2/v3,v2/v4,v5/v6,v5/v7}
+ \draw[->] (\a)--(\b);
+\node[right,font=\small] at (.35,1.93) {删去第 $1$ 行};
+\node[anchor=west,font=\small] at (3,1.65) {$c_2=e_2,\quad c_5=e_5$};
+\node[anchor=west,font=\small] at (3,.8) {$c_3,c_4$ 各加 $c_2$，得到 $e_3,e_4$};
+\node[anchor=west,font=\small] at (3,-.05) {$c_6,c_7$ 各加 $c_5$，得到 $e_6,e_7$};
+\end{tikzpicture}
+\end{center}
+例如图中 $c_3=e_3-e_2$，加上 $c_2$ 就消掉了第 $2$ 行的 $-1$。全部做完后，每个非根顶点恰好贡献一个不同的标准基向量。列加法保持行列式不变，故原行列式为 $\pm1$。
+
+这样每棵生成树贡献 $1$，其余边集贡献 $0$。于是
+\[
+ \det L_{-1}=\sum_{\substack{S\subseteq[m]\\|S|=n-1}}
+ \mathbbm{1}_{\{(V,S)\text{ 是树}\}}=\tau(G).
+\]
+图不连通时没有生成树，和为 $0$。若只有一个顶点，唯一的生成树取空边集，对应的零阶行列式约定为 $1$。
+\end{proof}
+
+\begin{example}[选边与行列式的两次核对]\label{ex:graph-tree-counts}
+\begin{enumerate}[(a)]
+\item 例~\ref{ex:graph-bowtie} 中两个三角形共用顶点 $c$，共有多少棵生成树？
+\item 若 $n\ge 2$ 个带标号的顶点两两相邻，求生成树数。这与第七章数出的有根树相差什么因子？
+\end{enumerate}
+\end{example}
+\begin{proof}
+(a) 生成树要从六条边中留下四条，又不能保留一个完整的三角形。因此左右各删一条边，恰好有 $3\cdot3=9$ 种选法。删去 $c$ 对应的行列，按 $a,b,d,e$ 排序，得到
+\[
+ L_{-c}=\begin{pmatrix}
+ 2&-1&0&0\\-1&2&0&0\\0&0&2&-1\\0&0&-1&2
+ \end{pmatrix},\qquad
+ \det L_{-c}=(2\cdot2-1)^2=9.
+\]
+两个对角块分别记录两个三角形的选择。
+
+(b) 每个顶点的度为 $n-1$。删去一行及同号列后，余下矩阵为 $nI_{n-1}-J_{n-1}$，其中 $J_{n-1}$ 的元素全是 $1$。把其余各行都加到第一行，第一行就全是 $1$。再把第一行分别加到其余各行，它们的非对角元都变成 $0$，对角元变成 $n$。所得上三角矩阵的行列式为 $1\cdot n^{n-2}$。这就得到了 \emph{Cayley 公式}\index{en-Cayley formula@Cayley 公式|hyperpage}。
+
+回忆例~\ref{ex:lagrange-tree-coefficients}，由 $T(x)=xe^{T(x)}$ 数出的有根标号树共有 $n^{n-1}$ 棵。这里每棵生成树都已经有了顶点标号，但还没有根。在 $n$ 个顶点中任选一个作根，便恰好得到 $n\cdot n^{n-2}=n^{n-1}$。
+\end{proof}
+
+\Needspace{13\baselineskip}
+\section{二分图、有向图与路径计数}\label{sec:graph-dag}
+\paragraph{邻接矩阵能读出哪些结构}
+回到邻接矩阵。把顶点分组排列以后，矩阵中哪些位置一定是零？
+\begin{definition}[团、独立集与完全图]\label{def:graph-clique-independent}
+\index{zh-tuan@团|hyperpage}\index{zh-duliji@独立集|hyperpage}\index{zh-wanquantu@完全图|hyperpage}
+设 $S\subseteq V$。若 $S$ 中的点两两相邻，即 $\binom{S}{2}\subseteq E$，称 $S$ 为一个\emph{团}（clique）。若 $S$ 中的点两两不相邻，即 $\binom{S}{2}\cap E=\varnothing$，称 $S$ 为一个\emph{独立集}。若 $V$ 本身是团，称 $G$ 为\emph{完全图}，记作 $K_n$。
+\end{definition}
+取出邻接矩阵中行列下标都在 $S$ 的部分，就得到 $G[S]$ 的邻接矩阵。对团而言，这个方块除主对角线外全是 $1$。对独立集而言，整个方块全是 $0$。
+
+\begin{definition}[二分图]\label{def:graph-bipartite}
+\index{zh-erfentu@二分图|hyperpage}\index{zh-wanquanerfentu@完全二分图|hyperpage}
+若 $V$ 可以分成两个不交的独立集 $L,R$，称 $G$ 为\emph{二分图}。每条边在左右两部各有一个端点，因此按左端点在前的顺序，可把边集写成 $E\subseteq L\times R$。若 $E=L\times R$，称为\emph{完全二分图}，记作 $K_{|L|,|R|}$。
+\end{definition}
+这里 $L$ 表示左部点集。设 $B$ 以 $L$ 为行指标、以 $R$ 为列指标，$B_{uv}=\mathbbm{1}_{\{uv\in E\}}$。先排左部再排右部，整张图的邻接矩阵及其平方分别为
+\[
+ A=\begin{pmatrix}0&B\\ B^{\mathsf T}&0\end{pmatrix},\qquad
+ A^2=\begin{pmatrix}BB^{\mathsf T}&0\\0&B^{\mathsf T}B\end{pmatrix}.
+\]
+为什么平方以后零方块换了位置？从左部出发，第一步一定到右部，第二步一定回到左部。对左部两点 $u,v$，
+\[
+ (BB^{\mathsf T})_{uv}=\sum_{w\in R} B_{uw}B_{vw}=|N(u)\cap N(v)|.
+\]
+每个共同邻点都可以充当中转点 $w$，贡献一条两步游走 $u,w,v$。若 $u=v$，每个邻点都能让我们原路返回，故 $(A^2)_{uu}=\deg(u)$。
+
+\paragraph{把边的方向也记下来}
+在二分图中，写成有序对只是为了分清两部。从现在起，一对点的先后次序将决定能往哪个方向走。
+\begin{definition}[有向图与可达性]\label{def:graph-digraph}
+\index{zh-youxiangtu@有向图|hyperpage}\index{zh-rudu@入度|hyperpage}\index{zh-chudu@出度|hyperpage}\index{zh-kedaxing@可达性|hyperpage}
+\emph{有向图} $G=(V,E)$ 的边集满足 $E\subseteq V\times V$，边 $(u,v)$ 记作 $u\to v$。以下不允许自环，允许 $u\to v$ 和 $v\to u$ 同时出现。定义 $u$ 的\emph{入度}与\emph{出度}为
+\[
+ \deg^-(u)=|(V\times\{u\})\cap E|,\qquad
+ \deg^+(u)=|(\{u\}\times V)\cap E|.
+\]
+入度为 $0$ 的点称为\emph{源点}\index{zh-yuandian@源点|hyperpage}，出度为 $0$ 的点称为\emph{汇点}\index{zh-huidian@汇点|hyperpage}。
+
+有向游走要求每一步都有 $v_i\to v_{i+1}$。其中顶点互异的称为有向路径，首尾相同、长为正且除首尾外顶点不重复的称为有向圈。若存在从 $u$ 到 $v$ 的有向路径，称 $v$ 从 $u$ \emph{可达}，记 $u\preceq v$。允许长度为 $0$。没有有向圈的图称为\emph{有向无环图}（directed acyclic graph，简称 DAG）。\index{en-DAG@DAG|hyperpage}\index{zh-youxiangwuhuantu@有向无环图|hyperpage}
+\end{definition}
+两条反向边就能组成有向圈。邻接矩阵 $A$ 以起点为行、终点为列，即 $A_{ij}=\mathbbm{1}_{\{(i,j)\in E\}}$。行和给出出度，列和给出入度。每条边贡献一次出发、一次到达，故
+\[
+ \sum_{u\in V}\deg^+(u)=m=\sum_{u\in V}\deg^-(u).
+\]
+
+\Needspace{9\baselineskip}
+\begin{proposition}[无环、偏序与拓扑序]\label{prop:graph-topological-order}
+\index{zh-tuopuxu@拓扑序|hyperpage}
+对有限无自环有向图，下列条件等价。
+\begin{enumerate}[(a)]
+\item $G$ 是 DAG。
+\item 可达关系是 $V$ 上的偏序，即在已有的自反性与传递性之外，$u\preceq v$ 且 $v\preceq u$ 还蕴含 $u=v$。
+\item 顶点可排成一个\emph{拓扑序}，使每条边都从排在前面的点指向排在后面的点。按此顺序排列，$A$ 严格上三角。
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+回忆第~\ref{sec:cardinal-order} 节中偏序的三个条件。零步路径给出自反性，接合两段路径再删去重复的部分给出传递性。若不同的两点互相可达，往返一趟就是一条正长度的闭游走。在所有首尾相同的正长度片段中取最短的一段，其中不可能再有重复顶点，因而得到有向圈。反过来，有向圈上的任意两点都互相可达。于是 (a) 与 (b) 等价。
+
+由 (a) 推出 (c)。非空 DAG 必有源点。否则从任一点不断沿入边逆向追溯，有限步内就会遇到重复点，把这段追溯顺序倒过来就得到有向圈。将一个源点排在最前，删去它及关联的边，余图仍无环。继续取源点，便排出了所有顶点。每个点被取出时已没有来自剩余顶点的入边，故每条边都指向后方。反过来，沿有向边走时序号严格增加，无法回到起点，故 (c) 推出 (a)。
+\end{proof}
+无自环的约定在这里用到了。单点加一条自环时，可达关系仍是偏序，但图已有圈。
+
+\paragraph{从固定长度到所有长度}
+回忆命题~\ref{prop:markov-matrix-powers}，$(P^k)_{ij}$ 把从 $i$ 到 $j$ 的各条 $k$ 步游走的概率相加。现在把存在的每条边的权重都取为 $1$，每条游走就恰好贡献一次。
+\begin{proposition}[邻接矩阵的幂]\label{prop:graph-walk-powers}
+对有向图或无向图，按通常的整数运算，$(A^k)_{ij}$ 等于从 $i$ 到 $j$ 长为 $k$ 的游走数。特别地，对 $n\ge 1$ 个顶点的有向图，
+\[
+ G\text{ 是 DAG}\quad\Longleftrightarrow\quad A^n=0.
+\]
+\end{proposition}
+\begin{proof}
+$A^0=I$，对应每个顶点上恰有一条零步游走。设结论对 $k$ 成立。将最后一步单独取出，按倒数第二个点 $u$ 分类，得到
+\[
+ (A^{k+1})_{ij}=\sum_{u\in V}(A^k)_{iu}A_{uj}.
+\]
+末步 $u\to j$ 存在时，每条以 $u$ 结尾的 $k$ 步游走恰可延长一次。末步不存在时，该项为零。每条游走有唯一的末步，故计数无重无漏。
+
+在 DAG 中，游走只要重复顶点就会包含有向圈，所以每条游走都是路径，长度至多为 $n-1$。于是 $A^n=0$。若有有向圈，从圈上任一点出发顺着它走满 $n$ 步即可，不要求第 $n$ 步恰好回到起点。此时 $A^n$ 至少有一项为正。
+\end{proof}
+
+\begin{theorem}[有向无环图的路径计数]\label{thm:graph-dag-cofactor}
+设 $G$ 是 DAG，$A$ 是其邻接矩阵。记 $M_{ij}$ 为 $I-A$ 的第 $(i,j)$ 个代数余子式，即删去第 $i$ 行和第 $j$ 列后的行列式乘以 $(-1)^{i+j}$。则从 $s$ 到 $t$ 的路径数为
+\[
+ \sum_{k=0}^{n-1}(A^k)_{st}=[(I-A)^{-1}]_{st}=M_{ts}.
+\]
+\end{theorem}
+\begin{proof}
+按长度分类，由命题~\ref{prop:graph-walk-powers}，只需把 $I,A,\ldots,A^{n-1}$ 相加。由于 $A^n=0$，
+\[
+ (I+A+\cdots+A^{n-1})(I-A)=I-A^n=I.
+\]
+有限和正好是 $(I-A)^{-1}$，这里没有无穷级数的收敛问题。再由命题~\ref{prop:graph-topological-order}，按拓扑序重排后，$I-A$ 为上三角矩阵且对角元全为 $1$。对行和列同时作相同置换，行列式所乘的两个符号抵消，故原编号下也有 $\det(I-A)=1$。最后用伴随矩阵公式，
+\[
+ [(I-A)^{-1}]_{st}=\frac{M_{ts}}{\det(I-A)}=M_{ts}.
+\]
+下标交换来自构造伴随矩阵时的转置。因此求从 $s$ 到 $t$ 的路径数，要删去终点 $t$ 的行和起点 $s$ 的列。
+\end{proof}
+
+\begin{example}[分岔与汇合]\label{ex:graph-dag-paths}
+图中从源点 $s$ 到汇点 $t$ 有多少条路径？怎样从 $A$ 的幂中读出这个数？
+\begin{center}
+\begin{tikzpicture}[graphline,>=Stealth]
+\foreach \v/\x/\y in {s/0/0,a/2/1,b/2/-1,c/4/1.65,d/4/.55,e/4/-.55,f/4/-1.65,g/6.1/1.4,h/6.1/-.65,i/8.2/1.9,j/8.2/.7,k/8.2/-.65,t/10.3/0}
+ \node[graphpoint] (\v) at (\x,\y) {$\v$};
+\foreach \u/\v in {s/a,s/b,a/c,a/d,b/e,b/f,c/g,d/h,e/h,f/h,g/i,g/j,h/k,i/t,j/t,k/t}
+ \draw[->] (\u)--(\v);
+\foreach \v/\num in {h/3,k/3,t/5}
+ \node[below=2pt,text=teal!75!black,font=\small] at (\v.south) {$\num$};
+\end{tikzpicture}
+\end{center}
+\end{example}
+\begin{proof}
+记 $p(v)$ 为从 $s$ 到 $v$ 的路径数。图中点下方的数字标出了几处累加的结果。到 $s$ 本身有一条空路径，故 $p(s)=1$。其余顶点按最后一条边分类，有 $p(v)=\sum_{u\to v}p(u)$。沿图从左向右，$c,d,e,f$ 都只有一种到法。上方到 $g$ 只有一种，到 $i,j$ 各一种。下方在 $h$ 汇合，$p(h)=p(d)+p(e)+p(f)=3$，接着 $p(k)=3$。故
+\[
+ p(t)=p(i)+p(j)+p(k)=1+1+3=5.
+\]
+每条边都恰好向右走一列，从 $s$ 到 $t$ 必走五步。因此 $(A^5)_{st}=5$，其余长度的贡献全为零，定理~\ref{thm:graph-dag-cofactor} 中的 $M_{ts}$ 也等于 $5$。
+\end{proof}
+这里的两个行列式计数各有分工。数生成树时删去 $L$ 的同号行列，展开后每一项对应一组候选边。数 DAG 中的路径时取 $I-A$ 的代数余子式，计数的依据是邻接矩阵逐步延长游走，而无环性让求和在有限步内结束。
+
+\section{地图着色与平面图}\label{sec:graph-plane}
+\paragraph{一种颜色可以分给哪些点}
+给地图上的每个地区选一种颜色，要求共用一段边界的两个地区异色。把每个地区看成一个点，把这一要求画成一条边，就得到下面的问题。
+\begin{definition}[顶点着色与色数]\label{def:graph-chromatic}
+\index{zh-dingdianzhuose@顶点着色|hyperpage}\index{zh-seshu@色数|hyperpage}\index{zh-dulishu@独立数|hyperpage}
+设 $C$ 是颜色集合。若映射 $f:V\to C$ 满足对每条边 $uv\in E$ 都有 $f(u)\ne f(v)$，则称 $f$ 是 $G$ 的一个\emph{正常顶点着色}，简称着色。若可以用至多 $k$ 种颜色着色，就称 $G$ 是 $k$ 可着色的。定义图的\emph{色数}与\emph{独立数}为
+\[
+ \chi(G)=\min\{|C|:G\text{ 有取值于 }C\text{ 的着色}\},\qquad
+ \alpha(G)=\max\{|S|:S\text{ 是 }G\text{ 的独立集}\}.
+\]
+\end{definition}
+\Needspace{3\baselineskip}
+回忆定义~\ref{def:graph-clique-independent}，同色的两个点不能相邻，因此每个颜色类 $f^{-1}(c)$ 都是独立集。反过来，把 $V$ 分成若干独立集，给每一组一种不同的颜色，也就得到了着色。例如，二分图恰好是可以用至多两种颜色着色的图，而 $K_n$ 中的每个点都必须有自己的颜色。
+\begin{proposition}[由独立数估计色数]\label{prop:graph-color-bound}
+若 $G$ 有 $n\ge 1$ 个顶点，则 $\chi(G)\alpha(G)\ge n$。
+\end{proposition}
+\begin{proof}
+取用色最少的着色。$\chi(G)$ 个颜色类互不相交，并覆盖 $V$，而每个类至多有 $\alpha(G)$ 个点，故
+\[
+ n=\sum_{c\in C}|f^{-1}(c)|\le |C|\alpha(G)=\chi(G)\alpha(G).
+\]
+于是至少需要 $\left\lceil\frac{n}{\alpha(G)}\right\rceil$ 种颜色。
+\end{proof}
+
+\paragraph{一张地图怎样变成一张图}
+\begin{definition}[平面嵌入与面]\label{def:graph-plane}
+\index{zh-pingmiantu@平面图|hyperpage}\index{zh-pingmianqianru@平面嵌入|hyperpage}\index{zh-mian@面|hyperpage}
+若能把顶点画成平面上不同的点，把边画成连接相应端点的简单弧，弧的内部不经过顶点，且不同的边只在公共端点处相交，就称这个图为\emph{平面图}（planar graph）。这样的一种具体画法称为\emph{平面嵌入}。固定嵌入后，从平面中去掉所有顶点和边，剩余部分的每个连通区域称为一个\emph{面}，包括无界的\emph{外面}。
+\end{definition}
+能否平面嵌入是图本身的性质。即使手头的一幅图有交叉，也可能通过移动顶点和重画边把交叉消掉。讨论哪些边围成一个面时，则要先固定画法。
+\begin{center}
+\begin{tikzpicture}[graphline,font=\small]
+\fill[teal!6] (0,0) rectangle (5.4,3.7);
+\fill[teal!16] (0,1.2) rectangle (1.35,3.7);
+\fill[teal!12] (3.2,0) rectangle (5.4,1.2);
+\draw (0,0) rectangle (5.4,3.7) (0,1.2)--(5.4,1.2)
+ (1.35,1.2)--(1.35,3.7) (3.2,0)--(3.2,1.2);
+\draw[fill=white] (2.1,1.7) rectangle (4.65,2.65);
+\draw (3.38,1.7)--(3.38,2.65);
+\draw[dashed,black!55] (1.35,3.7)--(2.1,2.65);
+\node at (.675,2.4) {山西};\node at (3.35,3.16) {河北};
+\node at (2.74,2.17) {北京};\node at (4.02,2.17) {天津};
+\node at (1.6,.6) {河南};\node at (4.3,.6) {山东};
+\draw[->,>=Stealth,graphfocus] (5.8,1.85)--(6.7,1.85);
+\foreach \v/\x/\y/\name in {a/7.6/1.85/山西,b/9.7/1.85/河北,c/8.3/3.4/北京,d/11.1/3.4/天津,e/8.3/.3/河南,f/11.1/.3/山东}
+ \node[draw=teal!75!black,rounded corners=2pt,fill=teal!6,inner sep=3pt] (\v) at (\x,\y) {\name};
+\draw (a)--(b)--(c)--(d)--(b)--(f)--(e)--(a) (b)--(e);
+\node at (2.7,-.5) {区域示意（仅表示邻接关系）};
+\node at (9.45,-.5) {各区域的邻接图};
+\end{tikzpicture}
+\end{center}
+图中每个地区用一个点表示。河北与北京共用一段边界，所以要连边。两个区域如果只在一个角上接触，就不连边。图中河北、山西、河南两两相邻，至少需要三色。给这三地依次用色 $1,2,3$，山东用色 $2$，北京、天津分别用色 $2,3$，可见三色足够。
+
+这个构造与\emph{平面对偶图}\index{zh-pingmianduioutu@平面对偶图|hyperpage}有关。把边界线本身看成一张图，在线段交汇处设顶点。左图中内外两组边界原本分离，沿虚线把它们接起来，虚线两侧仍然都是河北。在每个面内放一个点，给每条边画一条横穿它一次的对偶边，连接原边两侧的面所对应的点。在每个面内，把各条对偶边从该面所对应的点向边界依次引出，便能使它们除了公共端点以外互不相交。完整的对偶图还包括外面对应的点。若一条边两侧是同一个面，就得到自环。若两个面共用多条边，就得到重边。地图着色只关心指定地区之间的异色要求，去掉外面的点，忽略自环并把重边合成一条，就得到右图。
+
+\paragraph{点、边、面怎样一起变化}
+下面用到 Jordan 曲线定理的平面分离性质。\index{en-Jordan curve@Jordan 曲线定理|hyperpage}一条简单闭曲线把平面分成内部和外部，从内部到外部的连续曲线一定会与它相交。特别地，图中的一个圈画成了简单闭曲线，圈上任一条边的两侧必属于不同的面。
+\begin{theorem}[Euler 公式]\label{thm:graph-euler}
+\index{en-Euler formula graph@Euler 公式（平面图）|hyperpage}
+设一张非空连通平面图有 $n$ 个顶点、$m$ 条边，固定平面嵌入后共有 $f$ 个面，则
+\[
+ n-m+f=2.
+\]
+\end{theorem}
+\begin{proof}
+先消去圈，再逐步缩小剩下的树。每次操作都保持连通，并保持 $n-m+f$ 不变。
+
+若有圈，任选圈上一条边删掉。它的两个端点仍可沿圈的其余部分相连。原来边的两侧属于两个不同的面，删边后这两个面接通，其余面不受影响。因此
+\[
+ (n,m,f)\longmapsto(n,m-1,f-1).
+\]
+重复删边，直至图连通且无圈，便得到一棵树。若树至少有两个顶点，取一条最长路径。它的端点只能有一个邻点，否则另一个邻点若已在路径上就出现了圈，若在路径外就可把路径延长。度为 $1$ 的点称为\emph{叶子}\index{zh-yezi@叶子|hyperpage}。删去叶子和它唯一的关联边，余图仍然连通。原来沿叶子一端可以从边的一侧绕到另一侧，所以这条边两侧本来就属于同一个面，删去它不会合并两个面。此时
+\[
+ (n,m,f)\longmapsto(n-1,m-1,f).
+\]
+最终只剩一个点，一条边也没有，整个平面去掉这一点后仍连通，故 $n-m+f=1-0+1=2$。
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[graphline,>=Stealth,font=\small]
+\foreach \k/\dx/\triple in {0/0/{(5,7,4)},1/4.7/{(5,6,3)},2/9.4/{(4,5,3)}}{
+ \begin{scope}[xshift=\dx cm]
+ \foreach \v/\x/\y in {b/0/.3,c/1.55/1.6,d/1.55/0,e/2.85/.85}
+  \node[graphpoint] (\v) at (\x,\y) {$\v$};
+ \draw (b)--(c)--(e)--(d)--(b) (c)--(d);
+ \ifnum\k<2
+  \node[graphpoint] (a) at (0,2) {$a$};
+  \ifnum\k=0 \draw (a)--(b);\draw[graphfocus] (a)--(c);
+  \else \draw[graphfocus] (a)--(b);\fi
+ \fi
+ \node at (1.4,-.62) {$\triple$};
+ \end{scope}}
+\draw[->] (3.32,1)--node[above]{删 $ac$}(4.22,1);
+\draw[->] (8.02,1)--node[above]{删 $a$}(8.92,1);
+\end{tikzpicture}
+\end{center}
+图下依次标出 $(n,m,f)$。第一步使三角形 $abc$ 的内部与外面合并，第二步只去掉伸到外面中的一条边。这也说明了删边时为什么要区分边是否在圈上。删掉后使连通分支数增加的边称为\emph{桥}\index{zh-qiao@桥|hyperpage}。一条边在圈上就有绕行的路径，反过来，若删去它仍可在两端点间找到路径，加回这条边就得到一个圈。因此桥恰好是所有不在圈上的边。
+
+\begin{corollary}[有多个连通分支时的 Euler 公式]\label{cor:graph-euler-components}
+有 $c\ge 1$ 个连通分支的平面图在任意平面嵌入下满足 $n-m+f=1+c$。
+\end{corollary}
+\begin{proof}
+若有多个分支，可以在某个面的不同边界分支上各取一个顶点，在这个面里把它们连起来。这样的面总能找到。例如从一个分支向另一个分支画一条内部避开顶点、只与边横截相交的弧，沿弧第一次从一个分支过渡到另一个分支时，中间一段就在这样的面内。孤立点也可以直接作为弧的端点。新增的边连接两个不同分支，是一座桥，沿它没有围成新的面。经过 $c-1$ 次连接，点数、面数不变，边数变成 $m+c-1$。由定理~\ref{thm:graph-euler}，
+$n-(m+c-1)+f=2$，移项即得。
+\end{proof}
+\begin{center}
+\begin{tikzpicture}[graphline,font=\small]
+\foreach \dx in {0,1.9,3.8}{
+ \draw[fill=teal!8] (\dx,0)--++(1.5,0)--++(-.75,1.4)--cycle;
+ \foreach \x/\y in {0/0,1.5/0,.75/1.4} \fill (\dx+\x,\y) circle (1.5pt);}
+\begin{scope}[shift={(9,0)}]
+\foreach \s in {1,.67,.34}{
+ \begin{scope}[shift={(0,.6)},scale=\s]
+ \draw[fill=teal!10] (-1.55,-.9)--(1.55,-.9)--(0,1.6)--cycle;
+ \foreach \x/\y in {-1.55/-.9,1.55/-.9,0/1.6} \fill (\x,\y) circle (1.5pt);
+ \end{scope}}
+\end{scope}
+\node at (2.65,-.83) {三个内部和一个外面};
+\node at (9,-.83) {一个内部、两个环形区域和一个外面};
+\end{tikzpicture}
+\end{center}
+例如，三个互不相连的三角形可以并排放，也可以逐层套起来。两图都有 $n=m=9$ 和 $c=3$，故都有 $4$ 个面。右图相邻两层之间的区域有两条边界，却只算一个面。面数取决于去掉图后还有多少个连通区域，不能直接把边界圈的个数当作面数。
+
+\section{放电法与五色定理}\label{sec:graph-five-colors}
+\paragraph{先找一个总能删掉的点}
+假设已经给 $G-v$ 着好了色。把 $v$ 放回来时，只有它的邻点能限制它的颜色。要用 $k$ 种颜色完成归纳，若能保证 $\deg(v)\le k-1$ 就足够了。于是先问，平面图中一定能找到度数多小的顶点？
+
+固定一张连通平面图的嵌入。沿面 $F$ 的边界走一周，按经过边的次数计得它的\emph{面长}\index{zh-mianchang@面长|hyperpage} $\ell(F)$。每条边都有两侧，桥的两侧属于同一个面，要为这个面计两次。因此
+\[
+ \sum_F\ell(F)=2m.
+\]
+当图简单、连通且 $n\ge 3$ 时，每个面都有 $\ell(F)\ge 3$。面长为 $1$ 需要自环。面长为 $2$ 若用了不同的边就需要重边，若沿同一条边即去即回便走完了整个边界，则两个端点都只有这一条关联边，连通图只剩两个点。由此 $3f\le 2m$，再代入 Euler 公式得
+\[
+ 2=n-m+f\le n-m+\frac{2m}{3}=n-\frac m3,\qquad m\le 3n-6.
+\]
+例如 $K_5$ 有 $10$ 条边，超过 $3\cdot5-6=9$，故无法平面嵌入。
+
+\begin{lemma}[平面图中必有低度顶点]\label{lem:graph-low-degree}
+\index{zh-fangdianfa@放电法|hyperpage}
+每张非空简单平面图都有一个度数至多为 $5$ 的顶点。
+\end{lemma}
+\begin{proof}
+任选一个连通分支。若它只有一个或两个顶点，结论显然。以下在一个至少有三个顶点的分支内计算。记该分支的顶点数为 $n$。由握手引理（引理~\ref{lem:graph-handshake}）与边数界，平均度至多为 $6-\frac{12}{n}<6$，这已经给出结论。下面改用局部的权重分配来证明它，稍后就能用同样的方法同时控制相邻两点的度数。
+
+给每个顶点赋权 $+1$，每条边赋权 $-1$，每个面赋权 $+1$，包括外面。由定理~\ref{thm:graph-euler}，总权为 $2$。现在只转移权重，保持总和不变，这种方法称为\emph{放电法}（discharging）。
+
+先看每个面都是三角形的情形。每条边把自己的 $-1$ 平分给两个端点，每个面把自己的 $+1$ 平分给三个角。
+\begin{center}
+\begin{tikzpicture}[>=Stealth,graphline,font=\small]
+\coordinate (A) at (0,0);\coordinate (B) at (3.8,0);\coordinate (C) at (1.9,2.7);
+\draw[fill=teal!5] (A)--(B)--(C)--cycle;
+\foreach \P in {A,B,C} \fill (\P) circle (2pt);
+\node (F) at (1.9,.9) {$+1$};
+\foreach \P/\pos in {A/above,B/above,C/right}
+ \draw[->,teal!80!black,shorten >=6pt] (F)--node[\pos,font=\scriptsize,pos=.43,inner sep=1.4pt] {$\frac13$}(\P);
+\node (edge) at (1.9,-.39) {$-1$};
+\draw[->,shorten >=3pt] (edge)--node[below] {$-\frac12$}(A);
+\draw[->,shorten >=3pt] (edge)--node[below] {$-\frac12$}(B);
+\begin{scope}[shift={(8.4,1.1)}]
+\foreach \a in {90,162,234,306,378}{
+ \draw[graphline] (0,0)--(\a:1.65)--(\a+72:1.65);
+ \node[teal!80!black] at (\a+36:.96) {$\frac13$};}
+\node[graphpoint] at (0,0) {$v$};
+\node at (0,-1.95) {五条关联边，五个面角};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+度为 $d$ 的顶点 $v$ 周围有 $d$ 条边，绕 $v$ 一周，相邻两条边之间共有 $d$ 个角。因此全部放电以后，$v$ 的权为
+\[
+ w(v)=1-\frac d2+\frac d3=1-\frac d6.
+\]
+若还有较长的面，在面内添边把它分成三角形会增加着色限制，添边后的图若能着色，原图也能着色。这里也可以直接计算，令每个面 $F$ 按边界上各个角的出现次数均分 $+1$，每个角得到 $\frac1{\ell(F)}\le\frac13$。即使同一面在 $v$ 处出现多次，也逐角计入。这样仍有 $w(v)\le 1-\frac d6$。
+
+边和面的权都已经转到顶点，总和为 $2$，故至少有一个顶点 $w(v)>0$。这个顶点满足 $1-\frac d6>0$，即 $d\le5$。
+\end{proof}
+
+\begin{corollary}[六色定理]\label{cor:graph-six-colors}
+\index{zh-liusedingli@六色定理|hyperpage}
+每张简单平面图都可以用至多六种颜色着色。
+\end{corollary}
+\begin{proof}
+对顶点数归纳。空图无需着色。非空时由引理~\ref{lem:graph-low-degree} 取 $\deg(v)\le5$ 的顶点 $v$。删点后仍是平面图，即便它分成多个分支，也可由归纳假设用同一套六种颜色给 $G-v$ 着色。把 $v$ 放回来，邻点至多占去五种颜色，余下的颜色可给 $v$。
+\end{proof}
+
+\paragraph{怎样让五个邻点只用四种颜色}
+若手里只有五种颜色，刚才的证明只在 $\deg(v)=5$ 时有困难。若能在给 $G-v$ 着色之前，就指定两个邻点必须同色，放回 $v$ 时便一定还有一种颜色可用。让两个点同色最直接的办法，是先把它们合并成一个点。这样做需要保证它们原先不相邻，还要保证合并后仍能在平面上画出这张图。
+
+\begin{theorem}[五色定理]\label{thm:graph-five-colors}
+\index{zh-wusedingli@五色定理|hyperpage}
+每张简单平面图 $G$ 都满足 $\chi(G)\le5$。
+\end{theorem}
+\begin{proof}
+对顶点数作强归纳。至多五个顶点时，给各点不同颜色即可。其余情形由引理~\ref{lem:graph-low-degree} 取 $\deg(v)\le5$。若 $\deg(v)\le4$，沿用推论~\ref{cor:graph-six-colors} 的删点方法，五色已经够用。以下设 $v$ 恰好有五个邻点，沿 $v$ 周围的循环次序记为 $A,C,B,D,E$。
+
+\emph{第一步，找两个不相邻的邻点。}若 $AB$ 是边，三条边 $Av,vB,BA$ 围成一个圈。从 $v$ 看，射向 $C$ 和 $D$ 的两条边分别处在 $vA,vB$ 划出的两个扇区内。它们不能再穿过这个圈，故 $C,D$ 位于圈的两侧，不能有边 $CD$。所以在 $A,B$ 和 $C,D$ 这两对中，至少有一对不相邻。记所选的两个点为 $X,Y$。
+
+\emph{第二步，在平面内合并。}暂时删去从 $v$ 通向其余三个邻点的边，只保留路径 $X,v,Y$。沿这条路径把两条边依次收缩，把 $X,v,Y$ 合为一点 $z$。收缩一条边时，只需在沿边的一条细带内把两个端点移到一起，按原来的顺序把关联边接到新点上，带外的边保持不动。因此收缩保持平面性。由于 $X,Y$ 原本不相邻，收缩后不会留下自环。若它们原有公共邻点，则通往该点的重边只保留一条。所得简单平面图 $G'$ 有 $n-2$ 个顶点。
+\begin{center}
+\begin{tikzpicture}[>=Stealth,graphline,font=\small]
+\foreach \k/\dx in {0/0,1/4.9}{
+ \begin{scope}[xshift=\dx cm]
+ \foreach \v/\angle in {A/90,C/162,B/234,D/306,E/18}
+  \node[graphpoint] (\v) at (\angle:1.42) {$\v$};
+ \node[graphpoint] (v) at (0,0) {$v$};
+ \draw (A)--(C)--(B)--(D)--(E)--(A);
+ \draw[graphfocus] (A)--(v)--(B);
+ \ifnum\k=0
+  \draw (C)--(v)--(D) (v)--(E);
+  \node at (0,-2) {选取不相邻的 $A,B$};
+ \else
+  \node at (0,-2) {保留待收缩的路径};
+ \fi
+ \end{scope}}
+\draw[->] (1.86,0)--(3.03,0);
+\draw[->] (6.78,0)--(7.9,0);
+\node[graphpoint,fill=teal!12] (z) at (9.65,0) {$z$};
+\node[graphpoint] (C) at (8.45,0) {$C$};
+\node[graphpoint] (E) at (10.96,1.04) {$E$};
+\node[graphpoint] (D) at (10.96,-1.04) {$D$};
+\draw (C)--(z)--(E)--(D)--(z);
+\node at (9.72,-2) {合并并去掉重边};
+\end{tikzpicture}
+\end{center}
+
+\emph{第三步，把颜色带回原图。}由归纳假设，$G'$ 可以用五色着色。让 $X,Y$ 都继承 $z$ 的颜色，其余点颜色不动。这给出了 $G-v$ 的合法着色，因为 $X,Y$ 之间没有边，而原来与它们中任一点相邻的其他顶点，在 $G'$ 中都与 $z$ 相邻。此时五个邻点中有两个同色，至多占去四种颜色。把剩下的一种给 $v$，便得到 $G$ 的五色着色。
+\end{proof}
+
+\paragraph{若只剩四种颜色，怎样处理四度顶点}
+这一次设 $v$ 有四个邻点，且已经给 $G-v$ 染好了四种颜色。若邻点用了四种不同的颜色，就需要在局部改色。可以换哪些点的颜色，又怎样保证改色的影响不会传到另一个指定的邻点？
+\begin{lemma}[双色分支上的换色]\label{lem:graph-kempe}
+\index{zh-shuangsehuanse@双色换色|hyperpage}\index{en-Kempe chain@Kempe 链|hyperpage}
+在一个正常着色中，取所有颜色为 $a$ 或 $b$ 的顶点所诱导的子图。它的连通分支称为 Kempe 链。在其中任意一个分支内交换两种颜色，仍得到正常着色。
+\end{lemma}
+\begin{proof}
+分支内部每条边的两端原来一端为 $a$、一端为 $b$，同时交换后仍异色。若一条边只有一端在该分支内，另一端的颜色一定不属于 $\{a,b\}$，否则它也会沿这条边加入同一分支。因此跨出分支的边不会产生冲突。其余边两端的颜色均未变。
+\end{proof}
+
+\begin{proposition}[四度顶点的四着色延拓]\label{prop:graph-degree-four}
+设 $G$ 是简单平面图，$\deg(v)=4$。若 $G-v$ 可以用四种颜色着色，则 $G$ 也可以用四种颜色着色。
+\end{proposition}
+\begin{proof}
+按绕 $v$ 的次序把四个邻点写作 $A,B,C,D$。若它们已用的颜色不超过三种，直接给 $v$ 选剩余的颜色。否则重新命名颜色，使 $A,B,C,D$ 的颜色依次为 $1,2,3,4$。在 $G-v$ 中分别取颜色 $1,3$ 与颜色 $2,4$ 诱导的子图 $H_{13},H_{24}$。
+
+若 $A,C$ 在 $H_{13}$ 的不同分支中，就在含 $A$ 的分支内交换颜色 $1,3$。由引理~\ref{lem:graph-kempe}，换色合法。此时 $A$ 变成了颜色 $3$，而 $C$ 没变，颜色 $1$ 就能留给 $v$。
+
+若 $A,C$ 在 $H_{13}$ 的同一分支中，取其中一条从 $A$ 到 $C$ 的路径 $P$。把 $vA,vC$ 加回去，它们与 $P$ 构成一个圈。由四个邻点的循环次序，$B,D$ 位于圈的两侧。任何从 $B$ 到 $D$ 的路径都必须遇到这个圈，但 $H_{24}$ 不含 $v$，也不含 $P$ 上的任何点，平面嵌入又不允许边在中途交叉。因此 $B,D$ 在 $H_{24}$ 的不同分支中。在含 $B$ 的分支内交换 $2,4$，就能把颜色 $2$ 留给 $v$。
+\begin{center}
+\begin{tikzpicture}[graphline,>=Stealth,font=\small]
+\foreach \k/\dx/\bcol/\vcol in {0/0/2/{},1/6.7/4/2}{
+ \begin{scope}[xshift=\dx cm]
+ \coordinate (aa) at (-1.25,1.1);\coordinate (cc) at (1.25,-1.1);
+ \coordinate (pp) at (-2.35,-.46);\coordinate (qq) at (-1.06,-2.08);
+ \fill[teal!7] (0,0)--(aa)--(pp)--(qq)--(cc)--cycle;
+ \node[graphpoint,label=above:$A$] (a) at (aa) {$1$};
+ \node[graphpoint,label=left:$B$,fill=orange!16] (b) at (-1.08,-.77) {$\bcol$};
+ \node[graphpoint,label=right:$C$] (c) at (cc) {$3$};
+ \node[graphpoint,label=above:$D$] (d) at (1.25,1.1) {$4$};
+ \node[graphpoint,label=right:$v$] (v) at (0,0) {$\vcol$};
+ \node[graphpoint] (p) at (pp) {$3$};
+ \node[graphpoint] (q) at (qq) {$1$};
+ \draw[graphfocus] (a)--(p)--(q)--(c);
+ \draw (a)--(v)--(c) (b)--(v)--(d);
+ \end{scope}}
+\draw[->] (2.12,-.35)--node[above,align=center]{交换 $B$ 所在\\分支的 $2,4$}(3.72,-.35);
+\end{tikzpicture}
+\end{center}
+图中圆内的数表示颜色，加粗的路径 $P$ 只经过颜色 $1,3$。换色后 $B,D$ 都是颜色 $4$，$v$ 便可以用颜色 $2$。
+\end{proof}
+这两个证明都用到了平面上的分离性质。五色定理中只要找到一对不相邻的点，便可以在归纳之前合并它们。这里要判断的是在指定的两种颜色内能否从一个点走到另一个点。上面的命题处理了度为 $4$ 的情形，而引理~\ref{lem:graph-low-degree} 只保证存在度数至多为 $5$ 的点。如果最小度恰好是 $5$，这一步还不足以证明四色定理。
+
+\paragraph{把权重移到边上，能多知道什么}
+只知道存在一个五度顶点，还没有利用它周围的度数。若把全部权重集中到边上，每条边就同时记录了两个端点的信息。
+\Needspace{9\baselineskip}
+\begin{proposition}[小度数的相邻顶点]\label{prop:graph-edge-discharge}
+一张非空简单平面图，要么有度数至多为 $4$ 的顶点，要么有一条边 $uv$ 满足
+\[
+ \deg(u)=5,\qquad \deg(v)\in\{5,6,7\}.
+\]
+\end{proposition}
+\begin{proof}
+设所有点的度都至少为 $5$，任选一个连通分支。仍给点、边、面依次赋权 $+1,-1,+1$。这一次每个顶点 $u$ 把 $+1$ 平分给与它关联的 $\deg(u)$ 条边，每个面 $F$ 把 $+1$ 按边界经过的次数平分。记边 $uv$ 两侧的面为 $F_1,F_2$，两面相同时仍计两次。这条边的最终权重为
+\[
+ \begin{aligned}
+ w(uv)&=-1+\frac1{\ell(F_1)}+\frac1{\ell(F_2)}
+              +\frac1{\deg(u)}+\frac1{\deg(v)}\\
+ &\le -1+\frac23+\frac1{\deg(u)}+\frac1{\deg(v)}.
+ \end{aligned}
+\]
+若两侧均为三角形，就取等号。由于边上的总权为 $2$，至少有一条边的权重为正。因此可将该边两端的度从小到大记为 $d_1,d_2$，得到
+\[
+ \frac1{d_1}+\frac1{d_2}>\frac13.
+\]
+若 $d_1\ge6$，左边至多是 $\frac16+\frac16=\frac13$，矛盾。故 $d_1=5$。继而 $\frac1{d_2}>\frac13-\frac15=\frac2{15}$，所以 $5\le d_2<\frac{15}2$，得 $d_2\in\{5,6,7\}$。
+\end{proof}
+
+\paragraph{把平面换成环面}
+刚才两次放电都靠总权 $2$ 保证存在正权。把图画在带一个把手的曲面上，这一步还成立吗？把一个正方形的左右两边按箭头同向粘合，先得到圆柱面，再把上下两个边界圆对应粘合，就得到\emph{环面}\index{zh-huanmian@环面|hyperpage}。在正方形上画图时，从一侧出去的曲线会在另一侧的对应位置接着走。
+\begin{center}
+\begin{tikzpicture}[graphline,>=Stealth,font=\small]
+\begin{scope}
+ \draw[fill=teal!6] (0,0) ellipse (2.35 and 1.24);
+ \draw[fill=white] (-1.09,0) .. controls (-.63,.4) and (.63,.4) .. (1.09,0)
+    .. controls (.63,-.4) and (-.63,-.4) .. cycle;
+ \draw (-1.3,.25) .. controls (-1.25,.14) and (-1.17,.05) .. (-1.09,0)
+     (1.09,0) .. controls (1.17,.05) and (1.25,.14) .. (1.3,.25);
+ \draw[graphfocus,dashed] (-2.35,0) arc[start angle=180,end angle=0,x radius=2.35,y radius=.77];
+ \draw[graphfocus] (-2.35,0) arc[start angle=180,end angle=360,x radius=2.35,y radius=.77];
+ \draw[graphfocus,->] (0,-.3) .. controls (-.43,-.53) and (-.43,-1.03) .. (0,-1.24);
+ \draw[graphfocus,dashed] (0,-.3) .. controls (.43,-.53) and (.43,-1.03) .. (0,-1.24);
+ \fill[teal!80!black] (-.3225,-.77) circle (2.4pt);
+ \node at (0,-1.76) {沿两条相交一次的闭曲线剪开};
+\end{scope}
+\draw[->,semithick] (2.8,0)--(4.5,0);
+\begin{scope}[shift={(5.05,-1.23)}]
+ \fill[teal!6] (0,0) rectangle (2.46,2.46);
+ \foreach \y in {0,2.46}{
+  \draw (0,\y)--(2.46,\y);
+  \draw[->,graphfocus] (.8,\y)--(1.52,\y);
+  \draw[->,graphfocus] (.8,\y)--(1.27,\y);}
+ \foreach \x in {0,2.46}{
+  \draw (\x,0)--(\x,2.46);
+  \draw[->,graphfocus] (\x,.8)--(\x,1.45);}
+ \foreach \x/\y in {0/0,0/2.46,2.46/0,2.46/2.46}
+  \fill[teal!80!black] (\x,\y) circle (2.4pt);
+ \node at (1.23,1.23) {对边同向粘合};
+ \node at (1.23,-.53) {四角都来自同一个交点};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+\begin{proposition}[环面上的 Euler 公式]\label{prop:graph-torus-euler}
+设有限连通图无交叉地画在环面上，且每个面都同胚于开圆盘。则 $n-m+f=0$。
+\end{proposition}
+\begin{proof}
+沿正方形的两组粘合线把环面展开。先说明如何把切口也纳入图中。把图的边看作分段光滑的弧，适当选取两条剪切曲线，使它们互相只交一次，避开顶点，与图的边只在有限多个点横截相交，且两条剪切曲线的交点不在原图上。每条剪切曲线绕环面一周，不能整个落在一个圆盘面里，因而都会遇到图的边。
+
+图中虚线在曲面背面，实心点标示两条曲线唯一的交点。先加第一条剪切曲线，再加第二条。在与已有边的每个交点处，把一条边分成两条，点数、边数各加 $1$。剪切曲线在一个圆盘面内的每段弧把这个面一分为二，边数、面数各加 $1$。第二条剪切曲线与第一条的交点也照此处理。由此加上剪切曲线并不改变 $n-m+f$。
+
+\Needspace{7\baselineskip}
+现在沿剪切曲线剪开，得到一个边界也由图的边组成的正方形。每块内部区域仍是圆盘，图连同正方形的边界是连通的。把它看成平面图，暂不计正方形外的那个面，定理~\ref{thm:graph-euler} 给出点数减边数加内部面数为 $1$。设上、下两边各分成 $p$ 段，左、右两边各分成 $q$ 段。重新粘合时，边数减少 $p+q$。两对边上的非角点分别合并了 $p-1$ 对和 $q-1$ 对，四个角合成一点，故顶点数减少
+\[
+ (p-1)+(q-1)+3=p+q+1.
+\]
+各内部面仍由剪切曲线分开，面数不变。于是环面上的总和为 $1-(p+q+1)+(p+q)=0$。
+\end{proof}
+
+\Needspace{18\baselineskip}
+\begin{example}[在环面上画出完全图]\label{ex:graph-torus-k5}
+从 $K_4$ 出发，怎样在环面上画出无交叉的 $K_5$？需要几种颜色？
+\end{example}
+\begin{proof}
+左图去掉 $E$ 就是 $K_4$。在面 $ABD$ 内放回 $E$，连上 $EA,EB,ED$，只差 $EC$。但 $E$ 在圈 $ABD$ 内，$C$ 在圈外，平面上从 $E$ 走到 $C$ 必须穿过这个圈。
+
+把平面加上无穷远点看成球面。在面 $EAB$ 和外面 $ABC$ 中各挖去一个圆盘，分别得到图中的内口和外口。把余下的环带弯成环面的正面，再用一段圆筒从背面接通两个洞口，就给球面添上了一个把手。
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\small,line join=round,line cap=round,
+ point/.style={graphpoint,minimum size=4.8mm,inner sep=.6pt},
+ endpt/.style={point,draw=orange!68!black,fill=orange!7},
+ old/.style={draw=teal!34!black,line width=.8pt},
+ last/.style={draw=orange!78!red!85!black,line width=1.65pt},
+ rim/.style={draw=teal!57!black,densely dashed,thin}]
+% 球面去掉两片圆盘，外面去掉的一片包含无穷远点。
+\begin{scope}[shift={(-6.25,0)}]
+ \fill[teal!7,even odd rule] (0,0) ellipse (2.16 and 2.52) (0,.56) circle (.6);
+ \draw[rim] (0,0) ellipse (2.16 and 2.52) (0,.56) circle (.6);
+ \node[point] (a) at (-1.64,.53) {$A$};
+ \node[point] (b) at (1.64,.53) {$B$};
+ \node[point] (d) at (0,-1.23) {$D$};
+ \node[endpt] (e) at (0,-.44) {$E$};
+ \node[endpt] (c) at (0,-2.02) {$C$};
+ \draw[old] (a) .. controls (-1.22,2.25) and (1.22,2.25) .. (b);
+ \draw[old] (a) .. controls (-1.23,-.28) and (-.6,-.44) .. (e)
+      .. controls (.6,-.44) and (1.23,-.28) .. (b);
+ \draw[old] (a) .. controls (-1.48,-.62) and (-.71,-1.2) .. (d)
+      .. controls (.71,-1.2) and (1.48,-.62) .. (b);
+ \draw[old] (a) .. controls (-1.86,-1.29) and (-.95,-2.02) .. (c)
+      .. controls (.95,-2.02) and (1.86,-1.29) .. (b);
+ \draw[old] (e)--(d)--(c);
+ \node[font=\footnotesize] at (0,.56) {内口};
+ \node[font=\footnotesize] at (0,2.8) {外口};
+ \node at (0,-3.47) {正面保留九条边};
+\end{scope}
+% 环面的前半张曲面承载原来的九条边。
+\begin{scope}
+ \draw[teal!48!black,line width=2.28cm] (0,0) ellipse (2.60 and 1.82);
+ \foreach \i in {0,1,...,32}{
+  \pgfmathsetmacro{\tint}{43-1.18*\i}
+  \pgfmathsetmacro{\diam}{2.26-.068*\i}
+  \draw[draw=teal!\tint!white,line width=\diam cm]
+    (-.003*\i,.009*\i) ellipse (2.60 and 1.82);}
+ \node[point] (a) at (-2.55,.20) {$A$};
+ \node[point] (b) at (2.29,.96) {$B$};
+ \node[endpt] (e) at (1.09,-.56) {$E$};
+ \node[point] (d) at (2.00,-1.17) {$D$};
+ \node[endpt] (c) at (1.98,-2.31) {$C$};
+ \draw[old] (a) .. controls (-2.14,2.52) and (1.18,2.51) .. (b);
+ \draw[old] (a) .. controls (-1.91,-1.34) and (.12,-1.32) .. (e)
+            .. controls (1.74,-.28) and (1.93,.64) .. (b);
+ \draw[last,line cap=butt,dash pattern=on 3.05pt off 1.65pt]
+   (e) .. controls (.59,-1.19) and (1.31,-2.11) .. (c);
+ \begin{scope}
+  \clip (1.07,-1.67) circle (.14);
+  \draw[white,line width=3.15pt] (a) .. controls (-2.45,-1.9) and (.61,-2.17) .. (d);
+ \end{scope}
+ \draw[old] (a) .. controls (-2.45,-1.9) and (.61,-2.17) .. (d)
+            .. controls (2.76,-.69) and (2.8,.24) .. (b);
+ \draw[old] (a) .. controls (-3.49,-1.75) and (-.38,-2.90) .. (c)
+            .. controls (3.33,-1.52) and (3.58,.32) .. (b);
+ \draw[old] (e) .. controls (1.49,-.68) and (1.78,-.91) .. (d)
+              .. controls (2.16,-1.57) and (2.17,-2.00) .. (c);
+ \node at (0,-3.47) {沿背面添上第十条边 $EC$};
+\end{scope}
+% 同一截面中的两段弧。
+\begin{scope}[shift={(6.02,0)}]
+ \fill[teal!8] (0,0) circle (1.49);
+ \draw[old] (-1.49,0) arc (180:0:1.49);
+ \draw[last] (-1.49,0) arc (180:360:1.49);
+ \node[endpt] at (-1.49,0) {$E$};
+ \node[endpt] at (1.49,0) {$C$};
+ \node[point] at (0,1.49) {$D$};
+ \node[font=\footnotesize] at (0,2.23) {正面};
+ \node[font=\scriptsize,text=black!75] at (-.75,0) {内侧};
+ \node[font=\scriptsize,text=black!75] at (.75,0) {外侧};
+ \node[font=\footnotesize] at (0,-2.04) {背面};
+ \node[font=\footnotesize,text=orange!65!black] at (0,-1.03) {$EC$};
+ \node at (0,-3.47) {过 $E,D,C$ 的截面};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+沿中图的橙色虚线走一遍。从 $E$ 翻过内圈，沿管壁的背面绕到外圈，再回到正面的 $C$。图上看似与 $AD$ 相交的地方，$AD$ 在正面，$EC$ 在背面。右图把这一段圆管横切开，正面的两条边 $ED,DC$ 经过 $D$，背面的边 $EC$ 沿另一段圆弧直接到达 $C$。两条路线只在 $E,C$ 相遇。
+
+再核对面数。添点 $E$ 后，四个三角形面中有一个分成三个，面数变为 $6$。接上把手后，$EAB$ 与 $ABC$ 连成一个环形区域。$EC$ 从一条边界连到另一条边界，把这个区域剪成一个圆盘，仍只算一个面。故共有 $5$ 个面，恰有 $5-10+5=0$，与命题~\ref{prop:graph-torus-euler} 一致。
+
+$K_5$ 的每一对顶点都相邻，故 $\chi(K_5)=5$。因此环面上的图未必四可着色。
+\end{proof}
+在连通平面图上，Euler 公式给出的正总权迫使某些局部形状出现，简单闭曲线的分离性质又使我们能够合并邻点或交换颜色。在环面上，总权可以恰好为零，绕把手一周的简单闭曲线也未必把曲面分开。着色证明中这两处对平面的依赖，在这里都显现出来了。
+
+\FloatBarrier
 \backmatter
 \chapter{参考文献}
 \markboth{参考文献}{参考文献}
@@ -17372,14 +18197,14 @@ KKL 找到一个重要坐标，却没有限制相关坐标的总数。现在加�
 \item Eric Lehman, F. Thomson Leighton and Albert R. Meyer. \emph{Mathematics for Computer Science}. 2015 年 5 月 18 日修订版，MIT。\href{https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/mit6_042js15_textbook.pdf}{公开教材}。
 
 第 14.1--14.6 节及第 14.10 节用于基本计数、重复选择和组合恒等式，第 14.8--14.9 节用于抽屉原理与容斥；第 21.3 节用于线性递推，习题 15.18（印刷页 657）用于 Catalan 数及合法括号的递推解释。所引内容限于相应课堂范围；访问日期：2026 年 10 月 22 日。
-\item Stasys Jukna. \emph{Extremal Combinatorics: With Applications in Computer Science}. 第二版，Texts in Theoretical Computer Science, An EATCS Series，Springer，2011。\href{https://doi.org/10.1007/978-3-642-17364-6}{DOI: 10.1007/978-3-642-17364-6}。
+\item\label{bib:jukna-graphs} Stasys Jukna. \emph{Extremal Combinatorics: With Applications in Computer Science}. 第二版，Texts in Theoretical Computer Science, An EATCS Series，Springer，2011。\href{https://doi.org/10.1007/978-3-642-17364-6}{DOI: 10.1007/978-3-642-17364-6}。
 
-第 1.1--1.4 节（印刷页 3--9）用于组合数、隔板计数、集合分拆和双重计数；习题 1.9--1.10（第 16--17 页）用于 Vandermonde 恒等式及组合数平方和；第 1.6 节命题 1.13--1.14（第 14 页）用于容斥的逐点贡献解释及并集、补集两种形式；第 4.2 节定理 4.5（第 55--56 页）用于单调子序列定理。正文保留课堂中上升、下降子序列均以当前项为终点的记号。第 10.6 节定理 10.20--10.21（印刷页 149--151）用于二次剩余字符和与符号模式的乘积计数；Weil 估计只陈述互异一次因子乘积的特例，不加证明。第 13.7 节（印刷页 192）使用的素数区间结论用于控制覆盖全部符号模式所需的素数规模。
+第 1.1--1.4 节（印刷页 3--9）用于组合数、隔板计数、集合分拆和双重计数；习题 1.9--1.10（第 16--17 页）用于 Vandermonde 恒等式及组合数平方和；第 1.6 节命题 1.13--1.14（第 14 页）用于容斥的逐点贡献解释及并集、补集两种形式；第 4.2 节定理 4.5（第 55--56 页）用于单调子序列定理。正文保留课堂中上升、下降子序列均以当前项为终点的记号。第 10.6 节定理 10.20--10.21（印刷页 149--151）用于二次剩余字符和与符号模式的乘积计数；Weil 估计只陈述互异一次因子乘积的特例，不加证明。第 13.7 节（印刷页 192）使用的素数区间结论用于控制覆盖全部符号模式所需的素数规模。图论见第 xiv--xv 页。
 
 \Needspace{4\baselineskip}
-\item Richard A. Brualdi. \emph{Introductory Combinatorics}. 第五版，Pearson Prentice Hall，2010。
+\item\label{bib:brualdi-graphs} Richard A. Brualdi. \emph{Introductory Combinatorics}. 第五版，Pearson Prentice Hall，2010。
 
-第 7.2--7.3 节（印刷页 215--227）用于普通与指数生成函数、按规模分配及按标号分配的乘法；第 5.5 节用于广义二项式展开。第 14.2--14.3 节（印刷页 552--572）用于 Burnside 公式、轮换计数、循环指标及 Pólya 的颜色库存代入。第 7.2 节第 218 页与第 7.3 节第 224 页的多重组合、排列模型用于 OGF/EGF 的对比题。
+第 7.2--7.3 节（印刷页 215--227）用于普通与指数生成函数、按规模分配及按标号分配的乘法；第 5.5 节用于广义二项式展开。第 14.2--14.3 节（印刷页 552--572）用于 Burnside 公式、轮换计数、循环指标及 Pólya 的颜色库存代入。第 7.2 节第 218 页与第 7.3 节第 224 页的多重组合、排列模型用于 OGF/EGF 的对比题。树、平面着色和有向图见第 11.5、12.2--12.3、13.1 节。
 
 \item Michel Goemans. \emph{Generating Functions}. MIT 18.310 课程讲义，2015 年 3 月 1 日。
 
