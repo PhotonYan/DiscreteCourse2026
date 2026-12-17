@@ -49,8 +49,8 @@
 }
 
 \begin{document}
-\makecoursecover{2026 年 9 月 8 日至 12 月 15 日}
-\setstretch{1.12}
+\makecoursecover{2026 年 9 月 8 日至 12 月 17 日}
+\setstretch{1.06}
 \frontmatter
 \tableofcontents
 \setstretch{1.5}
@@ -17323,7 +17323,7 @@ KKL 找到一个重要坐标，却没有限制相关坐标的总数。现在加�
 \end{wenxintishi}
 先从一张线路图出发。若要使任意两站互通而又没有多余的线路，我们要找一棵生成树。若线路有方向，起点和终点都已指定，我们关心的是从起点到终点共有多少条路。两个问题都能交给矩阵处理，区别在于前者要从全部边中选出一组边，后者要依次决定每一步往哪里走。
 
-地图着色还有一条可以利用的信息，即边可以画在平面上而不相交。Euler 公式把这个几何条件转化为对顶点度数的限制。找到度数小的顶点后，先删去它，给较小的图着色，再设法把它放回来。
+地图着色利用边可以在平面上互不交叉地画出这一条件。由 Euler 公式找到低度顶点，删点着色后再放回。最后回到线路图，考察从少数站点随机出发能走多远，用矩阵的谱估计混合时间和邻域大小。
 \begin{center}
 \begin{tikzpicture}[>=Stealth,every node/.style={align=center,font=\small}]
 \node (a) at (0,0) {邻接、连通与树\quad\S\ref{sec:graph-trees}};
@@ -17331,13 +17331,18 @@ KKL 找到一个重要坐标，却没有限制相关坐标的总数。现在加�
 \node (c) at (0,-1.37) {按长度数有向游走\\邻接矩阵的幂与逆\quad\S\ref{sec:graph-dag}};
 \node (d) at (5,-1.37) {从地图到平面图\\着色与 Euler 公式\quad\S\ref{sec:graph-plane}};
 \node (e) at (5,-2.84) {放电、合并与五色定理\quad\S\ref{sec:graph-five-colors}};
+\node (f) at (-5,-2.84) {图的谱与随机游走\quad\S\ref{sec:graph-spectrum}};
+\node (g) at (0,-2.84) {扩张与谱下界\quad\S\ref{sec:graph-expansion}--\ref{sec:graph-spectral-bounds}};
+\draw[->] (b.south)--(f.north);
+\draw[->] (c.south)--(g.north);
+\draw[->] (f.east)--(g.west);
 \draw[->] (a.west) to[out=180,in=90] (b.north);
 \draw[->] (a.south)--(c.north);
 \draw[->] (a.east) to[out=0,in=90] (d.north);
 \draw[->] (d.south)--(e.north);
 \end{tikzpicture}
 \end{center}
-图论术语参见参考文献~\ref{bib:jukna-graphs} 第 xiv--xv 页，树、平面图及有向图参见参考文献~\ref{bib:brualdi-graphs} 第 11--13 章。
+图论术语参见 Jukna~\ref{bib:jukna-graphs}，树、着色与有向图参见 Brualdi~\ref{bib:brualdi-graphs}，谱图论参见 Spielman~\ref{bib:spielman-sagt}。
 
 \tikzset{graphpoint/.style={circle,draw=teal!75!black,fill=white,inner sep=1pt,minimum size=5.5mm,font=\small},
  graphline/.style={draw=black!75,semithick},graphfocus/.style={draw=teal!80!black,very thick}}
@@ -18140,10 +18145,746 @@ $K_5$ 的每一对顶点都相邻，故 $\chi(K_5)=5$。因此环面上的图未
 \end{proof}
 在连通平面图上，Euler 公式给出的正总权迫使某些局部形状出现，简单闭曲线的分离性质又使我们能够合并邻点或交换颜色。在环面上，总权可以恰好为零，绕把手一周的简单闭曲线也未必把曲面分开。着色证明中这两处对平面的依赖，在这里都显现出来了。
 
+\Needspace{10\baselineskip}
+\section{图的谱与随机游走}\label{sec:graph-spectrum}
+回到第~\ref{sec:graph-matrix-tree} 节的线路图。两座城市之间只要有一条路就算连通，但若两个大区之间只有一座桥，从一侧随机出发，可能要很久才能走到另一侧。我们想从矩阵里读出两层信息。先看零特征值能否数出连通分支，再看其余特征值怎样决定随机游走忘掉起点的速度。
+
+\paragraph{沿边的变化量}
+记 $d_u=\deg(u)$。把顶点上的实函数 $f$ 写成行向量，记 $\|f\|_2^2=\sum_{u\in V}f(u)^2$。由 $L=D-A$，
+\[
+ (fL)_u=d_u f(u)-\sum_{v\in N(u)}f(v)
+       =\sum_{v\in N(u)}(f(u)-f(v)).
+\]
+若有些邻点的取值比 $f(u)$ 大，有些比它小，这些差就会相互抵消。怎样把每条边上的变化都记下来？
+
+\begin{proposition}[图上的能量与零空间]\label{prop:graph-energy}
+\index{zh-tushangdenengliang@图上的能量|hyperpage}\index{zh-banzhengdingjuzhen@半正定矩阵|hyperpage}
+对任意 $f$，有
+\[
+ fLf^{\mathsf T}=\sum_{\{u,v\}\in E}(f(u)-f(v))^2.
+\]
+称这个量为 $f$ 在图上的\emph{能量}。特别地，$L$ 半正定，即上式总非负。以下三个条件等价。
+\begin{enumerate}[(a)]
+\item $fLf^{\mathsf T}=0$。
+\item $Lf^{\mathsf T}=0$。
+\item $f$ 在每个连通分支上各为常数。
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+回忆引理~\ref{lem:graph-incidence-product}，$L=\mathcal E\mathcal E^{\mathsf T}$。将边 $\{u,v\}$ 临时定向为从 $v$ 到 $u$，它在 $\mathcal E$ 中给出一列 $\delta_u-\delta_v$，其中 $\delta_u$ 是第 $u$ 个标准基列向量。逐列乘开得
+\[
+ L=\sum_{\{u,v\}\in E}(\delta_u-\delta_v)(\delta_u-\delta_v)^{\mathsf T}.
+\]
+左乘 $f$，右乘 $f^{\mathsf T}$，每条无向边恰给出一个平方，方向反过来也不改变它。又
+\[
+ fLf^{\mathsf T}=0
+ \iff (f\mathcal E)(f\mathcal E)^{\mathsf T}=0
+ \iff \mathcal E^{\mathsf T}f^{\mathsf T}=0.
+\]
+最后一步用到实向量的坐标平方和为零当且仅当每个坐标都为零。再左乘 $\mathcal E$ 就得到 (b)，而由 (b) 左乘 $f$ 立即回到 (a)。
+
+另一方面，$f\mathcal E$ 的每个坐标为零，恰好说每条边的两端取值相同。沿一条路径逐边传递，便得到 (c)。反过来，边的两端总在同一分支内，故 (c) 也推出 (a)。
+\end{proof}
+取 $f=\mathbbm{1}_S$，即在 $S$ 上取 $1$、其余处取 $0$ 的指示向量。只有一端在 $S$ 内、另一端在 $S$ 外的边贡献 $1$。所以这个二次型还能直接数出隔开两部分要切断多少条边。
+
+\paragraph{实对称矩阵的谱分解}
+若 $b\ne0$ 且 $Bb=\theta b$，就称 $b$ 是矩阵 $B$ 的一个\emph{特征向量}，$\theta$ 为相应的\emph{特征值}。按重数列出全部特征值，便得到 $B$ 的\emph{谱}。\index{zh-tezhengxiangliang@特征向量|hyperpage}\index{zh-tezhengzhi@特征值|hyperpage}\index{zh-pu@谱|hyperpage}
+为了从零空间的维数读出零特征值的重数，也为了稍后计算转移矩阵的高次幂，先说明实对称性给了我们怎样一组坐标。
+
+\begin{lemma}[实对称矩阵的谱定理]\label{lem:graph-spectral-theorem}
+\index{zh-pufenjie@谱分解|hyperpage}\index{en-spectral-theorem@Spectral theorem|hyperpage}
+实对称矩阵 $B$ 有一组标准正交的实特征向量 $b_1,\ldots,b_n$。若 $Bb_i=\theta_i b_i$，则
+\[
+ I=\sum_{i=1}^n b_i b_i^{\mathsf T},\qquad
+ B=\sum_{i=1}^n\theta_i b_i b_i^{\mathsf T}.
+\]
+\end{lemma}
+\begin{proof}
+在单位球面上取使 $x^{\mathsf T}Bx$ 最大的单位向量 $b$。球面紧，二次型连续，故最大值 $\theta=b^{\mathsf T}Bb$ 可以取到。任取 $y\perp b$，把 $b+ty$ 除以其长度，所得单位向量的二次型值不超过 $\theta$。于是对每个实数 $t$，
+\[
+ \theta+2t\,y^{\mathsf T}Bb+t^2 y^{\mathsf T}By
+ \le \theta(1+t^2\|y\|_2^2).
+\]
+若 $y^{\mathsf T}Bb\ne0$，取同号且绝对值充分小的 $t$，左边多出的一次项就会大于两边二次项之差的绝对值，矛盾。可见 $Bb$ 与所有垂直于 $b$ 的向量都垂直，故 $Bb=\theta b$。
+
+对 $y\perp b$，由对称性，$b^{\mathsf T}By=(Bb)^{\mathsf T}y=0$。因此 $B$ 保持正交补 $b^\perp$，限制在其上仍为实对称算子。对维数归纳，就能把 $b$ 扩充为所求的基。最后把任意列向量 $x$ 写成 $\sum_i b_i(b_i^{\mathsf T}x)$，再对两边作用 $B$，便得到这两个矩阵等式。
+\end{proof}
+
+\begin{corollary}[从谱读出连通分支]\label{cor:graph-components-spectrum}
+设 $n\ge 1$。将 $L$ 的特征值从小到大排列为
+\[
+ 0=\mu_1\le\mu_2\le\cdots\le\mu_n.
+\]
+其中 $0$ 的重数等于连通分支数。特别地，$n\ge2$ 时，图连通当且仅当 $\mu_2>0$。
+\end{corollary}
+\begin{proof}
+对任一单位特征向量 $b$，相应特征值为 $b^{\mathsf T}Lb\ge0$。全一列向量 $\mathbf 1$ 满足 $L\mathbf 1=0$，故最小特征值为零。由命题~\ref{prop:graph-energy}，给每个分支独立选一个常数，恰好得到所有满足 $Lf^{\mathsf T}=0$ 的向量。各分支的指示向量支集互不相交，构成零空间的一组基，孤立点也各贡献一维。由谱定理，零空间的维数正是零特征值的重数。
+\end{proof}
+
+\paragraph{三个矩阵的特征值}
+\begin{definition}[正则图与简单随机游走]\label{def:graph-simple-walk}
+\index{zh-zhengzetu@正则图|hyperpage}\index{zh-jiandansuijiyouzou@简单随机游走|hyperpage}
+若每个顶点的度都为 $d$，称 $G$ 为 \emph{$d$ 正则图}。在没有孤立点的图上，从当前位置均匀选一个邻点走过去，称为\emph{简单随机游走}。其转移矩阵为
+\[
+ M_{uv}=\begin{cases}\frac{1}{d_u},&v\in N(u),\\0,&v\notin N(u),\end{cases}
+ \qquad M=D^{-1}A.
+\]
+\end{definition}
+回忆第~\ref{sec:markov-transition} 节，分布写成行向量，走一步是右乘 $M$。由握手引理，$\pi(u)=\frac{d_u}{2m}$ 是一个分布。每条边上两个方向的流量都为
+$\pi(u)M_{uv}=\frac{1}{2m}=\pi(v)M_{vu}$。由命题~\ref{prop:markov-detailed-stationary} 的细致平衡判据，$\pi$ 是稳态分布。
+
+以下除特别说明外，取 $d\ge1$ 的 $d$ 正则图。此时 $\pi$ 为均匀分布，且
+\[
+ D=dI,\qquad A=dI-L,\qquad M=\frac{1}{d}A=I-\frac{1}{d}L.
+\]
+三个矩阵可用同一组标准正交特征向量 $b_i$，其中 $b_1=\frac{1}{\sqrt n}\mathbf 1$。若 $Lb_i=\mu_i b_i$，则
+\[
+ Ab_i=(d-\mu_i)b_i,\qquad Mb_i=\lambda_i b_i,\qquad
+ \lambda_i=\frac{\lambda_i(A)}{d}=1-\frac{\mu_i}{d}.
+\]
+所以 $\lambda_i(A)+\mu_i=d$。下文不加矩阵名的 $\lambda_i$ 一律属于 $M$，按从大到小排列。
+
+\begin{proposition}[谱的两个端点]\label{prop:graph-spectral-endpoints}
+有 $1=\lambda_1\ge\lambda_2\ge\cdots\ge\lambda_n\ge-1$。图连通当且仅当 $\lambda_2<1$。在连通图上，$\lambda_n=-1$ 当且仅当图是二分图。
+\end{proposition}
+\begin{proof}
+上端点及其重数已由推论~\ref{cor:graph-components-spectrum} 给出。把能量中的差换成和，每个 $f(u)^2$ 出现 $d$ 次，每条边又贡献一个交叉项 $2f(u)f(v)$，故
+\[
+ d f(I+M)f^{\mathsf T}
+ = f(D+A)f^{\mathsf T}
+ =\sum_{\{u,v\}\in E}(f(u)+f(v))^2\ge0.
+\]
+取 $f=b_n^{\mathsf T}$ 就有 $1+\lambda_n\ge0$。等号成立时，沿每条边走一步都使函数值变号。若图连通，从一个非零坐标出发，所有顶点的取值就只能是同一绝对值的正负两种，按符号分成两部即可。反过来，在二分图两部依次取 $1,-1$，每个点的邻点平均值恰为本点取值的相反数，故 $-1$ 是特征值。
+\end{proof}
+
+\paragraph{走很多步后还记得多少初态信息}
+\begin{definition}[非平凡特征值的最大模]\label{def:graph-slem}
+\index{en-slem@SLEM|hyperpage}\index{zh-jueduipuxi@绝对谱隙|hyperpage}
+除去常数方向 $b_1$ 后，记
+\[
+ \lambda=\lambda(G)=\max_{2\le i\le n}|\lambda_i|
+ =\max\{\lambda_2,-\lambda_n\}.
+\]
+这就是按模从大到小计重数时的第二项（SLEM）。称 $1-\lambda$ 为\emph{绝对谱隙}，而通常的谱隙为 $1-\lambda_2$。\index{zh-puxi@谱隙|hyperpage}
+\end{definition}
+这里只去掉一个方向。若图不连通，仍有特征值 $1$ 留下。若图连通且二分，即使 $\lambda_2$ 很小，从一个点出发也只能轮流出现在两部，特征值 $-1$ 正好记录了这种交替。因此 $\lambda<1$ 恰好要求图连通且非二分。
+
+\begin{proposition}[随机游走的谱展开与收缩]\label{prop:graph-walk-decay}
+对整数 $t\ge1$ 和任意初始分布 $\mu$，有
+\[
+ M^t=\frac{1}{n}\mathbf 1\mathbf 1^{\mathsf T}
+       +\sum_{i=2}^n\lambda_i^t b_i b_i^{\mathsf T},
+ \qquad
+ \|\mu M^t-\pi\|_2\le\lambda^t\|\mu-\pi\|_2.
+\]
+\end{proposition}
+\begin{proof}
+由引理~\ref{lem:graph-spectral-theorem}，$M=\sum_i\lambda_i b_i b_i^{\mathsf T}$。其中 $b_i b_i^{\mathsf T}$ 将向量投影到 $b_i$ 的方向。连续投影两次，有
+\[
+ (b_i b_i^{\mathsf T})(b_j b_j^{\mathsf T})
+ =b_i(b_i^{\mathsf T}b_j)b_j^{\mathsf T}
+ =\begin{cases}b_i b_i^{\mathsf T},&i=j,\\0,&i\ne j.\end{cases}
+\]
+所以展开 $M^t$ 时，只有 $t$ 次都选同一个指标的项留下。第一个指标给出 $b_1 b_1^{\mathsf T}=\frac{1}{n}\mathbf 1\mathbf 1^{\mathsf T}$。由于 $\mu$ 的坐标和为 $1$，它在这一方向上的投影就是 $\pi$。于是
+\[
+ \mu-\pi=\sum_{i=2}^n(\mu b_i)b_i^{\mathsf T},\qquad
+ \mu M^t-\pi=\sum_{i=2}^n\lambda_i^t(\mu b_i)b_i^{\mathsf T}.
+\]
+由正交性，右边各项之间的交叉项全为零，故
+\[
+ \|\mu M^t-\pi\|_2^2
+ =\sum_{i=2}^n\lambda_i^{2t}(\mu b_i)^2
+ \le\lambda^{2t}\sum_{i=2}^n(\mu b_i)^2
+ =\lambda^{2t}\|\mu-\pi\|_2^2.
+\]
+两边开方即得。特别地，$\lambda<1$ 时 $M^t\to b_1b_1^{\mathsf T}$，每一行都趋于同一个均匀分布。
+\end{proof}
+
+\begin{corollary}[常数绝对谱隙与混合时间]\label{cor:graph-mixing-time}
+若 $\lambda<1$，则对 $t\ge1$，
+\[
+ d(t)\le\frac{\sqrt{n-1}}{2}\lambda^t.
+\]
+若 $d\ge2$ 固定，且一族图都满足 $1-\lambda\ge c>0$，则 $t_{\mathrm{mix}}=\Theta(\log n)$。
+\end{corollary}
+\begin{proof}
+回忆定义~\ref{def:markov-mixing-time}，$d(t)$ 是从各个点出发走 $t$ 步后与稳态分布的最大全变差距离。由 Cauchy--Schwarz 不等式，$\|z\|_1\le\sqrt n\|z\|_2$。从 $v$ 出发时，$\|\delta_v^{\mathsf T}-\pi\|_2^2=1-\frac1n$，所以
+\[
+ \Delta_{\mathrm{TV}}(\delta_v^{\mathsf T}M^t,\pi)
+ =\frac12\|\delta_v^{\mathsf T}M^t-\pi\|_1
+ \le\frac{\sqrt n}{2}\lambda^t\sqrt{1-\frac1n}.
+\]
+这就给出了第一式。再用 $\lambda^t\le(1-c)^t\le e^{-ct}$，只要 $t\ge\frac{\log(2\sqrt n)}{c}$，误差就至多为 $\frac14$，这给出上界。
+
+下界来自每一步只有 $d$ 种选择。固定起点，记走恰好 $t$ 步可能到达的顶点集为 $R_t$。游走在 $R_t$ 上的概率为 $1$，而 $\pi(R_t)=\frac{|R_t|}{n}\le\frac{d^t}{n}$。用这个事件比较两个分布，得 $d(t)\ge1-\frac{d^t}{n}$。要使它不超过 $\frac14$，必有 $d^t\ge\frac{3n}{4}$。当 $d$ 固定时，这就需要 $\Omega(\log n)$ 步。
+\end{proof}
+
+\section{从谱隙到扩张性}\label{sec:graph-expansion}
+刚才从一个点出发，问多少步后分布接近均匀。现在从一小片区域 $S$ 中均匀选一个点，只走一步。终点能有多少种？有多大的概率走到区域外？若再指定一个目标区域 $T$，走到 $T$ 的概率与均匀抽点落在 $T$ 的概率相差多少？
+
+\begin{definition}[邻域、外边界与两集合间的边数]\label{def:graph-neighborhood}
+\index{zh-linyu@邻域|hyperpage}\index{zh-waibianjie@外边界|hyperpage}
+对 $S,T\subseteq V$，记 $\bar S=V\setminus S$，定义
+\[
+ N(S)=\bigcup_{u\in S}N(u),\qquad
+ \partial S=N(S)\setminus S,\qquad
+ e(S,T)=\sum_{u\in S}\sum_{v\in T}A_{uv}.
+\]
+$N(S)$ 包含从 $S$ 一步能到的所有点，$\partial S$ 只保留其中在 $S$ 外的点。$e(S,T)$ 数有序相邻点对 $(u,v)\in S\times T$。因此 $e(S,\bar S)$ 将跨越两侧的边各数一次，$e(S,S)$ 则将 $S$ 内部的边各数两次。
+\end{definition}
+
+\begin{definition}[扩张图的几种刻画方式]\label{def:graph-expansion}
+\index{zh-kuozhangtu@扩张图|hyperpage}\index{en-expander@Expander graph|hyperpage}
+\index{zh-dingdiankuozhang@顶点扩张|hyperpage}\index{zh-bianjiekuozhang@边界扩张|hyperpage}\index{zh-biankuozhang@边扩张|hyperpage}\index{zh-pukuozhang@谱扩张|hyperpage}\index{zh-nisuiji@拟随机性|hyperpage}
+固定 $n$ 个顶点的 $d$ 正则图。前三种条件对每个 $0<|S|\le k$ 的集合都要成立。
+\begin{enumerate}[(a)]
+\item \emph{顶点扩张}。若 $|N(S)|\ge\alpha|S|$，称为 $(k,\alpha)$ 顶点扩张图，通常要求 $\alpha>1$。
+\item \emph{边界扩张}。要求 $|\partial S|\ge c|S|$。同一个外部顶点即使有多条边连入 $S$，也只计一次。
+\item \emph{边扩张}。要求 $e(S,\bar S)\ge c\,d\frac{|S|(n-|S|)}{n}$。在 $|S|\le\frac n2$ 时，右侧介于 $\frac c2 d|S|$ 与 $cd|S|$ 之间。
+\item \emph{随机游走的快速混合}。对固定度数的图族，要求 $t_{\mathrm{mix}}=\Theta(\log n)$。
+\item \emph{拟随机性}。比较任意 $S,T$ 间的边数与均匀基准 $\frac{d|S||T|}{n}$，例如要求偏差的绝对值至多为 $\eta d\sqrt{|S||T|}$。
+\item \emph{谱扩张}。要求 $\lambda\le1-c$，即绝对谱隙有正下界。
+\end{enumerate}
+对图族说扩张时，应给出适用的规模 $k$。通常要求 $c>0$ 与 $n$ 无关，并希望 $\eta$ 尽量小。
+\end{definition}
+这些条件的适用范围有区别。例如完全二分图 $K_{d,d}$ 的任一部 $S$ 都有 $d|S|$ 条边通向另一部，但从 $S$ 出发的游走会始终在两部间交替。推论~\ref{cor:graph-mixing-time} 已经说明谱扩张怎样给出快速混合。先算两个具体的谱，再看谱如何控制集合的扩张。
+
+\begin{example}[完全图与星图]\label{ex:graph-complete-star}
+\index{zh-xingtu@星图|hyperpage}
+\begin{enumerate}[(a)]
+\item 求完全图 $K_n$（$n\ge2$）的邻接矩阵和转移矩阵的谱。
+\item 星图 $K_{1,d}$ 的中心连到 $d$ 个叶子，叶子彼此不相邻。求其邻接矩阵的谱。
+\end{enumerate}
+\end{example}
+\begin{proof}
+(a) 记 $J=\mathbf 1\mathbf 1^{\mathsf T}$。$J$ 把 $\mathbf 1$ 变成 $n\mathbf 1$，把坐标和为零的向量变成零。于是 $J$ 的谱为 $n,0,\ldots,0$。由 $A=J-I$ 及 $M=\frac{1}{n-1}A$，
+\[
+ \operatorname{Spec}(A)=\{n-1,-1,\ldots,-1\},\qquad
+ \operatorname{Spec}(M)=\left\{1,-\frac{1}{n-1},\ldots,-\frac{1}{n-1}\right\}.
+\]
+随着 $n$ 增大，$\lambda=\frac{1}{n-1}$ 趋于零，但每个点都要接出 $n-1$ 条边。扩张图的一个目标是让每个点只接出常数条边，仍能很快到达全图各处。
+
+(b) 把中心放在首位。先看叶子上等值的向量，邻点求和给出
+\[
+ x=(b,a,\ldots,a)^{\mathsf T},\qquad Ax=(da,b,\ldots,b)^{\mathsf T}.
+\]
+若 $Ax=\theta x$，则 $\theta b=da$、$\theta a=b$。取 $a=1$，得 $\theta^2=d$，因而 $(\sqrt d,1,\ldots,1)^{\mathsf T}$ 和 $(-\sqrt d,1,\ldots,1)^{\mathsf T}$ 分别对应 $\sqrt d$ 和 $-\sqrt d$。中心为零且叶子坐标之和为零的向量全被 $A$ 送到零，这个空间有 $d-1$ 维。因此
+\[
+ \operatorname{Spec}(A)=\{\sqrt d,\underbrace{0,\ldots,0}_{d-1\text{ 个}},-\sqrt d\}.
+\]
+当 $d>1$ 时，中心度为 $d$，叶子度为 $1$。转移矩阵要逐行除以相应的度，不能把上面所有特征值统一除以 $d$。
+\end{proof}
+
+\paragraph{从两次独立游走的碰撞看邻域}
+\begin{definition}[碰撞概率]\label{def:graph-collision}
+\index{zh-pengzhuanggailv@碰撞概率|hyperpage}\index{en-collision-probability@Collision probability|hyperpage}
+设 $X,Y$ 独立且同服从有限集上的分布 $P$。称
+\[
+ \operatorname{CP}(P)=\Pr[X=Y]=\sum_x P(x)^2=\|P\|_2^2
+\]
+为 $P$ 的\emph{碰撞概率}。其中每一项来自事件 $\{X=x,Y=x\}$，对不同的 $x$ 这些事件两两不交。
+\end{definition}
+若分布只落在很少几个点上，两次独立抽样就容易碰到同一点。确切地说，记 $\operatorname{supp}(P)=\{x:P(x)>0\}$，则
+\[
+ 1=\left(\sum_{x\in\operatorname{supp}(P)}P(x)\right)^2
+ \le|\operatorname{supp}(P)|\sum_xP(x)^2,
+ \qquad
+ |\operatorname{supp}(P)|\ge\frac{1}{\operatorname{CP}(P)}.
+\]
+这是 Cauchy--Schwarz 不等式，等号成立恰好要求各个正概率相等。
+
+对非空 $S$，记 $u_S=\frac{1}{|S|}\mathbbm{1}_S$，$u=u_V=\pi$。从 $S$ 中均匀选起点，走一步的终点分布 $P=u_SM$ 满足
+\[
+ P(v)=\sum_{x\in S}\frac{1}{|S|}M_{xv}
+     =\frac{|N(v)\cap S|}{d|S|},\qquad
+ \operatorname{supp}(P)=N(S).
+\]
+这里 $d|S|$ 种等可能的选择是“起点与从它出发的一条边”。到达同一个 $v$ 的选择可以有好几种。
+
+\begin{example}[五边形上一步能到多少个点]\label{ex:graph-cycle-collision}
+五个顶点 $0,1,2,3,4$ 依次围成一个圈。分别从 $\{0,1\}$ 和 $\{0,2\}$ 中均匀选起点，求走一步的终点分布与碰撞概率。
+\end{example}
+\begin{proof}
+图中实心点是可选的起点，每支箭头代表概率为 $\frac14$ 的一种选择。
+\begin{center}
+\begin{tikzpicture}[>=Stealth,every node/.style={font=\small},
+ fromset/.style={graphpoint,fill=teal!75!black,text=white},
+ stepedge/.style={->,draw=teal!75!black,line width=1.05pt}]
+\foreach \offset/\which in {0/1,7.1/2}{
+\begin{scope}[shift={(\offset,0)}]
+ \foreach \i in {0,...,4} {\coordinate (p\i) at ({90-72*\i}:1.41);}
+ \draw[black!32,semithick] (p0)--(p1)--(p2)--(p3)--(p4)--cycle;
+ \foreach \i in {0,...,4}{
+  \ifnum\i=0 \node[fromset] (v\i) at (p\i) {$\i$};
+  \else\ifnum\i=\which \node[fromset] (v\i) at (p\i) {$\i$};
+  \else \node[graphpoint] (v\i) at (p\i) {$\i$};\fi\fi}
+ \draw[stepedge] (v0)--(v4);
+ \ifnum\which=1
+  \draw[stepedge] (v0) to[bend left=16] (v1);
+  \draw[stepedge] (v1) to[bend left=16] (v0);
+  \draw[stepedge] (v1)--(v2);
+  \node at (0,-1.92) {$S=\{0,1\},\quad N(S)=\{0,1,2,4\}$};
+ \else
+  \draw[stepedge] (v0)--(v1);
+  \draw[stepedge] (v2)--(v3);
+  \draw[stepedge] (v2)--(v1);
+  \node[right=2mm,text=teal!65!black] at (v1.east) {两条路到达};
+  \node at (0,-1.92) {$S=\{0,2\},\quad N(S)=\{1,3,4\}$};
+ \fi
+\end{scope}}
+\end{tikzpicture}
+\end{center}
+左图四种选择的终点互异，碰撞概率为 $4\cdot\left(\frac14\right)^2=\frac14$。起点 $0,1$ 也都在邻域里，外边界却只有 $2,4$ 两点。
+
+右图从 $0$ 和 $2$ 都能走到 $1$。按顶点编号排列，两图的分布分别为
+\[
+ \frac14(1,1,1,0,1),\qquad \frac14(0,2,0,1,1).
+\]
+右图的碰撞概率为 $\frac{2^2+1^2+1^2}{4^2}=\frac38$。故邻域至少有 $\frac83$ 个点，由整数性知至少有 $3$ 个。
+\end{proof}
+
+\begin{theorem}[Tanner 顶点扩张定理]\label{thm:graph-tanner}
+\index{en-tanner@Tanner 顶点扩张定理|hyperpage}
+设 $G$ 为 $n$ 个顶点的 $d$ 正则图。每个非空 $S\subseteq V$ 都满足
+\[
+ |N(S)|\ge\frac{|S|}{\lambda^2+(1-\lambda^2)\frac{|S|}{n}}.
+\]
+特别地，若 $\lambda<1$，则对每个 $0<\beta<1$，$G$ 都是
+$\left(\beta n,\frac{1}{\beta+(1-\beta)\lambda^2}\right)$ 顶点扩张图。
+\end{theorem}
+\begin{remark}[证明思路]
+从 $S$ 中独立均匀地选两个起点，各自独立走一步。若 $N(S)$ 小，终点的碰撞概率就有一个大的下界。另一方面，谱展开可以给这个概率一个上界。两边合起来，便能反推出 $N(S)$ 必须有多大。
+\end{remark}
+\begin{proof}
+待估计的是 $\operatorname{CP}(u_SM)=\|u_SM\|_2^2$。令 $a_i=u_S b_i$，即 $u_S$ 在第 $i$ 个单位向量方向上的坐标。因为 $a_1=\frac1{\sqrt n}$，所以 $a_1b_1^{\mathsf T}=u$。走一步前后分别有
+\[
+ u_S=u+\sum_{i=2}^n a_i b_i^{\mathsf T},\qquad
+ u_SM=u+\sum_{i=2}^n\lambda_i a_i b_i^{\mathsf T}.
+\]
+先看第一式。$u_S$ 有 $|S|$ 个坐标等于 $\frac1{|S|}$，其余为零，因而 $\|u_S\|_2^2=\frac1{|S|}$。由正交性得到
+\begin{equation}\label{eq:graph-nonconstant-mass}
+ \sum_{i=2}^n a_i^2=\|u_S\|_2^2-\|u\|_2^2=\frac1{|S|}-\frac1n.
+\end{equation}
+再看第二式。均匀部分的平方范数仍为 $\frac1n$，其余各方向的平方至多保留原来的 $\lambda^2$ 倍。于是
+\begin{align*}
+ \frac{1}{|N(S)|}
+ &\le\operatorname{CP}(u_SM)
+ =\frac1n+\sum_{i=2}^n\lambda_i^2a_i^2\\
+ &\le\frac1n+\lambda^2\left(\frac1{|S|}-\frac1n\right)
+ =\frac{\lambda^2}{|S|}+\frac{1-\lambda^2}{n}.
+\end{align*}
+取倒数得第一式。若 $|S|\le\beta n$，分母至多为 $\lambda^2+(1-\lambda^2)\beta=\beta+(1-\beta)\lambda^2$。在 $\lambda<1$ 时它严格小于 $1$，故给出的扩张倍数严格大于 $1$。
+\end{proof}
+
+\paragraph{从一步的落点估计两集合间的边数}
+从 $S$ 中均匀选一个点走一步，落入 $T$ 的概率为 $\frac{e(S,T)}{d|S|}$。若终点在全图均匀分布，此概率应为 $\frac{|T|}{n}$。将后者乘回 $d|S|$ 就得到基准 $\frac{d|S||T|}{n}$。即使图和两个集合都已经固定，仍可用这个数衡量边的分布有多均匀。
+
+\begin{theorem}[扩张图混合引理]\label{thm:graph-mixing-lemma}
+\index{zh-kuozhangtuhunheyinli@扩张图混合引理|hyperpage}\index{en-expander-mixing@Expander mixing lemma|hyperpage}
+对任意 $S,T\subseteq V$，无须假设二者不交，有
+\[
+ \left|e(S,T)-\frac{d|S||T|}{n}\right|
+ \le d\lambda\sqrt{|S||T|\left(1-\frac{|S|}{n}\right)\left(1-\frac{|T|}{n}\right)}
+ \le d\lambda\sqrt{|S||T|}.
+\]
+\end{theorem}
+\begin{proof}
+若有一个集合为空，两边都为零。以下设两者非空。先将边数写成矩阵乘积，
+\[
+ e(S,T)=\mathbbm{1}_S A\mathbbm{1}_T^{\mathsf T}
+ =|S||T|u_SAu_T^{\mathsf T}=d|S||T|u_SMu_T^{\mathsf T}.
+\]
+仍记 $a_i=u_S b_i$，再记 $c_i=u_T b_i$。把 $M$ 按特征方向展开，
+\[
+ u_SMu_T^{\mathsf T}
+ =\sum_{i=1}^n\lambda_i(u_Sb_i)(b_i^{\mathsf T}u_T^{\mathsf T})
+ =\frac1n+\sum_{i=2}^n\lambda_i a_i c_i.
+\]
+第一项来自 $\lambda_1=1$ 以及 $a_1=c_1=\frac1{\sqrt n}$，乘回去恰好是均匀基准。对剩余各项先取绝对值，再用 Cauchy--Schwarz 不等式及式~\eqref{eq:graph-nonconstant-mass}，
+\begin{align*}
+ \left|e(S,T)-\frac{d|S||T|}{n}\right|
+ &\le d|S||T|\lambda\sum_{i=2}^n|a_i c_i|\\
+ &\le d|S||T|\lambda
+ \sqrt{\sum_{i=2}^n a_i^2}\sqrt{\sum_{i=2}^n c_i^2}\\
+ &=d|S||T|\lambda
+ \sqrt{\frac1{|S|}-\frac1n}\sqrt{\frac1{|T|}-\frac1n}.
+\end{align*}
+把根号外的 $|S|,|T|$ 分别并入根号就得到第一个界。再把两个不超过 $1$ 的因子放大到 $1$ 即得第二个界。
+\end{proof}
+若 $|S|=\alpha n$，$|T|=\beta n$，记 $\bar\alpha=1-\alpha$、$\bar\beta=1-\beta$，则精细的界写成
+\[
+ |e(S,T)-\alpha\beta nd|\le\lambda nd\,C_{\alpha,\beta},
+ \qquad C_{\alpha,\beta}=\sqrt{\alpha\bar\alpha\beta\bar\beta}.
+\]
+例如 $\alpha,\beta>0$ 时，误差与基准的比至多为 $\lambda\sqrt{\frac{\bar\alpha\bar\beta}{\alpha\beta}}$。两个集合都大时容易得到好的相对误差。若其中之一很小，绝对误差界仍成立，相对误差却可能很大。
+
+\begin{corollary}[从跨边到外边界]\label{cor:graph-crossing}
+对任意 $S\subseteq V$，
+\[
+ d(1-\lambda)\frac{|S||\bar S|}{n}\le e(S,\bar S)
+ \le d(1+\lambda)\frac{|S||\bar S|}{n}.
+\]
+当 $|S|\le\frac n2$ 时，有 $e(S,\bar S)\ge\frac{d(1-\lambda)}{2}|S|$ 以及
+$|\partial S|\ge\frac{1-\lambda}{2}|S|$。
+\end{corollary}
+\begin{proof}
+在混合引理中取 $T=\bar S$。若用精细的界，根号恰好化成
+\[
+ \sqrt{|S||\bar S|\cdot\frac{|\bar S|}{n}\cdot\frac{|S|}{n}}
+ =\frac{|S||\bar S|}{n}.
+\]
+所以偏差至多是基准的 $\lambda$ 倍。若 $|\bar S|\ge\frac n2$，下界中可以用 $\frac12$ 代替 $\frac{|\bar S|}{n}$。每条跨边的外端都在 $\partial S$，同一个外端至多接收 $d$ 条，故 $d|\partial S|\ge e(S,\bar S)$。
+\end{proof}
+
+\begin{remark}[混合引理也能数邻点]
+取 $T=V\setminus N(S)$，则 $e(S,T)=0$，即使 $S,T$ 有公共顶点也成立。记 $a=\frac{|S|}{n}>0$，$r=\frac{|N(S)|}{n}$。代入上面的密度形式，消去 $nd$，得到
+\[
+ a(1-r)\le\lambda\sqrt{a(1-a)(1-r)r}.
+\]
+若 $r<1$，平方并约去 $a(1-r)$，得 $a(1-r)\le\lambda^2(1-a)r$，即 $r\ge\frac{a}{a+(1-a)\lambda^2}$。$r=1$ 时此式自然成立。这就重新得到定理~\ref{thm:graph-tanner}。碰撞概率考察有多少种走法落在同一点，这里则把所有一步走不到的点放在一起，利用两集合之间一条边都没有的事实。参见 Spielman~\ref{bib:spielman-sagt} 定理 27.3.1、27.4.1。
+\end{remark}
+
+\paragraph{顶点扩张能否反推谱扩张}
+这里要留意允许的集合有多大。取完全二分图 $K_{d,d}$，则 $n=2d$。任意非空集合至少有 $d$ 个邻点，故 $|S|\le\frac n4$ 时 $|N(S)|\ge2|S|$，但 $\lambda=1$。把范围扩大到半数顶点，整整一部也要接受检验，情形就不同了。
+
+\begin{proposition}[由半数以内的顶点扩张控制谱]\label{prop:graph-expansion-converse}
+若对每个 $0<|S|\le\frac n2$ 都有 $|N(S)|\ge(1+c)|S|$，其中 $c>0$，则
+\[
+ 1-\lambda^2\ge\frac{c^2}{2d^2}.
+\]
+特别地，当 $d$ 固定且 $c$ 有一致的正下界时，便得到谱扩张。
+\end{proposition}
+\begin{proof}
+要同时控制接近 $1$ 和接近 $-1$ 的方向，考虑走两步的矩阵 $B=M^2$。它对称，各行之和为 $1$，在常数方向的正交补上最大特征值为 $\lambda^2$。
+
+先数从 $S$ 出发、第二步落在 $\bar S$ 的走法。以 $v$ 为中间点，记 $r_v=|N(v)\cap S|$。第一步的起点有 $r_v$ 种，第二步的终点有 $d-r_v$ 种。对 $v\in N(S)$，有 $r_v\ge1$，而 $\sum_{v\in N(S)}r_v=d|S|$，故
+\begin{align*}
+ \sum_{x\in S,\,y\notin S}B_{xy}
+ &=\frac{1}{d^2}\sum_{v\in N(S)}r_v(d-r_v)\\
+ &\ge\frac{d|N(S)|-d|S|}{d^2}
+ \ge\frac cd|S|.
+\end{align*}
+接下来把这个集合上的估计用到特征向量上。取 $Bf=\lambda^2 f$，其中列向量 $f\ne0$ 且 $f\perp\mathbf 1$。必要时将 $f$ 变号，使正坐标至多占一半。令 $g_x=\max\{f_x,0\}$。因 $f$ 非零且坐标和为零，$g\ne0$。因 $B$ 各项非负，$Bg\ge Bf$ 逐点成立，且 $g^{\mathsf T}f=\|g\|_2^2$，所以
+\[
+ \frac12\sum_{x,y}B_{xy}(g_x-g_y)^2
+ =g^{\mathsf T}(I-B)g
+ \le g^{\mathsf T}(I-B)f=(1-\lambda^2)\|g\|_2^2.
+\]
+对 $t\ge0$，取 $S_t=\{x:g_x^2>t\}$，它至多含一半的顶点。使 $x\in S_t$ 的阈值 $t$ 构成区间 $[0,g_x^2)$。使 $x,y$ 恰有一个在 $S_t$ 中的阈值则介于两个平方值之间，区间长度为 $|g_x^2-g_y^2|$。对上面的跨边估计逐层相加，利用 $B$ 的对称性得到
+\[
+ \frac cd\|g\|_2^2
+ =\frac cd\int_0^\infty |S_t|\,\mathrm dt
+ \le\int_0^\infty\sum_{x\in S_t,\,y\notin S_t}B_{xy}\,\mathrm dt
+ =\frac12\sum_{x,y}B_{xy}|g_x^2-g_y^2|.
+\]
+这些积分只是按有限多个高度切开的矩形面积。把平方差拆成 $|g_x-g_y|(g_x+g_y)$，由 Cauchy--Schwarz 不等式，最右端至多为
+\[
+ \left(\frac12\sum_{x,y}B_{xy}(g_x-g_y)^2\right)^{\frac12}
+ \left(\frac12\sum_{x,y}B_{xy}(g_x+g_y)^2\right)^{\frac12}
+ \le\sqrt{2(1-\lambda^2)}\,\|g\|_2^2.
+\]
+第二个因子的估计用到了 $(g_x+g_y)^2\le2g_x^2+2g_y^2$ 和行、列和均为 $1$。约去 $\|g\|_2^2$ 再平方即得结论。
+\end{proof}
+从集合 $S_t$ 的跨边数控制二次型，正是 Cheeger 不等式的证明思路。这里用在两步游走上，因而得到对绝对谱隙的控制。参见参考文献~\ref{bib:spielman-sagt} 第 21.1 节。\index{en-cheeger@Cheeger 不等式|hyperpage}
+
+\section{正则图的谱下界与 Cayley 图}\label{sec:graph-spectral-bounds}
+固定每个顶点能接出的边数 $d$。从 $s$ 个顶点出发，一步最多得到 $ds$ 个不同的邻点。哪些图能接近这个上限？先看随机选图时一个给定集合的表现，再问对所有集合同时有效的谱估计，究竟能做到多好。
+
+\paragraph{随机正则图的邻域}
+\begin{proposition}[固定集合的平均邻域大小]\label{prop:graph-random-neighborhood}
+\index{zh-suijizhengzetu@随机正则图|hyperpage}
+设顶点集 $V$ 上存在 $d$ 正则简单图，从所有这样的带标号图中等概率地抽取 $G$。预先固定 $S\subseteq V$，$|S|=s$。则
+\[
+ \mathbb E[|N(S)|]
+ =n\left(1-\frac{\binom{n-s}{d}}{\binom nd}\right).
+\]
+当 $s\le\frac nd$ 时，有 $\left(1-\frac1e\right)ds\le\mathbb E[|N(S)|]\le ds$。
+\end{proposition}
+\begin{proof}
+对两个不同的固定顶点 $u,v$，由对称性，$\Pr[u\sim v]=\frac{d}{n-1}$。这个数接近 $\frac dn$。若把每次相邻与否都看成独立试验，就会猜测避开 $S$ 中全部 $s$ 个点的概率约为 $\left(1-\frac dn\right)^s$。但每个点恰有 $d$ 个邻点，各条边的出现相互制约。怎样直接计算避开概率？
+
+独立于图，再从 $V$ 中均匀抽一个顶点 $U$。给定图，$U$ 落在 $N(S)$ 的概率为 $\frac{|N(S)|}{n}$。再对图取平均，就有
+\[
+ \frac{\mathbb E[|N(S)|]}{n}
+ =\Pr[U\in N(S)]=1-\Pr[N(U)\cap S=\varnothing].
+\]
+关键在于让 $U$ 也随机。固定 $U=v$ 时，保持 $v$ 不动、任意重排其余标号都不改变图的分布。这样能把任一候选邻域换成另一个，故 $N(v)$ 在 $V\setminus\{v\}$ 的 $d$ 元子集中均匀分布。对给定的 $d$ 元集 $R\subseteq V$，只有 $v\notin R$ 才可能有 $N(v)=R$，故
+\[
+ \Pr[N(U)=R]=\frac{n-d}{n}\cdot\frac1{\binom{n-1}{d}}=\frac1{\binom nd}.
+\]
+这样 $N(U)$ 就在全体 $d$ 元子集中均匀分布。避开 $S$ 的选择共有 $\binom{n-s}{d}$ 种，得到期望公式。
+
+若 $s\le n-d$，把避开概率写成不放回抽样的乘积，
+\[
+ \frac{\binom{n-s}{d}}{\binom nd}
+ =\frac{\binom{n-d}{s}}{\binom ns}
+ =\prod_{j=0}^{s-1}\left(1-\frac{d}{n-j}\right)
+ \le\left(1-\frac dn\right)^s\le e^{-\frac{ds}{n}}.
+\]
+若 $s>n-d$，避开概率为零，同一上界仍成立。令 $x=\frac{ds}{n}$。当 $s\le\frac nd$ 时，$0\le x\le1$，凹函数 $1-e^{-x}$ 的图像位于连接两个端点的弦上方，故
+\[
+ \mathbb E[|N(S)|]\ge n(1-e^{-x})\ge n(1-e^{-1})x=(1-e^{-1})ds.
+\]
+上界来自 $S$ 中的点合计只有 $ds$ 种一步走法。
+\end{proof}
+这里先选定 $S$ 再抽图。顶点扩张却要求抽到的同一张图对每个小集合都表现良好。单个集合的期望无法保证这一点。定理~\ref{thm:graph-tanner} 的好处在于，只要知道这张图的 $\lambda$，下界便同时对所有非空集合成立。
+
+\paragraph{固定度数时，特征值能有多小}
+先把 $S=\{v\}$ 代入 Tanner 定理。由于 $|N(v)|=d$，有
+\[
+ d\ge\frac{1}{\lambda^2+(1-\lambda^2)\frac1n},
+ \qquad
+ \lambda^2\ge\frac{n-d}{d(n-1)}.
+\]
+固定 $d$ 而令 $n$ 增大，单看一步只能给出趋于 $\frac1{\sqrt d}$ 的下界。要得到更好的常数，就要把多步游走中不可避免的回返也计算进去。
+
+\begin{theorem}[Alon--Boppana 下界的绝对值形式]\label{thm:graph-alon-boppana}
+\index{en-alon-boppana@Alon--Boppana 下界|hyperpage}
+固定 $d\ge2$。设 $G_j$ 是一列 $d$ 正则图，$n_j=|V(G_j)|\to\infty$。对于简单随机游走的非平凡特征值最大模，有
+\[
+ \liminf_{j\to\infty}\lambda(G_j)\ge\frac{2\sqrt{d-1}}{d}.
+\]
+亦即 $\lambda(G_j)\ge\frac{2\sqrt{d-1}}{d}-o(1)$。
+\end{theorem}
+\begin{remark}[为什么看偶次幂的迹]
+\index{zh-jifa@迹方法|hyperpage}
+若所有非平凡特征值的模都很小，高次幂的迹就主要来自特征值 $1$。另一方面，迹是从各个顶点出发再回到原点的概率之和。即使图上没有短圈，走出去再沿边退回来也会产生许多闭游走。用这些闭游走给迹一个下界，就能迫使某个非平凡特征值的模足够大。选偶数步既允许原路返回，也使正、负特征值的贡献不会相消。
+\end{remark}
+\begin{proof}
+先固定一张图，省去下标 $j$，并固定正整数 $k$。由命题~\ref{prop:markov-matrix-powers}，
+$\Pr_v[X_{2k}=v]=\delta_v^{\mathsf T}M^{2k}\delta_v$。对所有起点求和，左边是要估计的回返概率之和，右边恰好取遍对角元。由谱展开，$\operatorname{tr}(b_i b_i^{\mathsf T})=b_i^{\mathsf T}b_i=1$，故
+\begin{equation}\label{eq:graph-trace-upper}
+ \sum_{v\in V}\Pr_v[X_{2k}=v]
+ =\operatorname{tr}(M^{2k})
+ =\sum_{i=1}^n\lambda_i^{2k}
+ \le1+(n-1)\lambda^{2k}.
+\end{equation}
+
+\emph{把从 $v$ 出发的游走提升到树上。}
+以只含 $v$ 的序列为根 $o$。树上的每个结点是一条从 $v$ 出发、从不立即沿原边折返的游走。删去最后一步得到父结点，接上允许的下一步得到孩子。即使终点相同，不同序列也保留为不同结点。根有 $d$ 个孩子，其他结点各有一个父结点和 $d-1$ 个孩子。这棵树称为图在 $v$ 处的\emph{覆盖树}，它是无限 $d$ 正则树 $\mathbb T_d$。\index{zh-fugaishu@覆盖树|hyperpage}
+
+把每个结点映到所记录游走的终点。若最后一步是 $a\to b$，父结点映到 $a$，孩子恰好一一映到 $N(b)\setminus\{a\}$。因此树上任一结点的邻点与原图中相应顶点的邻点一一对应。结点用来记录一条没有立即折返的路，但树上的随机游走可以向父结点走，这恰好表示把刚才走的一步退回来。
+\begin{center}
+\begin{tikzpicture}[>=Stealth,every node/.style={font=\small},
+ lifted/.style={->,draw=orange!85!black,very thick},
+ rootpt/.style={graphpoint,fill=teal!75!black,text=white}]
+\begin{scope}[shift={(-4.75,-1.49)}]
+ \node[rootpt] (qv) at (0,1.49) {$v$};
+ \node[graphpoint] (qa) at (-1.62,-1.19) {$a$};
+ \node[graphpoint] (qb) at (1.62,-1.19) {$b$};
+ \node[graphpoint] (qc) at (0,-.35) {$c$};
+ \foreach \x in {v,a,b} {\draw[graphline] (qc)--(q\x);}
+ \draw[lifted] (qv)--(qa);
+ \draw[lifted] (qa)--(qb);
+ \draw[lifted] (qb)--(qv);
+ \node at (0,-3.06) {原图 $K_4$ 中回到 $v$};
+\end{scope}
+\begin{scope}[shift={(2.23,0)}]
+ \node[rootpt] (o) at (0,0) {$v$};
+ \node[right=1mm] at (o.east) {根 $o$};
+ \foreach \i/\x/\z/\l/\r in {1/-2.55/a/b/c,2/0/b/a/c,3/2.55/c/a/b}{
+   \node[graphpoint] (t\i) at (\x,-1.17) {$\z$};
+   \node[graphpoint] (l\i) at (\x-.64,-2.36) {$\l$};
+   \node[graphpoint] (r\i) at (\x+.64,-2.36) {$\r$};
+   \draw[graphline] (o)--(t\i) (l\i)--(t\i)--(r\i);
+ }
+ \node[graphpoint,draw=orange!85!black,fill=orange!12] (tv) at (-3.75,-3.55) {$v$};
+ \node[graphpoint] (ta) at (-2.63,-3.55) {$c$};
+ \draw[graphline] (l1)--(ta);
+ \draw[lifted] (o)--(t1);
+ \draw[lifted] (t1)--(l1);
+ \draw[lifted] (l1)--(tv);
+ \foreach \i in {r1,l2,r2,l3,r3}{
+   \draw[black!50,densely dashed] (\i.south)--++(-.31,-.51) (\i.south)--++(.31,-.51);}
+ \node[anchor=west,text=orange!70!black] at (-1.97,-3.55) {同标为 $v$，却离根三步};
+ \node at (0,-4.55) {树 $\mathbb T_3$ 中走到结点 $(v,a,b,v)$};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+右图中每个结点只标出序列的末项。从根开始，给定原图的每一步，树上对应的下一步唯一，且概率同为 $\frac1d$。所以原图中从 $v$ 出发的每条游走都唯一地提升为从 $o$ 出发的树上游走。树上回到根一定投影到 $v$，投影回到 $v$ 却还可能落在其他标为 $v$ 的结点。例如图中的三步闭游走绕过一个三角形，提升后没有回到根。故对任意 $v$，
+\[
+ \Pr_v[X_{2k}=v]\ge\Pr_o^{\mathbb T_d}[X_{2k}=o].
+\]
+
+\emph{在树上先数高度序列，再数每步的选择。}
+记 $H_t$ 为树上位置到根的距离。往孩子走使高度加一，往父结点走使高度减一。要在 $2k$ 步后回到根，须有
+\[
+ H_0=H_{2k}=0,\qquad H_t\ge0,\qquad |H_{t+1}-H_t|=1.
+\]
+回忆定义~\ref{def:catalan} 和定理~\ref{thm:catalan-formula}，这样的高度序列恰有 $C_k=\frac1{k+1}\binom{2k}{k}$ 种。每种都有 $k$ 次上升、$k$ 次下降。下降只能走向唯一的父结点，上升在根有 $d$ 种选择，在其他位置有 $d-1$ 种。
+\begin{center}
+\begin{tikzpicture}[x=1.14cm,y=.69cm,>=Stealth,every node/.style={font=\small}]
+ \draw[->,black!55] (-.14,0)--(6.57,0) node[right] {$t$};
+ \draw[->,black!55] (0,-.05)--(0,2.82) node[above] {$H_t$};
+ \foreach \h in {1,2}{
+   \draw[densely dotted,black!40] (0,\h)--(6,\h);
+   \node[left] at (0,\h) {$\h$};}
+ \foreach \x/\y/\n in {0/0/d,1/1/{d-1},4/0/d}{
+   \draw[graphfocus] (\x,\y)--++(1,1) node[midway,above left=0pt,text=teal!65!black] {$\n$};}
+ \foreach \x/\y in {2/2,3/1,5/1}{
+   \draw[orange!85!black,very thick] (\x,\y)--++(1,-1) node[midway,above right=0pt] {$1$};}
+ \foreach \x/\y in {0/0,1/1,2/2,3/1,4/0,5/1,6/0}{
+  \fill (\x,\y) circle (1.55pt);
+  \node[below=1pt] at (\x,0) {$\x$};}
+ \node[align=left,anchor=west] at (7.1,1.18) {边旁标出选择数\\这条高度序列对应\\$d^2(d-1)$ 条游走};
+\end{tikzpicture}
+\end{center}
+不同高度序列对应的游走互不重复。每次上升一律只算 $d-1$ 种，就有至少 $C_k(d-1)^k$ 条回返游走。每条指定游走的概率为 $d^{-2k}$。将下界对 $n$ 个起点相加，再用式~\eqref{eq:graph-trace-upper} 得
+\[
+ n\frac{C_k(d-1)^k}{d^{2k}}
+ \le n\Pr_o^{\mathbb T_d}[X_{2k}=o]
+ \le \sum_v\Pr_v[X_{2k}=v]
+ \le1+(n-1)\lambda^{2k}.
+\]
+
+\emph{先让图变大，再让步数增加。}
+恢复图的下标，移项得
+\[
+ \lambda(G_j)^{2k}\ge
+ \frac{n_j}{n_j-1}\frac{C_k(d-1)^k}{d^{2k}}-\frac1{n_j-1}.
+\]
+先固定 $k$，令 $j\to\infty$，常数方向贡献的 $\frac1{n_j-1}$ 趋于零，右侧趋于正数。取 $2k$ 次方根得
+\[
+ \liminf_{j\to\infty}\lambda(G_j)
+ \ge C_k^{\frac1{2k}}\frac{\sqrt{d-1}}{d}.
+\]
+这个下界对每个 $k$ 都成立。由 Stirling 公式，
+\[
+ C_k=\frac{(2k)!}{(k+1)(k!)^2}
+ \sim\frac{4^k}{\sqrt{\pi}\,k^{\frac32}},
+ \qquad C_k^{\frac1{2k}}\to2.
+\]
+最后令 $k\to\infty$ 即得结论。若先固定图而让 $k$ 增大，树上回返概率的下界会趋于零，单是迹中常数方向的 $1$ 就足以盖过它，因而得不到上述估计。
+\end{proof}
+
+\begin{definition}[Ramanujan 图与渐近界]\label{def:graph-ramanujan}
+\index{en-ramanujan-graph@Ramanujan 图|hyperpage}
+连通 $d$ 正则图若除去平凡的邻接特征值 $d$ 以及二分图情形的 $-d$ 后，其余邻接特征值的绝对值都不超过 $2\sqrt{d-1}$，称为 \emph{Ramanujan 图}。对连通非二分图，这恰好要求 $\lambda(G)\le\frac{2\sqrt{d-1}}{d}$。固定 $d$，若一列顶点数趋于无穷的连通非二分图满足
+\[
+ \lambda(G_j)\le\frac{2\sqrt{d-1}}{d}+o(1),
+\]
+则称这族图\emph{渐近达到 Ramanujan 界}。
+\end{definition}
+结合定理~\ref{thm:graph-alon-boppana}，这样的图族必有 $\lambda(G_j)\to\frac{2\sqrt{d-1}}d$。这里允许的误差随图变大而消失，单张图的定义则不留误差。对二分图，简单随机游走的 $-1$ 会妨碍混合，所以定义~\ref{def:graph-slem} 仍将它计入 $\lambda$。这解释了何以二分 Ramanujan 图也可以有 $\lambda=1$。
+
+
+\paragraph{用群上的特征标计算图的谱}
+知道 $\lambda$ 应有多小以后，还要能算出它。例~\ref{ex:graph-cube-fourier} 中，超立方体的邻点由翻转一位得到，因而可以逐个特征标计算特征值。把翻转一位换成群中的平移，就得到更一般的构造。
+
+\begin{definition}[Cayley 图]\label{def:graph-cayley}
+\index{en-cayley-graph@Cayley 图|hyperpage}
+设 $G$ 是有限群，$S\subseteq G$ 非空，单位元不在 $S$ 中，且 $S^{-1}=S$。以 $G$ 为顶点集，规定两点相邻的条件为
+\[
+ u\sim v\iff u^{-1}v\in S\iff \text{存在 }s\in S\text{ 使 }v=us.
+\]
+所得的图称为 \emph{Cayley 图}，记作 $\operatorname{Cay}(G,S)$。
+\end{definition}
+排除单位元保证没有自环，对逆封闭保证边无向。固定 $u$ 时，不同 $s$ 给出不同的 $us$，故每个顶点的度恰为 $|S|$。从 $u$ 走若干步到达 $v$，等价于 $u^{-1}v$ 是 $S$ 中元素的有限乘积，故图连通当且仅当 $S$ 生成 $G$。
+
+\begin{proposition}[有限 Abel 群上 Cayley 图的谱]\label{prop:graph-cayley-spectrum}
+用加法记有限 Abel 群 $G$。对每个特征标 $\chi\in\widehat G$，
+\[
+ \lambda_\chi(A)=\sum_{s\in S}\chi(s),\qquad
+ \lambda_\chi(M)=\frac1{|S|}\sum_{s\in S}\chi(s).
+\]
+当 $\chi$ 遍历 $\widehat G$ 时便得到全部特征值，重数也计算在内。
+\end{proposition}
+\begin{proof}
+回忆定义~\ref{def:finite-character}，$\chi(x+s)=\chi(x)\chi(s)$。点 $x$ 的邻点为 $x+s$，所以
+\[
+ (A\chi)(x)=\sum_{y\sim x}\chi(y)
+ =\sum_{s\in S}\chi(x+s)
+ =\left(\sum_{s\in S}\chi(s)\right)\chi(x).
+\]
+这就说明 $\chi$ 是特征向量。每步要在 $|S|$ 个邻点中均匀选择，故 $M$ 的特征值是上式的系数再除以 $|S|$。由于 $\overline{\chi(s)}=\chi(-s)$ 且 $S=-S$，整个和取共轭后不变，所得特征值为实数。
+
+回忆定理~\ref{thm:character-orthogonality}，这些特征标构成 $\C^G$ 的一组基。第十六章的内积带有 $\frac1{|G|}$，所以在本章的欧氏内积下要把每个特征标除以 $\sqrt{|G|}$ 才是单位向量，特征值不受影响。至此所有方向都已算到。
+\end{proof}
+
+\paragraph{从特征标的平均值回到顶点扩张}
+平凡特征标恒为 $1$，恰好给出常数方向。对其余特征标取最大模，就有
+\[
+ \lambda=\max_{\chi\ne1}\left|\frac1{|S|}\sum_{s\in S}\chi(s)\right|.
+\]
+若想知道一批点 $U$ 走一步能到多大的范围，直接列举所有可能的 $U$ 非常费力。现在只须估计上面 $|G|-1$ 个平均值。因为一步可达集就是和集
+$U+S=\{u+s:u\in U,\ s\in S\}$，由定理~\ref{thm:graph-tanner}，对每个非空的 $U$ 都有
+\[
+ |U+S|\ge\frac{|U|}{\lambda^2+(1-\lambda^2)\frac{|U|}{|G|}}.
+\]
+这里 $S$ 固定了图的边，$U$ 才是要检验扩张的顶点集。\index{zh-heji@和集|hyperpage}
+
+\begin{example}[五边形上的任意两个起点]\label{ex:graph-cayley-pentagon}
+回到例~\ref{ex:graph-cycle-collision} 的五边形。不对起点分类，证明任意两个不同顶点出发，一步至少可以到达三个不同的点。这个下界能取到吗？
+\end{example}
+\begin{proof}
+取 $G=\mathbb Z_5$，$S=\{1,-1\}$。令 $\omega=e^{\frac{2\pi\mathrm i}{5}}$，特征标为 $\chi_j(x)=\omega^{jx}$，其中 $0\le j\le4$。每一步只能加一或减一，故
+\[
+ \lambda_{\chi_j}(M)=\frac{\omega^j+\omega^{-j}}2=\cos\frac{2\pi j}{5}.
+\]
+去掉 $j=0$，剩下的值为 $\cos\frac{2\pi}5$ 和 $-\cos\frac\pi5$，各出现两次。因而 $\lambda=\cos\frac\pi5<1$。对任意两点集 $U$，
+\[
+ |N(U)|\ge\frac{2}{\frac25+\frac35\lambda^2}>2.
+\]
+左边是整数，故至少为 $3$。取 $U=\{0,2\}$ 时，$U+S=\{1,3,4\}$，恰好取到下界。
+\end{proof}
+
+\Needspace{12\baselineskip}
+\paragraph{顶点扩张与两点之间的距离}
+最后回到线路问题。若每一小片区域走一步都能接触到更多顶点，那么从两端同时出发，两片区域很快就会相遇。这给出了一种只看邻域大小就能估计最短路长度的方法。参见 Jukna~\ref{bib:jukna-graphs} 第 15.1 节。
+
+\begin{corollary}[扩张图的直径]\label{cor:graph-diameter}
+\index{zh-tudezhijing@图的直径|hyperpage}
+设 $n\ge2$，若 $G$ 是 $\left(\frac n2,\alpha\right)$ 顶点扩张图，$\alpha>1$，则 $G$ 连通。它的\emph{直径}，即所有点对之间最短路径长度的最大值，满足
+\[
+ \operatorname{diam}(G)\le 2\left(\left\lfloor\log_\alpha\frac n2\right\rfloor+1\right).
+\]
+\end{corollary}
+\begin{proof}
+记 $B_i(x)$ 为从 $x$ 出发走至多 $i$ 步能到的点集。每一步把已有的点留下，再加入它们的全部邻点，故
+\[
+ B_0(x)=\{x\},\qquad B_{i+1}(x)=B_i(x)\cup N(B_i(x)).
+\]
+由于 $N(B_i(x))$ 可能与 $B_i(x)$ 重叠，这里不能直接相加。然而只要 $|B_i(x)|\le\frac n2$，就有
+\[
+ |B_{i+1}(x)|\ge |N(B_i(x))|\ge\alpha|B_i(x)|.
+\]
+取 $r=\left\lfloor\log_\alpha\frac n2\right\rfloor+1$，则 $\alpha^r>\frac n2$。若某个 $i<r$ 已有 $|B_i(x)|>\frac n2$，则 $B_r(x)$ 也超过一半。否则每一步都能用上式，得到 $|B_r(x)|\ge\alpha^r>\frac n2$。故每个起点在 $r$ 步内都能到达超过一半的顶点。
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\small},>=Stealth]
+ \filldraw[fill=teal!6,draw=teal!70!black,thick] (-2.1,0) ellipse (3.1 and 1.15);
+ \filldraw[fill=orange!8,draw=orange!85!black,thick] (2.1,0) ellipse (3.1 and 1.15);
+ \begin{scope}
+  \clip (-2.1,0) ellipse (3.1 and 1.15);
+  \fill[teal!20] (2.1,0) ellipse (3.1 and 1.15);
+ \end{scope}
+ \draw[draw=teal!70!black,thick] (-2.1,0) ellipse (3.1 and 1.15);
+ \node[text=teal!65!black] at (-3.04,.72) {$B_r(x)$};
+ \node[text=orange!75!black] at (3.04,.72) {$B_r(y)$};
+ \coordinate (x) at (-4.3,-.14); \coordinate (y) at (4.3,-.14);
+ \coordinate (z) at (0,.12);
+ \draw[graphfocus] (x)--(-3.36,.14)--(-2.3,-.25)--(-1.28,.2)--(z);
+ \draw[orange!85!black,very thick] (z)--(1.28,-.24)--(2.3,.18)--(3.36,-.18)--(y);
+ \foreach \p in {(-3.36,.14),(-2.3,-.25),(-1.28,.2),(1.28,-.24),(2.3,.18),(3.36,-.18)} \fill[black!70] \p circle (1.6pt);
+ \foreach \p in {x,y,z}{\fill (\p) circle (2pt) node[above=2pt] {$\p$};}
+ \node at (-2.12,-.72) {至多 $r$ 步};
+ \node at (2.12,-.72) {至多 $r$ 步};
+\end{tikzpicture}
+\end{center}
+对任意 $x,y$，因 $|B_r(x)|+|B_r(y)|>n$，可以取公共顶点 $z$。从 $x$ 走到 $z$，再把 $y$ 到 $z$ 的路反过来走，就得到一条长度至多为 $2r$ 的游走。删去绕行部分即得路径，故图连通且直径至多为 $2r$。
+\end{proof}
+当绝对谱隙有一致的正下界 $c$ 时，在定理~\ref{thm:graph-tanner} 中取 $\beta=\frac12$，顶点扩张倍数可以取为
+\[
+ \alpha=\frac{2}{1+\lambda^2}\ge\frac{2}{1+(1-c)^2}>1.
+\]
+这个下界与 $n$ 无关，因而 $\log_\alpha\frac n2=\frac{\log n-\log 2}{\log\alpha}=O(\log n)$，故直径也是 $O(\log n)$。
+
+最短路径只取决于最快的走法，混合时间则取决于所有走法在各个终点上分配了多少概率。例如 $K_{d,d}$（$d\ge2$）中，异部两点相邻，同部两点只需经另一部的一个点中转，故直径只有 $2$。然而从一个点出发，每个时刻的分布都集中在某一部，均匀分布却给这一部恰好一半的概率。因此全变差距离始终至少为 $\frac12$，任意两点间都有短路径也不能保证简单随机游走混合。
+
 \FloatBarrier
 \backmatter
 \chapter{参考文献}
 \markboth{参考文献}{参考文献}
+\setstretch{1.42}
 \begin{enumerate}[(1)]
 \item Dirk van Dalen. \emph{Logic and Structure}. 第五版，Universitext，Springer，2013。
 \href{https://doi.org/10.1007/978-1-4471-4558-5}{DOI: 10.1007/978-1-4471-4558-5}。
@@ -18199,7 +18940,7 @@ $K_5$ 的每一对顶点都相邻，故 $\chi(K_5)=5$。因此环面上的图未
 第 14.1--14.6 节及第 14.10 节用于基本计数、重复选择和组合恒等式，第 14.8--14.9 节用于抽屉原理与容斥；第 21.3 节用于线性递推，习题 15.18（印刷页 657）用于 Catalan 数及合法括号的递推解释。所引内容限于相应课堂范围；访问日期：2026 年 10 月 22 日。
 \item\label{bib:jukna-graphs} Stasys Jukna. \emph{Extremal Combinatorics: With Applications in Computer Science}. 第二版，Texts in Theoretical Computer Science, An EATCS Series，Springer，2011。\href{https://doi.org/10.1007/978-3-642-17364-6}{DOI: 10.1007/978-3-642-17364-6}。
 
-第 1.1--1.4 节（印刷页 3--9）用于组合数、隔板计数、集合分拆和双重计数；习题 1.9--1.10（第 16--17 页）用于 Vandermonde 恒等式及组合数平方和；第 1.6 节命题 1.13--1.14（第 14 页）用于容斥的逐点贡献解释及并集、补集两种形式；第 4.2 节定理 4.5（第 55--56 页）用于单调子序列定理。正文保留课堂中上升、下降子序列均以当前项为终点的记号。第 10.6 节定理 10.20--10.21（印刷页 149--151）用于二次剩余字符和与符号模式的乘积计数；Weil 估计只陈述互异一次因子乘积的特例，不加证明。第 13.7 节（印刷页 192）使用的素数区间结论用于控制覆盖全部符号模式所需的素数规模。图论见第 xiv--xv 页。
+第 1.1--1.4 节（印刷页 3--9）用于组合数、隔板计数、集合分拆和双重计数；习题 1.9--1.10（第 16--17 页）用于 Vandermonde 恒等式及组合数平方和；第 1.6 节命题 1.13--1.14（第 14 页）用于容斥的逐点贡献解释及并集、补集两种形式；第 4.2 节定理 4.5（第 55--56 页）用于单调子序列定理。正文保留课堂中上升、下降子序列均以当前项为终点的记号。第 10.6 节定理 10.20--10.21（印刷页 149--151）用于二次剩余字符和与符号模式的乘积计数；Weil 估计只陈述互异一次因子乘积的特例，不加证明。第 13.7 节（印刷页 192）使用的素数区间结论用于控制覆盖全部符号模式所需的素数规模。图论术语见第 xiv--xv 页，扩张图上的短路径见第 15.1 节。
 
 \Needspace{4\baselineskip}
 \item\label{bib:brualdi-graphs} Richard A. Brualdi. \emph{Introductory Combinatorics}. 第五版，Pearson Prentice Hall，2010。
@@ -18226,8 +18967,8 @@ $K_5$ 的每一对顶点都相邻，故 $\chi(K_5)=5$。因此环面上的图未
 
 第 3.6 节定理 3.12、推论 3.13（第 57--58 页）用于 Fano 不等式；第 5.1--5.3 节定理 5.4、推论 5.6--5.7（第 92--97 页）用于容量的极小极大公式与等散度条件。第 17.1--17.4 节用于信道码、最优解码与弱逆界；第 18.1--18.2 节定义 18.1、命题 18.3、定理 18.5 用于信息密度、联合与独立配对的换算及随机编码界，第 18.6 节用于随机仿射码的两两独立性。第 19.1--19.3 节定理 19.9、命题 19.10 用于无记忆信道的容量与编码定理。第 5.1 节另用于互信息凹性的选择变量证明与一般极小极大定理；第 22.1 节定理 22.1（第 423--427 页）用于强逆定理，保留参考输出分布、最优输出的行散度界及条件 Chebyshev 估计的路线。本章保留错误指示变量、阈值解码和假设检验三条课堂推导的衔接；Reed--Solomon 的距离、插值和错误定位解码则由前文有限域及多项式根数直接证明。
 
-\item David A. Levin and Yuval Peres, with contributions by Elizabeth L. Wilmer. \emph{Markov Chains and Mixing Times}. 第二版。
-第 1.1 节用于 Markov 性质、转移矩阵与路径分布；第 1.3 节用于不可约、周期与惰性化，第 1.5 节用于到达时间、回返周期构造稳态分布、调和函数与唯一性，第 1.6 节用于时间反演及细致平衡，第 1.7 节及其补充用于闭互通类与整数的非负组合。第 4.3 节用于以共同稳态质量证明收敛，第 3.1--3.2 节用于 MCMC 的动机及对称提议下的 Metropolis 转移。第 2.1--2.5 节用于赌徒破产、优惠券、超立方体与 Ehrenfest 投影、P\'olya 球罐、出生死亡链；第 2.7 节及附录 A.6 用于反射原理、到达尾界和 Stirling 的常数估计。第 3.3 节用于 Ising 配置与局部权重，第 4.4--4.5 节用于最坏初态误差及混合时间，第 5.1--5.3 节用于 Markov 耦合、相遇时间与圆环、超立方体的混合上界。讲义保留课堂的回返访问次数、共同稳态质量分解、首次到零后反射、只移动一条链的间隔过程和坐标共同重抽样等证明路线；对可数状态的例子另行核对适用条件。
+\item\label{bib:levin-peres} David A. Levin and Yuval Peres, with contributions by Elizabeth L. Wilmer. \emph{Markov Chains and Mixing Times}. 第二版。
+第 1.1 节用于 Markov 性质、转移矩阵与路径分布；第 1.3 节用于不可约、周期与惰性化，第 1.5 节用于到达时间、回返周期构造稳态分布、调和函数与唯一性，第 1.6 节用于时间反演及细致平衡，第 1.7 节及其补充用于闭互通类与整数的非负组合。第 4.3 节用于以共同稳态质量证明收敛，第 3.1--3.2 节用于 MCMC 的动机及对称提议下的 Metropolis 转移。第 2.1--2.5 节用于赌徒破产、优惠券、超立方体与 Ehrenfest 投影、P\'olya 球罐、出生死亡链；第 2.7 节及附录 A.6 用于反射原理、到达尾界和 Stirling 的常数估计。第 3.3 节用于 Ising 配置与局部权重，第 4.4--4.5 节用于最坏初态误差及混合时间，第 5.1--5.3 节用于 Markov 耦合、相遇时间与圆环、超立方体的混合上界。讲义保留课堂的回返访问次数、共同稳态质量分解、首次到零后反射、只移动一条链的间隔过程和坐标共同重抽样等证明路线；对可数状态的例子另行核对适用条件。第 12.1--12.2 节与定理 13.10 用于游走的谱展开和谱隙估计。
 \item\label{bib:dinur-xop} Itai Dinur. \emph{Tight Indistinguishability Bounds for the XOR of Independent Random Permutations by Fourier Analysis}. EUROCRYPT 2024，Part I，LNCS 14651，Springer，2024，第 33--62 页。
 \href{https://doi.org/10.1007/978-3-031-58716-0_2}{DOI: 10.1007/978-3-031-58716-0\_2}；\href{https://eprint.iacr.org/2024/338}{作者完整版，ePrint 2024/338}。
 
@@ -18263,7 +19004,10 @@ $K_5$ 的每一对顶点都相邻，故 $\chi(K_5)=5$。因此环面上的图未
 
 第 1.1--1.4 节用于符号编码、多重线性展开与均值、方差；第 1.6 节定理 1.30、命题 1.31（第 31--33 页）用于 BLR 线性测试和局部纠错。第 2.2--2.4 节（第 46--57 页）用于离散导数、影响量、单调性、相关噪声及稳定性。第 3.1 节命题 3.2--3.3、定理 3.4、引理 3.5、命题 3.6（第 69--71 页）用于低次谱集中与 Nisan--Szegedy 定理；非零概率引理按第 3.6 节习题 3.4 的归纳方向完整证明。第 9.2 节（第 253--255 页）的两种超收缩特例和第 9.6 节（第 265--268 页）的 KKL 证明用于最后的最大影响量下界，正文展开归纳、Hölder 换算、Jensen 和两种情形的常数选择。
 
+\Needspace{5\baselineskip}
+\item\label{bib:spielman-sagt} Daniel A. Spielman. \emph{Spectral and Algebraic Graph Theory}. 2025 年 4 月 2 日未定稿。
 
+第 2.2、3.1 节用于谱定理与 Laplace 二次型。第 7.1、7.8 节讨论 Cayley 图，第 10.1--10.4 节讨论随机游走，第 21.1 节给出 Cheeger 不等式。第 27.2--27.5 节用于扩张图混合引理、Tanner 定理及正则图谱的极限界，二分 Ramanujan 图的约定见第 44.1 节。
 \end{enumerate}
 
 \clearpage
