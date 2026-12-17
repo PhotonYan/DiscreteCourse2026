@@ -1,0 +1,580 @@
+% !TeX program = xelatex
+% Overleaf 单文件版：编译器选择 XeLaTeX。
+\documentclass[UTF8,a4paper,11pt,fontset=fandol]{ctexart}
+\usepackage[left=29mm,right=25mm,top=23mm,bottom=24mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xcolor}
+\usepackage[skins,breakable]{tcolorbox}
+\definecolor{pnRed}{HTML}{A62930}
+\definecolor{pnBlue}{HTML}{253C68}
+\definecolor{pnGold}{HTML}{BD8D24}
+\definecolor{pnDefinitionBg}{HTML}{F0E3D7}
+\definecolor{pnPropositionBg}{HTML}{F8F5EF}
+\definecolor{pnExampleBg}{HTML}{EFE5CB}
+\newcommand{\pnE}{\mathbb E}
+\newcommand{\pnVar}{\operatorname{Var}}
+\newcommand{\pnCov}{\operatorname{Cov}}
+\newcommand{\pnIndicator}{\mathbf 1}
+\newcounter{pnstatement}[section]
+\renewcommand{\thepnstatement}{\thesection.\arabic{pnstatement}}
+\tcbset{pnbase/.style={enhanced,breakable,sharp corners,boxrule=0pt,
+ borderline west={1.2pt}{0pt}{pnBlue},left=9pt,right=9pt,top=7pt,bottom=7pt,
+ before skip=10pt,after skip=10pt,fonttitle=\bfseries,coltitle=pnBlue,
+ attach title to upper={\quad},title after break={},
+ overlay unbroken and first={\fill[tcbcolframe] ([xshift=-9pt,yshift=-9pt]frame.north west) rectangle ++(4pt,4pt);}}}
+\newenvironment{pnDefinition}[1]{\refstepcounter{pnstatement}\begin{tcolorbox}[
+ pnbase,colback=pnDefinitionBg,colframe=pnRed,coltitle=pnRed,
+ borderline west={1.2pt}{0pt}{pnRed},title={定义~\thepnstatement\ (#1).}]}{\end{tcolorbox}}
+\newenvironment{pnProposition}[1]{\refstepcounter{pnstatement}\begin{tcolorbox}[
+ pnbase,colback=pnPropositionBg,colframe=pnBlue,
+ title={命题~\thepnstatement\ (#1).}]}{\end{tcolorbox}}
+\newenvironment{pnExample}[1]{\refstepcounter{pnstatement}\begin{tcolorbox}[
+ pnbase,colback=pnExampleBg,colframe=pnGold,coltitle=pnGold,
+ borderline west={1.2pt}{0pt}{pnGold},title={例~\thepnstatement\ (#1).}]}{\end{tcolorbox}}
+\newenvironment{pnRemark}[1]{\par\medskip\noindent
+ \refstepcounter{pnstatement}\textcolor{pnRed}{注~\thepnstatement\ (#1).}\ }{\par\medskip}
+\renewcommand{\proofname}{证明}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usepackage{eso-pic}
+\usepackage[unicode,hidelinks]{hyperref}
+\ctexset{section={format=\Large\bfseries\color{pnRed}},
+ subsection={format=\large\bfseries\color{pnRed}}}
+\setlength{\parskip}{0.4em}
+\setlength{\headheight}{14pt}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\clubpenalty=6000
+\widowpenalty=6000
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\small\color{gray}离散数学与结构（I）}
+\fancyfoot[R]{\small\color{gray}\thepage}
+\AddToShipoutPictureBG{\begin{tikzpicture}[remember picture,overlay]
+ \fill[pnExampleBg!55] ([xshift=10.5mm,yshift=-19mm]current page.north west)
+ rectangle ([xshift=15mm,yshift=20mm]current page.south west);
+ \foreach \x in {10.5,12,15}{\draw[pnGold!55,line width=0.3pt]
+ ([xshift=\x mm,yshift=-19mm]current page.north west) --
+ ([xshift=\x mm,yshift=20mm]current page.south west);}
+\end{tikzpicture}}
+\hypersetup{pdftitle={图论基础、图的矩阵表示与平面图}}
+\begin{document}
+% 正文片段。总讲义已有同款 pn 环境和 TikZ 时可直接插入。
+\section{图论基础、图的矩阵表示与平面图}
+\label{sec:graph-matrix-planarity}
+
+\subsection{无向图、连通性与树}
+
+\begin{pnDefinition}{简单图}
+图 $G=(V,E)$ 由顶点集 $V$ 和边集 $E$ 组成，记 $n=|V|$，$m=|E|$。
+本讲考虑有限图。除非另有说明，无向图均为简单图，即
+\[
+ E\subseteq\binom V2=\bigl\{\{u,v\}:u,v\in V,\ u\ne v\bigr\}.
+\]
+每条边都是两个不同顶点组成的无序对，因而没有方向，也没有自环和重边。
+若 $\{u,v\}\in E$，就说 $u,v$ 相邻，记作 $u\sim v$，也把这条边简记为 $uv$。
+\end{pnDefinition}
+
+与 $v$ 关联的边数称为 $v$ 的度，记为 $\deg(v)$。
+把所有顶点的度加起来，每条边恰好在两个端点各算一次，故
+\[
+ \sum_{v\in V}\deg(v)=2m.
+\]
+例如，开头那张图里，顶点 $1,3$ 的度都是 $3$，另两个点的度都是 $2$。
+
+\begin{pnDefinition}{子图与诱导子图}
+若 $U\subseteq V$ 且 $F\subseteq E\cap\binom U2$，则 $(U,F)$ 是 $G$ 的子图。
+保留全部顶点、只选取一部分边，得到的是生成子图 $(V,F)$。
+反过来，选定顶点集 $U$，把原图中两端都在 $U$ 的边全部保留，得到诱导子图
+\[
+ G[U]=\left(U,E\cap\binom U2\right).
+\]
+\end{pnDefinition}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,thick,pnBlue,
+ pt/.style={circle,draw=pnBlue,fill=white,inner sep=1pt,minimum size=5.5mm,font=\small}]
+ \foreach \idx/\shiftx in {1/0,2/4.7,3/9.4}{
+  \begin{scope}[xshift=\shiftx cm]
+   \node[pt] (a) at (0,0) {$1$};
+   \node[pt] (b) at (2,0) {$2$};
+   \node[pt] (c) at (2,1.5) {$3$};
+   \draw (a)--(b)--(c);
+   \ifnum\idx<3\relax
+    \node[pt] (d) at (0,1.5) {$4$};
+    \draw (c)--(d)--(a);
+   \fi
+   \ifnum\idx=2\relax\else
+    \draw[pnRed] (a)--(c);
+   \fi
+  \end{scope}
+ }
+ \node[font=\small] at (1,-.67) {原图 $G$};
+ \node[font=\small] at (5.7,-.67) {删去边 $13$};
+ \node[font=\small] at (10.4,-.67) {诱导子图 $G[\{1,2,3\}]$};
+\end{tikzpicture}
+\end{center}
+
+\begin{pnDefinition}{游走、路径与环}
+顶点序列 $v_0,v_1,\ldots,v_\ell$ 若满足 $v_{i-1}\sim v_i$（$1\le i\le\ell$），
+就称为一条长为 $\ell$ 的游走（walk）。允许重复经过顶点和边。
+顶点两两不同的游走称为路径（path）。
+若 $\ell\ge3$，$v_0=v_\ell$，且 $v_0,\ldots,v_{\ell-1}$ 两两不同，
+就得到一个环（cycle）。
+\end{pnDefinition}
+
+若有一条游走从 $u$ 到 $v$，就称两点连通。游走中两次经过同一点时，
+可以删去这两次之间绕的一圈。反复这样做，就得到一条端点不变的路径。
+最短路径的长度称为距离 $\operatorname{dist}_G(u,v)$，不连通时约定距离为 $+\infty$。
+
+长度为零的游走、反向行走和首尾拼接分别给出了连通关系的自反性、对称性和传递性。
+所以连通是 $V$ 上的等价关系，每个等价类所诱导的子图称为一个\textbf{连通分量}。
+只有一个连通分量的图称为连通图。
+
+\begin{pnProposition}{树的四种刻画}
+设 $n\ge1$。下列条件等价，满足它们的图称为树。
+\begin{enumerate}
+ \setlength{\itemsep}{1pt}
+ \item $G$ 连通且无环。
+ \item $G$ 连通且有 $n-1$ 条边。
+ \item $G$ 无环且有 $n-1$ 条边。
+ \item 任意两个不同的顶点之间恰有一条路径。
+\end{enumerate}
+\end{pnProposition}
+\begin{proof}
+从 $n$ 个孤立点开始，依次加入无环图的各条边。每条新边都连接两个不同的分量，
+否则它与已有的路径就会构成环。因此，有 $c$ 个分量的无环图恰有 $n-c$ 条边。
+这证明了第一条与第三条等价，也说明第一条推出第二条。
+
+若图连通，删去环上的一条边后，仍可沿环的另一侧绕过去。
+反复删边直到无环，剩下的连通图有 $n-1$ 条边。
+如果原来就只有 $n-1$ 条边，那么一步也没有删，故第二条推出第一条。
+
+最后，若两点间有两条不同的路径，从它们分开处走到再次相遇处就得到一个环。
+反过来，环上任意两点间都有两种走法。这就证明了第一条与第四条等价。
+\end{proof}
+
+无环图称为\textbf{森林}，它的每个连通分量都是树。
+上面的删边过程还说明，任意连通图都有一棵保留全部顶点的树，称为它的\textbf{生成树}。
+
+\subsection{邻接矩阵、关联矩阵与生成树计数}
+
+把顶点编号为 $V=[n]=\{1,\ldots,n\}$。要记下图的结构，可以对每一对顶点记录它们是否相邻，
+也可以对每一条边记录它的两个端点。这两种记录方式通过拉普拉斯矩阵联系起来。
+
+\begin{pnDefinition}{邻接矩阵与拉普拉斯矩阵}
+邻接矩阵 $A\in\{0,1\}^{n\times n}$ 的元素为 $A_{ij}=\pnIndicator_{\{i\sim j\}}$。
+度矩阵为 $D=\operatorname{diag}(\deg(1),\ldots,\deg(n))$。拉普拉斯矩阵定义为
+\[
+ L=D-A,\qquad L_{ij}=
+ \begin{cases}
+ \deg(i),&i=j,\\
+ -1,&i\sim j,\\
+ 0,&\text{其余情形}.
+ \end{cases}
+\]
+\end{pnDefinition}
+
+给每条无向边任取一个方向。设第 $j$ 条边定向为 $u\to v$，就把
+$b_j=\mathbf e_u-\mathbf e_v$ 作为第 $j$ 列，其中 $\mathbf e_i$ 为第 $i$ 个标准基向量。
+由此得到\textbf{带符号关联矩阵}
+$B=(b_1,\ldots,b_m)\in\{0,\pm1\}^{n\times m}$。
+
+\begin{pnProposition}{拉普拉斯矩阵的分解}
+无论如何给边定向，总有 $BB^{\mathsf T}=L$。
+\end{pnProposition}
+\begin{proof}
+将乘积写成 $\sum_{j=1}^m b_j b_j^{\mathsf T}$。
+边 $uv$ 在 $(u,u),(v,v)$ 两处各贡献 $1$，在 $(u,v),(v,u)$ 两处各贡献 $-1$。
+把各条边的贡献相加，恰好得到 $D-A$。反转一条边只会把 $b_j$ 换成 $-b_j$，
+它的贡献不变。
+\end{proof}
+
+\begin{pnExample}{正方形加一条对角线}
+依次取 $1\to2,\ 2\to3,\ 3\to4,\ 1\to4,\ 1\to3$，得
+\[
+ B=\begin{pmatrix}
+ 1&0&0&1&1\\-1&1&0&0&0\\0&-1&1&0&-1\\0&0&-1&-1&0
+ \end{pmatrix},\qquad
+ L=\begin{pmatrix}
+ 3&-1&-1&-1\\-1&2&-1&0\\-1&-1&3&-1\\-1&0&-1&2
+ \end{pmatrix}.
+\]
+$L$ 的每行之和都是零，因而 $\det L=0$。删掉同一编号的行和列之后，
+剩下的行列式却有一个很具体的计数意义。
+\end{pnExample}
+
+\begin{pnProposition}{Cauchy--Binet 公式}
+设 $X$ 为 $r\times m$ 矩阵，$Y$ 为 $m\times r$ 矩阵。
+对 $S\subseteq[m]$，按原顺序取出 $X$ 中编号属于 $S$ 的列和 $Y$ 中编号属于 $S$ 的行，
+分别记为 $X_{:,S}$ 和 $Y_{S,:}$。则
+\[
+ \det(XY)=\sum_{\substack{S\subseteq[m]\\|S|=r}}
+ \det(X_{:,S})\det(Y_{S,:}).
+\]
+\end{pnProposition}
+
+事实上，$XY$ 的第 $j$ 列是 $\sum_{i=1}^m X_{:,i}Y_{ij}$。
+按列的多重线性展开行列式，选到重复列的项都为零。
+固定选中的 $r$ 列，将它们的各种排列按符号相加，所得系数正是 $\det(Y_{S,:})$。
+
+\begin{pnProposition}{矩阵树定理}
+记 $\tau(G)$ 为 $G$ 的生成树数。任取顶点 $r$，从 $L$ 中删去第 $r$ 行和第 $r$ 列，
+所得矩阵记为 $L_{-r}$，则
+\[
+ \tau(G)=\det L_{-r}.
+\]
+\end{pnProposition}
+\begin{proof}
+从 $B$ 中只删去第 $r$ 行，记所得矩阵为 $B_{-r}$，
+再用 $B_{-r,S}$ 表示其中对应于边集 $S$ 的列。由上面的分解和 Cauchy--Binet 公式，
+\[
+ \det L_{-r}=\det(B_{-r}B_{-r}^{\mathsf T})
+ =\sum_{\substack{S\subseteq E\\|S|=n-1}}\det(B_{-r,S})^2.
+\]
+现在只需看每组 $n-1$ 条边贡献多少。
+
+若 $(V,S)$ 含环，就沿环走一周。与行走方向一致的列取正号，反向的列取负号，
+这些列相加时，环上每个顶点的两次贡献相消。删去第 $r$ 行后这个关系仍然成立，
+故行列式为零。
+
+若 $(V,S)$ 无环，则它是一棵生成树。以 $r$ 为根，选一个离根最远的非根顶点 $v$。
+它是叶子，对应的行只有一个非零元 $\pm1$。沿这一行展开，
+恰好删掉了 $v$ 和连向父亲的边。反复展开，最后只剩根，空行列式按约定为 $1$。
+因此原行列式为 $\pm1$，平方后每棵生成树恰好贡献 $1$。
+\end{proof}
+
+回到上例，删去第 $4$ 行和第 $4$ 列，得到
+\[
+ \tau(G)=
+ \begin{vmatrix}
+ 3&-1&-1\\-1&2&-1\\-1&-1&3
+ \end{vmatrix}=8.
+\]
+直接数也一样。共有 $\binom53=10$ 种选法，去掉两个三角形，恰好剩下八棵树。
+
+\subsection{团、独立集与二分图}
+
+\begin{pnDefinition}{团与独立集}
+给定 $S\subseteq V$。若 $S$ 中任意两个不同的点都相邻，即 $\binom S2\subseteq E$，
+就称 $S$ 为团（clique）。若 $S$ 中任意两个点都不相邻，即
+$\binom S2\cap E=\varnothing$，就称 $S$ 为独立集（independent set）。
+记最大独立集的大小为 $\alpha(G)$。若 $V$ 本身是团，就得到完全图 $K_n$。
+\end{pnDefinition}
+
+\begin{pnDefinition}{二分图}
+若能把 $V$ 分成两个不交的独立集 $U,W$，使得每条边都有一端在 $U$、另一端在 $W$，
+就称 $G$ 为二分图（bipartite graph）。若两侧之间所有可能的边都存在，
+则称为完全二分图，记作 $K_{|U|,|W|}$。
+\end{pnDefinition}
+
+把 $U$ 中的顶点排在前面，$W$ 中的顶点排在后面，邻接矩阵就有分块形式
+\[
+ A=\begin{pmatrix}0&C\\ C^{\mathsf T}&0\end{pmatrix},
+ \qquad C_{uv}=\pnIndicator_{\{u\sim v\}}\quad(u\in U,\ v\in W).
+\]
+例如，删去对角线 $13$ 后，正方形的两侧可取为 $\{1,3\}$ 和 $\{2,4\}$，得到 $K_{2,2}$。
+添回 $13$ 后，顶点 $1,2,3$ 组成三角形，不可能把它们分到两个独立集里。
+
+\subsection{有向图与路径计数}
+
+\begin{pnDefinition}{有向图与可达性}
+有向图的边集满足 $E\subseteq V\times V$，用 $u\to v$ 表示 $(u,v)\in E$。
+顶点 $v$ 的入度与出度分别为
+\[
+ \deg^-(v)=|\{u:(u,v)\in E\}|,\qquad
+ \deg^+(v)=|\{u:(v,u)\in E\}|.
+\]
+有向游走的每一步都要满足 $(v_{i-1},v_i)\in E$。
+若存在从 $u$ 到 $v$ 的有向游走，就说从 $u$ 可达 $v$。可达性一般不对称。
+\end{pnDefinition}
+
+仍用 $A$ 表示邻接矩阵，约定\textbf{行是起点，列是终点}，即 $A_{ij}=\pnIndicator_{\{(i,j)\in E\}}$。
+于是第 $i$ 行的和为 $i$ 的出度，第 $i$ 列的和为 $i$ 的入度。
+
+\begin{pnProposition}{邻接矩阵的幂}
+对任意整数 $k\ge0$，$(A^k)_{ij}$ 等于从 $i$ 到 $j$ 长为 $k$ 的游走数。
+\end{pnProposition}
+\begin{proof}
+$A^0=I$ 对应零步游走。走 $k$ 步到 $u$，再沿 $u\to j$ 走一步，故按倒数第二个顶点分类得
+\[
+ (A^{k+1})_{ij}=\sum_{u\in V}(A^k)_{iu}A_{uj}.\qedhere
+\]
+\end{proof}
+
+不含有向环的图称为\textbf{有向无环图}（directed acyclic graph，简称 DAG）。
+这样的图总能作拓扑排序，使每条边 $i\to j$ 都满足 $i<j$。
+事实上，非空 DAG 必有入度为零的点，否则一直沿入边倒着走，终会重复经过某个点，形成有向环。
+每次取出一个入度为零的点并删去它和它的出边，就得到所需的次序。
+反过来，沿边走时编号严格递增，当然不可能回到起点。
+入度为零的点称为源点，出度为零的点称为汇点。
+
+\begin{pnProposition}{有向无环图中的路径数}
+按拓扑序编号，设 $P_{st}$ 表示从 $s$ 到 $t$ 的路径数，约定 $s=t$ 时计入零步路径。则
+\[
+ P_{st}=\sum_{k=0}^{n-1}(A^k)_{st}
+       =\bigl((I-A)^{-1}\bigr)_{st}.
+\]
+特别地，若源点为 $1$、汇点为 $n$，则
+\[
+ P_{1n}=\det\bigl((A-I)_{\widehat n,\widehat 1}\bigr),
+\]
+其中下标 $\widehat i,\widehat j$ 表示删去第 $i$ 行和第 $j$ 列。
+\end{pnProposition}
+\begin{proof}
+在 DAG 中，游走的顶点编号严格递增，因而都是长度至多为 $n-1$ 的路径。故 $A^n=0$，从而
+\[
+ (I-A)(I+A+\cdots+A^{n-1})=I-A^n=I.
+\]
+这就把各个长度的路径数加在了一起。
+
+令 $M=I-A$。由于 $M$ 是对角元全为 $1$ 的上三角矩阵，$\det M=1$。
+伴随矩阵要把代数余子式矩阵转置，故
+\[
+ (M^{-1})_{st}=\frac{(-1)^{s+t}\det M_{\widehat t,\widehat s}}{\det M}.
+\]
+取 $s=1,t=n$，删的是末行和首列。把剩下的 $n-1$ 行各乘以 $-1$，
+正好吸收符号 $(-1)^{n+1}$，得到所求公式。
+\end{proof}
+
+\begin{pnExample}{同一张图，给边加上方向}
+沿用关联矩阵例子里的方向，这次只允许顺着箭头走。从 $1$ 到 $4$，
+长度为 $1,2,3$ 的路径各有一条。
+\begin{center}
+\begin{tikzpicture}[thick,pnBlue,baseline=(current bounding box.center),
+ pt/.style={circle,draw=pnBlue,fill=white,inner sep=1pt,minimum size=6mm,font=\small}]
+ \node[pt] (a) at (0,0) {$1$};
+ \node[pt] (b) at (2.4,0) {$2$};
+ \node[pt] (c) at (2.4,1.7) {$3$};
+ \node[pt] (d) at (0,1.7) {$4$};
+ \draw[->] (a)--(b);
+ \draw[->] (b)--(c);
+ \draw[->] (c)--(d);
+ \draw[->] (a)--(d);
+ \draw[->,pnRed] (a)--(c);
+\end{tikzpicture}
+\qquad
+$\displaystyle A=\begin{pmatrix}
+ 0&1&1&1\\0&0&1&0\\0&0&0&1\\0&0&0&0
+\end{pmatrix},\qquad
+ P_{14}=\begin{vmatrix}
+ 1&1&1\\-1&1&0\\0&-1&1
+ \end{vmatrix}=3.$
+\end{center}
+若去掉箭头，允许双向走，简单路径仍恰好是 $14,\ 134,\ 1234$。
+但 $1,2,1,4$ 此时也是一条三步游走，计算 $A^3$ 时就会把它也算进去。
+\end{pnExample}
+
+\subsection{平面图、欧拉公式与对偶图}
+
+\begin{pnDefinition}{平面图与面}
+若能把图画在平面上，使边只在公共端点处相交，且边的内部不经过任何顶点，
+就称它为平面图（planar graph）。固定这样一种画法，称为图的一个平面嵌入。
+去掉图上的点和边后，平面的每个连通区域称为一个面，包括无界的外部面。
+\end{pnDefinition}
+
+一种画法有交叉，换一种画法未必还有。例如，正方形的两条对角线在内部相交，
+把其中一条绕到外面，便得到了 $K_4$ 的平面嵌入。
+
+\begin{pnProposition}{欧拉公式}
+设一个连通平面图有 $n$ 个顶点、$m$ 条边、$f$ 个面，则
+\[
+ n-m+f=2.
+\]
+\end{pnProposition}
+\begin{proof}
+若图中有环，删去环上的一条边。图仍连通，原来分居这条边两侧的两个面合成一个，
+所以 $m,f$ 各减一，$n-m+f$ 不变。
+一直删到剩下一棵树。树有 $n-1$ 条边，且不围出有界的面，故 $n-(n-1)+1=2$。
+\end{proof}
+
+\begin{pnDefinition}{平面对偶}
+固定连通图 $G$ 的平面嵌入，在每个面内各取一个点。
+对每条原边 $e$，把它两侧的面所对应的点连起来，使每条对偶边 $e^*$ 只与对应的原边 $e$ 相交一次，
+且各对偶边只在公共端点相交。这样得到的图称为对偶图 $G^*$。
+\end{pnDefinition}
+
+\begin{center}
+\begin{minipage}{.97\linewidth}
+\centering
+\begin{tikzpicture}[x=1.08cm,y=1.08cm,thick,font=\small]
+ \coordinate (u) at (0,0);
+ \coordinate (v) at (3,0);
+ \coordinate (w) at (3,2.4);
+ \coordinate (z) at (0,2.4);
+ \coordinate (p) at (2,.65);
+ \coordinate (q) at (1,1.75);
+ \coordinate (o) at (4.25,1.2);
+ \fill[pnExampleBg!65] (u)--(v)--(w)--cycle;
+ \fill[pnBlue!6] (u)--(z)--(w)--cycle;
+ \draw[pnBlue] (u)--(v)--(w)--(z)--cycle (u)--(w);
+ \begin{scope}[pnRed,dashed]
+  \draw (q)--(p) (p)--(o);
+  \draw (p)..controls (2,-.85) and (4.25,-.85)..(o);
+  \draw (q)..controls (1,3.65) and (4.25,3.65)..(o);
+  \draw (q)..controls (-1.15,1.75) and (-1.1,1.75)..(-.85,2.8)
+           ..controls (-.45,4.35) and (5.45,4.25)..(o);
+ \end{scope}
+ \foreach \vtx/\pos/\num in {u/below left/1,v/below right/2,w/above right/3,z/above left/4}
+   \fill[pnBlue] (\vtx) circle (2pt) node[\pos,inner sep=2pt] {$\num$};
+ \foreach \vtx in {p,q,o} \fill[pnRed] (\vtx) circle (2.25pt);
+ \node[pnRed] at (2.50,.44) {$F_1$};
+ \node[pnRed] at (.56,2.04) {$F_2$};
+ \node[pnRed,right=2pt] at (o) {$F_0$};
+ \begin{scope}[xshift=6.15cm]
+  \draw[pnBlue] (0,2.25)--(.82,2.25) node[right=4pt] {原图 $G$};
+  \draw[pnRed,dashed] (0,1.5)--(.82,1.5) node[right=4pt,solid] {对偶图 $G^*$};
+  \node[anchor=west,inner sep=0pt] at (0,.65) {$F_0$ 对应外部面};
+ \end{scope}
+\end{tikzpicture}
+
+{\small 对角线隔开两个三角形，所对应的对偶边恰好连接 $F_1$ 与 $F_2$。}
+\end{minipage}
+\end{center}
+
+在这个例子里，原图有 $4$ 个点、$5$ 条边、$3$ 个面。每个三角形都有两条边与外部面相接，
+所以从 $F_0$ 到 $F_1,F_2$ 各有两条对偶边。若原边是桥，即删去它会使连通分量数增加，
+那么它两侧属于同一个面，对偶边就是自环。可见，哪怕原图是简单图，对偶图也可能有重边或自环。
+
+对偶图的每个面又对应原图的一个顶点。因此在相应的嵌入下，
+\[
+ (n^*,m^*,f^*)=(f,m,n),\qquad (G^*)^*\cong G.
+\]
+给地图上共用一段边界的不同区域染不同颜色，可以转成给对偶图的顶点染色。
+这里忽略自环，并把同一对顶点间的重边合成一条。只在一点接触的两个区域不算相邻。
+
+\begin{pnRemark}{换到环面上}
+把正方形的左右两边沿同一方向粘合，再把上下两边沿同一方向粘合，得到环面。
+四个角合成一个点，两对边合成两条边，正方形内部是一个面，所以 $1-2+1=0$。
+一般地，在环面上，若每个面都同胚于开圆盘，则欧拉公式为 $n-m+f=0$。
+\end{pnRemark}
+
+\subsection{顶点染色与不可避免的局部结构}
+
+\begin{pnDefinition}{色数}
+图 $G$ 的一个合法 $k$ 染色是映射 $c:V\to[k]$，满足
+$uv\in E\Rightarrow c(u)\ne c(v)$。使合法染色存在的最小颜色数称为图的色数，记作 $\chi(G)$。
+\end{pnDefinition}
+
+同一种颜色的顶点构成独立集，故每种颜色至多用在 $\alpha(G)$ 个顶点上。
+把各个颜色类的大小相加，便有
+\[
+ n\le\chi(G)\alpha(G).
+\]
+这个不等式给出色数的下界。要给平面图的色数找上界，可以先尝试删去一个点，
+给小图染色，再把这个点放回去。问题在于，能否保证总有一个点的邻居足够少？
+
+\begin{pnProposition}{平面图中的低度顶点}
+每个非空简单平面图里都存在度不超过 $5$ 的顶点。
+\end{pnProposition}
+\begin{proof}
+只需考虑一个连通分量。若它只有一两个点，结论显然。以下设它有至少三个点。
+由欧拉公式，给每个顶点、每条边、每个面分别赋予 $1,-1,1$ 的权重，总和为 $2$。
+
+把每条边的权重平分给两端，再把每个面的权重按边界上的角平分给相应的顶点。
+记 $\ell(F)$ 为沿面 $F$ 的边界走一周经过的边数，桥要算两次。
+若顶点 $v$ 周围依次是 $F_1,\ldots,F_d$，其中 $d=\deg(v)$，同一个面允许重复出现，
+则 $v$ 最后得到的权重为
+\[
+ w(v)=1-\frac d2+\sum_{i=1}^{d}\frac{1}{\ell(F_i)}
+ \le 1-\frac d2+\frac d3=1-\frac d6.
+\]
+这里用到了简单连通图在 $n\ge3$ 时每个面的边界长度至少为 $3$。
+总权重仍为 $2$，至少有一个顶点的权重为正，它的度只能小于 $6$。
+\end{proof}
+
+\noindent\textbf{把权重分给边。}
+上面只用到了一个顶点的度。若还想同时了解两个相邻顶点的度，
+可以保留边上的 $-1$，让每个顶点和每个面把各自的 $1$ 平分给关联的边。
+设边 $uv$ 两侧的面为 $F,F'$，它最后的权重为
+\[
+ w(uv)=-1+\frac1{\deg(u)}+\frac1{\deg(v)}
+           +\frac1{\ell(F)}+\frac1{\ell(F')}
+ \le -\frac13+\frac1{\deg(u)}+\frac1{\deg(v)}.
+\]
+这里仍在至少有三个点的连通分量中讨论。总权重为 $2$，至少有一条边的权重为正。
+若所有顶点的度都至少为 $5$，
+不妨设这条边的两端满足 $5\le\deg(u)\le\deg(v)$。由
+\[
+ \frac1{\deg(u)}+\frac1{\deg(v)}>\frac13
+\]
+可知 $\deg(u)=5$，否则左边至多为 $1/3$。
+于是 $1/\deg(v)>1/3-1/5=2/15$，即 $\deg(v)\le7$。
+
+\begin{pnProposition}{一组不可避免的构型}
+任意非空简单平面图都含有度至多为 $4$ 的顶点，或含有一条边，
+其两个端点的度数组合为 $(5,5)$、$(5,6)$ 或 $(5,7)$。
+\end{pnProposition}
+
+所说的“不可避免”，是指这组构型中至少有一种会出现。
+若能把每种情形都化成一个更小的图，并把小图的染色还原，就可以归纳下去。
+下面先用最基本的低度顶点结论来说明这个思路。
+
+\begin{pnProposition}{五色定理}
+任何简单平面图都可以用至多五种颜色合法染色。
+\end{pnProposition}
+\begin{proof}
+对顶点数归纳，空图显然成立。取一个度至多为 $5$ 的顶点 $v$。
+若 $\deg(v)\le4$，先给 $G-v$ 作五染色，留给 $v$ 的颜色至少还有一种。
+
+设 $\deg(v)=5$。五个邻居中必有两个点 $x,y$ 不相邻。
+否则它们与 $v$ 构成 $K_6$。事实上，连通简单平面图在 $n\ge3$ 时满足
+$3f\le2m$，代入欧拉公式得 $m\le3n-6$，连 $K_5$ 的十条边都已超过这个上界。
+
+沿 $xv,vy$ 收缩，把 $x,v,y$ 合成一点，删去自环并合并重边。
+收缩可以在原边附近完成，所以所得小图仍是平面图。由归纳假设给它作五染色。
+把合成点的颜色同时给 $x,y$，这不会引起冲突，因为 $x,y$ 不相邻。
+此时 $v$ 的五个邻居至多用了四种颜色，余下的一种就能给 $v$。
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[thick,font=\small,pnBlue,
+ dot/.style={circle,draw=pnBlue,fill=white,minimum size=5.5mm,inner sep=1pt},
+ same/.style={dot,draw=pnRed,text=pnRed,fill=pnRed!8}]
+ \foreach \idx/\dx in {1/0,2/4.6,3/9.2}{
+  \begin{scope}[xshift=\dx cm]
+   \coordinate (c) at (0,0);
+   \foreach \angle in {18,-54,-126}
+    \draw (c)--(\angle:1.18) node[dot] {};
+   \ifnum\idx=2\relax
+    \node[same] at (c) {$z$};
+   \else
+    \draw[pnRed] (162:1.18)--(c)--(90:1.18);
+    \node[same] at (162:1.18) {$x$};
+    \node[same] at (90:1.18) {$y$};
+    \node[dot] at (c) {$v$};
+   \fi
+  \end{scope}
+ }
+ \draw[->] (1.75,0)--(2.95,0);
+ \draw[->] (6.35,0)--(7.55,0);
+ \node at (0,-1.68) {选取不相邻的 $x,y$};
+ \node at (4.6,-1.68) {收缩为 $z$};
+ \node at (9.2,-1.68) {$x,y$ 同色，最后染 $v$};
+\end{tikzpicture}
+\end{center}
+
+\noindent\textbf{如果只用四种颜色呢？}
+度至多为 $3$ 的点可以直接放回去。度为 $4$ 时，设删去 $v$ 后已经有了一个四染色。
+只有当四个邻居恰好用了四种不同的颜色时，才需要调整。沿 $v$ 周围的环绕次序，
+把它们记作 $a,b,c,d$，相应的颜色依次记作 $1,2,3,4$。
+
+若在颜色为 $1$ 或 $3$ 的顶点所诱导的子图中 $a,c$ 不连通，就在 $a$ 所在的整个分量内交换这两种颜色。
+这样 $a,c$ 同色，颜色 $1$ 就空了出来。
+若 $a,c$ 连通，取一条只用颜色 $1,3$ 的路径，连同 $av,vc$ 构成一条简单闭曲线。
+由于四个邻居的次序交替，$b,d$ 位于曲线两侧，连接它们的双色路径若只用 $2,4$，
+便无法穿过这条曲线。于是可以在 $b$ 所在的双色分量中交换 $2,4$，把颜色 $2$ 留给 $v$。
+
+这说明四度顶点也能处理。到了五度顶点，上述一次换色的理由就不够了。
+四色定理断言平面图总能四染色，其证明需要处理更复杂的不可避免构型。
+
+\begin{pnRemark}{环面上的染色}
+环面上可以嵌入 $K_7$，故有些图确实需要七种颜色。
+一个看法是把整数方格的每个小正方形都添上从左下到右上的对角线，
+并给格点 $(i,j)$ 标上 $i+2j\bmod 7$。把相差平移向量 $(7,0)$ 和 $(-2,1)$
+的整数线性组合的点认作同一点，就把平面卷成了环面。
+恰好同标号的格点被认同。每个点沿六条边走到的标号相差
+$\pm1,\pm2,\pm3$，正好是其余六个标号，所以得到 $K_7$。
+\end{pnRemark}
+\end{document}
