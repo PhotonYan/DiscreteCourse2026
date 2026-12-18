@@ -1,0 +1,598 @@
+% !TeX program = xelatex
+% Overleaf 单文件版，选择 XeLaTeX。
+\documentclass[UTF8,a4paper,11pt,fontset=fandol]{ctexart}
+\usepackage[left=29mm,right=25mm,top=23mm,bottom=24mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xcolor}
+\usepackage[skins,breakable]{tcolorbox}
+\definecolor{pnRed}{HTML}{A62930}
+\definecolor{pnBlue}{HTML}{253C68}
+\definecolor{pnGold}{HTML}{BD8D24}
+\definecolor{pnDefinitionBg}{HTML}{F0E3D7}
+\definecolor{pnPropositionBg}{HTML}{F8F5EF}
+\definecolor{pnExampleBg}{HTML}{EFE5CB}
+\newcommand{\pnE}{\mathbb E}
+\newcommand{\pnVar}{\operatorname{Var}}
+\newcommand{\pnCov}{\operatorname{Cov}}
+\newcommand{\pnIndicator}{\mathbf 1}
+\newcounter{pnstatement}[section]
+\renewcommand{\thepnstatement}{\thesection.\arabic{pnstatement}}
+\tcbset{pnbase/.style={enhanced,breakable,sharp corners,boxrule=0pt,
+ borderline west={1.2pt}{0pt}{pnBlue},left=9pt,right=9pt,top=7pt,bottom=7pt,
+ before skip=10pt,after skip=10pt,fonttitle=\bfseries,coltitle=pnBlue,
+ attach title to upper={\quad},title after break={},
+ overlay unbroken and first={\fill[tcbcolframe] ([xshift=-9pt,yshift=-9pt]frame.north west) rectangle ++(4pt,4pt);}}}
+\newenvironment{pnDefinition}[1]{\refstepcounter{pnstatement}\begin{tcolorbox}[
+ pnbase,colback=pnDefinitionBg,colframe=pnRed,coltitle=pnRed,
+ borderline west={1.2pt}{0pt}{pnRed},title={定义~\thepnstatement\ (#1).}]}{\end{tcolorbox}}
+\newenvironment{pnProposition}[1]{\refstepcounter{pnstatement}\begin{tcolorbox}[
+ pnbase,colback=pnPropositionBg,colframe=pnBlue,
+ title={命题~\thepnstatement\ (#1).}]}{\end{tcolorbox}}
+\newenvironment{pnExample}[1]{\refstepcounter{pnstatement}\begin{tcolorbox}[
+ pnbase,colback=pnExampleBg,colframe=pnGold,coltitle=pnGold,
+ borderline west={1.2pt}{0pt}{pnGold},title={例~\thepnstatement\ (#1).}]}{\end{tcolorbox}}
+\newenvironment{pnRemark}[1]{\par\medskip\noindent
+ \refstepcounter{pnstatement}\textcolor{pnRed}{注~\thepnstatement\ (#1).}\ }{\par\medskip}
+\renewcommand{\proofname}{证明}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usepackage{eso-pic}
+\usepackage[unicode,hidelinks]{hyperref}
+\ctexset{section={format=\Large\bfseries\color{pnRed}},
+ subsection={format=\large\bfseries\color{pnRed}}}
+\setlength{\parskip}{0.34em}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\small\color{gray}离散数学与结构（I）}
+\fancyfoot[R]{\small\color{gray}\thepage}
+\AddToShipoutPictureBG{\begin{tikzpicture}[remember picture,overlay]
+ \fill[pnExampleBg!55] ([xshift=10.5mm,yshift=-19mm]current page.north west)
+ rectangle ([xshift=15mm,yshift=20mm]current page.south west);
+ \foreach \x in {10.5,12,15}{\draw[pnGold!55,line width=0.3pt]
+ ([xshift=\x mm,yshift=-19mm]current page.north west) --
+ ([xshift=\x mm,yshift=20mm]current page.south west);}
+\end{tikzpicture}}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\hypersetup{pdftitle={谱图论}}
+\begin{document}
+% 谱图论正文。沿用前一讲的 pn 环境和 TikZ。
+\section{谱图论}
+\label{sec:spectral-graphs}
+
+\subsection{拉普拉斯矩阵与连通性}
+
+设 $G=(V,E)$ 为有限简单无向图，$|V|=n\ge2$，$|E|=m$。
+记邻接矩阵为 $A$，度矩阵为 $D$，拉普拉斯矩阵为 $L=D-A$。
+把函数 $f:V\to\mathbb R$ 写成列向量，$\delta_u$ 表示只在 $u$ 处取 $1$、其余各处取 $0$ 的向量。
+在顶点 $u$ 处，
+\[
+ (Lf)(u)=\deg(u)f(u)-\sum_{v\sim u}f(v)
+        =\sum_{v\sim u}\bigl(f(u)-f(v)\bigr).
+\]
+因此 $Lf$ 记录了各点与其邻居之间的差。若直接把这些差相加，每条边两端的贡献恰好抵消。
+要衡量 $f$ 沿边的变化有多大，可以改看下面的二次型。
+
+\begin{pnProposition}{拉普拉斯二次型}
+给每条边定向，以 $\delta_u-\delta_v$ 为列组成关联矩阵 $B$，则
+\[
+ L=BB^{\mathsf T}=\sum_{\{u,v\}\in E}(\delta_u-\delta_v)(\delta_u-\delta_v)^{\mathsf T},
+ \qquad
+ f^{\mathsf T}Lf=\sum_{\{u,v\}\in E}\bigl(f(u)-f(v)\bigr)^2.
+\]
+这里每条无向边只计一次。特别地，$L$ 是半正定矩阵。
+\end{pnProposition}
+
+事实上，$B^{\mathsf T}f$ 在边 $u\to v$ 上的分量就是 $f(u)-f(v)$，
+而 $f^{\mathsf T}Lf=\|B^{\mathsf T}f\|_2^2$。将 $L$ 的特征值从小到大记为
+$0=\mu_1\le\mu_2\le\cdots\le\mu_n$，其中 $L\mathbf 1=0$。
+
+\begin{pnProposition}{零特征值的重数}
+$L$ 的零特征值的重数等于 $G$ 的连通分量数。特别地，$G$ 连通当且仅当 $\mu_2>0$。
+\end{pnProposition}
+\begin{proof}
+若 $Lf=0$，则上式中每个平方项都为零。沿着路径走，$f$ 的取值始终不变，
+所以它在每个连通分量上都是常数。反过来，这样的函数显然满足 $Lf=0$。
+各连通分量的示性向量恰好构成 $\ker L$ 的一组基。
+\end{proof}
+
+取第一条单位特征向量为 $\mathbf 1/\sqrt n$，将与它正交的向量按其余特征向量展开，得到
+\[
+ \mu_2=\min_{\substack{f\ne0\\\sum_u f(u)=0}}
+ \frac{\sum_{\{u,v\}\in E}(f(u)-f(v))^2}{\sum_{u\in V} f(u)^2}.
+\]
+这就是\textbf{代数连通度}。例如，把顶点分成两块，在两块上分别取正、负常数，使总和为零。
+只有跨过两块的边对分子有贡献。若两块大小相近而连接它们的边很少，$\mu_2$ 就会很小。
+
+\clearpage
+\subsection{邻接矩阵的谱与二分图}
+
+将 $A$ 的特征值从大到小记为 $\lambda_1\ge\cdots\ge\lambda_n$。
+实对称矩阵的 Rayleigh 商是各特征值的加权平均，权重正比于向量在各特征方向上的投影长度的平方。于是
+\[
+ \lambda_1=\max_{x\ne0}\frac{x^{\mathsf T}Ax}{x^{\mathsf T}x},
+ \qquad d_{\rm avg}=\frac{2m}{n}\le\lambda_1\le d_{\max}.
+\]
+下界取 $x=\mathbf 1$ 即得。上界则由
+$2\sum_{\{u,v\}\in E}x_ux_v\le\sum_u\deg(u)x_u^2$
+得到。把 $x$ 的各分量换成绝对值，还可看出
+$|x^{\mathsf T}Ax|\le |x|^{\mathsf T}A|x|$，故 $|\lambda_i|\le\lambda_1$。
+
+\begin{pnProposition}{谱的两个端点}
+若 $G$ 连通，则 $\lambda_1$ 是单特征值，且
+\[
+ G\text{ 是二分图}\quad\Longleftrightarrow\quad \lambda_n=-\lambda_1.
+\]
+\end{pnProposition}
+\begin{proof}
+若 $x$ 是 $\lambda_1$ 的特征向量，则 $|x|$ 也使 Rayleigh 商达到最大，故
+$A|x|=\lambda_1|x|$。若某个分量为零，它的邻居也只能全为零。
+由连通性，整个向量都会为零，矛盾。于是最大特征值的非零特征向量没有零分量。
+若有两个线性无关的特征向量，取适当的线性组合就能消去一个分量，仍得非零向量，矛盾。
+
+若图是二分图，将一侧顶点的分量全部变号，另一侧不变，就把特征值 $\lambda$ 的特征向量
+变成了特征值 $-\lambda$ 的特征向量。因而整个谱关于零对称。
+
+反之，若 $Ax=-\lambda_1 x$，$x\ne0$，则
+\[
+ \lambda_1\|x\|_2^2=-x^{\mathsf T}Ax
+ \le |x|^{\mathsf T}A|x|\le\lambda_1\|x\|_2^2.
+\]
+等号说明 $|x|$ 是最大特征值的特征向量，且每条边上都有 $x_ux_v\le0$。
+既然没有零分量，两端必异号，按正负号分组即可。
+\end{proof}
+
+\begin{pnRemark}{连通性条件}
+若 $\lambda_1=\lambda_2$，图一定不连通。对 $d$ 正则图，$A=dI-L$，
+所以 $\lambda_i=d-\mu_i$，此时逆命题也成立。
+二分图判据的逆向同样需要注意连通性。例如 $C_3$ 与 $C_4$ 的不交并有最大、最小特征值 $2,-2$，
+却含有三角形。
+\end{pnRemark}
+
+\begin{pnProposition}{Hoffman 色数下界}
+若 $G$ 至少有一条边，则 $\displaystyle \chi(G)\ge1+\frac{\lambda_1}{-\lambda_n}$。
+\end{pnProposition}
+\begin{proof}
+取 $\lambda_1$ 的单位特征向量 $x$。设有 $q$ 个颜色类，令 $x_j$ 只保留 $x$ 在第 $j$ 类上的分量。
+每类都是独立集，故 $x_j^{\mathsf T}Ax_j=0$。令 $y_j=x_j-x/q$，则
+\[
+ -\frac{\lambda_1}{q}=\sum_j y_j^{\mathsf T}Ay_j
+ \ge\lambda_n\sum_j\|y_j\|_2^2=\lambda_n(1-1/q).
+\]
+由于 $\operatorname{tr} A=0$ 且 $\lambda_1>0$，有 $\lambda_n<0$。整理即得结论。
+\end{proof}
+
+\clearpage
+\subsection{从图的谱到随机游走}
+
+在没有孤立点的图上，每步从当前位置的邻居中均匀选一个，得到转移矩阵
+\[
+ M=D^{-1}A,\qquad M_{uv}=\frac{A_{uv}}{\deg(u)}.
+\]
+概率分布用行向量表示，初始分布为 $p$ 时，走 $t$ 步后的分布是 $pM^t$。
+若每个顶点的度都等于 $d$，就称 $G$ 是 $d$ 正则图。此时 $M=A/d$ 也实对称，
+三种矩阵有共同的标准正交特征基。
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{c@{\qquad}c@{\qquad}c}
+\hline
+矩阵 & 特征值的排列 & 第 $i$ 个特征值\\
+\hline
+$L$ & $0=\mu_1\le\cdots\le\mu_n$ & $\mu_i$\\
+$A=dI-L$ & $d=\lambda_1\ge\cdots\ge\lambda_n\ge-d$ & $d-\mu_i$\\
+$M=A/d$ & $1=\theta_1\ge\cdots\ge\theta_n\ge-1$ & $\lambda_i/d$\\
+\hline
+\end{tabular}
+\end{center}
+
+\begin{pnExample}{完全图}
+记 $J=\mathbf 1\mathbf 1^{\mathsf T}$。在 $K_n$ 上，$A=J-I$，$M=(J-I)/(n-1)$。
+$J$ 在常向量方向上相当于乘 $n$，在其正交补上为零。于是
+\[
+ \operatorname{Spec}(A)=\{n-1,\underbrace{-1,\ldots,-1}_{n-1}\},\qquad
+ \operatorname{Spec}(M)=\Bigl\{1,\underbrace{-\tfrac1{n-1},\ldots,-\tfrac1{n-1}}_{n-1}\Bigr\}.
+\]
+\end{pnExample}
+
+\begin{pnExample}{有 $d$ 个叶子的星图}
+把中心排在第一位。对叶子上的向量 $z\in\mathbb R^d$，有
+\[
+ A=\begin{pmatrix}0&\mathbf 1^{\mathsf T}\\\mathbf 1&0\end{pmatrix},
+ \qquad A\binom{a}{z}=\binom{\sum_j z_j}{a\mathbf 1}.
+\]
+向量 $(\sqrt d,1,\ldots,1)^{\mathsf T}$ 和 $(\sqrt d,-1,\ldots,-1)^{\mathsf T}$
+分别对应 $\sqrt d$ 和 $-\sqrt d$。中心取零、叶子取值和为零的向量构成 $d-1$ 维零空间。
+对 $L$，同一子空间的特征值变成 $1$，常向量与 $(d,-1,\ldots,-1)^{\mathsf T}$
+分别给出 $0$ 和 $d+1$。当 $d>1$ 时，星图并不正则，不能直接套用上表。
+\end{pnExample}
+\begin{center}
+\begin{tikzpicture}[thick,pnBlue,font=\small]
+ \foreach \i in {0,...,4} \coordinate (p\i) at ({90+72*\i}:.98);
+ \draw (p0)--(p1)--(p2)--(p3)--(p4)--cycle
+       (p0)--(p2)--(p4)--(p1)--(p3)--cycle;
+ \foreach \i in {0,...,4} \fill (p\i) circle(2.2pt);
+ \node at (0,-1.32) {$K_5$，每个顶点的度都是 $4$};
+ \begin{scope}[xshift=6.4cm]
+  \foreach \a in {45,135,225,315}{
+   \draw (0,0)--(\a:1.16);
+   \fill (\a:1.16) circle(2.2pt);
+  }
+  \fill[pnRed] (0,0) circle(2.6pt);
+  \node at (0,-1.32) {$K_{1,4}$，中心的度为 $4$，叶子的度为 $1$};
+ \end{scope}
+\end{tikzpicture}
+\end{center}
+
+\begin{pnRemark}{随机图的谱}
+在 $G(n,p)$ 中，每对不同顶点独立地以概率 $p$ 连边。
+当 $p=1/2$ 且 $n$ 很大时，典型的邻接矩阵有一个约为 $n/2$ 的最大特征值，
+其正单位特征向量接近 $\mathbf 1/\sqrt n$。其余特征值大致落在
+$[-\sqrt n,\sqrt n]$ 内，除以 $\sqrt n$ 后的经验分布趋于半圆分布。
+\end{pnRemark}
+
+\clearpage
+\subsection{谱隙与混合速度}
+
+以下考虑 $d$ 正则图上的简单随机游走，$d>0$。均匀分布 $U=\mathbf 1^{\mathsf T}/n$ 满足 $UM=U$。
+取 $M$ 的标准正交特征向量 $b_1,\ldots,b_n$，其中 $b_1=\mathbf 1/\sqrt n$。
+$U$ 的分量和为 $1$，$b_1$ 的长度为 $1$，两者的归一化方式不同。
+
+\begin{pnDefinition}{绝对谱隙}
+把常向量方向单独取出，记其余特征值的最大绝对值为
+\[
+ \lambda=\max_{2\le i\le n}|\theta_i|=\max\{\theta_2,-\theta_n\}.
+\]
+称 $1-\lambda$ 为绝对谱隙。若一族 $d$ 正则图的绝对谱隙都不小于同一个常数 $c>0$，
+就称它们构成一族\textbf{谱扩张图}。
+\end{pnDefinition}
+
+因为 $b_i b_i^{\mathsf T}$ 是正交投影，不同方向的投影相乘为零，所以对 $t\ge1$，
+\[
+ M=\sum_{i=1}^n\theta_i b_i b_i^{\mathsf T},\qquad
+ M^t=\frac Jn+\sum_{i=2}^n\theta_i^t b_i b_i^{\mathsf T}.
+\]
+首项 $J/n$ 的每一行都是 $U$。无论从什么分布出发，乘上这一项都得到 $U$。
+起点的信息只保存在后面的各项里。
+
+\begin{pnProposition}{随机游走的收敛}
+对任意初始分布 $p$，记全变差距离为 $\|p-U\|_{\rm TV}=\tfrac12\sum_v|p(v)-U(v)|$，则
+\[
+ \|pM^t-U\|_2\le\lambda^t\|p-U\|_2,\qquad
+ \|pM^t-U\|_{\rm TV}\le\frac{\sqrt n}{2}\lambda^t .
+\]
+\end{pnProposition}
+\begin{proof}
+$p-U$ 的分量之和为零，故它在 $b_1$ 上的投影为零。由正交性，
+\[
+ \|pM^t-U\|_2^2=\sum_{i=2}^n\theta_i^{2t}(p b_i)^2
+ \le\lambda^{2t}\sum_{i=2}^n(p b_i)^2
+ =\lambda^{2t}\|p-U\|_2^2.
+\]
+再用 $\|p-U\|_2^2=\sum_v p(v)^2-1/n\le1$ 和
+$\|x\|_1\le\sqrt n\,\|x\|_2$，就得到全变差距离的上界。
+\end{proof}
+
+若一族图都满足 $1-\lambda\ge c>0$，则 $\lambda^t\le e^{-ct}$。
+要使全变差距离至多为 $\varepsilon$，取
+\[
+ t\ge \frac1c\log\frac{\sqrt n}{2\varepsilon}
+\]
+即可，这里 $\log$ 表示自然对数。固定误差时，只需 $O(\log n)$ 步。
+
+\begin{pnRemark}{为什么要看负特征值}
+若图不连通，$\theta_2=1$，游走始终留在起点所在的分量。
+若图连通但为二分图，$\theta_n=-1$，从一侧出发，奇偶步必落在不同的两侧。
+这两种情形都有 $\lambda=1$。因此，只有同时排除这两种障碍，才有
+$M^t\to J/n$。仅看 $1-\theta_2$ 会漏掉第二种情形。
+\end{pnRemark}
+
+\clearpage
+\subsection{扩张图与一步游走}
+
+从一个小集合 $S$ 出发，只走一步，能到达多少个不同的点？
+这取决于从 $S$ 发出的边有多少落在了同一个地方。记
+\[
+ N(S)=\{u\in V:\text{存在 }v\in S\text{ 使 }u\sim v\},\qquad
+ \partial S=N(S)\setminus S.
+\]
+$N(S)$ 中可以有 $S$ 自己的点，$\partial S$ 只计新到达的点。
+
+\begin{center}
+\begin{tikzpicture}[font=\small,thick]
+ \filldraw[fill=pnBlue!5,draw=pnBlue!65] (0,0) ellipse (1.16 and .88);
+ \filldraw[fill=pnRed!6,draw=pnRed!70,dashed] (3.2,0) ellipse (.94 and .88);
+ \foreach \name/\x/\y in {a/-.45/.34,b/.49/.28,c/-.1/-.48,d/3/.44,e/3.46/0,f/3/-.44}
+    \coordinate (\name) at (\x,\y);
+ \draw[pnBlue] (a)--(b);
+ \draw[pnRed] (d)--(b)--(e)--(c)--(f);
+ \foreach \name/\pos in {a/above,b/above,c/below,d/right,e/right,f/right}
+    \fill[pnBlue] (\name) circle(2pt) node[\pos,inner sep=2pt] {$\name$};
+ \node[pnBlue] at (-1.44,0) {$S$};
+ \node[pnRed] at (4.63,0) {$\partial S$};
+ \node[anchor=west] at (5.65,.36) {$N(S)=\{a,b,d,e,f\}$};
+ \node[anchor=west] at (5.65,-.36) {$\partial S=\{d,e,f\}$};
+\end{tikzpicture}
+\end{center}
+
+图中有四条边从 $S$ 通向外部，却只到达三个新顶点，因为 $e$ 是 $b,c$ 的共同邻居。
+
+\begin{pnDefinition}{顶点扩张与边界扩张}
+若对每个 $0<|S|\le k$ 都有 $|N(S)|\ge\alpha|S|$，就称图具有参数为 $(k,\alpha)$ 的顶点扩张性。
+若将条件换成 $|\partial S|\ge\gamma|S|$，就得到边界扩张性。
+由于 $|N(S)\cap S|\le|S|$，前者在 $\alpha>1$ 时给出 $\gamma=\alpha-1$。
+\end{pnDefinition}
+
+若 $k=\lfloor n/2\rfloor$ 且 $\gamma>0$ 为常数，从任意一点出发，记 $B_t$ 为至多走 $t$ 步可达的点集。
+只要 $|B_t|\le n/2$，就有 $|B_{t+1}|=|B_t|+|\partial B_t|\ge(1+\gamma)|B_t|$。
+因此 $O(\log n)$ 步内就能到达至少一半的顶点。
+
+\begin{pnDefinition}{碰撞概率}
+从分布 $p$ 独立抽样两次，结果相同的概率是
+$\operatorname{CP}(p)=\sum_x p(x)^2=\|p\|_2^2$。
+若 $p$ 的支集大小为 $r$，则由 Cauchy--Schwarz 不等式，
+$1=(\sum_x p(x))^2\le r\operatorname{CP}(p)$。在支集上均匀时取等号。
+\end{pnDefinition}
+
+\begin{pnProposition}{由谱估计邻域大小}
+对任意非空的 $S\subseteq V$，记 $s=|S|$，则
+\[
+ |N(S)|\ge\frac{s}{\lambda^2+(1-\lambda^2)s/n}.
+\]
+\end{pnProposition}
+\begin{proof}
+令 $\mathbf 1_S$ 为 $S$ 的示性向量，$U_S=\mathbf 1_S^{\mathsf T}/s$ 为 $S$ 上的均匀分布。
+走一步后，$U_SM$ 的支集恰为 $N(S)$。
+利用上一节的正交分解和 $\|U_S-U\|_2^2=1/s-1/n$，可得
+\[
+ \frac1{|N(S)|}\le\operatorname{CP}(U_SM)
+ =\frac1n+\sum_{i=2}^n\theta_i^2(U_S b_i)^2
+ \le\frac1n+\lambda^2\left(\frac1s-\frac1n\right).
+\]
+两边取倒数即得结论。若 $s\le\beta n$，$0<\beta<1$，且 $\lambda<1$，
+就可取 $\alpha=1/\bigl(\lambda^2+\beta(1-\lambda^2)\bigr)>1$。
+\end{proof}
+
+\clearpage
+\subsection{两组顶点之间有多少条边}
+
+除了数邻居，还可以数边。对于 $S,T\subseteq V$，令
+\[
+ e(S,T)=\sum_{u\in S}\sum_{v\in T}A_{uv}=\mathbf 1_S^{\mathsf T}A\mathbf 1_T.
+\]
+若 $S,T$ 不交，这就是两集合之间的边数。若有重叠，完全落在交集中的边计两次。
+从 $S$ 发出的 $d|S|$ 条有向边，若终点均匀散布在 $V$ 中，落在 $T$ 的应当约有
+$d|S||T|/n$ 条。对这一估计的误差加以控制，就能描述图的\textbf{拟随机性}。
+
+\begin{pnProposition}{扩张图混合引理}
+设 $G$ 是 $n$ 个顶点的 $d$ 正则图，记 $s=|S|$，$r=|T|$。则
+\[
+ \left|e(S,T)-\frac{dsr}{n}\right|
+ \le d\lambda\sqrt{sr\left(1-\frac{s}{n}\right)\left(1-\frac{r}{n}\right)}
+ \le d\lambda\sqrt{sr}.
+\]
+\end{pnProposition}
+\begin{proof}
+空集的情形显然。设 $s,r>0$，由 $\mathbf 1_S^{\mathsf T}=sU_S$ 和 $A=dM$，
+\[
+ \begin{aligned}
+ e(S,T)&=dsr\,U_SMU_T^{\mathsf T}\\
+ &=dsr\left(\frac1n+\sum_{i=2}^n\theta_i(U_S b_i)(U_T b_i)\right).
+ \end{aligned}
+\]
+其中常向量方向的贡献是 $1/n$，因为 $U_S b_1=U_T b_1=1/\sqrt n$。
+余下部分由 Cauchy--Schwarz 不等式控制，
+\[
+ \left|\sum_{i=2}^n\theta_i(U_S b_i)(U_T b_i)\right|
+ \le\lambda\sqrt{\frac1s-\frac1n}\sqrt{\frac1r-\frac1n}.
+\]
+两边乘以 $dsr$，化简即得。
+\end{proof}
+
+若 $s=an$、$r=bn$，上式可以写成
+\[
+ \left|\frac{e(S,T)}{dn}-ab\right|
+ \le\lambda\sqrt{a(1-a)b(1-b)}.
+\]
+左边也有概率解释。从均匀分布出发走一步，起点落在 $S$ 且终点落在 $T$ 的概率为
+$e(S,T)/(dn)$。若两端独立，这个概率就是 $ab$。
+
+\begin{pnProposition}{边扩张}
+取 $T=V\setminus S$，则
+\[
+ (1-\lambda)d\,\frac{s(n-s)}n
+ \le e(S,V\setminus S)
+ \le (1+\lambda)d\,\frac{s(n-s)}n.
+\]
+特别地，当 $s\le n/2$ 时，至少有 $(1-\lambda)ds/2$ 条边离开 $S$。
+\end{pnProposition}
+
+这样，绝对谱隙有统一的正常数下界，就能同时保证快速混合、小集合的邻域增长和边扩张。
+其中邻域大小的证明用到了一步游走的碰撞概率，边数估计则保留了起点与终点各自所在的集合。
+
+\clearpage
+\subsection{从顶点扩张反看谱隙}
+
+反过来，邻域增长能否保证游走快速混合？这里要说明两点。其一，若只考察很小的集合，
+就可能看不出图有几个大分量。其二，二分图即使有很好的边扩张性，游走仍会在两侧交替。
+下面用全邻域 $N(S)$ 和两步游走把这两点联系起来。
+
+\begin{pnProposition}{从顶点扩张到谱扩张（补充推导）}
+若每个 $0<|S|\le n/2$ 都满足 $|N(S)|\ge(1+\eta)|S|$，$\eta>0$，则
+\[
+ 1-\lambda^2\ge\frac{\eta^2}{2d^2}.
+\]
+因此，固定度数 $d$ 和扩张增量 $\eta$ 后，就得到与 $n$ 无关的绝对谱隙下界。
+\end{pnProposition}
+\begin{proof}
+令 $P=M^2$，记 $a_v$ 为 $v$ 在 $S$ 中的邻居数。按两步游走的中间点分类，
+\[
+ \sum_{u\in S,\,w\notin S}P_{uw}
+ =\frac1{d^2}\sum_v a_v(d-a_v)
+ \ge\frac1{d^2}\sum_{v\in N(S)}(d-a_v)
+ =\frac{|N(S)|-|S|}{d}\ge h|S|,\qquad h=\frac{\eta}{d}.
+\]
+取 $P$ 在 $\mathbf 1^\perp$ 上对应于最大特征值 $\lambda^2$ 的特征向量 $f$。
+必要时把 $f$ 换成 $-f$，使正分量不超过一半。令 $g_u=\max(f_u,0)$。
+由 $P$ 逐项非负且 $g\ge f$，
+\[
+ \mathcal E=g^{\mathsf T}(I-P)g\le g^{\mathsf T}(I-P)f=(1-\lambda^2)\|g\|_2^2.
+\]
+对 $S_t=\{u:g_u^2>t\}$ 应用刚才的割边估计并对 $t\ge0$ 积分。
+一对点被阈值分开的区间长度为 $|g_u^2-g_v^2|$，于是
+\[
+ h\|g\|_2^2\le\frac12\sum_{u,v}P_{uv}|g_u-g_v|(g_u+g_v)
+ \le\sqrt{\mathcal E}\,\sqrt{2\|g\|_2^2}.
+\]
+最后一步用了 Cauchy--Schwarz 不等式、$\frac12\sum_{u,v}P_{uv}(g_u-g_v)^2=\mathcal E$
+及 $(g_u+g_v)^2\le2(g_u^2+g_v^2)$。消去非零的 $\|g\|_2$ 即得结论。
+\end{proof}
+
+\begin{pnExample}{随机正则图里的小集合}
+均匀选取一个标号 $d$ 正则简单图，固定 $S$，设 $s=|S|\le n/d$。
+把顶点标号随机打乱，等价于在固定图中均匀选一个 $s$ 元集。
+对每个顶点，它的 $d$ 个邻居都没被选中的概率为 $\binom{n-d}s/\binom ns$，所以
+\[
+ \pnE|N(S)|=n\left(1-\frac{\binom{n-d}s}{\binom ns}\right)
+ \ge n\left(1-(1-d/n)^s\right)\ge (1-e^{-1})ds .
+\]
+最后一步用了 $1-e^{-x}\ge(1-e^{-1})x$（$0\le x\le1$）。
+\end{pnExample}
+
+\noindent\textbf{概率界（补充推导）。}无放回地逐个选点，替换一个点使邻域大小至多改变 $d$。
+把两种选择后的剩余样本用交换这两个点的方式配对，条件期望的变化也至多为 $d$。
+由 Azuma--Hoeffding 不等式，对任意固定 $\varepsilon>0$，
+\[
+ \Pr\bigl[|N(S)|\ge(1-e^{-1}-\varepsilon)ds\bigr]\ge1-e^{-\varepsilon^2s/2}.
+\]
+这只估计了预先指定的 $S$，还不能断言所有小集合同时满足这一界。
+
+\clearpage
+\subsection{固定度数时，谱隙能有多大}
+
+完全图的 $\lambda=1/(n-1)$ 趋于零，但它的度数也随 $n$ 增长。
+若每个点始终只有 $d$ 个邻居，情况就不同了。即使在没有环的树上，游走仍能沿原路折返。
+这些无法避免的闭游走给出了 $\lambda$ 的下界。
+
+\begin{pnProposition}{正则图的谱下界}
+固定 $d\ge2$。若 $G_j$ 是 $d$ 正则图且 $|V(G_j)|\to\infty$，则
+\[
+ \liminf_{j\to\infty}\lambda(G_j)\ge\frac{2\sqrt{d-1}}d .
+\]
+\end{pnProposition}
+\begin{proof}
+固定正整数 $k$。从顶点 $v$ 出发，恰在第 $2k$ 步位于 $v$ 的概率是 $(M^{2k})_{vv}$，
+中间允许多次回来。把这些概率相加，
+\[
+ \sum_{v\in V}\Pr_v[X_{2k}=v]=\operatorname{tr}(M^{2k})
+ =1+\sum_{i=2}^n\theta_i^{2k}\le1+(n-1)\lambda^{2k}.
+\]
+另一方面，将图从 $v$ 展开成无限 $d$ 正则树。根对应空游走，
+其余结点对应从 $v$ 出发、不立即沿原边返回的游走。删去最后一步得到父结点，
+添上一步得到子结点。树上每个结点的邻居与原图中相应顶点的邻居一一对应。
+因此，从根出发的游走由它在原图中的投影唯一确定，树上回到根的游走都给出互不相同的闭游走。
+
+\begin{center}
+\begin{tikzpicture}[x=.92cm,y=.54cm,font=\small]
+ \draw[->,gray] (-.2,0)--(9.2,0) node[right] {步数};
+ \draw[->,gray] (0,-.18)--(0,3.8) node[above] {到根的距离};
+ \foreach \j in {1,2,3}{
+  \draw[dotted,gray!55] (0,\j)--(8,\j);
+  \node[left] at (0,\j) {$\j$};
+ }
+ \foreach \x/\y in {0/0,1/1,2/2,3/1,4/2,5/3,6/2,7/1,8/0}{
+  \node[below] at (\x,0) {$\x$};
+  \fill[pnBlue] (\x,\y) circle (1.6pt);
+ }
+ \draw[very thick,pnBlue] (0,0)--(2,2) (3,1)--(5,3);
+ \draw[very thick,pnRed] (2,2)--(3,1) (5,3)--(8,0);
+ \node[pnBlue,anchor=west] at (9,3) {上升，远离根};
+ \node[pnRed,anchor=west] at (9,1.8) {下降，走向根};
+\end{tikzpicture}
+\end{center}
+
+距离从 $0$ 开始，每步增减 $1$，始终非负，最后回到 $0$。
+这样的升降序列共有 Catalan 数 $C_k=\binom{2k}k/(k+1)$ 个。
+每次上升至少有 $d-1$ 种选择，在根处有 $d$ 种。下降只能走向父结点。
+每条具体游走的概率是 $d^{-2k}$，故
+\[
+ n\,C_k\frac{(d-1)^k}{d^{2k}}\le1+(n-1)\lambda^{2k}.
+\]
+先让 $n\to\infty$，再开 $2k$ 次方，得
+$\liminf_j\lambda(G_j)\ge C_k^{1/(2k)}\sqrt{d-1}/d$。
+由 $4^k/(2k+1)\le\binom{2k}k\le4^k$ 知 $C_k^{1/(2k)}\to2$，令 $k\to\infty$ 即得所求。
+\end{proof}
+
+\begin{pnRemark}{Ramanujan 图}
+连通 $d$ 正则图若除去平凡特征值 $\pm d$ 后，其余邻接特征值的绝对值都不超过
+$2\sqrt{d-1}$，便称为 Ramanujan 图。在非二分情形，恰好是
+$\lambda\le2\sqrt{d-1}/d$。若图列只满足这一上界再加 $o(1)$，则称其渐近达到该界。
+二分图的 $-d$ 在此定义中被排除，但在讨论普通游走的混合时必须保留。
+\end{pnRemark}
+
+\clearpage
+\subsection{Cayley 图与离散傅里叶变换}
+
+在阿贝尔群上，图的平移对称性使我们可以直接用傅里叶基求出整个谱。
+
+\begin{pnDefinition}{阿贝尔群上的 Cayley 图}
+设 $H$ 为有限阿贝尔群，群运算写作加法。选取 $S\subseteq H$，
+以群元素为顶点，按下式连边
+\[
+ (u,v)\in E\quad\Longleftrightarrow\quad v-u\in S .
+\]
+取 $0\notin S$、$S=-S$，就得到无自环的无向图 $\operatorname{Cay}(H,S)$。
+每个顶点 $u$ 的邻居恰好是 $u+S$，因而图是 $|S|$ 正则的。
+\end{pnDefinition}
+
+\begin{pnProposition}{特征标给出邻接矩阵的谱}
+群特征标 $\chi$ 对应的邻接特征值为
+\[
+ \lambda_\chi=\sum_{a\in S}\chi(-a)=\sum_{a\in S}\chi(a).
+\]
+\end{pnProposition}
+\begin{proof}
+将特征标 $\chi:H\to\mathbb C^\times$ 的函数值排成行向量，在 $v$ 处有
+\[
+ (\chi A)(v)=\sum_{u\in H}\chi(u)A_{uv}
+ =\sum_{a\in S}\chi(v-a)
+ =\chi(v)\sum_{a\in S}\chi(-a).
+\]
+最后一步用到特征标把加法变成乘法。由于 $S=-S$ 且 $\chi(-a)=\overline{\chi(a)}$，
+所得特征值为实数。所有特征标构成函数空间的一组正交基，所以这样得到了全部特征值。
+\end{proof}
+
+\begin{pnExample}{环图}
+将 $C_n$（$n\ge3$）的顶点标为 $\mathbb Z_n$，令 $f_k(u)=\exp(2\pi\mathrm i ku/n)$。
+由于 $(Af_k)(u)=f_k(u-1)+f_k(u+1)$，频率 $k=0,\ldots,n-1$ 对应的特征值为
+\[
+ A:\ 2\cos\frac{2\pi k}{n},\qquad
+ L:\ 2\left(1-\cos\frac{2\pi k}{n}\right),\qquad
+ M:\ \cos\frac{2\pi k}{n}.
+\]
+若 $n$ 为偶数，$k=n/2$ 对应的向量交替取 $1,-1$，每走一步就反号。
+\end{pnExample}
+
+\begin{center}
+\begin{tikzpicture}[font=\small,thick]
+ \foreach \j in {0,...,7}{
+  \coordinate (v\j) at ({90-45*\j}:1.5);
+ }
+ \draw[pnBlue] (v0)--(v1)--(v2)--(v3)--(v4)--(v5)--(v6)--(v7)--cycle;
+ \draw[pnRed,very thick] (v7)--(v0)--(v1);
+ \foreach \j in {0,...,7}
+  \node[circle,draw=pnBlue,fill=white,inner sep=1pt,minimum size=5.3mm] at (v\j) {$\j$};
+ \node[anchor=west,pnBlue] at (2.65,.88) {$C_8=\operatorname{Cay}(\mathbb Z_8,\{1,-1\})$};
+ \node[anchor=west] at (2.65,.06) {从 $0$ 出发，一步可达 $1$ 和 $7$。};
+ \node[anchor=west] at (2.65,-.76) {$k=4$ 时，$f_4(u)=(-1)^u$。};
+\end{tikzpicture}
+\end{center}
+
+平凡特征标给出 $d=|S|$。当 $d>0$ 时，随机游走的谱参数为
+\[
+ \lambda=\max_{\chi\ne\mathbf 1}\left|\frac1d\sum_{a\in S}\chi(a)\right|.
+\]
+因此，控制非平凡特征标在步长集合上的平均值，就能控制随机游走的混合速度。
+\end{document}
