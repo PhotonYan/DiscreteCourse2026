@@ -67,13 +67,48 @@
   {FandolKai-Regular.otf}
 \newcommand{\CourseVoiceFont}{\normalfont\CJKfamily{coursevoice}}
 
-% ---------------------------------------------------------------- 版面
+% ---------------------------------------------------------------- 版面与章回分卷
 % ctexrep 由文档类直接载入，ctex 并非以 \usepackage 方式加载，
 % 因此这里按 \ctexset 是否存在判断，而不是 \@ifpackageloaded。
 \makeatletter
+\newif\ifCourse@aftervol
+\newcommand{\Course@ChapterBreak}{%
+  \ifCourse@aftervol
+    \global\Course@aftervolfalse
+  \else
+    \clearpage
+  \fi}
+\newcommand{\CourseVolume}[2]{%
+  \clearpage
+  \phantomsection
+  \addcontentsline{toc}{part}{#1\enspace #2}%
+  {\noindent\small\heiti\color{CourseDefinition}#1\quad #2\par}%
+  \vspace{-0.35em}%
+  {\noindent\color{CourseDefinition!55!white}\rule{\linewidth}{0.55pt}\par}%
+  \vspace{0.75em}%
+  \nobreak
+  \global\Course@aftervoltrue}
+% 目录中的分卷条采用克制的棕色黑体，紧凑不浪费版面。
+\renewcommand*\l@part[2]{%
+  \ifnum \c@tocdepth >-2\relax
+    \addpenalty{-\@highpenalty}%
+    \addvspace{0.85em \@plus\p@}%
+    \setlength\@tempdima{3em}%
+    \begingroup
+      \parindent \z@ \rightskip \@pnumwidth
+      \parfillskip -\@pnumwidth
+      {\leavevmode
+       \normalsize\heiti\color{CourseDefinition} #1\hfil
+       \hb@xt@\@pnumwidth{\hss #2}}\par
+      \nobreak
+      \global\@nobreaktrue
+      \everypar{\global\@nobreakfalse\everypar{}}%
+    \endgroup
+  \fi}
 \@ifundefined{ctexset}{}{%
   \ctexset{
-    chapter={format=\Large\bfseries\raggedright,beforeskip=0pt,afterskip=1.1em},
+    chapter={name={第,回},break=\Course@ChapterBreak,
+      format=\Large\bfseries\raggedright,beforeskip=0pt,afterskip=1.1em},
     section={format=\large\bfseries\raggedright,
       beforeskip=1.6ex plus .4ex,afterskip=.8ex},
     subsection={format=\normalsize\bfseries\raggedright,
@@ -284,7 +319,7 @@
 % 两版由同一份源码生成，因此只需维护一次。
 % 「本章复习」不进目录、也不进书签：它固定在每章末尾，位置可预期，
 % 列进目录只是给每章添一条同名的噪音；翻到章末就到了。
-\newcommand{\CourseReviewHeading}{\section*{本章复习}}
+\newcommand{\CourseReviewHeading}{\section*{本回复习}}
 \newenvironment{chapterreview}{%
   \ifreviewonly\else\CourseReviewHeading\fi\ignorespaces}{\par}
 % 旧写法 \BookReview{...} 保留，迁移时改成 chapterreview 环境更易读。

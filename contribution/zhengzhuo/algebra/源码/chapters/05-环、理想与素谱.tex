@@ -1,0 +1,623 @@
+\chapter{取商环辨理想\quad 观素谱识几何}
+\ifreviewonly\else
+
+\begin{coursemotivation}
+从本回起进入卷二“环与模”。在群论中我们只研究一种运算；但整数、多项式和矩阵同时配备加法与乘法，要想统一处理它们，就必须引入同时刻画两种运算的代数结构——\textbf{环}。
+
+先从一个最熟悉的算术现象看起：在整数环 $\Z$ 中，把 $7$ 换成 $2$，再与任意整数相加或相乘，所得结果模 $5$ 的余数都不会改变。在加法群里，只要子群满足“差落在子群内”，就能把相差 $5$ 的倍数的数归为同一余数类并照常做加法；那么乘法为什么也能同样不受代表元更换的影响呢？假设两个整数的差是 $5k$，把它们同乘一个整数 $b$，所得乘积的差就是 $5kb$，依然是 $5$ 的倍数。这里暗中用到了两件事：一是分配律让我们能把两个乘积之差写成原来的差乘以 $b$，二是 $5$ 的倍数乘上任意整数后仍留在 $5$ 的倍数之中——这正是后文“理想”概念的雏形。
+\end{coursemotivation}
+
+如果把整数换成多项式，想强行规定 $x^2=-1$，也就是把 $x^2+1$ 当作零，那么按照同样的道理，$x^2+1$ 的所有倍式也必须一并当作零。为了弄清这种“把一类元素当作零”的算术究竟在多大范围内可行，我们先整理出加法与乘法需要满足的基本公理。
+
+\section{环、子环、整环与分式域}
+
+\coursetopic{环、子环、除环与基本构造}
+
+整数和多项式的乘法满足交换律，方阵乘法却一般不交换；不过在计算两个乘积之差时，真正需要的只是分配律，例如 $ab-a'b=(a-a')b$。因此，把交换与非交换的情形放进同一个公理框架来讨论再自然不过。
+
+\begin{courseconcept}[环与子环]
+配备加法 $+$ 与乘法 $\cdot$ 的集合 $R$ 称为\textbf{含幺环}（unital ring，全书以下简称为\textbf{环}），若同时满足：
+\begin{enumerate}
+  \item $(R,+)$ 是阿贝尔群（加法单位元记作 $0_R$）；
+  \item 乘法满足结合律 $(ab)c=a(bc)$，且存在双侧乘法单位元 $1_R\in R$ 使 $1_R a=a 1_R=a$；
+  \item 左、右分配律同时成立：$(a+b)c=ac+bc$，$a(b+c)=ab+ac$。
+\end{enumerate}
+若乘法另满足交换律 $ab=ba$，则称 $R$ 为\textbf{交换环}（commutative ring）。子集 $S\subseteq R$ 称为\textbf{子环}（subring），是指 $S$ 为 $(R,+)$ 的子群、对乘法封闭，并且包含原环的乘法单位元 $1_R\in S$。
+\end{courseconcept}
+
+对于非交换环，左、右两条分配律缺一不可。将 $0+0=0$ 代入分配律并由加法消去，立得 $a\cdot 0=0\cdot a=0$。特别地，如果 $1_R=0_R$，那么对一切 $a\in R$ 都有 $a=a\cdot 1_R=a\cdot 0_R=0_R$，环便退化为仅含单个元素的\textbf{零环} $\{0\}$。本书明确容许零环，这样商环 $R/R$ 依然合法，陈述泛性质时也不必处处特判。（不同文献的术语略有差异：去掉含幺要求时常称作 \textit{rng}；阅读时也需留意作者对除环与域是否预先假定交换。）
+
+环的乘法未必构成群，但可以单独挑出所有可逆元：若 $a\in R$ 同时拥有左逆 $b$（$ba=1$）与右逆 $c$（$ac=1$），则 $b=b(ac)=(ba)c=c$，这一唯一逆元记作 $a^{-1}$，并称 $a$ 为\textbf{单位}（unit）。全体单位在乘法下构成群 $R^\times$，满足 $(ab)^{-1}=b^{-1}a^{-1}$。对非零环（$1_R\ne 0_R$），若每个非零元都是单位，称为\textbf{除环}（division ring，亦称 skew field）；交换的除环正是熟悉的\textbf{域}（field）。
+
+下面四类环各有鲜明特征，后面讨论理想与商环时会反复用到：
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \textbf{数环与局部化的例子：} $\Z,\Z/n\Z,\Q,\R,\C$。进一步，固定非零整数 $N$，将 $1/N$ 添入 $\Z$ 得到子环
+  \[
+    \Z[1/N] = \{a/N^k : a\in\Z,\ k\ge 0\}\subseteq\Q.
+  \]
+  两分数相加只需通分到 $N$ 的更高次幂，相乘依然以 $N$ 的幂为分母，例如 $1/4\in\Z[1/2]$ 而 $1/3\notin\Z[1/2]$。
+  \item \textbf{多项式环：} 对交换环 $R$，$R[x]$ 由形式有限和 $\sum_{i\ge 0} a_i x^i$ 组成，乘法按卷积 $\sum_{i+j=k} a_i b_j$ 定义，单位元为常数 $1$。逐次添入变量便得 $R[x,y]=(R[x])[y]$；亦可引入任意指标集 $(x_\lambda)_{\lambda\in\Lambda}$，但每个多项式仍只能含有限个单项式，且每个单项式只牵涉有限个变量。
+  \item \textbf{矩阵环：} $M_n(R)$ 按逐项加法与行列乘法构成含幺环（单位元 $I_n$）。即便 $R$ 是域，只要 $n\ge 2$ 乘法即不交换（如 $E_{12}E_{21}=E_{11}\ne E_{22}=E_{21}E_{12}$）。
+  \item \textbf{Hamilton 四元数 $\Hquat$：} 由实系数线性组合 $q=a+bi+cj+dk$（$a,b,c,d\in\R$）构成，乘法由第一回 §1.1 四元数群 $Q_8$ 的关系 $i^2=j^2=k^2=ijk=-1$（导出 $ij=k,\,jk=i,\,ki=j$ 而反序变号）按分配律展开定义。为确认结合律，记复虚数单位 $\mathrm i=\sqrt{-1}\in\C$，把 $1,i,j,k$ 分别对应到 $I_2,A,B,AB$，其中 $A=\begin{psmallmatrix}\mathrm i&0\\0&-\mathrm i\end{psmallmatrix}$、$B=\begin{psmallmatrix}0&1\\-1&0\end{psmallmatrix}$：由 $A^2=B^2=-I_2$ 与 $BA=-AB$ 可逐项核对乘法表，且四个矩阵在 $\R$ 上线性无关（分别看对角元与非对角元的实虚部即可），故 $\Hquat$ 忠实嵌入 $M_2(\C)$，结合律随之继承。记共轭 $\bar q=a-bi-cj-dk$，展开时交叉项两两抵消，得
+  \[
+    q\bar q = \bar q q = a^2+b^2+c^2+d^2.
+  \]
+  只要 $q\ne 0$，右端便为正实数，故 $q^{-1}=\bar q/(a^2+b^2+c^2+d^2)$；$\Hquat$ 由此成为非交换除环的经典典范。
+\end{enumerate}
+
+\coursetopic{群环：把群乘法线性化为环乘法}
+
+紧接着，把第四回 §4.1 用过的左正则表示 $\C[G]$ 正式纳入环的框架：只要规定基元素的乘积就是群乘法再按分配律展开，便得到了\textbf{群环}（group ring）。一般地，对任意群 $G$ 与含幺环 $R$，收集全体有限支撑的 $R$-线性组合构成集合 $R[G]=\{\sum_{g\in G}a_g g : \text{仅有限多个 }a_g\ne 0\}$，逐项相加并按卷积定义乘法
+\[
+  \Bigl(\sum_{g\in G} a_g g\Bigr)\Bigl(\sum_{h\in G} b_h h\Bigr)
+  = \sum_{u\in G}\Bigl(\sum_{gh=u} a_g b_h\Bigr)u.
+\]
+即便 $G$ 是无限群，两个有限支撑的笛卡儿积依然有限，因此每个系数和都只有有限项；若 $R$ 非交换，约定群符号与系数可交换，但系数自身仍须保持 $a_g b_h$ 的顺序。三个形式和相乘时，无论如何加括号，$u$ 的系数都是 $\sum_{ghk=u}a_gb_hc_k$，故乘法结合。其乘法单位元为 $1_R\cdot 1_G$，每个 $g\in G$ 在 $R[G]$ 中可逆（逆元为 $g^{-1}$）。特别地，当 $G=\langle t\rangle\cong\Z$ 时，群环正是熟悉的一元 Laurent 多项式环：
+\[
+  R[\Z] \cong R[t,t^{-1}] = \left\{\sum_{j=m}^n a_j t^j : m,n\in\Z,\ m\le n\right\}.
+\]
+
+\coursetopic{环同态、零因子与整环}
+
+明确了环的结构之后，自然要定义保持环运算的映射，并找出保证乘法消去律成立的精确条件。
+
+\begin{courseconcept}[环同态与环同构]
+映射 $f:R\to S$ 称为\textbf{环同态}（ring homomorphism），若对一切 $a,b\in R$ 均满足
+\[
+  f(a+b) = f(a)+f(b),\qquad f(ab) = f(a)f(b),\qquad f(1_R) = 1_S.
+\]
+双射的环同态称为\textbf{环同构}（其逆映射自动保加、乘与单位元）。注意 $f(1_R)=1_S$ 是一条不能省去的独立要求：虽然由加法群性质自动推得 $f(0_R)=0_S$，但乘法并不构成群，无法从 $f(1_R)^2=f(1_R)$ 借消去律推出 $f(1_R)=1_S$——例如对任意非零环 $R$，映射 $r\mapsto(r,0)\in R\times R$ 既保加法又保乘法，却把 $1_R$ 送成了 $(1,0)\ne(1,1)$，并非含幺环同态。
+\end{courseconcept}
+
+最常见的环同态包括取模投影 $\Z\to\Z/n\Z$，以及交换环上的\textbf{求值同态} $\ev_a:R[x]\to R,\ \sum c_i x^i\mapsto\sum c_i a^i$（常数项使其满射）。留意验证 $\ev_a$ 保乘法暗中依赖系数与代入值 $a$ 交换：若系数环非交换且 $a$ 不与系数交换，多项式恒等式 $xr=rx$ 代入后便会失真；多元求值同样须预先明确各变量是否交换。
+
+现在审视乘法消去律为何会失效。在环 $R$ 中，若存在非零元 $b\ne 0$ 使 $ab=0$，称 $a$ 为\textbf{左零因子}；若存在 $b\ne 0$ 使 $ba=0$，称 $a$ 为\textbf{右零因子}（按此约定，在非零环里 $0$ 本身也是零因子）。如果 $a$ 是单位，等式 $ab=0$ 左乘 $a^{-1}$、$ba=0$ 右乘 $a^{-1}$ 都即得 $b=0$，可见单位绝不可能是零因子。以 $\Z/n\Z$（$n>1$）为例，记 $d=\gcd(a,n)$：若 $d=1$，Bézout 等式 $ua+vn=1$ 给出 $\bar a^{-1}=\bar u$（反之若 $\bar a$ 可逆则 $1$ 为 $a,n$ 的整数线性组合，迫使 $d=1$）；若 $1<d<n$，则 $0<n/d<n$ 且 $\bar a\cdot\overline{n/d}=\bar 0$，故 $\bar a$ 是非零零因子。因此 $\Z/n\Z$ 中每个非零剩余类非单位即非零零因子。
+
+排除所有非零零因子，便得到性质最贴近整数环的一类交换环——\textbf{整环}。
+
+\begin{courseboard}[整环、消去律与有限整环必为域]
+称非零交换环 $R$（要求 $1_R\ne 0_R$）为\textbf{整环}（integral domain），若它没有非零零因子（即 $ab=0\implies a=0$ 或 $b=0$）。这等价于乘法消去律：对 $a\ne 0$，由 $ab=ac$ 必得 $b=c$。若 $R$ 是整环，则多项式环 $R[x]$ 仍是整环；并且任意\emph{有限}整环必为域。
+\end{courseboard}
+
+\begin{proof}
+\textbf{思路：}把等式两边相减，就能用零因子判断能否消去公因子。对多项式只需检查乘积的首项。对有限整环，消去律还能说明乘以非零元时不会漏掉任何元素。
+
+对 $a\ne 0$，若 $ab=ac$ 则 $a(b-c)=0$，无非零零因子立刻给出 $b=c$；反之若消去律成立，由 $ab=0=a\cdot 0$ 立得 $b=0$，故二者等价。
+
+对 $R[x]$，设两非零多项式的首项分别为 $ux^m,vx^n$。乘积中次数为 $m+n$ 的项只能来自两首项之积，而整环保证 $uv\ne 0$，故 $\deg(fg)=\deg f+\deg g$ 且 $fg\ne 0$，从而 $R[x]$ 仍是整环。
+
+最后设 $R$ 为有限整环。要为非零元 $a\in R$ 找逆元，只需证明 $1$ 落在左乘映射 $m_a:x\mapsto ax$ 的像中。由分配律知 $m_a$ 是加法群同态，由消去律知 $\ker m_a=0$，即 $m_a$ 单射；因 $R$ 有限，单射必满射，故存在 $b\in R$ 使 $ab=1$。（若去掉有限性，例如在 $\Z$ 中乘 $2$ 虽单射，却无整数满足 $2b=1$。）
+\end{proof}
+
+引入整环的意义在于：它精确挑出了“乘法消去律仍然有效”的那一类交换环。有了消去律，我们才能像从 $\Z$ 构造 $\Q$ 一样构造分式域，也才能在下一回讨论整除与唯一分解；而有限整环必为域，则说明在有限世界里，只要排除零因子，除法就会自动成立。
+
+要求整环非零（$1_R\ne 0_R$）既是为了让 $1_R$ 能用作分母，也是为了后面用商环判别素理想时自然排除全环 $(1)=R$（因 $R/R$ 是零环）。
+
+\coursetopic{分式域：怎样让非零元素都有倒数？}
+
+构造有理数时，分子分母不同的两个分数可以表示同一个数，判别标准就是交叉相乘。对任意整环 $R$，同样可以在 $R\times(R\setminus\{0\})$ 上规定等价关系
+\[
+  (a,b)\sim(c,d)\quad\Longleftrightarrow\quad ad=bc.
+\]
+自反性与对称性直接由乘法交换律得到。验证传递性时，若 $ad=bc$ 且 $cf=de$，则 $adf=bcf=bde$，这里正需要 $R$ 为整环才能消去非零元 $d$，从而得到 $af=be$。把 $(a,b)$ 的等价类记作 $a/b$，定义
+\[
+  \frac{a}{b}+\frac{c}{d} = \frac{ad+bc}{bd},\qquad
+  \frac{a}{b}\cdot\frac{c}{d} = \frac{ac}{bd},\qquad
+  0 = \frac{0}{1},\qquad 1 = \frac{1}{1}.
+\]
+整环保证了分母之积 $bd\ne 0$。若换用另一组代表 $a'/b'=a/b$ 与 $c'/d'=c/d$（即 $ab'=a'b$、$cd'=c'd$），直接展开便见
+\[
+  (ad+bc)b'd' = (ab')dd' + bb'(cd') = (a'b)dd' + bb'(c'd) = (a'd'+b'c')bd,
+\]
+且 $(ac)(b'd')=(ab')(cd')=(a'b)(c'd)=(a'c')(bd)$，故加法与乘法皆良定义。通分后结合律、交换律与分配律全由 $R$ 继承，加法逆元为 $(-a)/b$，而非零分数 $a/b$（$a\ne 0$）的乘法逆元恰为 $b/a$。所得域称为 $R$ 的\textbf{分式域}（field of fractions），记作 $\Frac(R)$。自然映射 $\iota:R\to\Frac(R),\ r\mapsto r/1$ 是单射环同态（$r/1=0/1\iff r=0$），借此把 $R$ 视作 $\Frac(R)$ 的子环；例如 $\Frac(\Z)=\Q$，$\Frac(F[x])=F(x)$（有理函数域）。
+
+如果某个域 $K$ 已经包含 $R$ 的一份拷贝（即给定单射环同态 $j:R\hookrightarrow K$），那么 $K$ 内部必然也藏着一份 $\Frac(R)$ 的拷贝。事实上，若延拓同态 $\tilde j:\Frac(R)\to K$ 存在，由 $(b/1)(a/b)=a/1$ 必有
+\[
+  j(b)\,\tilde j(a/b)=j(a),\qquad
+  \tilde j(a/b)=j(a)j(b)^{-1}
+\]
+（单射性保证 $b\ne 0\implies j(b)\ne 0$）。反过来用右式定义 $\tilde j$：由 $ad=bc$ 得 $j(a)j(d)=j(b)j(c)$，故与分数写法无关；通分可证其保加法，直接相乘可证其保乘法与 $1$，且非零分数的分子不映为零，故 $\tilde j$ 是唯一的域嵌入。这些商组成的子域包含 $j(R)$，而任何包含 $j(R)$ 的子域都必含这些商，因此 $\Frac(R)$ 是包含 $R$ 的“最小域”（分式域的泛性质）。若去掉单射条件，延拓就可能不存在——例如取模映射 $\Z\to\F_p$ 无法延拓到 $\Q$，否则 $p\cdot(1/p)=1$ 会变成 $0=1$。
+
+\Needspace{8\baselineskip}
+
+\section{理想、商环与环同构定理、中国剩余定理}
+
+\coursetopic{理想与商环}
+
+\begin{coursemotivation}
+回到开头的取余问题：设 $I$ 是 $(R,+)$ 的子群，打算把 $I$ 中每个元素 $i$ 都当作零。对任意 $r\in R$，既然 $i$ 与 $0$ 属于同一类，$ri$ 与 $r\cdot 0=0$ 也应属于同一类，这就要求 $ri\in I$；从右侧相乘则要求 $ir\in I$。在交换环里两条要求合二为一，在矩阵环等非交换环中却必须分别核对。下面来看，为什么这两条吸收条件已经恰到好处。
+\end{coursemotivation}
+
+\par\Needspace{8\baselineskip}
+\begin{courseconcept}[左理想、右理想与双边理想]
+设 $I$ 是 $(R,+)$ 的子群。若对一切 $r\in R,\ i\in I$ 皆有 $ri\in I$，称 $I$ 为\textbf{左理想}（左乘留在内部）；若皆有 $ir\in I$，称 $I$ 为\textbf{右理想}；同时为左、右理想则称\textbf{双边理想}（two-sided ideal），记作 $I\trianglelefteq R$。在交换环中三者合一，统称\textbf{理想}。
+\end{courseconcept}
+
+不妨立刻把理想与子环作一次清晰对照：如果一个理想 $I$ 包含乘法单位元 $1_R$，那么任意 $r=r\cdot 1_R$ 都会被吸进 $I$，迫使 $I=R$。按本书约定，子环必须与 $R$ 共用同一个单位元，因此既是理想又是子环的子集唯有全环 $R$ 自身；两者的乘法封闭范围亦截然不同——子环只需在自身内部对乘法封闭，理想却要经得起整个大环 $R$ 的乘法吸收。
+
+现在直接在加法商群 $R/I=\{a+I:a\in R\}$ 上尝试定义乘法 $(a+I)(b+I)=ab+I$。把代表元分别换作 $a+i$ 与 $b+j$（$i,j\in I$）时，乘积的偏差为
+\[
+  (a+i)(b+j) - ab = aj + ib + ij.
+\]
+若 $I\trianglelefteq R$ 为双边理想，则 $aj\in I$（左吸收）、$ib\in I$（右吸收）与 $ij\in I$ 保证了偏差总落在 $I$ 里，乘法良定义；反过来，若该陪集乘法良定义，上式偏差须对所有 $a,b\in R$ 与 $i,j\in I$ 属于 $I$——先取 $i=b=0$ 得 $aj\in I$，再取 $a=j=0$ 得 $ib\in I$，恰好迫使 $I$ 为双边理想。若只从一侧吸收，乘法便会失灵：例如在 $R=M_2(\C)$ 中，第二列全为零的矩阵集合 $I$ 对任意左乘封闭（故为左理想），但 $E_{11}\in I$ 右乘 $E_{12}$ 却得 $E_{12}\notin I$，导致 $E_{11}$ 与 $0$ 虽属同一加法陪集，右乘 $E_{12}$ 后却落进不同陪集。
+
+当 $I\trianglelefteq R$ 时，结合律与分配律全由 $R$ 继承，单位元为 $1+I$，所得环称为\textbf{商环}（quotient ring），自然投影 $\pi:R\to R/I$ 是满环同态且 $\ker\pi=I$；当 $I=R$ 时，$R/R$ 正是零环。
+
+\coursetopic{环同构定理与理想对应}
+
+第四回 §4.2 把群代数 $\C[G]$ 中的群元替换成表示矩阵，所得映射同时保持加法、乘法与单位元，正是一个环同态。对任意环同态 $f:R\to S$，被它映为零的元素构成核 $\ker f=\{a\in R:f(a)=0\}$：若 $x\in\ker f$，则 $f(rx)=f(r)f(x)=0$ 且 $f(xr)=f(x)f(r)=0$，故 $\ker f$ 是 $R$ 的双边理想，而像 $\im f=f(R)$ 则是 $S$ 的子环。更一般地，把零理想换成 $S$ 的任意左、右或双边理想 $J$，同样的验证说明其原像 $f^{-1}(J)$ 是 $R$ 中相应类型的理想。
+
+\begin{courseboard}[环的同构定理与理想对应定理]
+设 $f:R\to S$ 为环同态，$I,J\trianglelefteq R$ 为双边理想，$S_0\subseteq R$ 为子环。
+\begin{enumerate}
+  \item \textbf{第一同构定理：} $R/\ker f\cong \im f$，由 $a+\ker f\mapsto f(a)$ 给出。
+  \item \textbf{第二同构定理：} $S_0+I$ 是 $R$ 的子环，$S_0\cap I\trianglelefteq S_0$，且 $S_0/(S_0\cap I)\cong(S_0+I)/I$（其中 $1_R\in S_0$ 保证同构两边单位元对应）。
+  \item \textbf{第三同构定理：} 若 $I\subseteq J$，则 $(R/I)/(J/I)\cong R/J$。
+  \item \textbf{第四同构定理（理想对应）：} 商映射 $\pi:R\twoheadrightarrow R/I$ 在“$R$ 中包含 $I$ 的理想”与“$R/I$ 的全体理想”之间建立保包含的双射 $J\mapsto J/I$、$L\mapsto\pi^{-1}(L)$（对左、右、双边理想分别成立），并保持理想之和与交；若 $J$ 为双边理想，第三同构定理进一步给出相应商环的同构。
+\end{enumerate}
+\end{courseboard}
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\small]
+  % Left: R lattice above I
+  \node (R) at (0,2.5) {$R$};
+  \node (J) at (0,1.25) {$J$};
+  \node (I) at (0,0) {$I$};
+  \draw[thick] (I) -- (J) -- (R);
+
+  % Right: R/I lattice
+  \node (RI) at (4.2,2.5) {$R/I$};
+  \node (JI) at (4.2,1.25) {$J/I = \pi(J)$};
+  \node (Z) at (4.2,0) {$\{0\}$};
+  \draw[thick] (Z) -- (JI) -- (RI);
+
+  % Correspondence arrows
+  \draw[->,CourseResult,thick] (0.55,1.42) -- (3.15,1.42) node[midway,above,font=\footnotesize] {$J\mapsto \pi(J)$};
+  \draw[->,CourseRecall,thick] (3.15,1.08) -- (0.55,1.08) node[midway,below,font=\footnotesize] {$L\mapsto\pi^{-1}(L)$};
+  \draw[->>,dashed,black!55] (0.4,2.5) -- (3.65,2.5) node[midway,above,font=\footnotesize] {$\pi$};
+  \draw[->,dashed,black!55] (0.4,0) -- (3.65,0);
+\end{tikzpicture}
+\end{center}
+和第一回 §1.3 的群同构定理一样，同态的像由原环模去核得到。取商 $R\twoheadrightarrow R/I$ 时，包含 $I$ 的理想之间的包含关系也完全保留下来。
+
+上图左右两列的底端分别是 $I$ 与零理想。若先把 $J$ 映到右列再取原像，原像一定包含整个 $I$。这解释了为什么图的左侧只取包含 $I$ 的理想。
+
+\begin{proof}
+\textbf{思路：}先证模去核后不同的类有不同的像。再把这条结论分别用于限制在子环上的投影和两个商环间的投影。最后检查取像、取原像何时能还原原来的理想。
+
+（1）由 $a-a'\in\ker f\implies f(a)=f(a')$ 知诱导映射良定义且为满环同态；$f(a)=0\iff a+\ker f=0$ 证单射。
+
+（2）对 $s+i,s'+i'\in S_0+I$，有 $(s+i)(s'+i')=ss'+(si'+is'+ii')\in S_0+I$ 且 $1_R\in S_0\subseteq S_0+I$，故 $S_0+I$ 是子环；将自然投影 $\pi:R\to R/I$ 限制到 $S_0$ 上，像为 $(S_0+I)/I$，核为 $S_0\cap I$，由（1）即证。
+
+（3）映射 $a+I\mapsto a+J$ 由 $I\subseteq J$ 良定义且满射，核恰为 $J/I$，由（1）即证。
+
+（4）因 $\pi$ 满射，商环乘子皆形如 $\pi(r)$，故 $J/I=\pi(J)$ 仍为相应类型的理想；逆像方向已由一般环同态性质保证。若 $a\in\pi^{-1}(\pi(J))$，取 $j\in J$ 使 $\pi(a)=\pi(j)$，则 $a-j\in I\subseteq J$ 推出 $a\in J$，故 $\pi^{-1}(\pi(J))=J$；又 $\pi$ 满射即得 $\pi(\pi^{-1}(L))=L$。两方向均保包含，因而自动保持最小上界（理想之和）与最大下界（理想之交）。
+\end{proof}
+
+\coursetopic{由给定元素生成的理想}
+
+在交换环 $R$ 中，包含子集 $A\subseteq R$ 的最小理想记作 $(A)=\{\sum_{i=1}^m r_i a_i : m\ge 0,\ r_i\in R,\ a_i\in A\}$（空和约定为 $0$；非交换环的双边生成理想须在两侧同乘系数 $\sum r_i a_i s_i$）。这些有限和对减法与乘法吸收封闭且包含 $A$（取系数为 $1$），反之任何包含 $A$ 的理想也必含它们，故它确是最小理想；单元素 $a$ 生成的理想 $(a)$ 称为\textbf{主理想}。
+
+从关系的角度看，假如希望在商环里强行令 $a=b$，那么 $a-b$ 以及由它生成的整个双边理想 $I=(a-b)$ 都必须归零，而取商环 $R/I$ 恰是最经济的做法：任何满足 $h(a)=h(b)$ 的环同态 $h:R\to T$ 必满足 $I\subseteq\ker h$，因而唯一地分解为 $R\twoheadrightarrow R/I\xrightarrow{\bar h}T$。若要同时施加若干等式关系，只需把相应的差合在一起生成理想即可。
+
+实战中要辨认一个商环 $R/I$，通常先猜测目标环 $T$，构造满环同态 $R\twoheadrightarrow T$，再核实其核恰好等于 $I$。下面看三组典型例子：
+
+\paragraph{一、整数环与多项式求值。} $\Z\twoheadrightarrow\Z/n\Z$ 的核为 $(n)=n\Z$；如 $(4,6)=(2)$（$4a+6b$ 恒偶且 $2=6-4\in(4,6)$）。对交换环 $R$ 与 $a\in R$，求值同态 $\ev_a:R[x]\twoheadrightarrow R$ 将 $x-a$ 映为零；由恒等式 $x^k-a^k=(x-a)(x^{k-1}+x^{k-2}a+\cdots+a^{k-1})$ 逐项相加得 $f(x)-f(a)\in(x-a)$，故 $\ker\ev_a=(x-a)$，即得 $R[x]/(x-a)\cong R$（并不要求 $R$ 是域）。
+
+\paragraph{二、群环与增广理想。} 定义\textbf{增广映射}（augmentation map）$\varepsilon:R[G]\twoheadrightarrow R,\ \sum_g r_g g\mapsto\sum_g r_g$。因 $\sum_{g,h}r_g s_h=(\sum_g r_g)(\sum_h s_h)$，它是满环同态。若 $\sum r_g=0$，改写为 $\sum r_g g=\sum r_g(g-1_G)$ 便知其核正是\textbf{增广理想} $I_G=(g-1_G:g\in G)$（亦等于全部差 $g-h$ 生成的理想，因 $g-h=(g-1_G)-(h-1_G)$）。于是 $R[G]/I_G\cong R$：商环把所有群元等化为 $1$ 而完好保留系数环。沿 $\varepsilon$ 令群环作用于 $R$（$\xi\cdot r=\varepsilon(\xi)r$），即得使每个群元作用为恒等、增广理想作用为零的平凡模——表示论借助群作用研究线性变换，同调代数则由此出发研究群的上同调。
+
+\paragraph{三、直积环的理想分解。} 在 $R\times S$ 中，$R\times 0$ 与 $0\times S$ 皆为理想（两因子非零时均不含单位元 $(1,1)$）。任意双边理想 $K\trianglelefteq R\times S$ 必拆成 $K=I\times J$，其中 $I=\{r:(r,0)\in K\}\trianglelefteq R$、$J=\{s:(0,s)\in K\}\trianglelefteq S$：对任意 $(r,s)\in K$，分别乘以幂等元 $(1,0)$ 与 $(0,1)$ 即得 $(r,0),(0,s)\in K$，相加又还原 $(r,s)$。
+
+\coursetopic{理想的和、交、积与消元}
+
+对双边理想 $I,J\trianglelefteq R$，定义它们的和、交与积：
+\[
+  I+J = \{i+j : i\in I,j\in J\},\qquad
+  I\cap J,\qquad
+  IJ = \left\{\sum_{\ell=1}^m i_\ell j_\ell : m\ge 0,\ i_\ell\in I,\ j_\ell\in J\right\}.
+\]
+三者均为双边理想，且满足包含链 $IJ\subseteq I\cap J\subseteq I+J$。为什么理想越乘反而越小？因为对任意 $i\in I,\,j\in J$，右吸收给出 $ij\in I$、左吸收给出 $ij\in J$，于是每一项乘积都落入交 $I\cap J$（例如在 $\Z$ 中取 $I=J=(2)$，则 $I\cap J=(2)$ 而 $IJ=(4)$）。在交换环里，若 $I=(a_u)$、$J=(b_v)$，则 $I+J$ 由 $\{a_u,b_v\}$ 生成、$IJ$ 由 $\{a_u b_v\}$ 生成，唯独 $I\cap J$ 通常没有用生成元写出的现成通式。
+
+此外，定义 $IJ$ 时必须允许有限和，因为仅由单个乘积组成的集合未必对加法封闭。另一方面，取商环还能把一串代数消元变成严格运算：例如在 $F[x,y,z]$ 中施加关系 $x=y^2,\ y=z^3$，即模去理想 $I=(x-y^2,y-z^3)$，对单项式 $x^2y$ 逐次代换有
+\[
+  x^2y = (x-y^2+y^2)^2 y \equiv y^5 = (y-z^3+z^3)^5 \equiv z^{15} \pmod I,
+\]
+合并两步中含生成元的项即得显式分解 $x^2y=(x-y^2)y(x+y^2)+(y-z^3)\sum_{j=0}^4 y^{4-j}z^{3j}+z^{15}$。
+
+\begin{supplement}[理想平方中的不可拆元与多项式消元的完整同构]
+\textbf{一、$I^2$ 中的元素未必是 $I$ 中两元之积。} 在 $\R[x,y]$ 中取 $I=(x,y)$，则 $x^2+y^2=x\cdot x+y\cdot y\in I^2$；倘若 $x^2+y^2=fg$（$f,g\in I$），比较总次数知 $f,g$ 必为过原点的实线性式，但非零实线性式在整条直线上为零，而 $x^2+y^2$ 在 $\R^2$ 上仅于原点为零，矛盾。在一元整系数多项式环中同样可见此现象：令 $J=(2,x)\subset\Z[x]$（恰由常数项为偶的多项式组成），则 $x^2+4=x\cdot x+2\cdot 2\in J^2$；若 $x^2+4=ab$（$a,b\in J$），左边首一排除了 $\pm 1\notin J$ 作常数因子，余下只可能是两个一次整系数因子，但这会给 $x^2+4$ 一个实根，矛盾。
+
+\textbf{二、确认消元后 $z$ 未被迫满足额外关系。} 对上例 $I=(x-y^2,y-z^3)\trianglelefteq F[x,y,z]$，代换 $x\mapsto z^6,\ y\mapsto z^3,\ z\mapsto z$ 诱导满环同态 $\varphi:F[x,y,z]/I\to F[z]$；反向令 $\psi:F[z]\to F[x,y,z]/I$ 送 $z\mapsto\bar z$。显然 $\varphi\circ\psi=\id_{F[z]}$，且 $\psi\circ\varphi$ 把生成元 $\bar z,\bar y,\bar x$ 分别送回 $\bar z,\,\bar z^3=\bar y,\,\bar z^6=\bar x$，在全部生成元上为恒等，故 $\varphi,\psi$ 互逆，严密证得 $F[x,y,z]/(x-y^2,y-z^3)\cong F[z]$。
+\end{supplement}
+
+\coursetopic{中国剩余定理}
+
+两个整数 $m,n$ 互素，等价于存在整数 $u,v$ 使 $um+vn=1$；由于左端扫遍理想 $(m)+(n)$，互素条件用理想语言写出来就是 $(m)+(n)=\Z$。推广到任意交换环 $R$，只要两个理想满足 $I+J=R$，就能挑出 $u\in I$ 与 $v\in J$ 使 $u+v=1$：此时 $u$ 模 $I$ 为 $0$、模 $J$ 为 $1$，而 $v$ 正好相反，用这对“开关元”就能把任意给定的两个余数拼成一个原像——即便商环是无限环也完全适用。
+
+\begin{courseboard}[中国剩余定理（CRT）]
+设 $R$ 为交换环，$I_1,\ldots,I_t$ 为 $R$ 的有限多个理想（$t\ge 1$），考虑自然环同态
+\[
+  \Phi : R \longrightarrow \prod_{j=1}^t R/I_j,\qquad a \longmapsto (a+I_1,\ldots,a+I_t).
+\]
+恒有 $\ker\Phi=\bigcap_{j=1}^t I_j$。若两理想满足 $I+J=R$，称它们\textbf{共极大}（comaximal，亦称\textbf{互素理想}）。当 $I_1,\ldots,I_t$ 两两共极大时，$\Phi$ 为满射且 $\bigcap_{j=1}^t I_j = \prod_{j=1}^t I_j$，因而诱导环同构
+\[
+  R\big/\Bigl(\prod_{j=1}^t I_j\Bigr) \xrightarrow{\ \sim\ } \prod_{j=1}^t R/I_j.
+\]
+\end{courseboard}
+
+\begin{proof}
+\textbf{思路：}先处理两理想情形，由 $I+J=R$ 写出 $1=u+v$ 既构造满射原像又证得 $I\cap J=IJ$；再对理想个数 $t$ 归纳，把 $1=a_j+b_j$ 相乘展开推出 $I_1$ 与 $I_2\cdots I_t$ 共极大，从而归结到两理想情形。
+
+$t=1$ 时结论退化为商映射本身。对任意有限个理想，无论共极大与否，总有 $\ker\Phi=\bigcap_{j=1}^t I_j$ 且 $\prod_{j=1}^t I_j\subseteq\bigcap_{j=1}^t I_j$。
+
+\textbf{两理想情形（$t=2$）：} 记两理想为 $I,J$。要独立指定模 $I$ 与模 $J$ 的余数，先由 $I+J=R$ 写 $1=u+v$（$u\in I,\ v\in J$），则 $u$ 模 $I$ 为 $0$、模 $J$ 为 $1$，而 $v$ 模 $I$ 为 $1$、模 $J$ 为 $0$。对任意目标 $(a+I,b+J)$，取 $x=av+bu$，直接相减得
+\[
+  x-a=(b-a)u\in I,\qquad x-b=(a-b)v\in J,
+\]
+这就证明了 $\Phi$ 满射（反之，若 $\Phi$ 满射，取 $(0+I,1+J)$ 的原像 $u$ 立得 $u\in I$ 与 $1-u\in J$，故共极大也是满射的必要条件）。同一等式 $1=u+v$ 也顺手确定了交与积相等：对任意 $z\in I\cap J$，因环交换有 $zu\in JI=IJ$ 且 $zv\in IJ$，故 $z=zu+zv\in IJ$，结合已有包含即得 $I\cap J=IJ$。
+
+\textbf{一般情形 $t\ge 3$（对 $t$ 归纳）：} 令 $J=I_2\cdots I_t$，归纳假设给出 $J=\bigcap_{j=2}^t I_j$ 与 $R/J\xrightarrow{\sim}\prod_{j=2}^t R/I_j$。先证 $I_1+J=R$：对每个 $j\ge 2$ 写 $1=a_j+b_j$（$a_j\in I_1,\ b_j\in I_j$），全部相乘展开得
+\[
+  1 = \prod_{j=2}^t (a_j+b_j) = w + \prod_{j=2}^t b_j,
+\]
+其中 $w$ 的每一项都至少含一个因子 $a_j\in I_1$ 故 $w\in I_1$，末项则落在 $J$ 中，于是 $I_1+J=R$。对 $(I_1,J)$ 套用 $t=2$ 情形：一方面 $I_1\cap\bigcap_{j=2}^t I_j=I_1\cap J=I_1J=\prod_{j=1}^t I_j$；另一方面复合 $R/(I_1J)\xrightarrow{\sim}R/I_1\times R/J\xrightarrow{\sim}\prod_{j=1}^t R/I_j$ 恰由 $\Phi$ 诱导，故 $\Phi$ 满射。（亦可直接构造各坐标基元：对每个 $i$，从其余各 $I_j$ 中挑选模 $I_i$ 为 $1$ 的元素相乘，即得仅在第 $i$ 坐标为 $1$ 的元素。）
+\end{proof}
+
+中国剩余定理说明，两两共极大时，在模乘积理想的商环中作加法、乘法，可以分到各个商环 $R/I_j$ 中分别计算。这样就把整数的同余方程组推广到了多项式环和一般交换环。第六回 §6.3 将用它分解商环 $F[x]/(f)$，第七回 §7.5 再用它把有限生成模的循环挠部分按素元幂分解。
+
+例如要解 $x\equiv 2\pmod 3,\ x\equiv 4\pmod 5$，由 $1=6-5$ 取 $u=6\in(3)$、$v=-5\in(5)$，特解为 $2(-5)+4(6)=14$，通解为 $14+15\Z$。
+
+如果不满足共极大条件（例如 $I=(2),\,J=(4)$），模 $4$ 为 $0$ 的数必为偶数，$(1+2\Z,0+4\Z)$ 便无原像，同时交理想 $I\cap J=(4)$ 严格大于积理想 $IJ=(8)$。那么给定具体的一对剩余类 $(a+I,b+J)$，何时存在公共原像 $x$ 呢？将 $x=a-i=b+j$（$i\in I,\,j\in J$）两式相减立得必要条件 $a-b=i+j\in I+J$；反之只要能如此分解 $a-b$，取 $x=a-i$ 即为特解，而任意两解之差落在 $I\cap J$ 中。由此可见：\textbf{和理想决定相容性，交理想决定全部解的自由度}（如同时模 $6$ 与模 $8$ 时，两余数同奇偶即有解，通解相差 $24$ 的倍数），而要求每一对余数都有解恰等价于 $I+J=R$。
+
+\section{素理想、极大理想、零点定理与素谱 \texorpdfstring{$\Spec R$}{Spec R}}
+
+模 $6$ 之后，仍可以把偶数归为一类、奇数归为另一类，相当于继续模 $2$；但模 $5$ 之后，就再也找不到一种非平凡的方式把某些非零剩余类并到零里，同时还不让整个环坍缩成零环。
+
+\coursetopic{Zorn 引理与极大理想的存在性}
+
+由本回 §5.2 环的理想对应定理，能否继续做非平凡取商，取决于 $(5)$ 与 $\Z$ 之间是否还夹着别的理想；因为 $5$ 是素数，中间已无空隙。一般地，真双边理想 $\mathfrak m$ 与 $R$ 之间若不再有其他双边理想，就称 $\mathfrak m$ 为\textbf{极大理想}（maximal ideal）。
+
+在一般的非零含幺环中，从一个真理想出发不断扩大，未必会在有限步内停住；要保证它上方总能落在一个极大理想里，就需要与选择公理等价的 \textbf{Zorn 引理}，把极大元的存在性化为检查每条链是否都有上界。（零环不含真理想，以下仅在非零环中讨论存在性。）
+
+简略回顾偏序术语：偏序关系 $\le$ 满足自反、反对称与传递性；若子集 $C$ 中任意两元素都可比较，则称 $C$ 为一条\textbf{链}（不必可数）；若元素 $u$ 满足对一切 $c\in C$ 皆有 $c\le u$，称 $u$ 为 $C$ 的\textbf{上界}（上界不必属于链本身）。元素 $m$ 若满足 $m\le y\implies y=m$（即没有元素严格比它大），称为\textbf{极大元}；它允许与其他元素不可比较（例如在 $\Z$ 的真理想中，$(2)$ 与 $(3)$ 都是极大元，彼此互不包含），而大于等于\emph{全体}元素的才称为\textbf{最大元}。
+
+\begin{courseboard}[Zorn 引理与极大理想存在定理]
+若非空偏序集中每条链都在该偏序集内存在上界，则该偏序集必存在极大元（与选择公理等价）。由此，在任意含幺环 $R$ 中，每个真双边理想 $I\subsetneq R$ 都包含于至少一个极大双边理想 $\mathfrak m$ 中。
+\end{courseboard}
+
+\begin{proof}
+\textbf{思路：}将所有包含 $I$ 的真双边理想按包含排成偏序集，取任意非空链的并集作为候选上界；利用链的全序性证出并集仍是理想，再利用“真理想不含 $1_R$”证出并集仍为真理想，最后调用 Zorn 引理。
+
+记 $\mathcal P=\{J\trianglelefteq R:I\subseteq J\subsetneq R\}$，按包含关系赋予偏序。由于 $I\in\mathcal P$，偏序集非空，空链可取 $I$ 作上界。任取非空链 $\mathcal C\subseteq\mathcal P$，令 $U=\bigcup_{J\in\mathcal C}J$。
+
+两个理想的并一般不是理想，这里之所以仍是理想，全靠链的任意两项可以比较：任取 $a,b\in U$，分别找到包含它们的 $J_1,J_2\in\mathcal C$，则二者中较大的一项同时包含 $a,b$，于是 $a-b$ 落在该项中，从而属于 $U$；又对任意 $r\in R$，$ra,ar\in J_1\subseteq U$，故 $U$ 是包含 $I$ 的双边理想。再检查 $U\ne R$：倘若 $1_R\in U$，链中就必有某一项包含 $1_R$，与该项为真理想矛盾。因此 $U\in\mathcal P$ 是 $\mathcal C$ 在 $\mathcal P$ 中的上界。由 Zorn 引理，$\mathcal P$ 必有极大元 $\mathfrak m$；任何严格包含 $\mathfrak m$ 的真理想自然也包含 $I$，故 $\mathfrak m$ 即是包含 $I$ 的极大双边理想。
+\end{proof}
+
+怎样判断一个给定的真理想 $I$ 已经极大？由本回 §5.2 理想对应定理，$I$ 与 $R$ 之间的理想恰好对应于商环 $R/I$ 的理想，因此只需检验商环是否不再含有非零真理想。
+
+\begin{courseboard}[极大理想判别准则]
+设 $R$ 为交换环，$I\subsetneq R$ 为理想。则 $I$ 是极大理想，当且仅当商环 $R/I$ 是域。
+\end{courseboard}
+
+\begin{proof}
+由本回 §5.2 理想对应定理，$I$ 极大等价于非零交换环 $T=R/I$ 仅有 $\{0\}$ 与 $T$ 两个理想。若 $T$ 为域，任何含非零元 $a$ 的理想必含 $a^{-1}a=1$，只能等于 $T$；反之，对任意非零元 $a\in T$，主理想 $(a)\ne\{0\}$ 只能等于 $T$，故存在 $b\in T$ 使 $ba=1$，即 $a$ 可逆。（等价地，在原环 $R$ 中对每个 $a\notin I$ 由极大性得 $I+(a)=R$，写 $i+ra=1$ 并模 $I$ 即得 $\bar r\bar a=\bar 1$。）
+\end{proof}
+
+\begin{classroomqa}[辨析：非交换环模掉极大双边理想后，为什么未必得到除环？]
+在非交换环里，$I$ 是极大双边理想等价于商环 $R/I$ 是\textbf{单环}（非零且仅有 $\{0\}$ 与自身两个双边理想）。除环必为单环，但反之不然——考察矩阵环 $T=M_n(\C)$（$n\ge 2$）。
+
+若 $T$ 的双边理想含非零矩阵 $A$，挑出 $A$ 的一个非零元素 $a_{ij}$。左乘 $E_{ki}$ 相当于只保留第 $i$ 行并移到第 $k$ 行，再右乘 $E_{jl}$ 相当于只保留第 $j$ 列并移到第 $l$ 列，于是
+\[
+  E_{ki}AE_{jl}=a_{ij}E_{kl}.
+\]
+除以非零标量 $a_{ij}$ 便得到任意矩阵单位 $E_{kl}$，故该双边理想必为整个 $T$；然而 $E_{11}E_{22}=0$，$T$ 含零因子，并非除环。
+
+根源在于生成式的写法不同：在交换环中，$1\in(a)$ 能直接写成 $1=ra$；在非交换环中，却只能写成 $1=\sum_i r_i a s_i$，因子 $a$ 未必能挪到同一端。例如 $I_2=E_{11}+E_{21}E_{11}E_{12}$，尽管 $E_{11}$ 生成整个双边理想，它本身仍不可逆。
+\end{classroomqa}
+
+实战中检验极大理想，通常先构造一个满环同态认出核，再看目标环是否为域：
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item 在 $\Z$ 中，$(p)$（$p$ 正素数）极大，商为 $\F_p$；合数 $n$ 对应的 $\Z/n\Z$ 含非零零因子，不极大。
+  \item 在 $\Z[x]$ 中，$\Z[x]/(p)\cong\F_p[x]$ 虽是整环却非域（$x$ 无逆），故 $(p)$ 不极大；添入 $x$ 得 $(p)\subsetneq(p,x)$，商为 $\F_p$ 故 $(p,x)$ 极大。更一般地，若 $f\in\Z[x]$ 模 $p$ 所得 $\bar f\in\F_p[x]$ 不可约（非常数且不能拆成两个更低次非常数因子），则 $\Z[x]/(p,f)\cong\F_p[x]/(\bar f)$ 为域（对非零类 $[g]$ 有 $\gcd(g,\bar f)=1$，在域上多项式环中用带余除法与扩展欧几里得算法解出 $ug+v\bar f=1$ 即得 $[g]^{-1}=[u]$，第六回 §6.1 将推广到一般欧几里得整环），从而 $(p,f)$ 极大。
+  \item $\R[x]/(x^2+1)\cong\C$：求值满同态 $\ev_i:\R[x]\twoheadrightarrow\C,\ f\mapsto f(i)$ 显然将 $(x^2+1)$ 送零；反之对任意 $f\in\ker\ev_i$ 作带余除法 $f(x)=(x^2+1)q(x)+a+bx$，代入 $i$ 得 $a+bi=0\implies a=b=0$，故 $\ker\ev_i=(x^2+1)$，从而 $(x^2+1)$ 极大——这正是用商环严格构造复数域的标准方式。
+  \item 对任意群 $G$，增广映射 $\C[G]\twoheadrightarrow\C$ 满射到域 $\C$（从而单环），而“商为单环推得核为极大双边理想”不要求环交换，故增广理想在 $\C[G]$ 中总为极大双边理想，哪怕 $G$ 非交换。
+\end{enumerate}
+
+\coursetopic{素理想、素理想回避与有限交}
+
+极大理想对应商环为域（非零元皆可逆）。如果退一步，只要求商环没有非零零因子（即商环为整环），那么对交换环 $R$ 的真理想 $\mathfrak p$ 有何要求？在 $R/\mathfrak p$ 中，$\bar a\bar b=0$ 等价于 $ab\in\mathfrak p$，而 $\bar a=0$ 或 $\bar b=0$ 等价于 $a\in\mathfrak p$ 或 $b\in\mathfrak p$。由此自然定义：真理想 $\mathfrak p\subsetneq R$ 若满足“只要 $ab\in\mathfrak p$，必有 $a\in\mathfrak p$ 或 $b\in\mathfrak p$”，就称为\textbf{素理想}（prime ideal），翻译成商环语言便是
+\[
+  \mathfrak p\text{ 是素理想} \iff R/\mathfrak p\text{ 是整环}.
+\]
+合起来看，极大理想与素理想的引入目的十分明确：我们不必真的去逐个检验商环 $R/I$ 里的元素，就能直接在原环 $R$ 内判定取商后能否得到两类最干净的代数结构——\textbf{极大理想对应商环为域}（一切非零元皆可逆，彻底没有非平凡理想），\textbf{素理想对应商环为整环}（没有非零零因子，保留消去律）。域必为整环，因此极大理想必为素理想；但反之不然，例如对素数 $p$，$\Z[x]/(p)\cong\F_p[x]$ 是整环却非域（$x$ 无逆），故 $(p)$ 在 $\Z[x]$ 中是素理想却不极大。
+
+\begin{coursemotivation}
+在 $\Z$ 中，究竟哪些理想是素理想？先排除两个容易混淆的边界：$(1)=\Z$ 不是真理想（$\Z/(1)$ 是零环，非整环），因此不是素理想；相反，尽管 $0$ 不是素数，$(0)$ 却是素理想，因为 $\Z/(0)\cong\Z$ 是整环。
+
+其余非零真理想都形如 $(n)$（$n>1$）：取理想中最小正整数 $n$，用它除理想中任一元素，余数仍在理想中，由最小性必为零。把素理想条件改写成整除关系，便是
+\[
+  \text{对任意 }a,b\in\Z,\qquad n\mid ab\ \Longrightarrow\ n\mid a\ \text{或}\ n\mid b.
+\]
+素数满足此条件，而合数 $n=uv$（$1<u,v<n$）取 $a=u,\,b=v$ 即违背之。因此 $\Z$ 的全体素理想恰好是 $(0)$ 与所有正素数生成的 $(p)$。
+\end{coursemotivation}
+
+下面两条引理都涉及有限个理想，但包含方向相反：第一条问能否从一个理想中挑出同一个元素，同时避开有限个素理想（例如避开可能含零因子的素理想）；第二条则从有限个理想的交落入一个素理想出发，稍后用来证明 Zariski 闭集对有限并封闭。
+
+\begin{courseboard}[素理想回避引理与有限交引理]
+设 $R$ 为交换环，$n\ge 1$，各理想皆为 $R$ 的理想。
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textbf{素理想回避（Prime Avoidance）：} 若 $I\subseteq\mathfrak p_1\cup\cdots\cup\mathfrak p_n$ 且 $\mathfrak p_1,\ldots,\mathfrak p_n$ 皆为素理想，则存在 $j$ 使 $I\subseteq\mathfrak p_j$。（当 $n=2$ 时甚至无需素性假设。）
+  \item \textbf{有限交引理：} 若 $I_1\cap\cdots\cap I_n\subseteq\mathfrak p$ 且 $\mathfrak p$ 为素理想，则存在 $j$ 使 $I_j\subseteq\mathfrak p$。
+\end{enumerate}
+\end{courseboard}
+
+\begin{proof}
+\textbf{思路：}第一条用归纳法证逆否命题：先为每个 $i$ 选出避开其余素理想的 $x_i\in I$，若还没有一个避开全部，就构造 $x_1\cdots x_{n-1}+x_n$；第二条反设每个理想都有元素不在 $\mathfrak p$ 中，将这些元素相乘即与素性矛盾。
+
+（i）证逆否命题：假设 $I$ 不包含在任何一个 $\mathfrak p_j$ 中，欲在 $I$ 内造出\emph{同一个}元素同时避开所有 $\mathfrak p_j$。对 $n$ 归纳，$n=1$ 即假设本身。设 $n\ge 2$，对每个 $i$ 删去 $\mathfrak p_i$ 后由归纳假设取 $x_i\in I$ 避开其余所有 $\mathfrak p_j$（$j\ne i$）。若某个 $x_i$ 恰好也不在 $\mathfrak p_i$ 中便已找到所求元素；否则每个 $x_i$ 都刚好落在各自的 $\mathfrak p_i$ 中（即极小有限覆盖情形）。当 $n=2$ 时，只要 $x_1+x_2$ 落入任一理想便推出另一项也在其中，矛盾，此步只用加法而无需素性；一般地，把前 $n-1$ 个元素相乘令其同时落入前 $n-1$ 个理想，再叠加上避开它们的 $x_n$：
+\[
+  y = x_1 x_2\cdots x_{n-1} + x_n \in I.
+\]
+对 $i<n$，乘积含 $x_i\in\mathfrak p_i$ 而 $x_n\notin\mathfrak p_i$，故 $y\notin\mathfrak p_i$；对 $i=n$，因子 $x_1,\ldots,x_{n-1}$ 全在 $\mathfrak p_n$ 之外，由 $\mathfrak p_n$ 的素性知其积 $x_1\cdots x_{n-1}\notin\mathfrak p_n$，而 $x_n\in\mathfrak p_n$，故 $y\notin\mathfrak p_n$。因此 $y$ 成功避开全部 $\mathfrak p_1,\ldots,\mathfrak p_n$。（也可以对称地构造 $y=\sum_{i=1}^n\prod_{j\ne i}x_j\in I$：模每个 $\mathfrak p_k$ 时唯独删去 $x_k$ 的那一项留下，作为整环 $R/\mathfrak p_k$ 中非零元之积必非零。）
+
+（ii）反设对每个 $j$ 皆有 $I_j\not\subseteq\mathfrak p$，各挑一个 $a_j\in I_j\setminus\mathfrak p$。由理想吸收性，$a_1\cdots a_n\in I_1\cap\cdots\cap I_n\subseteq\mathfrak p$，但由 $\mathfrak p$ 的素性 $a_1\cdots a_n\notin\mathfrak p$，矛盾。
+\end{proof}
+
+两条引理中的“有限”条件都不可省去。就交而言，在 $\Z$ 中若一个整数能被所有素数整除便只能是 $0$，故所有非零素理想 $(p)$ 的交等于 $(0)$，却没有任何一个 $(p)$ 包含于 $(0)$。就并而言，在 $R=\C[x_1,x_2,\ldots]$ 中令 $I=(x_1,x_2,\ldots)$、$\mathfrak p_n=(x_1,\ldots,x_n)$，商环 $R/\mathfrak p_n$ 是其余变元的多项式环（整环），故每个 $\mathfrak p_n$ 都是素理想；由于每个多项式仅含有限个变元，有 $I=\bigcup_{n\ge 1}\mathfrak p_n$，但对任意 $n$ 皆有 $x_{n+1}\in I\setminus\mathfrak p_n$，故没有一个 $\mathfrak p_n$ 包含整个 $I$。
+
+\coursetopic{素谱 \texorpdfstring{$\Spec R$}{Spec R} 与 Zariski 拓扑}
+
+设 $f:R\to S$ 是交换环之间的含幺同态，$\mathfrak q$ 是 $S$ 的素理想。将 $f$ 与商映射复合，得
+\[
+  R\xrightarrow{f} S\twoheadrightarrow S/\mathfrak q.
+\]
+这个复合映射的核恰是 $f^{-1}(\mathfrak q)$；由本回 §5.2 环第一同构定理，$R/f^{-1}(\mathfrak q)$ 同构于整环 $S/\mathfrak q$ 的一个含幺子环，因而仍是整环，这就证明了\textbf{素理想的原像仍是素理想}。相比之下，\emph{极大理想的原像未必极大}——例如沿自然嵌入 $\Z\hookrightarrow\Q$，$\Q$ 的极大理想 $(0)$ 的原像是 $\Z$ 中的 $(0)$，它还真包含于 $(2)$。
+
+\begin{coursemotivation}
+如何用多项式环的语言刻画平面上的一点 $(a,b)\in\C^2$？把在 $(a,b)$ 处取值为零的多项式收在一起，就得到求值同态 $\ev_{(a,b)}:\C[x,y]\twoheadrightarrow\C$ 的核。这个核显然包含 $x-a$ 与 $y-b$；实际上这两个一次式就足以生成整个核——只要逐个替换变量，将差写成
+\[
+  f(x,y)-f(a,b)=\bigl(f(x,y)-f(a,y)\bigr)+\bigl(f(a,y)-f(a,b)\bigr),
+\]
+第一项视为 $x$ 的多项式在 $x=a$ 处为零故被 $x-a$ 整除，第二项同理被 $y-b$ 整除，于是 $f(a,b)=0$ 立得 $f\in(x-a,y-b)$。因此该核正是极大理想 $\mathfrak m_{(a,b)}=(x-a,y-b)$，而反过来 $x-a$ 与 $y-b$ 的公共零点也唯有 $(a,b)$。
+
+Grothendieck 把这一视角推广到了任意交换环 $R$：把每个素理想 $\mathfrak p$ 看作一个“点”，而“元素 $f\in R$ 在点 $\mathfrak p$ 处取零”就是指 $f$ 在 $R/\mathfrak p$ 中的像为零，即 $f\in\mathfrak p$。之所以要连非极大的素理想一并纳入，一则因为环同态拉回素理想仍得素理想（而极大理想未必保极大），二则它有清晰的几何含义：例如在 $\C[x,y]$ 中，$f\in(y)$ 等价于 $f(x,0)\equiv 0$，于是单个素理想 $(y)$ 就代表了整条横轴的“泛型点”，同理不可约曲线与曲面也各有其泛型点。
+\end{coursemotivation}
+
+将交换环 $R$ 的全体素理想收成一个集合，称为 $R$ 的\textbf{素谱}（prime spectrum），记作 $\Spec R$。对 $R$ 的\emph{任意}理想 $I\trianglelefteq R$（$I$ 不必素，只要求集合里的点 $\mathfrak p$ 是素理想），定义公共零点集与补集：
+\[
+  V(I) = \{\mathfrak p\in\Spec R : I\subseteq\mathfrak p\},\qquad
+  D(I) = \Spec R\setminus V(I).
+\]
+例如在 $\C[x,y]$ 中，$V((xy))$ 要求 $xy\in\mathfrak p$，由素性等价于 $x\in\mathfrak p$ 或 $y\in\mathfrak p$，即两零点集之并；而 $V((x,y))$ 要求 $x,y$ 同时落入 $\mathfrak p$，对应两零点集之交。
+
+显然理想越大、包含它的素理想越少，故 $I\subseteq J\implies V(J)\subseteq V(I)$。逐条检验拓扑学的闭集公理：
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item $V(0)=\Spec R$，$V(R)=\varnothing$（每个素理想含 $0$ 且不含 $1$）；
+  \item 对任意理想族 $\{I_\alpha\}$，素理想 $\mathfrak p$ 同时包含所有 $I_\alpha$ 等价于包含理想和 $\sum_\alpha I_\alpha$（指标集可无限，和理想元素由有限项相加而成），故 $\bigcap_\alpha V(I_\alpha)=V\bigl(\sum_\alpha I_\alpha\bigr)$；
+  \item 对有限个理想 $I_1,\ldots,I_n$，动用刚才的有限交引理（乘积论证），有
+  \[
+    \bigcup_{j=1}^n V(I_j) = V\Bigl(\bigcap_{j=1}^n I_j\Bigr) = V\Bigl(\prod_{j=1}^n I_j\Bigr).
+  \]
+  确实，$\prod_j I_j\subseteq\bigcap_j I_j\subseteq I_k$ 给出自左向右包含；反之若素理想 $\mathfrak p$ 包含 $\prod_j I_j$ 却漏掉每个 $I_j$，各取 $a_j\in I_j\setminus\mathfrak p$ 便得 $\prod_j a_j\in\mathfrak p$，与素性冲突。
+\end{enumerate}
+于是 $\{V(I)\}$ 恰是 $\Spec R$ 上\textbf{Zariski 拓扑}的全部闭集，而 $D(I)$ 构成全部开集。对单元素 $a\in R$ 简记基本开集 $D(a)=D((a))=\{\mathfrak p:a\notin\mathfrak p\}$：因 $I\not\subseteq\mathfrak p$ 等价于存在 $a\in I$ 使 $a\notin\mathfrak p$，即得 $D(I)=\bigcup_{a\in I}D(a)$（说明基本开集构成拓扑基），再由素性得 $D(a)\cap D(b)=D(ab)$。
+
+现在给定交换环同态 $f:R\to S$。若已知 $S$ 中的一个点 $\mathfrak q$，要决定 $R$ 中哪些元素在对应的点处取零，只需对 $a\in R$ 先计算 $f(a)$ 再检验它是否落入 $\mathfrak q$——满足条件的 $a$ 恰好组成素理想 $f^{-1}(\mathfrak q)$。这一拉回操作自然导致映射箭头反向。
+
+\begin{courseboard}[环同态诱导逆变连续谱映射]
+交换环同态 $f:R\to S$ 诱导方向相反的映射 $f^*:\Spec S\to\Spec R,\ \mathfrak q\mapsto f^{-1}(\mathfrak q)$，且 $f^*$ 在 Zariski 拓扑下连续。
+\end{courseboard}
+
+\begin{proof}
+\textbf{思路：}连续性要求闭集的原像仍为闭集。把“素理想包含 $I$”这个条件沿 $f$ 送到 $S$ 中，就能读出原像由哪个理想定义。
+
+对 $R$ 的任意理想 $I$，记 $Sf(I)$ 为子集 $f(I)$ 在 $S$ 中生成的理想。计算闭集 $V_R(I)$ 在 $f^*$ 下的原像：
+\[
+  \mathfrak q\in (f^*)^{-1}(V_R(I))
+  \iff I\subseteq f^{-1}(\mathfrak q)
+  \iff f(I)\subseteq\mathfrak q
+  \iff Sf(I)\subseteq\mathfrak q
+  \iff \mathfrak q\in V_S(Sf(I))
+\]
+（倒数第二步用到 $\mathfrak q$ 的乘法吸收性）。闭集原像仍为闭集，故 $f^*$ 连续。（留心两处逆像作用对象有别：$f^{-1}$ 把 $S$ 的理想拉回为 $R$ 的理想，$(f^*)^{-1}$ 把 $\Spec R$ 的点集拉回为 $\Spec S$ 的点集。）
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\small]
+  % Left: Spec Z
+  \draw[thick,CourseRecall] (0,0.4) -- (5.8,0.4);
+  \fill[CourseResult] (0.6,0.4) circle (2.2pt) node[below=4pt] {$(2)$};
+  \fill[CourseResult] (1.6,0.4) circle (2.2pt) node[below=4pt] {$(3)$};
+  \fill[CourseResult] (2.6,0.4) circle (2.2pt) node[below=4pt] {$(5)$};
+  \fill[CourseResult] (3.6,0.4) circle (2.2pt) node[below=4pt] {$(7)$};
+  \fill[CourseResult] (4.6,0.4) circle (2.2pt) node[below=4pt] {$(11)$};
+  \node at (5.35,0.4) {$\cdots$};
+  \node[draw=CourseDefinition,fill=CourseDefinition!10,rounded corners=3pt,font=\footnotesize] (gen) at (2.9,1.55) {泛型点 $(0)$：闭包为全空间 $\Spec\Z$};
+  \draw[->,CourseDefinition,dashed] (gen.south) -- (2.9,0.52);
+  \node[font=\footnotesize,color=CourseVoice] at (2.9,-0.45) {$\Spec\Z$：闭点 $(p)$ 与泛型点 $(0)$};
+
+  % Right: Contravariant functor
+  \begin{scope}[xshift=7.6cm,yshift=0.1cm]
+    \node (R) at (0,1.5) {$R$};
+    \node (S) at (2.8,1.5) {$S$};
+    \draw[->,thick] (R) -- (S) node[midway,above] {$f$};
+    \node (SR) at (0,0.2) {$\Spec R$};
+    \node (SS) at (2.8,0.2) {$\Spec S$};
+    \draw[->,thick,CourseResult] (SS) -- (SR) node[midway,below] {$f^*:\ \mathfrak q\mapsto f^{-1}(\mathfrak q)$};
+    \node[font=\footnotesize,color=CourseVoice] at (1.4,0.85) {逆变连续映射};
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+
+这一结果揭示了代数与几何之间的一部精确词典：每个交换环 $R$ 对应一个拓扑空间 $\Spec R$（素理想是“点”，理想 $I$ 定义闭零点集 $V(I)$），而每个环同态 $f:R\to S$ 自动诱导方向相反的连续映射 $f^*:\Spec S\to\Spec R$——就像几何中空间之间的连续映射会反向拉回函数一样。
+
+\textbf{整数环的素谱。} 上图展示了 $\Spec\Z$ 的两类点：对每个正素数 $p$，唯有 $(p)$ 自身包含 $(p)$，故 $V((p))=\{(p)\}$，称 $(p)$ 为闭点；而对一般非零整数 $n$，闭集 $V((n))$ 恰好收集了 $n$ 的全部素因子（例如 $V((12))=\{(2),(3)\}$）。另一类点唯有 $(0)$：若闭集 $V(I)$ 包含 $(0)$，就有 $I\subseteq(0)$，只能取 $I=(0)$，此时 $V(I)$ 覆盖整个空间。由此可知 $\overline{\{(0)\}}=\Spec\Z$，故 $(0)$ 称为泛型点；它本身不是闭点，而 Hausdorff 空间中每个单点集都闭，因此 $\Spec\Z$ 并非 Hausdorff 空间。
+
+\textbf{取商后保留哪些点？} 给定商映射 $\pi:R\twoheadrightarrow R/I$，商环的每个理想都形如 $J/I$（$I\subseteq J$），由 $(R/I)/(J/I)\cong R/J$ 知 $J/I$ 为素理想当且仅当 $J$ 为素理想，因此取原像给出双射 $\pi^*:\Spec(R/I)\to V_R(I)$。并且这一双射保持两边的闭集：商环的闭集 $V_{R/I}(J/I)$ 在 $\pi^*$ 下的像恰为 $V_R(J)$，反之子空间 $V_R(I)$ 中的闭集皆形如 $V_R(I)\cap V_R(L)=V_R(I+L)$，取 $J=I+L$ 即得之，故 $\pi^*$ 是同胚。
+
+不过，单凭闭集的拓扑还不足以唯一还原商环：例如 $V((12))=V((6))$（因为 $12$ 与 $6$ 有相同的素因子），但 $\Z/12\Z$ 含非零幂零元 $\bar 6$（$\bar 6^2=0$），而 $\Z/6\Z\cong\F_2\times\F_3$ 中没有非零幂零元——只看素谱的底层拓扑，会抹去素因子重数与幂零元的痕迹。
+
+基本开集 $D(g)$ 标明了哪些点允许把 $g$ 放到分母里。下面我们先固定一个点，考察在它附近容许哪些除法（局部化）；随后回到复多项式环，回答哪些素理想对应经典的坐标点（Hilbert 零点定理）。
+
+\begin{supplement}[在一点附近允许哪些分母：局部化与函数芽]
+基本开集 $D(g)$ 精确标出了“分母 $g$ 在哪些点不为零”。在复仿射直线上取点 $a\in\C$，对应 $R=\C[t]$ 的极大理想 $\mathfrak m=(t-a)$。若想在点 $a$ 的附近用有理函数 $f/g$ 做运算，只要 $g(a)\ne 0$，基本开集 $D(g)$ 就包含 $\mathfrak m$，倒数 $1/g$ 便在这个开邻域上有定义（如在 $a=0$ 附近可用 $1/(1-t)$，只需避开 $t=1$）。容许每个分式各自选取不含极点的开邻域，就得到子环
+\[
+  R_{\mathfrak m}=\left\{\frac{f}{g}\in\C(t): f,g\in\C[t],\ g(a)\ne 0\right\}
+\]
+（$g(a)\ne 0$ 指存在满足此条件的分式代表，如 $t/t=1/1$）。任意两分式在公共邻域 $D(gh)=D(g)\cap D(h)$ 上皆可相加相乘，因此 $R_{\mathfrak m}$ 精确刻画了在 $a$ 的某开邻域上有定义的有理函数的\textbf{芽}（germ）。在 $R_{\mathfrak m}$ 中，$f(a)\ne 0$ 时 $f/g$ 的逆就是 $g/f$，而全部非单位恰构成求值满同态 $f/g\mapsto f(a)/g(a)$ 的核 $(t-a)R_{\mathfrak m}$——它包含一切真理想，因而是\emph{唯一的}极大理想（只有一个极大理想的环称为\textbf{局部环}），其商即为只留点值的剩余域 $\C$。
+
+将这一构造推广到任意交换环 $R$ 与素理想 $\mathfrak p\in\Spec R$：令乘法闭集 $S=R\setminus\mathfrak p$。若 $R$ 含零因子，须将分式判等微调为
+\[
+  \frac{a}{s}=\frac{b}{t} \quad\Longleftrightarrow\quad \exists\,u\in S\text{ 使 }u(at-bs)=0,
+\]
+因为允许作分母的 $u$ 局部化后可逆，被它乘零的元素必须随之归零。例如在 $\Z/6\Z$ 中取 $\mathfrak p=(\bar 2)$，因 $\bar 3\notin\mathfrak p$ 且 $\bar 3\bar 2=0$ 故 $\bar 2/1=0/1$；在整环中消去 $u$ 便回到分式域判等。
+
+验证传递性时，若 $u(at-bs)=v(br-ct)=0$，则 $uvt\in S$ 满足 $uvt(ar-cs)=uv(r(at-bs)+s(br-ct))=0$；同样交叉相乘可知通分加法与乘法良定义。
+
+所得\textbf{局部化} $R_{\mathfrak p}$ 中，满足 $a\notin\mathfrak p$ 的分式皆可逆，其余分式构成满环同态 $R_{\mathfrak p}\twoheadrightarrow\Frac(R/\mathfrak p),\ a/s\mapsto\bar a/\bar s$ 的核 $\mathfrak p R_{\mathfrak p}$，故 $\mathfrak p R_{\mathfrak p}$ 是唯一极大理想，剩余域为 $\Frac(R/\mathfrak p)$（可对照 Atiyah--Macdonald《Introduction to Commutative Algebra》（1969），第 3 章开头与例 1、5，印刷页 36--38）。
+\end{supplement}
+
+\paragraph{补充（局部化保留了哪些素理想？）}
+固定素理想 $\mathfrak p$，记 $S=R\setminus\mathfrak p$ 与自然映射 $\iota:R\to R_{\mathfrak p}$。因为每个 $s\in S$ 在 $R_{\mathfrak p}$ 中都变成了单位，任何素理想 $\mathfrak Q\in\Spec R_{\mathfrak p}$ 的原像 $\mathfrak q=\iota^{-1}(\mathfrak Q)$ 必避开 $S$，即 $\mathfrak q\subseteq\mathfrak p$；又因
+\[
+  a/s\in\mathfrak Q\quad\Longleftrightarrow\quad
+  a/1\in\mathfrak Q\quad\Longleftrightarrow\quad a\in\mathfrak q,
+\]
+$\mathfrak Q$ 完全由其原像 $\mathfrak q$ 决定。反向地，给定素理想 $\mathfrak q\subseteq\mathfrak p$，每个 $s\in S$ 在整环 $R/\mathfrak q$ 中皆非零，因而有良定义环同态 $R_{\mathfrak p}\to\Frac(R/\mathfrak q),\ a/s\mapsto\bar a/\bar s$（分式判等式中的 $u$ 模 $\mathfrak q$ 非零可消去）；其像是域的子环，故核为素理想，恰由分子落在 $\mathfrak q$ 中的分式构成（即 $\mathfrak q R_{\mathfrak p}$），取原像便回到 $\mathfrak q$。两相对照，几何图像一目了然：局部化 $R_{\mathfrak p}$ 留下恰好那些\textbf{包含在 $\mathfrak p$ 中}的素理想，而取商 $R/\mathfrak p$ 则留下恰好那些\textbf{包含 $\mathfrak p$} 的素理想。以 $\Z$ 和 $(5)$ 为例，前者留下 $(0),(5)$，后者只留下 $(5)$。
+
+在 $\C[t]$ 中，我们起初借求值认出了闭点 $(t-a)$；推广到多元复多项式环后，是否依然能用坐标列出全部闭点？
+
+\begin{supplement}[{注记：Hilbert 零点定理与仿射空间 $\Spec\C[x_1,\ldots,x_n]$ 的几何图像}]
+在复多项式环 $R=\C[x_1,\ldots,x_n]$ 中，\textbf{Hilbert 弱零点定理}（Nullstellensatz）断言全部极大理想恰好形如
+\[
+  \mathfrak m_a = (x_1-a_1,\ldots,x_n-a_n) \qquad (a=(a_1,\ldots,a_n)\in\C^n).
+\]
+每个 $\mathfrak m_a$ 都是求值满同态 $R\twoheadrightarrow\C$ 的核，因而极大。反过来，若 $\mathfrak m$ 极大，则域 $K=R/\mathfrak m$ 包含常数域 $\C$；只要证出 $K=\C$，令 $a_i=\bar x_i$ 即有 $\mathfrak m_a\subseteq\mathfrak m$，由极大性便得相等。
+
+证明巧用了 $\C$ 的不可数性：全部单项式的像构成 $K$ 的可数 $\C$-张成集，故 $K$ 中任何 $\C$-线性无关组至多可数（前 $m$ 个单项式像张成的空间至多容纳无关组中 $m$ 个元素，对 $m$ 取并即得）。倘若存在 $z\in K\setminus\C$，因 $\C$ 代数闭，$z$ 不满足任何非零复系数多项式方程；而在域 $K$ 中每个 $z-c$（$c\in\C$）都可逆，这就能造出不可数无关组——任取互异的 $c_1,\ldots,c_s\in\C$，若 $\sum_j b_j/(z-c_j)=0$，通分得 $P(z)=0$，其中
+\[
+  P(t)=\sum_{j=1}^s b_j\prod_{\ell\ne j}(t-c_\ell),
+\]
+从而 $P\equiv 0$，逐个代入 $t=c_j$ 每次只剩一项，迫使各 $b_j=0$。于是 $\{1/(z-c):c\in\C\}$ 是不可数线性无关组，矛盾，故 $K=\C$。
+
+对任意素理想 $\mathfrak p$，其闭包为 $\overline{\{\mathfrak p\}}=V(\mathfrak p)$，结合每个真理想都落入极大理想可知，闭点恰与极大理想一一对应，故 $\C^n$ 正是 $\Spec R$ 的闭点集。以 $R=\C[x,y]$ 为例：极大理想 $(x-a,y-b)$ 是普通闭点 $(a,b)$；素理想 $\mathfrak p=(y-x^2)$（商环 $\C[x]$ 为整环）的闭包 $V(\mathfrak p)$ 里的闭点恰好是抛物线上的点 $(a,a^2)$，故 $\mathfrak p$ 是该抛物线的\textbf{泛型点}（在 $\mathfrak p$ 处局部化允许在抛物线上不恒为零的分母，如 $1/x\in R_{\mathfrak p}$，剩余域恰是抛物线的有理函数域 $\C(x)$）；零理想 $(0)$ 则是整个平面的泛型点。而多项式映射 $\Phi:\C^m\to\C^n$ 诱导环同态 $\Phi^*(f)=f\circ\Phi$，在闭点上 $(\Phi^*)^{-1}(\mathfrak m_a)=\mathfrak m_{\Phi(a)}$，恰好原样还原了 $\Phi$。
+
+由弱零点定理出发，用 Rabinowitsch 添变量技巧立刻导出\textbf{Hilbert 强零点定理}：记 $Z(I)\subseteq\C^n$ 为理想 $I$ 的公共零点集，$I(Z)$ 为在 $Z$ 上恒零的多项式理想，则 $I(Z(I))=\sqrt I:=\{f\in R:\exists\,m\ge 1,\ f^m\in I\}$。正向包含显然：若 $f^m\in I$，则在 $I$ 的每个公共零点上皆有 $f^m=0$，即 $f=0$。反向地，设非零 $f\in I(Z(I))$；要把“$f(a)\ne 0$”改写成多项式方程，只需添入新变量 $t$ 写成 $bf(a)=1$，即考察 $J=IR[t]+(1-tf)\trianglelefteq R[t]$。任何 $(a,b)\in Z(J)$ 都须同时满足 $a\in Z(I)$ 与 $bf(a)=1$，与 $f(a)=0$ 矛盾；由弱零点定理，$J$ 不落入任何极大理想，故 $J=R[t]$，从而
+\[
+  1=\sum_{j=1}^s h_j(x,t)u_j(x)+(1-tf)h(x,t),\qquad u_j\in I.
+\]
+在 $\Frac(R)$ 中代入 $t=1/f$ 使末项消失，再取不小于各 $h_j$ 关于 $t$ 的次数的正整数 $m$ 并同乘 $f^m$，每个 $f^m h_j(x,1/f)$ 都回到 $R$ 中，立得 $f^m\in I$。这也清晰解释了结论中为何会出现根理想。
+\end{supplement}
+
+下面把取商与素谱应用于两个具体问题：先看同时施加 $x^2=-1$ 与 $p=0$ 时，更换素数 $p$ 为何会让商环从域变成含零因子的环；再看任意交换环中，两个理想何时决定完全相同的 Zariski 闭集。
+
+\begin{supplement}[{精选例题：交换取商次序识别 $\Z[x]/(x^2+1,3)$ 与 $\Z[x]/(x^2+1,5)$}]
+判断 $\Z[x]$ 中的理想 $I_3=(x^2+1,3)$ 与 $I_5=(x^2+1,5)$ 是否为素理想或极大理想，并确定对应商环的结构。
+
+\medskip\noindent\textbf{解}\quad 面对双生成元理想 $(f,p)$，由本回 §5.2 环第三同构定理先模 $p$ 再模 $\bar f$ 往往最省力：
+\[
+  \Z[x]/(x^2+1,p) \cong \bigl(\Z[x]/(p)\bigr)\big/\bigl((x^2+1,p)/(p)\bigr) \cong \F_p[x]/(x^2+1).
+\]
+\begin{enumerate}
+  \item \textbf{$p=3$：} 在 $\F_3$ 中逐点检验 $0,1,2$ 得 $x^2+1$ 依次取 $1,2,2$，皆非零；二次式无根即不可约，故 $\F_3[x]/(x^2+1)\cong\F_9$ 是 $9$ 元域，从而 $I_3$ 是极大理想（亦为素理想）。
+  \item \textbf{$p=5$：} 在 $\F_5$ 中 $x^2+1=(x-2)(x-3)$，且 $(x-2)-(x-3)=1$ 说明两理想共极大，由本回 §5.2 中国剩余定理即得
+  \[
+    \Z[x]/(x^2+1,5) \cong \F_5[x]/(x-2)\times \F_5[x]/(x-3) \cong \F_5\times \F_5.
+  \]
+  商环含非零零因子 $(1,0)\cdot(0,1)=(0,0)$，非整环，故 $I_5$ 既不极大也不素。
+\end{enumerate}
+若交换取商顺序，先模 $x^2+1$ 得到高斯整数环 $\Z[x]/(x^2+1)\cong\Z[i]$，上述两个商环就分别是 $\Z[i]/(3)$ 与 $\Z[i]/(5)$：前者为域，说明 $3$ 在 $\Z[i]$ 中仍是素元；后者含零因子，对应分解 $5=(2+i)(2-i)$——具体而言，$(5)$ 是两个不同极大理想 $(2+i)$ 与 $(2-i)$ 的乘积，把 $i$ 分别送到 $\F_5$ 中的 $-2$ 与 $2$，两个求值同态的核恰好就是这两个理想。
+\end{supplement}
+
+顺带一提，当 $p=2$ 时会出现第三种情形：模 $2$ 后 $x^2+1=(x+1)^2$，在商环中令 $\varepsilon=\overline{x+1}$ 即得 $\F_2[\varepsilon]/(\varepsilon^2)$，其中 $\varepsilon\ne 0$ 却满足 $\varepsilon^2=0$。模 $5$ 时互异的两个一次因子在此重合，无法再用中国剩余定理拆开。下面这一例题正揭示了幂零元与素谱闭集之间的精确联系。
+
+\begin{supplement}[精选例题：用 Zorn 引理刻画幂零根 $\mathfrak N(R)$ 与根理想 $\sqrt I$]
+设 $R$ 为交换环，定义其\textbf{幂零根}（nilradical）为全体幂零元之集 $\mathfrak N(R)=\{a\in R:\exists\,n\ge 1,\ a^n=0\}$。证明：
+\[
+  \mathfrak N(R) = \bigcap_{\mathfrak p\in\Spec R} \mathfrak p.
+\]
+
+\medskip\noindent\textbf{解}\quad 正向“$\subseteq$”直接来自素性：若 $a^n=0\in\mathfrak p$，反复用素理想定义即得 $a\in\mathfrak p$。反向“$\supseteq$”等价于：对任意非幂零元 $a\in R$，存在素理想 $\mathfrak p$ 避开 $a$。取乘法闭集 $S=\{1,a,a^2,\ldots\}$（非幂零保证 $0\notin S$），考察偏序集 $\mathcal P=\{I\trianglelefteq R:I\cap S=\varnothing\}$（按包含排序）：因 $\{0\}\in\mathcal P$ 非空，且任意非空链之并仍为与 $S$ 不交的理想，由 Zorn 引理 $\mathcal P$ 必有极大元 $\mathfrak p$。
+
+断言 $\mathfrak p$ 必素：由 $1\in S$ 知 $\mathfrak p\subsetneq R$；反设 $xy\in\mathfrak p$ 而 $x,y\notin\mathfrak p$，则严格更大的理想 $\mathfrak p+(x)$ 与 $\mathfrak p+(y)$ 必均与 $S$ 相交，存在 $m,n\ge 0$ 使 $a^m\in\mathfrak p+(x)$、$a^n\in\mathfrak p+(y)$，相乘即得
+\[
+  a^{m+n}\in (\mathfrak p+(x))(\mathfrak p+(y)) \subseteq \mathfrak p + (xy) = \mathfrak p,
+\]
+与 $\mathfrak p\cap S=\varnothing$ 矛盾。故 $\mathfrak p\in\Spec R$ 且 $a\notin\mathfrak p$。这也证明了 $a$ 非幂零当且仅当基本开集 $D(a)\ne\varnothing$。
+
+注意此处的极大性仅限于避开 $S$ 的理想之中：例如在 $R=\Z_{(2)}$ 中取 $a=2$，任一非零元约去分子的全部 $2$ 因子后都形如 $2^k$ 乘单位，故每个非零理想都含某个 $2$ 的幂，唯有 $(0)$ 避开 $S$，但 $(0)\subsetneq(2)\subsetneq R$（若放宽到任意不含零的乘法闭集，取 $R=\Z$、$S=\Z\setminus\{0\}$ 也得 $\mathfrak p=(0)$）。
+
+将同一结论应用于商环 $R/I$，借理想对应定理立刻把根理想 $\sqrt I$ 刻画为
+\[
+  \sqrt I = \{a\in R:\exists\,n\ge 1,\ a^n\in I\} = \bigcap_{\mathfrak p\in V(I)} \mathfrak p
+\]
+（$I=R$ 时按约定空交为 $R$）。由此包含 $I$ 的素理想与包含 $\sqrt I$ 的素理想完全相同，故 $V(I)=V(\sqrt I)$，进而 $V(I)=V(J)\iff\sqrt I=\sqrt J$（反向只需对相同的素理想集取交）。例如 $\C[t]$ 中的 $(t)$ 与 $(t^2)$ 决定同一个单点闭集，但 $\C[t]/(t^2)$ 中的 $\bar t$ 非零而平方为零，保留了重数信息。
+\end{supplement}
+
+回到开头的两种取余。$\Z/(5)$ 是域，$\R[x]/(x^2+1)$ 也由 $a+bx\mapsto a+bi$ 同构于域 $\C$，所以 $(5)$ 与 $(x^2+1)$ 在各自的环中都是极大理想。若只要求商环是整环，对应的便是素理想。把素理想看成空间的点，$V(I)$ 就记录了哪些点使 $I$ 中所有元素取零。
+
+对照刚才的两个商环例子：模 $(t)$ 与模 $(t^2)$ 的差别在于后者留有非零幂零元；模 $(3)$ 与模 $(5)$ 在高斯整数环中的差别则源于 $5$ 可继续分解而 $3$ 不能。下一回，我们就从整除出发，系统研究整环中的分解规律。
+
+\Needspace{5\baselineskip}
+\begin{furtherreading}
+肖梁《Honors Abstract Algebra at Peking University》（2023），§§9--10（印刷页 63--74）以理想、取商与素谱串起本章主题。Dummit--Foote《Abstract Algebra》（第 3 版）§§7.1--7.6（印刷页 223--269）讲环、理想、分式与中国剩余定理；局部化见 §15.4（印刷页 706 起），素谱见 §15.5（印刷页 731 起），Zorn 引理见附录 I（印刷页 905 起）。
+\end{furtherreading}
+\fi
+
+\BookReview{%
+\ReviewSection{从环同态到商环}
+在 $\Z$ 中模 $5$ 时，把 $a$ 换成 $a+5k$，乘上 $b$ 后只相差 $5kb$。在一般的环里，究竟哪些元素可以像 $5$ 的倍数一样被“当作零”？
+
+环的加法构成阿贝尔群，乘法满足结合律、拥有双侧单位元 $1_R$，且对加法满足左右分配律。本书允许零环，子环与原环共用单位元，环同态保持单位元。若非零环中每个非零元皆可逆，称为除环；交换的除环即为域。
+
+无非零零因子的非零交换环称为整环。在整环中，$d\ne 0$ 时由 $adf=bde$ 可消去 $d$ 得 $af=be$，正是这一步保证了交叉相乘关系 $a/b=c/d\iff ad=bc$（分母非零）满足传递性，从而能构造分式域 $\Frac(R)$。
+
+要在加法商群 $R/I$ 上按代表元定义乘法 $(a+I)(b+I)=ab+I$，换代表元带来的偏差 $aj+ib+ij$ 必须始终落在 $I$ 里，这恰好等价于加法子群 $I$ 同时吸收来自两侧的乘法，即 $I$ 是双边理想。商映射 $\pi:R\to R/I$ 是核为 $I$ 的满环同态，由此导出四条平行的同构定理：
+\begin{itemize}
+  \item 第一、第二同构定理：$R/\ker\varphi\cong\im\varphi$；对子环 $S\subseteq R$ 与双边理想 $I\trianglelefteq R$，将 $\pi$ 限制到 $S$ 得 $S/(S\cap I)\cong(S+I)/I$。
+  \item 第三、第四同构定理：若 $I\subseteq J$ 均为双边理想，则 $(R/I)/(J/I)\cong R/J$；$R$ 中包含 $I$ 的理想与 $R/I$ 的全体理想经取像、取原像一一对应，并保包含、和与交。
+\end{itemize}
+
+在环中仅施加关系 $a=b$，只需商去双边生成理想 $(a-b)$；辨认具体商环时，通常构造满环同态 $R\twoheadrightarrow T$ 再核对其核恰好为目标理想。例如对交换环 $R$ 与 $a\in R$，求值同态给出 $R[x]/(x-a)\cong R$，群环增广映射 $\sum r_g g\mapsto\sum r_g$ 给出 $R[G]/(g-1_G:g\in G)\cong R$，多项式消元给出 $F[x,y,z]/(x-y^2,y-z^3)\cong F[z]$。
+
+\ReviewSection{从理想运算到素谱}
+给定一个理想，如何借助商环的乘法结构判断它是否为素理想或极大理想？
+
+\begin{enumerate}
+  \item \textbf{有限整环必为域：} 对任意非零元 $a$，由消去律知左乘 $x\mapsto ax$ 单射，有限性迫使其满射，故 $1$ 有原像即 $a$ 可逆。
+  \item \textbf{中国剩余定理。} 对交换环 $R$ 的理想 $I,J$，$a+I$ 与 $b+J$ 有公共原像 $x$ 当且仅当 $a-b\in I+J$。因为 $a-b=(a-x)+(x-b)$，反过来若 $a-b=i+j$（$i\in I,j\in J$），取 $x=a-i=b+j$ 即可。全部解为 $x+(I\cap J)$。第一回模 $6$ 与模 $10$ 的例子中，和为 $2\Z$，交为 $30\Z$。
+
+  对有限个理想 $I_1,\ldots,I_t$，自然同态 $a\mapsto(a+I_j)_j$ 的核恒为 $\bigcap_j I_j$。若两两共极大（$I_i+I_j=R$，$i\ne j$），则满射且交等于积，故 $R/(I_1\cdots I_t)\cong\prod_j R/I_j$。两理想时由 $1=u+v$（$u\in I,v\in J$）取公共原像 $av+bu$，又对 $z\in I\cap J$ 有 $z=zu+zv\in IJ$。多理想时将 $1=a_j+b_j$（$a_j\in I_1,b_j\in I_j$，$j\ge2$）相乘推出 $I_1+I_2\cdots I_t=R$，再归结到两理想情形归纳。
+  \ifreviewonly\Needspace{3\baselineskip}\fi
+  \item \textbf{极大理想存在性：} 任意真双边理想 $I\subsetneq R$ 均含于某极大双边理想。将包含 $I$ 的真理想按包含排序，非空链之并仍为理想且因不含 $1_R$ 仍为真理想，由 Zorn 引理即得极大元。
+  \ifreviewonly\Needspace{5\baselineskip}\fi
+  \item \textbf{素理想回避与有限交：} 交换环的真理想 $\mathfrak p$ 若满足 $ab\in\mathfrak p\implies a\in\mathfrak p$ 或 $b\in\mathfrak p$，则称为素理想。
+
+  设理想 $I$ 不包含于素理想 $\mathfrak p_1,\ldots,\mathfrak p_n$ 中的任何一个，要找 $x\in I$ 同时避开它们，可对 $n$ 归纳：$n=1$ 显然；$n\ge 2$ 时由归纳假设选 $x_i\in I$ 避开除 $\mathfrak p_i$ 外的各项，若仍无满足者则必有 $x_i\in\mathfrak p_i$，此时取 $x=x_1\cdots x_{n-1}+x_n\in I$，前 $n-1$ 个理想只含第一项，$\mathfrak p_n$ 由素性只含第二项，故全不含 $x$。
+
+  对有限交，若 $\bigcap_{j=1}^n I_j\subseteq\mathfrak p$（$\mathfrak p$ 素），则必有某 $I_j\subseteq\mathfrak p$（否则各取 $a_j\in I_j\setminus\mathfrak p$，乘积落入交却不入 $\mathfrak p$，矛盾）。素性不可省，如 $\Z$ 中 $(2)\cap(3)=(6)$ 但两项皆不包含于 $(6)$。
+\end{enumerate}
+
+交换环 $R$ 的全体素理想构成素谱 $\Spec R$，以 $V(I)=\{\mathfrak p\in\Spec R:I\subseteq\mathfrak p\}$ 为闭集、$D(I)=\Spec R\setminus V(I)$ 为开集，赋予 Zariski 拓扑：
+\[
+  \bigcap_\alpha V(I_\alpha)=V\Bigl(\sum_\alpha I_\alpha\Bigr),\qquad
+  V(I)\cup V(J)=V(I\cap J)=V(IJ).
+\]
+包含点 $\mathfrak p$ 的最小闭集是 $V(\mathfrak p)$，即 $\overline{\{\mathfrak p\}}=V(\mathfrak p)$；由每个真理想含于极大理想，闭点恰好对应极大理想。
+
+\ifreviewonly\par\Needspace{12\baselineskip}\else\clearpage\fi
+\begin{courserecap}[商环性质与理想类型对照]
+\begin{itemize}
+  \item $R/I=0 \iff I=R$（即 $1_R\in I$）。
+  \item 交换含幺环中，$I$ 素 $\iff R/I$ 为整环，$I$ 极大 $\iff R/I$ 为域；极大必素，逆命题不成立（如素数 $p$ 对应的 $\Z[x]/(p)\cong\F_p[x]$ 是整环却非域）。
+  \item 非交换含幺环中，$I$ 为极大双边理想 $\iff R/I$ 为单环（非零且无非零真双边理想，如 $n\ge 2$ 时 $M_n(\C)$ 是单环却非除环）。
+  \item 交换环同态 $f:R\to S$ 诱导逆变连续谱映射 $f^*:\Spec S\to\Spec R,\ \mathfrak q\mapsto f^{-1}(\mathfrak q)$（商环嵌入整环 $S/\mathfrak q$ 保素性，$V_R(I)$ 原像为 $V_S(Sf(I))$），但极大理想的逆像未必极大（如 $\Z\hookrightarrow\Q$ 拉回 $(0)$）。对商映射 $R\twoheadrightarrow R/I$，理想对应与第三同构定理给出同胚 $\Spec(R/I)\cong V(I)$。
+\end{itemize}
+
+\textbf{补充（根理想与零点定理）。} 对交换环 $R$ 的理想 $I$，根理想 $\sqrt I=\{a\in R:\exists\,m\ge 1,\ a^m\in I\}$ 等于 $\bigcap_{\mathfrak p\in V(I)}\mathfrak p$：若 $a\notin\sqrt I$，用 Zorn 引理在包含 $I$ 且避开 $S=\{1,a,a^2,\ldots\}$ 的理想中取极大元 $\mathfrak p$，则对任意 $x,y\notin\mathfrak p$，$\mathfrak p+(x)$ 与 $\mathfrak p+(y)$ 各含某个 $a$ 的幂，故 $\mathfrak p+(xy)$ 也含一个，从而 $xy\notin\mathfrak p$，证得 $\mathfrak p$ 素（极大性仅相对于避开 $S$ 而言）。
+
+对 $\C[x_1,\ldots,x_n]$，Hilbert 弱零点定理断言极大理想恰为点理想 $(x_1-a_1,\ldots,x_n-a_n)$：设 $K=\C[x_1,\ldots,x_n]/\mathfrak m$，单项式给出 $K$ 的可数 $\C$-张成集；若有 $z\in K\setminus\C$，因 $\C$ 代数闭，$z$ 超越而 $\{1/(z-c):c\in\C\}$ 构成不可数线性无关组（有限关系通分后得零多项式，逐个代入各 $c$ 即可），矛盾，故 $K=\C$。若非零 $f$ 在 $I$ 的公共零点上恒零，添入 $1-tf$ 便无公共零点而生成单位理想，代入 $t=1/f$ 清分母即得 $f^m\in I$，这就是强零点定理 $I(Z(I))=\sqrt I$。
+
+\textbf{补充（局部化）。} 在 $R=\C[t]$ 中，对极大理想 $\mathfrak m=(t-a)$ 局部化得 $R_{\mathfrak m}=\{f/g\in\C(t):g(a)\ne 0\}$，它允许在 $a$ 处非零的多项式作分母，具有唯一极大理想 $\mathfrak m R_{\mathfrak m}$ 与剩余域 $\C$。一般地，$R_{\mathfrak p}$ 的素理想对应 $\mathfrak q\subseteq\mathfrak p$（因 $\mathfrak p$ 外元素皆成单位），而商环 $R/\mathfrak p$ 的素理想对应 $\mathfrak q\supseteq\mathfrak p$。
+\end{courserecap}
+}

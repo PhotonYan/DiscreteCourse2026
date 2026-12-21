@@ -1,0 +1,881 @@
+\chapter{数同态细辨可分域\quad 合双根巧铸本原元}
+\ifreviewonly\else
+
+\begin{coursemotivation}
+研究一个域扩张 $K/F$ 的对称性，最直接的办法是数一数有多少个域同态逐点固定基域 $F$。人们自然希望，次数为 $n$ 的扩张能给出 $n$ 个这样的同态；但实际情况往往“少了很多”，甚至只剩恒等映射。本回要弄清这种“对称性缺失”背后的第二类根源——与目标域不够大（正规性，第九回 §9.3）截然不同的\textbf{重根现象}（可分性）。
+
+不妨先对比两个同样只有恒等自同构的扩张，把目标域放大到足以容纳极小多项式的全部根，看看生成元究竟能送到哪里：
+
+先看 $r=\sqrt[3]{2}$。由于 $\Q(r)$ 完全落在实数域内，若要求把它映回自身，就只能把 $r$ 送到 $r$；一旦允许映入 $\C$，就能把 $r$ 送到 $r,\zeta r,\zeta^2r$ 中的任意一个（其中 $\zeta$ 为本原三次单位根）。每选定一个像，就唯一确定了一个逐点固定 $\Q$ 的域嵌入，因此共有三个嵌入，恰好等于扩张次数 $3$。
+
+再看特征 $p$ 的有理函数域 $F=\F_p(t)$ 上的不可约多项式 $X^p-t$。添入一个根 $u$ 后得到 $p$ 次扩张 $F(u)/F$；但因为在特征 $p$ 下有 $X^p-t=(X-u)^p$，所有 $p$ 个根重合在同一点 $u$ 上。于是无论把目标域 $M\supseteq F(u)$ 放得多大，都只有一个 $F$-嵌入 $F(u)\hookrightarrow M$，那就是把 $u$ 送到自身。
+\end{coursemotivation}
+
+两个例子的根本差别在于第二个多项式有重根。自然会问：能否不必先求出全部根，就直接判断一个多项式有没有重根？在实系数多项式里，如果 $(X-a)^2$ 整除多项式，求导后仍然会留下因子 $X-a$；因此只要能在原系数域上做求导运算，就能借助最大公因式来检验重根。
+
+不过，实函数的导数是靠极限定义的，在 $\F_p(t)$ 这样的抽象域上并没有极限概念，又该如何对多项式求导呢？
+
+\section{形式导数与重根判别}
+
+其实并不需要极限。对多项式求导，只需把每一项 $a_iX^i$（$i\ge1$）换成 $ia_iX^{i-1}$，并去掉常数项；其中系数 $ia_i$ 表示把 $a_i$ 在域中连加 $i$ 次，这一纯代数运算在任意域上都有意义。
+
+\begin{courseconcept}[形式导数（formal derivative）与重数（multiplicity）]
+设 $f(X)=a_0+a_1X+\cdots+a_nX^n\in F[X]$。定义其\textbf{形式导数}为
+\[
+ Df=f'(X)=a_1+2a_2X+\cdots+na_nX^{n-1},
+\]
+并规定常数多项式（$n=0$ 或 $f=0$）的导数为零；这里的 $ia_i$ 表示 $i$ 个 $a_i$ 在域 $F$ 中相加。若非常数多项式 $f$ 在分裂域 $K$ 中合并相同一次因式后写成
+\[
+       f(X)=c\prod_{i=1}^r(X-\alpha_i)^{e_i},
+       \qquad c\in F^\times,\quad \alpha_i\ne\alpha_j\ (i\ne j),\quad e_i\ge1,
+\]
+便称 $\alpha_i$ 是 $f$ 的一个\textbf{根}（root）或\textbf{零点}（zero），$e_i$ 称为 $\alpha_i$ 的\textbf{重数}（multiplicity）。重数为 $1$ 的称为单根，大于 $1$ 的称为重根，且恒有 $\sum_{i=1}^r e_i=\deg f$。
+\end{courseconcept}
+
+形式导数显然是 $F$-线性映射，并且满足熟悉的 Leibniz 乘法法则 $D(gh)=(Dg)h+g(Dh)$。由双线性性，只需对单项式 $g=X^i,\ h=X^j$ 验证：当 $i,j>0$ 时，
+\[
+  (DX^i)X^j+X^i(DX^j)=iX^{i-1}X^j+X^i\cdot jX^{j-1}=(i+j)X^{i+j-1}=D(X^{i+j}),
+\]
+若其中一项为常数（指数为零），则由 $F$-线性性立得；即便在正特征下 $i+j$ 在域中恰好为零，等式两边也同时为零，法则照常成立。不过在正特征下求导有一个容易疏忽的现象：多项式的次数未必只降 $1$，而可能一次跌落许多，例如在特征 $p$ 的域中就有 $D(X^p+X)=1$。
+
+现在用乘法法则来检验一个已知根的重数是否大于 $1$。若 $f=(X-\alpha)h$，求导得 $Df=h+(X-\alpha)Dh$，代入 $\alpha$ 即有 $Df(\alpha)=h(\alpha)$。因此，在已知 $f(\alpha)=0$ 的前提下，
+\[
+   (X-\alpha)^2\mid f\quad\Longleftrightarrow\quad Df(\alpha)=0.
+\]
+如果事先并不知道 $\alpha$ 是什么，能否仅靠 $F$ 内的运算就判断有没有重根？上式把问题转化成了判断 $f$ 与 $Df$ 是否存在公共根。虽然根可能落在扩域里，但我们可以先在 $F[X]$ 中用辗转相除法算出首一最大公因式：若它等于 $1$，就能把 $1$ 写成 $f$ 和 $Df$ 的多项式线性组合，而这条等式带入任何扩域后都依然成立，从而排除了两项在同一点同时为零的可能。
+
+\begin{courseboard}[无重根判据]
+设 $f\in F[X]$ 且 $\deg f\ge1$。下列条件等价：
+\[
+ \begin{aligned}
+   &f\text{ 在分裂域中只有单根}\\
+   &\quad\Longleftrightarrow\quad (f,Df)=(1)\text{ 在 } F[X]\text{ 中成立}\\
+   &\quad\Longleftrightarrow\quad \gcd(f,Df)=1.
+ \end{aligned}
+\]
+这里 $(f,Df)$ 表示两者生成的理想，最大公因式一律取首一。
+\end{courseboard}
+
+\begin{proof}
+\textbf{思路：}从互素推出无重根时，利用 Bézout 等式 $Af+B\,Df=1$ 在分裂域中依然成立，直接排除公共根；反过来，若 $f$ 的每个根 $\alpha_i$ 都是单根，则 $Df(\alpha_i)\ne0$，从而两者的首一最大公因式不含任何一次因子，只能是 $1$。
+
+若理想 $(f,Df)=(1)$，则由 Bézout 等式可取 $A,B\in F[X]$ 使 $Af+B\,Df=1$，这条等式进入分裂域多项式环 $K[X]$ 后依然成立。倘若 $\alpha\in K$ 是 $f$ 的重根，则由本节 §10.1 刚证的逐根导数判据有 $f(\alpha)=Df(\alpha)=0$，于是 $X-\alpha$ 同时整除 $f$ 与 $Df$，进而整除等式左边并整除 $1$，矛盾。
+
+反过来，设 $f=c\prod_{i=1}^n(X-\alpha_i)$ 的 $n$ 个根两两不同。因 $F[X]$ 是主理想整环且 $f\ne0$，可令 $d$ 为 $F[X]$ 中理想 $(f,Df)$ 的首一生成元；进入 $K[X]$ 后仍有 $d\mid f$ 与 $d\mid Df$。对乘积反复应用乘法法则得 $Df(X)=c\sum_{k=1}^n\prod_{j\ne k}(X-\alpha_j)$，代入 $\alpha_i$ 时仅保留 $k=i$ 一项，即
+\[
+                    Df(\alpha_i)=c\prod_{j\ne i}(\alpha_i-\alpha_j)\ne0
+\]
+（当 $n=1$ 时空乘积约定为 $1$，仍有 $Df(\alpha_1)=c\ne0$）。由 $d\mid Df$ 可知，每个 $X-\alpha_i$ 都不能整除 $d$；另一方面由 $d\mid f$，$d$ 在 $K[X]$ 中的一次不可约因子又只能取自这列 $X-\alpha_i$。两者合在一起迫使 $d$ 为非零常数，再由 $d$ 首一便得 $d=1$。
+\end{proof}
+
+这一判据的意义在于，它把原本看似需要“到分裂域里求出全部根再逐一比对”的重根问题，彻底转化为基域 $F[X]$ 内可一步步算出的辗转相除法：只要算出 $\gcd(f,Df)=1$，就能在连一个根都不知道的情况下，断定 $f$ 在任何扩域里都没有重根。
+
+\begin{classroomqa}[在大域里分解，在小域里算最大公因式，结果为什么相同？]
+更一般地，设 $d$ 是 $f,g\in F[X]$ 的首一最大公因式，则整除关系 $d\mid f$、$d\mid g$ 以及 Bézout 等式 $d=Af+Bg$ 在任何扩域 $K$ 上都仍然成立。前两式说明 $d$ 仍是公因式，后一式说明 $K[X]$ 中的每个公因式都整除 $d$，因此首一最大公因式不随扩域而变。特别地，若在大域中算出它是 $X-\beta$，就能断定 $\beta\in F$——这正是后面证明本原元定理时回到小域的关键依据。
+\end{classroomqa}
+
+\section{不可约多项式的可分性与根的重数}
+
+回到开头的两个例子：$X^3-2$ 在 $\Q$ 上的导数是 $3X^2$，与原式没有公共根；$X^p-t$ 在 $\F_p(t)$ 上的导数则是零。对不可约多项式而言，为什么总是恰好只出现这两种极端情形——要么导数与原式互素，要么导数恒为零？
+
+\begin{courseconcept}[可分与不可分（separable and inseparable）]
+对 $F[X]$ 中的\textbf{不可约}多项式 $f$，若它在分裂域中只有单根，就称 $f$ 在 $F$ 上\textbf{可分}；若有重根，就称为\textbf{不可分}。（部分教材也会把“可分”一词用于一般无重根多项式，但本回一律只对不可约多项式使用这一对名称。）
+\end{courseconcept}
+
+这里要分清两个不同的问题：问 $f$ 在 $K$ 中是否\textbf{分裂}，看的是它的根是否全部落在 $K$ 里；问 $F$ 上的不可约多项式 $f$ 是否\textbf{可分}，则是到分裂域里看这些根有没有重复。例如 $X^3-2$ 在 $\Q$ 上可分，却不在 $\Q$ 中分裂；相反，$\F_p(t)$ 上的 $X^p-t$ 只要添入一个根 $u$ 就分裂了，得到的却是同一个根重复 $p$ 次。“可分”一词正来源于这一直觉：在分裂域中，互异的单根彼此完全分开；一旦出现重根，即便继续扩大域，重合的根也永远无法拆开，故称为不可分。
+
+因为 $f$ 不可约，$f$ 与 $Df$ 的首一最大公因式只有两种可能，即 $1$ 或 $f$ 的首一相伴元。因此
+\[
+ f\text{ 不可分}\iff (f,Df)\ne(1)\iff f\mid Df\iff Df=0 .
+\]
+最后一步靠的是次数比较：只要 $Df\ne0$，就必有 $\deg Df<\deg f$，从而 $f$ 不可能整除 $Df$。需要留意的是，$Df=0$ 要求导数是\emph{零多项式}，比“在某个根处取零”强得多；一旦去掉不可约性，二者绝不能混用——例如在 $\Q[X]$ 中，虽然 $D(X^2)=2X\ne0$，但 $0$ 依然是 $X^2$ 的二重根。
+
+在特征零的域上，非常数多项式求导后最高次项 $na_nX^{n-1}$ 的系数仍然非零，因此\textbf{特征零的域上每个不可约多项式都可分}。换言之，若一个不可约多项式有重根，基域的特征必为某个素数 $p$。下面逐项考察 $Df=0$ 在特征 $p$ 下对 $f$ 施加了什么限制。
+
+\begin{courseboard}[正特征下不可分的第一步]
+若 $\charac F=p>0$ 且 $f\in F[X]$ 不可约而不可分，则必有 $f(X)=g(X^p)$，其中 $g\in F[X]$ 仍不可约；此时 $F$ 一定不完全。
+\end{courseboard}
+
+\begin{proof}
+\textbf{思路：}从不可分蕴含 $Df=0$ 出发，逐项比较导数系数，说明 $f$ 只能保留次数为 $p$ 的倍数的项，即写成 $g(X^p)$；再由 $f$ 的不可约性依次推出 $g$ 不可约，以及若 $F$ 完全则 $f$ 会成为某个多项式的 $p$ 次幂，导出矛盾。
+
+由 $Df=0$ 逐项读出 $ia_i=0$。若 $p\nmid i$，则 $i$ 在 $F$ 中非零可逆，迫使 $a_i=0$；若 $p\mid i$，该等式在特征 $p$ 下自动成立，对 $a_i$ 没有任何约束。因此
+\[
+ \begin{aligned}
+ f(X)&=a_0+a_pX^p+a_{2p}X^{2p}+\cdots=g(X^p),\\
+ g(X)&=a_0+a_pX+a_{2p}X^2+\cdots .
+ \end{aligned}
+\]
+由 $\deg f=p\deg g\ge1$ 得 $\deg g\ge1$。若 $g$ 在 $F[X]$ 中分解为两个正次数多项式之积，代回 $X^p$ 就得到 $f$ 的非平凡分解，故 $g$ 仍不可约。
+
+若 $F$ 还是完全域，则对每个系数 $a_{pj}$ 都存在 $b_j\in F$ 使 $a_{pj}=b_j^p$，再利用第九回 §9.5 的 Frobenius 同态（俗称“Freshman's Dream”）把 $p$ 次幂提到括号外：
+\[
+       f(X)=\sum_j b_j^pX^{pj}=\left(\sum_j b_jX^j\right)^p.
+\]
+由于 $\deg(\sum_j b_jX^j)=\deg g\ge1$ 且 $p\ge2$，这给出了 $f$ 的非平凡分解，与不可约性矛盾。可见，在“不可约多项式是否都有互异的根”这一问题上，正特征完全域与特征零的域表现得完全一致。
+\end{proof}
+
+这里要区分两个容易混淆的条件。把第九回 §9.5 的 Frobenius 同态施于多项式环，可见
+\[
+ F[X]^p=\Bigl\{\Bigl(\sum_j b_jX^j\Bigr)^p:b_j\in F\Bigr\}
+       =F^p[X^p]\ \subseteq\ F[X^p].
+\]
+形式导数为零只说明 $f\in F[X^p]$，即所有非零项的指数都是 $p$ 的倍数；而要把整个多项式写成 $p$ 次幂（落入 $F[X]^p$），还必须能把每个系数都在 $F$ 中开出 $p$ 次根。回到开篇的 $X^p-t$，它的指数已是 $p$ 的倍数，真正挡住分解的正是常数项 $-t$ 在 $\F_p(t)$ 中开不出 $p$ 次根。事实上，上面结论的逆命题也同样成立：
+
+\begin{supplement}[完全域的等价刻画]
+反过来，若 $F$ 不完全，则必有 $\charac F=p>0$，可取 $a\in F\setminus F^p$。在 $X^p-a$ 的分裂域中取根 $u$ 满足 $u^p=a$，则有 $X^p-a=(X-u)^p$。倘若 $X^p-a$ 在 $F[X]$ 中可约，它就必有一个次数满足 $1\le m<p$ 的首一因子 $h\in F[X]$；由第六回 §6.1 分裂域多项式环中的唯一分解，只能有 $h(X)=(X-u)^m$。读出其 $X^{m-1}$ 项系数 $-mu\in F$，因 $1\le m<p$ 在特征 $p$ 下可逆，即得 $u\in F$，与 $a\notin F^p$ 矛盾。因此 $X^p-a$ 在 $F[X]$ 中不可约，而其导数为零，故不可分。合起来便得：\textbf{$F$ 是完全域，当且仅当 $F$ 上每个不可约多项式都可分。}
+\end{supplement}
+
+在分解 $f(X)=g(X^p)$ 中，如果不可约多项式 $g$ 仍然不可分，就继续把各项指数同除以 $p$。每做一次，次数都降为原来的 $1/p$，所以这个过程必然在有限步内停止；停止时剩下的可分多项式决定了不同根的个数，而除以 $p$ 的次数则决定了每个根的重数。
+
+\begin{courseboard}[不同根的个数与每个根的重数]
+设 $\charac F=p>0$。每个不可约多项式 $f\in F[X]$ 都能唯一写成
+\[
+           f(X)=g(X^{p^e}),\qquad e\ge0,\quad g\in F[X]\text{ 不可约且可分}.
+\]
+在 $f$ 的分裂域中，恰有 $\deg g$ 个不同的根，且每个根的重数都是 $p^e$。
+\end{courseboard}
+
+\begin{proof}
+\textbf{思路：}把非零项的指数反复同除以 $p$，直到至少有一个指数不再被 $p$ 整除，便唯一确定了 $e$ 与不可约可分多项式 $g$；再在 $g$ 的分裂域上对每个根 $b_i$ 开 $p^e$ 次根 $u_i$，利用 $X^{p^e}-b_i=(X-u_i)^{p^e}$ 读出不同根的个数与重数。
+
+先看怎样从 $f$ 本身读出 $e$：反复检查所有系数非零的正次项，只要它们的指数全被 $p$ 整除，就把指数一起除以 $p$ 并保留原系数——这相当于把多项式写成另一个多项式在 $X^p$ 处的值。每做一次，次数都降为原来的 $1/p$，所以过程必然停止；记总共做了 $e$ 次，便有 $f(X)=g(X^{p^e})$。
+
+若 $g=AB$ 且两因子的次数都为正，代回 $X^{p^e}$ 便得到 $f$ 的非平凡分解，故 $g$ 不可约。停下时至少有一项的指数不被 $p$ 整除，故 $Dg\ne0$，由不可约性知 $g$ 可分。这也顺带说明 $e$ 与 $g$ 唯一：若另有 $f(X)=g_1(X^{p^{e_1}})$ 且 $g_1$ 不可约可分，则 $Dg_1\ne0$，表明 $p^{e_1}$ 整除 $f$ 的全部非零项指数而 $p^{e_1+1}$ 至少漏掉一个，这恰好锁定了前面数出的 $e$，再逐项比较系数即得 $g_1=g$。
+
+再来数不同根与重数。先取 $g$ 在 $F$ 上的分裂域 $L$，在 $L[X]$ 中写成 $g(X)=c\prod_{i=1}^d(X-b_i)$，其中 $d=\deg g$，各 $b_i\in L$ 两两不同；再取多项式 $\prod_{i=1}^d(X^{p^e}-b_i)$ 在 $L$ 上的分裂域 $K'$。在 $K'$ 中对每个 $i$ 选定一个根 $u_i$ 满足 $u_i^{p^e}=b_i$，则由第九回 §9.5 特征 $p$ 下的 Frobenius 同态迭代，
+\[
+ f(X)=c\prod_{i=1}^d(X^{p^e}-b_i)
+     =c\prod_{i=1}^d(X-u_i)^{p^e}.
+\]
+因为 $x\mapsto x^{p^e}$ 是单射，不同的 $b_i$ 必对应不同的 $u_i$，而同一个 $b_i$ 也只能开出唯一的 $p^e$ 次根，故 $u\mapsto u^{p^e}$ 在 $f$ 的不同根与 $g$ 的不同根之间建立了双射。进一步，由 $b_i=u_i^{p^e}\in F(u_1,\ldots,u_d)$ 可知，$F(u_1,\ldots,u_d)\subseteq K'$ 本身已是 $f$ 在 $F$ 上的一个分裂域。由第九回 §9.2 分裂域在同构意义下的唯一性，在 $f$ 的任意分裂域中都有 $\deg g$ 个互不相同的根，每个根的重数恰为 $p^e$，按重数计根的总数仍是 $p^e\deg g=\deg f$。
+\end{proof}
+
+这一结构定理揭示了不可约多项式重根的高度整齐性：在不可约的前提下，重根绝不会只出现在个别根上，也不可能出现参差不齐的重数——每个根的重数必然一律等于同一个特征的幂 $p^e$，而且多项式天然拆成“可分核心 $g$”与“纯 $p^e$ 次幂代换 $X\mapsto X^{p^e}$”两层。
+
+\begin{classroomqa}[没有假设域完全，凭什么能给每个 $b_i$ 开 $p^e$ 次方？]
+设 $f(X)=g(X^{p^e})$ 在扩域 $K$ 中完全分裂。在 $K$ 的一个足够大的扩域中，任取 $g$ 的一个根 $b$，再取 $u$ 使 $u^{p^e}=b$，于是 $f(u)=g(b)=0$。由于 $f$ 的根全在 $K$ 中，$u$ 和 $b=u^{p^e}$ 也都自然落在 $K$ 中。
+
+这里用到的是 $f$ 在 $K$ 中分裂；如果只知道 $g$ 在 $K$ 中分裂，结论就未必成立——例如 $g(X)=X-t$ 在 $\F_p(t)$ 中已有根 $t$，但要得到 $t$ 的 $p$ 次根，还得添入 $X^p-t$ 的根。上面证明只对 $g$ 的根做了这一步，无需假定基域或 $K$ 是完全域。
+\end{classroomqa}
+
+下面这个例子直观展示了如何剥离指数中的 $p$ 因子，以及为什么迭代必须进行到 $g$ 可分为止。
+
+\begin{supplement}[精选例题：既有不同的根，又有重根]
+设 $p$ 为奇素数，$F=\F_p(t)$。多项式 $f(X)=X^{2p}-t$ 对素元 $t\in\F_p[t]$ 满足 Eisenstein 判别法，因而在 $F[X]$ 中不可约。取 $g(X)=X^2-t$，则 $f(X)=g(X^p)$，且因 $p$ 为奇素数，$Dg=2X\ne0$。在 $f$ 的分裂域中取 $u^{2p}=t$，便有
+\[
+           X^{2p}-t=(X-u)^p(X+u)^p .
+\]
+因为 $p$ 是奇素数，$u$ 与 $-u$ 互不相等，各是 $p$ 重根；若换作 $p=2$，就有 $u=-u$，于是 $X^4-t=(X-u)^4$ 只有一个四重根，这时还要再做一次代换，直到所得多项式可分为止。
+\end{supplement}
+
+\begin{furtherreading}
+肖梁《Honors Abstract Algebra at Peking University》（2023），§16.1（印刷页 107--108），按定义 16.1.1、定理 16.1.2 和推论 16.1.3--7 追踪从形式求导到数不同根的过程（印刷页 107 推论 16.1.3 的证明首句应读作有重根等价于 $(f,Df)\ne(1)$）。
+\end{furtherreading}
+
+\section{从一个可分元到单扩张的嵌入}
+
+有了不可约多项式的可分性，接下来就可以定义代数元的可分性。注意不能随便挑一个以 $\alpha$ 为根的多项式来检验：即使 $\alpha$ 是 $f$ 的单根，它也一定是 $f^2$ 的重根。为了让判别只取决于 $F$ 和 $\alpha$ 本身，我们一律采用以 $\alpha$ 为根的极小多项式。
+
+\begin{courseconcept}[可分元与可分扩张（separable element and extension）]
+设 $K/F$ 为代数扩张。称 $\alpha\in K$ 在 $F$ 上\textbf{可分}，若其极小多项式 $m_{\alpha,F}$ 在 $F$ 上可分；否则称 $\alpha$ 在 $F$ 上\textbf{不可分}。若 $K$ 中的\textbf{每一个}元素在 $F$ 上都可分，就称 $K/F$ 为\textbf{可分扩张}；只要存在哪怕一个不可分元，整个扩张便称为不可分的（当然，即便在不可分扩张中，仍存在大量可分元，至少基域 $F$ 中的每个元素都可分，其极小多项式是一次式）。
+\end{courseconcept}
+
+讨论元素的可分性时，必须指明相对于哪个基域而言。给定代数扩张塔 $F\subseteq E\subseteq K$ 与 $\alpha\in K$，将基域从 $F$ 扩大到 $E$ 后，由于 $m_{\alpha,F}\in E[X]$ 在 $\alpha$ 处为零，必有
+\[
+                  m_{\alpha,E}\mid m_{\alpha,F}\quad\text{于 }E[X].
+\]
+无重根多项式的任何因子自然也没有重根，所以 $\alpha$ 在 $F$ 上可分必能推出 $\alpha$ 在 $E$ 上可分。反过来则一般不成立：取 $u^p=t$，元素 $u$ 在 $\F_p(t)$ 上不可分，但把基域扩到 $\F_p(u)$ 后，它的极小多项式就变成了一次式 $X-u$，立即可分。
+
+\begin{coursemotivation}
+算出极小多项式并求导，就能检验单个代数元是否可分；但要从个别元素的可分性推到整个域扩张，马上会遇到两个棘手的问题：
+\begin{enumerate}
+  \item 若 $\alpha$ 在 $F$ 上可分，能保证 $\alpha^2+\alpha$ 也可分吗？更一般地，能否由此推出 $F(\alpha)$ 中的\emph{每一个}元素都在 $F$ 上可分？哪怕 $[F(\alpha):F]$ 有限，只要基域 $F$ 无限，逐个检验所有元素就绝无可能。
+  \item 若 $K/E$ 与 $E/F$ 都是可分代数扩张，能否推出 $K/F$ 可分？第九回 §9.3 曾用两层二次扩张说明正规性并不传递；同一个例子能否也否定可分性的传递？
+\end{enumerate}
+\end{coursemotivation}
+
+先借一个熟悉的四次域塔，看清第二个问题与正规性反例之间的差别。
+
+\begin{classroomqa}[怎样让域塔的两步都正规，合起来却不正规？]
+第九回 §9.3 已知每个二次扩张都是正规的，因此最直接的思路就是构造一个四次扩张，并在中间夹入一个二次子域。取正实四次根 $a=\sqrt[4]{2}$，考察域塔
+\[
+     \Q\ \subset\ \Q(a^2)=\Q(\sqrt2)\ \subset\ \Q(a).
+\]
+多项式 $X^4-2$ 由第六回 §6.3 素数 $2$ 的 Eisenstein 判别法不可约，故 $[\Q(a):\Q]=4$，从而上下两步都是二次扩张，各自正规。然而 $\Q(a)\subset\R$ 装不下 $X^4-2$ 的两个非实根 $\pm ia$，所以 $\Q(a)/\Q$ 并不正规。尽管有两个根落在域外，四个根在分裂域中依然互异；事实上 $\Q$ 的特征为零，$\Q(a)$ 中每个元素在 $\Q$ 上都可分。
+\end{classroomqa}
+
+这个例子提醒我们：若要借根的个数来刻画可分性，必须先把目标域选得足够大，以免把落在域外的共轭根漏掉。下面我们先在单扩张中演示怎样把“数不同的根”转化为“数域嵌入”，再在 §10.4 中据此建立有限扩张的可分判据；至于次数可能无限的域塔，§10.5 将说明如何把每个待检验的元素收进一座有限子塔里。
+
+\coursetopic{把根放全，再看生成元可以去哪里}
+
+先设 $K/F$ 为有限扩张，取一个包含 $K$ 的正规扩张 $M/F$——例如第九回 §9.4 构造的正规闭包（若 $K/F$ 本身已正规，则可直接取 $M=K$）。这样选取 $M$，就保证了 $K$ 中每个元素在 $F$ 上的极小多项式都在 $M$ 中完全分裂。
+
+\par\Needspace{8\baselineskip}
+\begin{courseconcept}[固定基域的嵌入（$F$-embedding）]
+记
+\[
+ \Hom_F(K,M)=\{\varphi:K\longrightarrow M\mid
+     \varphi\text{ 为域同态，且 }\varphi|_F=\id_F\}.
+\]
+因为域同态保持乘法单位元，其核是域的真理想，只能为零，所以这里的每个同态都自动是单射，即嵌入。下标 $F$ 要求\emph{逐点固定} $F$（而非仅仅把 $F$ 整体映回自身）。须注意 $\Hom_F(K,M)$ 只是一个集合：嵌入的像可以是 $M$ 中另一个与 $K$ 同构的子域，两个嵌入通常也不能直接复合。
+\end{courseconcept}
+
+先在最简单的单扩张 $K=F(\alpha)$ 上看清它的图像。把待求的嵌入画作虚线，并记两条自然包含映射为 $\iota_K,\iota_M$，那么“逐点固定 $F$”恰好就是下图三角形交换，即 $\varphi\circ\iota_K=\iota_M$。
+\begin{center}
+\begin{tikzpicture}[>=Stealth,thick,font=\small]
+\node (f) at (0,0) {$F$};
+\node (k) at (0,1.65) {$K=F(\alpha)$};
+\node (m) at (5.0,1.65) {$M$};
+\draw[->,black!68] (f) -- node[left] {$\iota_K$} (k);
+\draw[->,black!68] (f) -- node[below right] {$\iota_M$} (m);
+\draw[->,CourseResult,dashed] (k) -- node[above] {$\varphi$} (m);
+\end{tikzpicture}
+\end{center}
+图中两条从 $F$ 到 $M$ 的路径给出同一映射，因而 $\varphi$ 在 $F$ 上的取值已经确定。余下的问题只是：哪些元素可以充当 $\varphi(\alpha)$？
+
+\begin{example}[同一个实立方根的三个去向]
+令 $r=\sqrt[3]{2}\in\R$，$\zeta$ 为本原三次单位根，$K=\Q(r)$，$M=\Q(r,\zeta)$。因 $X^3-2$ 在 $\Q$ 上不可约，有同构
+\[
+       K\cong\Q[X]/(X^3-2).
+\]
+从这个商域向 $M$ 构造逐点固定 $\Q$ 的域嵌入，只需决定 $\overline X$ 的像，而 $r^3=2$ 迫使其像必须是 $X^3-2$ 在 $M$ 中的三个根之一：
+\[
+   \varphi_0(r)=r,\qquad \varphi_1(r)=\zeta r,\qquad
+   \varphi_2(r)=\zeta^2r .
+\]
+这三种选取都保持关系 $r^3=2$，因而各给出唯一的 $\Q$-嵌入，且此外再无别的选择。于是
+\[
+       |\Hom_{\Q}(K,M)|=3=[K:\Q],\qquad |\Aut_{\Q}(K)|=1 .
+\]
+上述三个嵌入中，$\varphi_0$ 正是自然包含映射；后两个嵌入的像都含有非实数，不能算作 $K$ 自身的自同构。若把目标域缩回 $K$，丢掉的两种选择只是因为目标域不够大，而不是 $X^3-2$ 出了重根。
+\end{example}
+
+选定实立方根的像后，四则运算就唯一决定了域里每个元素的像。对一般的单扩张，生成元的像需要满足什么条件，又是否每个满足条件的选择都能给出嵌入？
+
+\begin{courseboard}[单扩张的嵌入数]
+设 $\alpha$ 在 $F$ 上代数，$K=F(\alpha)$，$M/F$ 是包含 $K$ 的正规扩张。若 $\charac F=p>0$，写 $m_{\alpha,F}(X)=g(X^{p^e})$，其中 $g\in F[X]$ 不可约且可分；特征零时取 $g=m_{\alpha,F}$，约定 $e=0$，根的重数为 $1$。则
+\[
+       |\Hom_F(F(\alpha),M)|=\deg g\le\deg m_{\alpha,F}=[F(\alpha):F].
+\]
+等号成立当且仅当 $\alpha$ 在 $F$ 上可分，且嵌入数与上述正规扩域 $M$ 的选取无关。
+\end{courseboard}
+
+\begin{proof}
+\textbf{思路：}把从 $F(\alpha)$ 到 $M$ 的 $F$-嵌入与极小多项式 $m_{\alpha,F}$ 在 $M$ 中的互异根建立一一对应——每个嵌入由 $\alpha$ 的像唯一决定，反之每个根都通过求值同态诱导一个嵌入，从而嵌入数恰好等于不同根的个数 $\deg g$。
+
+任一 $F$-嵌入 $\varphi:F(\alpha)\hookrightarrow M$ 都固定 $m_{\alpha,F}$ 的系数，所以 $m_{\alpha,F}(\varphi(\alpha))=\varphi(m_{\alpha,F}(\alpha))=0$。反过来，任取 $m_{\alpha,F}$ 在 $M$ 中的根 $b$；求值同态 $F[X]\to M,\ h\mapsto h(b)$ 的核为 $(m_{\alpha,F})$，因而有
+\[
+  F(\alpha)\ \cong\ F[X]/(m_{\alpha,F})\ \xrightarrow{\ \overline X\mapsto b\ }\ F(b)
+  \ \subseteq\ M.
+\]
+复合即得把 $\alpha$ 送到 $b$ 的唯一 $F$-嵌入。这样，嵌入与极小多项式在 $M$ 中的不同根一一对应。由 $M/F$ 正规且 $\alpha\in M$，$m_{\alpha,F}$ 在 $M$ 中完全分裂，故不同根恰有 $\deg g$ 个，即使再扩大 $M$ 也不会增加根的个数。
+
+在正特征下，$\deg g=(\deg m_{\alpha,F})/p^e$，只要 $e\ge1$，嵌入数就严格小于扩张次数；两者相等恰好对应 $e=0$，即 $\alpha$ 在 $F$ 上可分。特征零时则总有等号。
+\end{proof}
+
+现在就能清楚解释开头的两个例子了：极小多项式的次数计入每个根的重数，嵌入却只取决于不同的根。因此 $X^p-t$ 给出 $p$ 次扩张，却只给出一个嵌入；而对于 $X^3-2$，一旦把目标域从 $\Q(r)$ 扩大到分裂域，生成元 $r$ 的去处就从一个增至三个。
+
+\section{逐层延拓与有限可分扩张的判据}
+
+在单扩张里，选定生成元的像就确定了嵌入。如果换成多生成元扩张 $K=F(\alpha_1,\ldots,\alpha_n)$，能不能把每个 $\alpha_i$ 在 $F$ 上的共轭根数直接相乘？试取 $\alpha_2=\alpha_1^2$ 就能看出不行：一旦选好 $\alpha_1$ 的像，$\alpha_2$ 的像就被迫等于它的平方，若把两次选择各自独立地相乘，就会把许多违背这一关系的组合也算进去。
+
+因此每添入一个元素，都要先固定前面已经选好的嵌入，再问这一步有多少种延拓。按这种逐层计数的方式，不仅能得到嵌入数的上界，还能一举回答本节 §10.3 开头提出的第一个问题：若生成元可分，它生成的域里是否每个元素都可分？
+
+\begin{courseboard}[有限扩张的嵌入上界与三个等价条件]
+设 $K/F$ 有限，$M/F$ 是包含 $K$ 的正规扩张。此时 $|\Hom_F(K,M)|\le [K:F]$，且以下三个条件等价：
+\begin{enumerate}
+  \item 存在一组有限生成元 $K=F(\alpha_1,\ldots,\alpha_n)$，使得每个 $\alpha_i$ 都在 $F$ 上可分；
+  \item 上界取等，即 $|\Hom_F(K,M)|=[K:F]$；
+  \item $K/F$ 是可分扩张，即 $K$ 的每个元素都在 $F$ 上可分。
+\end{enumerate}
+\end{courseboard}
+
+条件（1）只检验一组生成元，条件（3）却要检验 $K$ 的每一个元素，条件（2）正是搭在两者之间的桥梁：因为 $|\Hom_F(K,M)|$ 与 $[K:F]$ 都不依赖生成元的选取，我们可以先用已知可分的生成元证明等式，再把任意待检验的元素排到另一组生成元的首位，利用同一个等式反推它必须可分。
+
+\coursetopic{固定前一层的一个嵌入}
+
+任取一组有限生成元 $K=F(\alpha_1,\ldots,\alpha_n)$（例如取 $K$ 作为 $F$-向量空间的一组基），并按次序搭出域塔 $E_0=F$、$E_i=F(\alpha_1,\ldots,\alpha_i)$（$1\le i\le n$），使 $E_n=K$。先考察相邻两层：给定一个已选好的嵌入 $\sigma:E_{i-1}\hookrightarrow M$（满足 $\sigma|_F=\id_F$），究竟有多少个嵌入 $\tau:E_i\hookrightarrow M$ 满足 $\tau|_{E_{i-1}}=\sigma$？
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,thick,font=\small]
+\node (a) at (0,0) {$F$};
+\node (b) at (0,1.1) {$E_{i-1}$};
+\node (c) at (0,2.35) {$E_i=E_{i-1}(\alpha_i)$};
+\node (d) at (0,3.6) {$K$};
+\node (m) at (5.6,1.65) {$M$};
+\draw[black!62] (a) -- (b) -- (c) -- (d);
+\draw[->,black!52] (a) -- node[below=2pt] {包含映射} (m);
+\draw[->,CourseDefinition] (b) -- node[below=1pt] {$\sigma$} (m);
+\draw[->,CourseResult,dashed] (c) -- node[above=1pt] {$\tau$} (m);
+\draw[->,black!48,dotted] (d) -- node[above,sloped,font=\footnotesize] {继续延拓} (m);
+\end{tikzpicture}
+
+{\small 沿左侧从下向上添元。每一条新的箭头限制到下一层，都须等于已经画好的箭头。}
+\end{center}
+
+\begin{classroomqa}[已经固定 $\sigma$，还能直接数固定 $E_{i-1}$ 的嵌入吗？]
+只有当 $\sigma$ 恰好是原来的包含映射时，这批延拓才正好构成 $\Hom_{E_{i-1}}(E_i,M)$。在一般情形下，$\sigma$ 可能已经把前面添入的根送到了别处。记 $h=m_{\alpha_i,E_{i-1}}=\sum_j a_jX^j\in E_{i-1}[X]$，由 $\tau(h(\alpha_i))=(\sigma_*h)(\tau(\alpha_i))$ 可知，我们为 $\alpha_i$ 寻找的不是 $h$ 的根，而是逐系数施行 $\sigma$ 所得多项式
+\[
+             \sigma_*h(X)=\sum_j\sigma(a_j)X^j\ \in\ \sigma(E_{i-1})[X]
+\]
+在 $M$ 中的根——这正是第九回 §9.2 借系数同构延拓映射的手法。
+\end{classroomqa}
+
+为什么新方程 $\sigma_*h=0$ 的根在 $M$ 中都能找全？正规性是相对于基域 $F$ 给出的，而 $h$ 的系数落在更大的域 $E_{i-1}$ 中。为了用上 $M/F$ 的正规性，我们只需找一个系数在 $F$ 中、又以 $h$ 为因子的多项式。
+
+取 $m_i=m_{\alpha_i,F}$；它在 $\alpha_i$ 处为零，故在 $E_{i-1}[X]$ 中可写为 $m_i=hq$。两边对系数施行 $\sigma$，因左边的系数全在 $F$ 中而保持不变，于是
+\[
+ m_i=\sigma_*m_i=(\sigma_*h)(\sigma_*q).
+\]
+由于 $M/F$ 正规且 $\alpha_i\in M$，$m_i$ 在 $M$ 中完全分裂，它的因子 $\sigma_*h$ 当然也在 $M$ 中完全分裂。
+
+另一方面，$\sigma_*$ 是 $E_{i-1}[X]$ 到 $\sigma(E_{i-1})[X]$ 的同构，所以 $\sigma_*h$ 在后一个环中仍不可约。对它在 $M$ 中的每个不同根 $b$，复合映射
+\[
+  E_i=E_{i-1}(\alpha_i)\ \cong\ E_{i-1}[X]/(h)
+  \ \xrightarrow[\ \sim\ ]{\ \bar\sigma_*\ }\ \sigma(E_{i-1})[X]/(\sigma_*h)
+  \ \xrightarrow{\ \overline X\mapsto b\ }\ M
+\]
+给出唯一满足 $\tau|_{E_{i-1}}=\sigma$ 且 $\tau(\alpha_i)=b$ 的域嵌入 $\tau$（显式写来即 $\sum_j c_j\alpha_i^j\mapsto\sum_j\sigma(c_j)b^j$，$c_j\in E_{i-1}$）。因此，固定 $\sigma$ 后的延拓个数恰好等于 $\sigma_*h$ 在 $M$ 中的不同根数。
+
+\coursetopic{不同的起点为何有同样多的延拓}
+
+不过还有一处需要核实：前一层的嵌入 $\sigma$ 不同，方程 $\sigma_*h=0$ 也会随之改变，为什么延拓的数目始终不变？记 $h=m_{\alpha_i,E_{i-1}}$ 在分裂域中的不同根数为 $r_i$。
+
+特征零时，$\sigma_*$ 保持次数和不可约性，不可约多项式又没有重根，所以 $h$ 和 $\sigma_*h$ 都有 $\deg h=r_i$ 个不同根。特征 $p>0$ 时，按 §10.2 写成 $h(X)=g(X^{p^e})$，其中 $g\in E_{i-1}[X]$ 不可约且可分。逐个变换系数就得到
+\[
+                \sigma_*h(X)=(\sigma_*g)(X^{p^e}).
+\]
+环同构 $\sigma_*$ 既保持不可约性，又与形式求导可交换（即 $D(\sigma_*g)=\sigma_*(Dg)\ne0$），所以 $\sigma_*g$ 仍然不可约且可分，从而 $\sigma_*h$ 在 $M$ 中依然恰有 $\deg(\sigma_*g)=\deg g=r_i$ 个不同根。
+
+现在就可以分组计数了：记 $N_i=|\Hom_F(E_i,M)|$，将每个嵌入限制到 $E_{i-1}$，按限制结果分成 $N_{i-1}$ 组；每个嵌入恰属一组，而每组都有 $r_i$ 个嵌入，于是
+\[
+ N_0=1,\qquad N_i=N_{i-1}r_i=\prod_{j=1}^i r_j\qquad(1\le i\le n).
+\]
+每一步都有 $r_i\le\deg h=[E_i:E_{i-1}]$，且等号成立当且仅当 $\alpha_i$ 在 $E_{i-1}$ 上可分。把各步不等式依次相乘并对右端施以塔律，即得嵌入上界：
+\[
+      |\Hom_F(K,M)|=\prod_{i=1}^{n}r_i
+      \ \le\ \prod_{i=1}^{n}[E_i:E_{i-1}]=[K:F].
+\]
+
+\begin{classroomqa}[换一组生成元，为什么还可以用这个数？]
+固定 $K/F$ 和一个包含 $K$ 的正规扩域 $M/F$。更换生成元只会改变计数的步骤，最后的乘积 $\prod_i r_i$ 始终在数同一个集合 $\Hom_F(K,M)$。反过来，固定一组生成元，各步的 $r_i$ 都由相应极小多项式的不同根数决定，因此换用另一个包含 $K$ 的正规扩域，尽管嵌入的目标域变了，嵌入的总数仍然相同。
+\end{classroomqa}
+
+利用上述乘积公式，就能依次证明三个条件等价。
+
+\textbf{（1）$\implies$（2）。} 用（1）给出的可分生成元搭塔。因为每个 $\alpha_i$ 在 $F$ 上可分，扩大基域到 $E_{i-1}$ 后仍然可分，所以每一步均有 $r_i=[E_i:E_{i-1}]$，逐层相乘全部取等。
+
+\textbf{（2）$\implies$（3）。} 既然 $\Hom_F(K,M)$ 不依赖生成元的选取，生成元的排法就可以由我们任意指定。假若 $K$ 中存在某个在 $F$ 上不可分的元素 $\alpha$，就把 $\alpha$ 排作第一个生成元，再补足有限扩张 $K/F(\alpha)$ 的一组有限生成元 $\alpha_2,\ldots,\alpha_n$。由 §10.3，第一层已出现严格不等式 $r_1=|\Hom_F(F(\alpha),M)|<[F(\alpha):F]$；此后每一步至多达到各自的上界 $[E_i:E_{i-1}]$，乘以正整数 $[K:F(\alpha)]\ge1$ 后严格不等号无法被补回：
+\[
+ \begin{aligned}
+  |\Hom_F(K,M)|
+   &\le |\Hom_F(F(\alpha),M)|\,[K:F(\alpha)]\\
+   &<[F(\alpha):F]\,[K:F(\alpha)]=[K:F],
+ \end{aligned}
+\]
+与（2）矛盾。把待检验的元素放在第一层，就能看清它对总数的影响：第一步少了一种选择，后面的步骤再也补不回来。
+
+\textbf{（3）$\implies$（1）。} 因 $K/F$ 有限，任取一组有限生成元即可，它们都在 $F$ 上可分。这就证完了三者等价。
+
+这一等价刻画揭示了可分扩张最核心的整体特征：有限扩张 $K/F$ 可分，本质上就是它的 $F$-嵌入数目恰好达到扩张次数 $[K:F]$（没有因重根而折损任何分支）。借此，原本需要逐个检验无限多元素的定义，简化成了只检验一组有限生成元。作为直接特例，只要 $\alpha$ 在 $F$ 上可分，取单元素生成集 $\{\alpha\}$ 即知整个单扩张 $F(\alpha)/F$ 可分——开篇问到的 $\alpha^2+\alpha$ 以及一切分母非零的 $F$ 系数有理式，统统自动可分。
+
+\par\Needspace{11\baselineskip}
+\begin{supplement}[精选例题：同一座塔里，两条延拓所用的方程不同]
+取正实四次根 $a=\sqrt[4]{2}$，$E=\Q(\sqrt2)$，$K=\Q(a)$，$M=\Q(a,i)$（它是 $X^4-2$ 在 $\Q$ 上的分裂域，故 $M/\Q$ 正规）。第一步 $\sqrt2$ 有两个去向；又因 $[K:\Q]=4$ 而 $[E:\Q]=2$，$a$ 在 $E$ 上的极小多项式是 $X^2-\sqrt2$。按第一步的限制映射 $\sigma:E\hookrightarrow M$ 分类，两条分支所解的方程各不相同：
+\[
+\begin{array}{c|c|c}
+ \sigma(\sqrt2)&\sigma_*(X^2-\sqrt2)&\tau(a)\\ \hline
+ \sqrt2&X^2-\sqrt2 &a,\ -a\\
+ -\sqrt2&X^2+\sqrt2 &ia,\ -ia
+\end{array}
+\]
+四个嵌入中仅首行把 $K$ 映回自身；第二行若仍把 $a$ 送去 $\pm a$，就会违背同态关系 $\tau(a)^2=\sigma(\sqrt2)=-\sqrt2$。
+\end{supplement}
+
+\section{可分性的传递与相对可分闭包}
+
+现在考察域塔 $F\subseteq E\subseteq K$。如果 $K/F$ 可分，$E$ 中的元素自然对 $F$ 可分；同时对每个 $\alpha\in K$ 都有 $m_{\alpha,E}\mid m_{\alpha,F}$，右边无重根则左边也无重根，因此 $K/E$ 也可分。
+
+反过来，若 $E/F$ 和 $K/E$ 都可分，能否推出 $K/F$ 可分？仅靠上述整除关系还不够，因为因式无重根并不能保证原多项式无重根。下面我们借助嵌入计数来证明这一方向。
+
+\begin{courseboard}[可分扩张的传递性]
+若 $K/E$ 和 $E/F$ 都是可分代数扩张，则 $K/F$ 可分（不要求任一步为有限扩张）。
+\end{courseboard}
+
+\begin{proof}
+\textbf{思路：}要检验单个元素 $\alpha\in K$ 在 $F$ 上是否可分，只需把 $\alpha$ 在 $E$ 上极小多项式的有限多个系数收进中间域 $E'$，再添入 $\alpha$ 得到有限子塔 $F\subseteq E'\subseteq K'$；随后证明 $E'/F$ 与 $K'/E'$ 都有限可分，借逐层延拓算出 $|\Hom_F(K',M)|=[K':F]$，从而由 §10.4 判定 $K'/F$ 可分。
+
+可分扩张的定义要求逐元检验，因此先任取一个 $\alpha\in K$。由第八回 §8.5 代数扩张的传递性，已知 $\alpha$ 在 $F$ 上代数。难点在于整座域塔的次数可能无限，无法直接对整个 $K$ 套用§10.4 的嵌入计数；然而检验单个元素 $\alpha$ 真正牵涉到的信息，只有 $\alpha$ 本身以及它在 $E$ 上极小多项式的有限多个系数。写
+\[
+        h(X)=m_{\alpha,E}(X)=X^d+a_{d-1}X^{d-1}+\cdots+a_0 ,
+        \qquad a_j\in E ,
+\]
+把这些系数单独收进一个有限生成的中间域，令
+\[
+           E'=F(a_0,\ldots,a_{d-1}),\qquad K'=E'(\alpha).
+\]
+\begin{center}
+\begin{tikzpicture}[>=Stealth,thick,font=\small]
+\node (f) at (0,0) {$F$};
+\node (ep) at (-2.45,1.6) {$E'$};
+\node (kp) at (-2.45,2.94) {$K'$};
+\node (e) at (2.45,1.6) {$E$};
+\node (k) at (2.45,2.94) {$K$};
+\node (m) at (-7,1.43) {$M$};
+\draw[->,black!62] (f) -- node[below,pos=.67] {自然包含} (m);
+\draw[->,CourseDefinition] (ep) -- node[above] {$\sigma$} (m);
+\draw[->,CourseResult,dashed] (kp) -- node[above] {$\tau$} (m);
+\draw[->,CourseResult] (f) -- node[above,sloped,pos=.44,font=\footnotesize] {添入系数} (ep);
+\draw[->,CourseResult] (ep) -- node[right] {添入 $\alpha$} (kp);
+\draw[->,black!62] (f) -- (e);
+\draw[->,black!62] (e) -- (k);
+\draw[->,black!56,dashed] (ep) -- node[above] {包含} (e);
+\draw[->,black!56,dashed] (kp) -- node[above] {包含} (k);
+\end{tikzpicture}
+
+{\small 右侧域塔的次数可以无限；将问题缩到左侧的有限扩张后，便可把嵌入 $\sigma$ 逐层延拓为 $\tau$。}
+\end{center}
+由于每个 $a_j\in E$ 都在 $F$ 上代数且可分，由第八回 §8.4（有限个代数元生成有限扩张）和本回 §10.4 可知 $E'/F$ 是有限可分扩张。再看 $h\in E'[X]$：它在 $E$ 上不可约，自然不可能在更小的域 $E'$ 上分解，否则同一分解进入 $E[X]$ 后仍非平凡，矛盾。于是
+\[
+                m_{\alpha,E'}=h=m_{\alpha,E}.
+\]
+既然 $h$ 本身无重根，$\alpha$ 在 $E'$ 上也依然可分，从而 $K'/E'$ 是次数为 $d$ 的有限可分单扩张，进而 $[K':F]=[K':E'][E':F]<\infty$。
+
+\par\Needspace{8\baselineskip}
+取包含 $K'$ 的正规扩张 $M/F$。按 §10.4 的方法，先数 $E'$ 到 $M$ 的 $F$-嵌入，再数每个嵌入的延拓。由于 $E'/F$ 有限可分，第一步恰有 $[E':F]$ 种选择。
+
+固定其中一个 $\sigma:E'\hookrightarrow M$，第二步要数的是 $\sigma_*h$ 的不同根。由 $h\mid m_{\alpha,F}$ 且 $\sigma$ 固定 $F$，可知 $\sigma_*h\mid m_{\alpha,F}$；右边多项式在 $M$ 中完全分裂，故左边也完全分裂。又因 $h$ 可分，变换系数后仍无重根，所以每个 $\sigma$ 都恰有 $\deg h=[K':E']$ 种延拓 $\tau:K'\hookrightarrow M$。合起来便有
+\[
+        |\Hom_F(K',M)|=[E':F]\,[K':E']=[K':F] .
+\]
+嵌入数达到上界，由 §10.4 即知 $K'/F$ 可分，特别是 $\alpha$ 在 $F$ 上可分。对每个 $\alpha\in K$ 分别作这一有限化论证，即得 $K/F$ 可分。
+\end{proof}
+
+\par\Needspace{6\baselineskip}
+\begin{classroomqa}[把基域缩小，可分性为什么在这里保留下来了？]
+一般来说，缩小基域时极小多项式的次数可能增大，还可能出现重根。但这里特意取 $E'=F(a_0,\ldots,a_{d-1})$，完整保留了 $h=m_{\alpha,E}$ 的所有系数，因而 $h\in E'[X]$ 且 $h(\alpha)=0$。若 $h$ 在 $E'[X]$ 中可约，它在 $E[X]$ 中也就可约，矛盾；故 $m_{\alpha,E'}=h$，可分性随之保留。
+\end{classroomqa}
+
+\par\Needspace{7\baselineskip}
+\coursetopic{把所有可分元放在一起}
+
+对任意代数扩张 $K/F$，能否把所有对 $F$ 可分的元素集中起来，组成一个可分子扩张？
+
+\begin{courseconcept}[相对可分闭包（relative separable closure）]
+记 $K^s=\{\alpha\in K\mid \alpha\text{ 在 }F\text{ 上可分}\}$。这是 $K$ 中对 $F$ 可分的最大中间域，称为\textbf{$F$ 在 $K$ 中的可分闭包}（separable closure of $F$ in $K$）。
+\end{courseconcept}
+
+先验证 $K^s$ 确实是子域。基域 $F$ 中每个元素的极小多项式都是一次式，故 $F\subseteq K^s$。任取 $\alpha,\beta\in K^s$，有限扩张 $F(\alpha,\beta)/F$ 有一组可分生成元，由 §10.4 可知整个 $F(\alpha,\beta)$ 都在 $F$ 上可分，于是 $\alpha\pm\beta,\ \alpha\beta$ 及 $\beta\ne0$ 时的 $\alpha/\beta$ 统统落在 $K^s$ 中。此外，任何对 $F$ 可分的中间域按定义都逐元包含于 $K^s$，最大性亦随之得证。
+
+下层 $K^s/F$ 是可分扩张，那么上层 $K/K^s$ 有什么特点？若代数扩张 $L/E$ 中对 $E$ 可分的元素恰为 $E$ 自身的元素，称 $L/E$ 为\textbf{纯不可分扩张}（purely inseparable extension）。注意判断上层是否纯不可分时，基域已换成 $K^s$，考察的是整个扩张 $K/K^s$（集合差 $K\setminus K^s$ 本身并不成域）。
+
+通常扩大基域后，原本不可分的元素可能会变得可分；但这里基域扩张 $K^s/F$ 本身可分，情形便不同了：若 $\gamma\in K$ 在 $K^s$ 上可分，则 $K^s(\gamma)/K^s$ 可分，由可分性的传递性即得 $K^s(\gamma)/F$ 也可分，故 $\gamma\in K^s$。这就证明了 $K/K^s$ 是纯不可分扩张。
+
+对任意代数扩张 $K/F$，取相对可分闭包 $K^s$，就把扩张分成了可分的下层 $K^s/F$ 与纯不可分的上层 $K/K^s$。将嵌入延拓到上层时，纯不可分元只有一个可能的像。
+
+下面利用这层分解，就能直接读出任意有限扩张的嵌入数。
+
+\begin{supplement}[纯不可分扩张的刻画与可分次数]
+\textbf{（1）纯不可分的幂次刻画。} 特征零时一切代数扩张皆可分，故 $K^s=K$。在特征 $p>0$ 下，代数扩张 $L/E$ 纯不可分当且仅当
+\[
+      \forall\,u\in L,\quad \exists\,e=e(u)\ge0,\quad u^{p^e}\in E.
+\]
+先证必要性：若 $L/E$ 纯不可分，任取 $u\in L$，按 §10.2 将其极小多项式写成 $m_{u,E}(X)=g(X^{p^e})$，其中 $g\in E[X]$ 不可约且可分。代入 $u$ 得 $g(u^{p^e})=0$，故 $u^{p^e}$ 在 $E$ 上的极小多项式整除可分多项式 $g$（实则仅差常数倍），从而 $u^{p^e}$ 对 $E$ 可分，由纯不可分性必有 $u^{p^e}\in E$。再证充分性：设每个 $u\in L$ 都满足某个 $u^{p^e}\in E$；若 $u\in L$ 对 $E$ 可分，则 $m_{u,E}(X)$ 整除 $X^{p^e}-u^{p^e}=(X-u)^{p^e}$，于是 $m_{u,E}$ 在分裂域中仅有 $u$ 这一个不同根，而 $m_{u,E}$ 又可分无重根，只能是一次式 $X-u$，故 $u\in E$，即 $L/E$ 纯不可分。
+
+回到 $K/K^s$：对任一 $u\in K$，将 $m_{u,F}(X)$ 写成 $g(X^{p^e})$（$g$ 可分）便有 $g(u^{p^e})=0$，因而 $u^{p^e}\in K^s$。须注意指数 $e=e(u)$ 允许随元素改变：第九回 §9.5 无穷添根塔 $\bigcup_{j\ge0}\F_p(t^{1/p^j})$ 中的 $t^{1/p^j}$ 便至少需要取 $j$ 次 $p$ 次幂才能回到 $\F_p(t)$。
+
+\medskip
+\textbf{（2）可分次数如何数出全部嵌入。} 若 $K/F$ 为有限扩张，定义其\textbf{可分次数}与\textbf{不可分次数}分别为 $[K:F]_{\mathrm{sep}}=[K^s:F]$ 与 $[K:F]_{\mathrm{insep}}=[K:K^s]$。固定一个包含 $K$ 的正规扩张 $M/F$。特征零时 $K^s=K$，嵌入数即为 $[K:F]$、不可分次数为 $1$；以下设 $\charac F=p>0$。
+
+为什么 $K^s$ 上的每个 $F$-嵌入都恰有一种延拓到 $K$ 的方式？因 $K/K^s$ 有限，可写 $K=K^s(u_1,\ldots,u_m)$，并令 $L_0=K^s$、$L_i=L_{i-1}(u_i)$，逐层考察添入 $u_i$ 时的变化。由（1）可取 $e_i\ge0$ 使 $a_i=u_i^{p^{e_i}}\in K^s\subseteq L_{i-1}$，于是 $h_i=m_{u_i,L_{i-1}}$ 整除 $X^{p^{e_i}}-a_i=(X-u_i)^{p^{e_i}}$，说明 $h_i$ 只有一个不同的根。把 $h_i$ 写成 $g_i(X^{p^{d_i}})$（$g_i$ 不可约且可分），由 §10.2 知 $h_i$ 的不同根数就是 $\deg g_i$，故 $\deg g_i=1$，从而 $[L_i:L_{i-1}]=\deg h_i=p^{d_i}$。
+
+再按 §10.4 的计数方法，每个 $F$-嵌入 $L_{i-1}\hookrightarrow M$ 的延拓数恰好等于 $h_i$ 的不同根数，也就是 $1$。逐层延拓可知限制映射 $\Hom_F(K,M)\to\Hom_F(K^s,M)$ 是双射，因而
+\[
+ |\Hom_F(K,M)|=|\Hom_F(K^s,M)|=[K^s:F]=[K:F]_{\mathrm{sep}},
+\]
+由第八回 §8.1 塔律，$[K:F]=[K:F]_{\mathrm{sep}}\,[K:F]_{\mathrm{insep}}$，且 $[K:K^s]=p^{\sum_i d_i}$。
+
+回到前面奇特征的例子 $u^{2p}=t$：取 $F=\F_p(t)$、$K=\F_p(u)$，并置 $v=u^p$。因 $v^2=t$ 且 $p$ 为奇素数，下层 $F(v)/F$ 是二次可分扩张，上层 $K/F(v)$ 满足 $u^p=v\in F(v)$，因而是 $p$ 次纯不可分扩张。任何对 $F$ 可分的元素对 $F(v)$ 仍可分，只能落在 $F(v)$ 内，故 $K^s=F(v)$。于是 $K/F$ 的嵌入只有 $2$ 个，而扩张总次数却是 $2p$。
+\end{supplement}
+
+\begin{furtherreading}
+肖梁《Honors Abstract Algebra at Peking University》（2023），§16.2（印刷页 108--111），可对读引理 16.2.6、推论 16.2.8 的嵌入计数与 16.2.9 中传递性证明的有限化步骤。Dummit--Foote《Abstract Algebra》（第 3 版），§14.9（印刷页 649--650），讨论纯不可分性与一般代数扩张的分解。
+\end{furtherreading}
+
+\section{本原元定理与两个生成元的合并}
+
+每多添一个生成元，就要再做一次嵌入延拓；如果一个元素就能生成整个扩张，研究起来便只需盯着一个极小多项式。第八回 §8.4 曾取 $s=\sqrt2+\sqrt3$，借助 $s^{-1}=\sqrt3-\sqrt2$，由和与差同时解出了两个平方根，从而证明 $\Q(s)=\Q(\sqrt2,\sqrt3)$。
+
+这里其实并不依赖 $3-2=1$：换成任意两个不同的正有理数 $a,b$，令 $s=\sqrt a+\sqrt b$，由 $(\sqrt b-\sqrt a)s=b-a$ 可得差 $\sqrt b-\sqrt a=(b-a)/s\in\Q(s)$，于是同样能把两个平方根分别解出来。对一般的代数元 $\alpha,\beta$，我们未必有现成的代数恒等式从和算出差；但如果允许给 $\beta$ 乘上一个系数 $c\in F$，能否选好 $c$，使得仅从 $\alpha+c\beta$ 就能把 $\alpha$ 和 $\beta$ 分别还原出来？
+
+\begin{courseboard}[本原元定理（primitive element theorem）]
+每个有限可分扩张 $K/F$ 都是单扩张，即存在 $\theta\in K$ 使 $K=F(\theta)$。这样的 $\theta$ 称为该扩张的一个\textbf{本原元}（primitive element）。
+
+合并两个生成元时条件还可以放宽：若 $\alpha,\beta$ 都在 $F$ 上代数，只需 $\beta$ 在 $F$ 上可分，就存在 $\theta\in F(\alpha,\beta)$ 使
+\[
+                       F(\alpha,\beta)=F(\theta).
+\]
+\end{courseboard}
+
+只要扩张有限可分，逐次添入多个根得到的域就可以写成 $F(\theta)$。由第八回 §8.3 的单扩张判据，它同构于 $F[X]/(m_{\theta,F})$。第十一回 §11.2 证明 Galois 对应时，就会用一个生成元的极小多项式来估计整个扩张的次数。
+
+为什么只需处理两个生成元？对有限可分扩张 $K=F(\alpha_1,\ldots,\alpha_n)$，$n=0$ 时取 $\theta=0$，$n=1$ 时直接取 $\theta=\alpha_1$；一般情形只需逐对归纳——先合并 $\alpha_1,\alpha_2$ 得 $\theta_2$，再合并 $\theta_2,\alpha_3$ 得 $\theta_3$，依此类推。每一步新并入的 $\alpha_i$ 都在原基域 $F$ 上可分，而前一步合成的 $\theta_{i-1}$ 只需对 $F$ 代数即可，正好落入加强版的条件之内。
+
+如果去掉可分性假设，两个生成元有时仍能合并（例如在 $\F_p(t)$ 上取 $u^p=t$，则 $u$ 与 $u+1$ 都不可分，却生成同一个单扩张）。要说明可分性假设不能删去，必须构造一个域 $K=F(u,v)$，使得\emph{每一个} $w\in K$ 都满足 $[F(w):F]<[K:F]$，仅检验 $w=u,v$ 远远不够。
+
+\begin{example}[两个不能合并的生成元]
+取代数独立的两个变元 $x,y$，令
+\[
+          F=\F_p(x,y),\qquad u^p=x,\quad v^p=y,\qquad K=F(u,v).
+\]
+为了证明没有单个元素能生成 $K$，我们来比较两个次数：先算出 $[K:F]=p^2$，再说明无论选哪个 $w\in K$，都有 $[F(w):F]\le p$。
+
+在主理想整环 $\F_p(y)[x]$ 中，对素元 $x$ 用 Eisenstein 判别法，可知 $X^p-x$ 在分式域 $F=\F_p(x,y)$ 上不可约，于是 $[F(u):F]=p$；又因 $x=u^p$，所以 $F(u)=\F_p(u,y)$。
+
+第二步想把 $y$ 看作 $\F_p(u)$ 上的不定元，需先验证 $u,y$ 在 $\F_p$ 上代数独立。若有非零多项式 $H(U,Y)=\sum_{i,j}c_{ij}U^iY^j\in\F_p[U,Y]$ 使 $H(u,y)=0$，对等式两边取 $p$ 次幂，由 $c_{ij}^p=c_{ij}$ 得
+\[
+ H(x,y^p)=\sum_{i,j}c_{ij}x^iy^{pj}=0.
+\]
+不同的指数对 $(i,j)$ 变为不同的 $(i,pj)$，各项不会互相抵消，这就给出了 $x,y$ 之间的非零多项式关系，与假设矛盾。现在就可以在 $\F_p(u)[y]$ 中对素元 $y$ 再用一次 Eisenstein 判别法，得 $[K:F(u)]=p$，两步相乘即有 $[K:F]=p^2$。
+
+另一方面，对任意 $w\in K=\F_p(u,v)$，将其写作 $w=P(u,v)/Q(u,v)$（$P,Q\in\F_p[U,V]$ 且 $Q(u,v)\ne0$）。由第九回 §9.5 特征 $p$ 下的 Frobenius 同态性质以及 $\F_p$ 中系数满足 $c^p=c$，有
+\[
+  w^p=\frac{P(u^p,v^p)}{Q(u^p,v^p)}=\frac{P(x,y)}{Q(x,y)}\in\F_p(x,y)=F
+\]
+（分母满足 $Q(x,y)=Q(u,v)^p\ne0$）。于是 $w$ 满足 $F$ 上的 $p$ 次方程 $X^p-w^p=0$，必有 $[F(w):F]\le p<p^2=[K:F]$。因此，无论怎么挑选单个元素 $w\in K$，都不可能生成整个 $K$。顺便一提，$F$ 中每个有理式也都能在 $K$ 中开 $p$ 次根，故 $K^p=F$；而 $u\notin F$ 说明 $u$ 在 $K$ 中没有 $p$ 次根，故 $K$ 仍不完全。由此可见，$K$ 是多项式 $(X^p-x)(X^p-y)$ 的分裂域（正规扩张），却既不完全，也不单生成。
+\end{example}
+
+\coursetopic{先找出哪些系数可能失败}
+
+\begin{coursemotivation}
+先设 $F$ 无限。受 $\sqrt2+\sqrt3$ 的启发，试取 $\theta=\alpha+c\beta$（$c\in F$）：只要能从 $\theta$ 解回 $\beta$，就能由 $\alpha=\theta-c\beta$ 解回 $\alpha$。把 $\beta$ 看作未知数，它既是自己极小多项式的根，又让 $\theta-c\beta$ 成为 $\alpha$ 的极小多项式的根。如果只有一个候选值同时满足这两条，就有望借最大公因式把它锁定为一次因式；为此，我们先排除可能让另一对根凑出同一个和的系数。
+\end{coursemotivation}
+
+\begin{proof}[本原元定理的证明（无限基域）]
+\textbf{思路：}在分裂域中避开至多有限个会让另一对根给出同一组合的“坏系数” $c\in F$，使 $f(\theta-cX)$ 与 $g(X)$ 仅有唯一公共根 $\beta$；再借 $\beta$ 的可分性保证首一最大公因式在分裂域中恰为一次式 $X-\beta$，由最大公因式不随扩域改变推出 $\beta\in F(\theta)$。
+
+若 $\beta\in F$，直接取 $\theta=\alpha$ 即可。以下设 $\beta\notin F$，记 $f=m_{\alpha,F}$、$g=m_{\beta,F}$。取 $fg$ 在 $F(\alpha,\beta)$ 上的分裂域 $E$（它同时也是 $fg$ 在 $F$ 上的分裂域），将 $f$ 与 $g$ 在 $E$ 中的全部\emph{不同}根分别记为
+\[
+     \alpha=\alpha_1,\ldots,\alpha_r,\qquad
+     \beta=\beta_1,\ldots,\beta_s .
+\]
+由 $\beta\notin F$ 知 $\deg g>1$，再由 $\beta$ 可分知 $s=\deg g>1$（这里允许 $f$ 有重根）。为了保证 $\theta$ 生成整个扩张，我们选取 $c\in F$ 满足条件
+\[
+  \boxed{\quad\theta=\alpha_1+c\beta_1\ne\alpha_i+c\beta_j
+       \qquad (1\le i\le r,\ 2\le j\le s).\quad}
+\]
+因为 $j\ge2$ 时分母 $\beta_1-\beta_j\ne0$，每一对 $(i,j)$ 至多排除一个值
+\[
+                    c=\frac{\alpha_i-\alpha_1}{\beta_1-\beta_j},
+\]
+总共至多给出 $r(s-1)$ 个商（实际只需避开其中属于 $F$ 的值）。取 $i=1,j=2$ 就得到 $0$，故按此法选出的 $c$ 一定非零；由于 $F$ 无限，总能找到这样的 $c$。这表明在无限基域上，并非勉强存在某一个特殊系数，而是只要避开至多有限个“坏常数” $c$，其余绝大多数线性组合 $\alpha+c\beta$ 都能生成整个扩张。
+
+为什么这个条件就够了？由 $\alpha=\theta-c\beta$，$\beta$ 既是 $f(\theta-cX)$ 的根，也是 $g(X)$ 的根，于是我们考察多项式
+\[
+                   f(\theta-cX),\quad g(X)\quad\in F(\theta)[X].
+\]
+因 $c\ne0$，代入 $X\mapsto\theta-cX$ 不改变次数。两式的任一公共根都形如 $\beta_j$，且满足 $\theta-c\beta_j=\alpha_i$，即 $\theta=\alpha_i+c\beta_j$；由 $c$ 的选法只能有 $j=1$，因此公共根只有 $\beta_1$。又因 $g$ 可分，$\beta_1$ 在 $g$ 中是单根，所以即便 $f$ 有重根，两式在 $E[X]$ 中的首一最大公因式也恰为 $X-\beta_1$。
+
+最后要确认这个公共根确实落在 $F(\theta)$ 里。在 $F(\theta)[X]$ 中计算两式的首一最大公因式 $h$，辗转相除给出 $A,B\in F(\theta)[X]$ 使
+\[
+ h(X)=A(X)f(\theta-cX)+B(X)g(X).
+\]
+进入 $E[X]$ 后，$h$ 仍整除两式，而任一公因式都整除上式右边进而整除 $h$，故首一最大公因式不变，即 $h=X-\beta_1$。比较常数项得 $-\beta_1\in F(\theta)$，这才可以写出
+\[
+       \bigl(f(\theta-cX),g(X)\bigr)=(X-\beta_1)
+             \qquad\text{于 }F(\theta)[X].
+\]
+既然 $\beta=\beta_1\in F(\theta)$，就有 $\alpha=\theta-c\beta\in F(\theta)$，从而 $F(\alpha,\beta)=F(\theta)$。
+\end{proof}
+
+公共根唯一时，能否省去重数的检查？被上述不等式排除的系数又是否一定不能用？下面逐一澄清。
+
+\begin{classroomqa}[可分性用在了哪一步？双变量反例里发生了什么？]
+列出可能使两对根给出同一个和的系数，其实只需知道不同的根有哪些；可分性真正用在保证唯一公共根 $\beta_1$ 是 $g$ 的单根，从而使首一最大公因式恰为一次式 $X-\beta_1$。若两个多项式在这里都有重根，最大公因式就可能是 $(X-\beta_1)^p=X^p-\beta_1^p$，这时只能读出 $\beta_1^p\in F(\theta)$，未必能推出 $\beta_1\in F(\theta)$。
+
+在前面的双变量反例中，令 $\theta=u+cv$（$c\in F^\times$），将 $f(X)=X^p-x$ 与 $g(X)=X^p-y$ 代入上述构造，由第九回 §9.5 特征 $p$ 的 Frobenius 展开可得
+\[
+          f(\theta-cX)=\theta^p-c^pX^p-x=(u^p+c^pv^p)-c^pX^p-x=-c^p(X^p-y).
+\]
+两式的公共根虽然只有 $v$，首一最大公因式却是整个 $X^p-y$，从常数项只能读出 $v^p=y$，仍然求不出 $v$。
+\end{classroomqa}
+
+\begin{supplement}[哪些系数真的会失败]
+避开上述系数是使 $\theta$ 成为本原元的充分条件，有时也会误排可用的系数。例如取 $F=\Q$、$\alpha=\beta=\sqrt2$：当 $c=0$ 时，根对 $(\sqrt2,\sqrt2)$ 和 $(\sqrt2,-\sqrt2)$ 给出同一个和，但 $\theta=\sqrt2$ 已经生成整个域——原因在于任一 $\Q$-嵌入都保持 $\alpha=\beta$ 这一关系，不可能给出第二个根对。
+
+设 $K=F(\alpha,\beta)$ 是 $F$ 的有限可分扩张，取包含 $K$ 的有限正规扩域 $M/F$。只考虑能由同一个 $F$-嵌入 $K\hookrightarrow M$ 同时实现的根对，就能给出充要条件：对 $\theta\in K$，
+\[
+ F(\theta)=K
+ \iff \text{任意两个不同的 $F$-嵌入 $\sigma,\tau$ 都满足 $\sigma(\theta)\ne\tau(\theta)$。}
+\]
+正向是因为当 $\theta$ 生成 $K$ 时，它在 $M$ 中的像唯一决定 $F$-嵌入，故不同嵌入在 $\theta$ 上必取不同值；反过来，若这些像两两不同，由可分性它们给出 $m_{\theta,F}$ 的 $[K:F]$ 个不同根，因此 $[F(\theta):F]\ge[K:F]$，再由 $F(\theta)\subseteq K$ 即得两域相等。
+
+令 $\theta=\alpha+c\beta$。若两个不同嵌入在 $\beta$ 上取值相同，就一定在 $\alpha$ 上不同，任何 $c$ 都不会使这对像相等；若在 $\beta$ 上不同，解一次方程可知，恰好要排除所有形如
+\[
+ c=\frac{\tau(\alpha)-\sigma(\alpha)}{\sigma(\beta)-\tau(\beta)}
+ \quad\text{且属于 }F\text{ 的值。}
+\]
+例如在 $F=\Q$、$\alpha=\beta=\sqrt2$ 时，这个集合只有 $-1$（对应 $\theta=0$）。不过前面的最大公因式证明允许 $\alpha$ 不可分，因而适用范围更广。
+\end{supplement}
+
+下面再看一个只有 $\beta$ 可分的例子，直接回代就能找出全部可用的系数。
+
+\begin{supplement}[精选例题：一个生成元不可分，另一个可分]
+取奇素数 $p$，$F=\F_p(t)$，令 $\alpha^p=t$、$\beta^2=t$。两式均由第六回 §6.3 素元 $t$ 的 Eisenstein 判别法不可约，其中 $\alpha$ 不可分、$\beta$ 可分。对任意 $c\in F^\times$，令 $\theta=\alpha+c\beta$；因为 $p$ 为奇数，$(p-1)/2$ 是非负整数且 $\beta^{p-1}=t^{(p-1)/2}$，于是
+\[
+ \theta^p=t+c^p t^{(p-1)/2}\beta,\qquad
+ \beta=\frac{\theta^p-t}{c^p t^{(p-1)/2}},\qquad
+ \alpha=\theta-c\beta .
+\]
+可见每个非零系数 $c$ 都有效。而当 $c=0$ 时，$F(\theta)=F(\alpha)$ 在 $F$ 上的次数为奇数 $p$，按第八回 §8.1 塔律不可能包含二次子域 $F(\beta)$，所以在这个例子里只有 $c=0$ 不能给出本原元。
+\end{supplement}
+
+上述避开“坏系数”的方法依赖 $F$ 无限；如果 $F$ 有限，要避开的值就可能占满整个基域。好在此时有限扩张 $K$ 本身也是有限域，直接借助第六回 §6.2 域的乘法群有限子群必循环的性质就能更干脆地完成证明。
+
+\par\Needspace{6\baselineskip}
+\begin{proof}[本原元定理的证明（有限基域）]
+设 $F$ 是有限域，$[K:F]=d$。选定一组基，每个坐标有 $|F|$ 种取法，故 $|K|=|F|^d$。由第六回 §6.2 可知，域的乘法群的有限子群必为循环群；取 $K^\times$ 的一个生成元 $w$，则 $F(w)$ 含有 $0$ 与 $w$ 的一切幂，已经穷尽 $K$ 的全部元素，于是 $K=F(w)$。特别地，若 $\charac K=p$，则 $K=\F_p(w)$，且同一个 $w$ 在 $K$ 的任一子域上都是本原元。
+\end{proof}
+
+\par\Needspace{5\baselineskip}
+\begin{furtherreading}
+肖梁《Honors Abstract Algebra at Peking University》（2023），§16.3（印刷页 111--112），定理 16.3.1 和例 16.3.2 对照了两元合并与双变量反例（由 $\theta=\alpha+c\beta$ 回代时应取 $\alpha=\theta-c\beta$）。有限域乘法群生成元的用法可对读 Dummit--Foote《Abstract Algebra》（第 3 版），§14.3 命题 17（印刷页 586）。
+\end{furtherreading}
+
+\par\Needspace{13\baselineskip}
+\section{有限域的存在与唯一性}
+
+刚才我们从一个已知的有限域中轻松找到了本原元。反过来，给定一个正整数 $q$，什么时候能造出恰有 $q$ 个元素的域？思路分为两步：先找出有限域的每个元素必然满足的方程，再检验这条方程的全部根是否恰好组成一个域。
+
+\begin{courseboard}[有限域分类（classification of finite fields）]
+\begin{enumerate}
+\item 若 $L$ 是有限域，则其特征 $\charac L=p$ 必为素数，且元素个数 $|L|=p^n$，其中 $n=[L:\F_p]\ge1$ 为有限正整数。
+\item 对每个素数 $p$ 与每个正整数 $n$，存在元素个数为 $q=p^n$ 的有限域，且在同构意义下唯一，记作 $\F_q$。它正是多项式 $X^q-X$ 在素域 $\F_p$ 上的分裂域。
+\end{enumerate}
+\end{courseboard}
+
+这条分类定理揭示了有限域与有限群截然不同的刚性：有限群的同构类随阶数剧烈增长，但有限域的元素个数只能是素数幂 $p^n$（例如绝不存在 $6$ 元或 $10$ 元域），而且对每个素数幂，同构意义下恰有\emph{唯一}一个有限域，它被单个方程 $X^q-X=0$ 的全体根完全锁定。
+
+\textbf{从域到方程。} 特征零的域包含无限域 $\Q$，所以有限域 $L$ 的特征必是素数 $p$。设 $n=[L:\F_p]$，按坐标计数得 $|L|=p^n=q$。乘法群 $L^\times$ 的阶为 $q-1$，由第一回 §1.2 Lagrange 定理有
+\[
+             a^{q-1}=1\qquad(a\in L^\times).
+\]
+两边同乘 $a$ 即得 $a^q=a$，而 $a=0$ 也满足这条等式。首一多项式 $X^q-X\in\F_p[X]$ 的次数为 $q$，却已在 $L$ 中找齐了 $q$ 个互不相同的根，因此它在 $L[X]$ 中完全分裂为
+\[
+                    X^q-X=\prod_{a\in L}(X-a).
+\]
+这些根恰好就是 $L$ 的全部元素，自然在 $\F_p$ 上生成 $L$，故 $L$ 是 $X^q-X$ 在 $\F_p$ 上的分裂域。由第九回 §9.2 分裂域在同构意义下的唯一性，给定阶数 $q=p^n$ 的有限域至多只有一个同构类。
+
+\textbf{从方程到域。} 设 $q=p^n$，取 $P(X)=X^q-X$ 在 $\F_p$ 上的分裂域 $L$。由于 $p\mid q$，形式导数为
+\[
+         DP=qX^{q-1}-1=-1,\qquad (P,DP)=(1).
+\]
+由 §10.1 的无重根判据，$P$ 在 $L$ 中恰有 $q$ 个不同的根。此时还不能立刻断定 $|L|=q$——例如 $X^3-2$ 只有三个根，它在 $\Q$ 上的分裂域却是无限域。要让根集本身就等于分裂域，关键在于检查对这些根作四则运算会不会产生新元素。
+
+\begin{exercise}[这些根本身构成一个域吗？]
+令 $S=\{a\in L:a^q=a\}$。证明 $S$ 是 $L$ 的子域，并据此推出 $L=S$。可将特征 $p$ 下的等式 $(a+b)^p=a^p+b^p$（常称为“Freshman's Dream”）迭代 $n$ 次。
+\end{exercise}
+
+\par\Needspace{9\baselineskip}
+\begin{supplement}[练习解答]
+Frobenius 同态 $\Phi(x)=x^p$ 的第 $n$ 次迭代为 $\Phi^n(x)=x^q$，所以 $S$ 恰由 $\Phi^n$ 的不动元组成。它含有 $0,1$，且对 $a,b\in S$ 有
+\[
+  (a\pm b)^q=a^q\pm b^q=a\pm b,\quad (ab)^q=ab,\quad
+  (a/b)^q=a/b\quad(b\ne0).
+\]
+因此 $S$ 是包含素域 $\F_p$ 的子域；而分裂域由全部根生成，故 $L=\F_p(S)=S$，恰有 $q$ 个元素。
+\end{supplement}
+
+\coursetopic{有限域的子域与生成元}
+既然 $\F_{p^m}$ 和 $\F_{p^n}$ 各自在同构意义下唯一，自然还要问：何时能把前者嵌到后者里？一旦能嵌入，它的像会不会随嵌入的选择而改变？
+
+\begin{courseboard}[有限域分类的两个推论]
+设 $p$ 是素数，$m,n$ 为正整数。
+\begin{enumerate}
+\item $\F_{p^m}$ 能嵌入 $\F_{p^n}$ 当且仅当 $m\mid n$，且此时像是唯一的 $p^m$ 元子域。
+\item 存在 $\alpha$ 使 $\F_{p^n}=\F_p(\alpha)$，因而 $\deg m_{\alpha,\F_p}=n$。
+\end{enumerate}
+\end{courseboard}
+
+\textbf{先看子域。} 设 $L=\F_{p^n}$ 有一个 $p^m$ 元子域 $E$，记 $r=[L:E]$。把 $L$ 看作 $E$ 上的向量空间，按坐标计数得 $p^n=(p^m)^r$；同一个关系写成塔律就是
+\[
+       n=[L:\F_p]=[L:E]\,[E:\F_p]=rm ,
+\]
+故 $m\mid n$。反过来，设 $n=km$。要在大域中找出 $p^m$ 元子域，只需证明 $X^{p^m}-X$ 的根都是 $X^{p^n}-X$ 的根；提出公因子 $X$ 后，问题就归结为下式右端的商是否属于 $\F_p[X]$：
+\[
+ X^{p^n}-X=(X^{p^m}-X)\,\frac{X^{p^n-1}-1}{X^{p^m-1}-1}.
+\]
+为此用两次等比求和：先在整数中算出
+\[
+ N=\frac{p^n-1}{p^m-1}=1+p^m+\cdots+p^{(k-1)m},
+\]
+再令 $Y=X^{p^m-1}$，在多项式环中有 $Y^N-1=(Y-1)\sum_{j=0}^{N-1}Y^j$，因此右端的商就是 $\sum_{j=0}^{N-1}Y^j$。这就直接证明了多项式的整除关系，无需在根处作除法。
+
+于是 $X^{p^m}-X$ 在 $L$ 中完全分裂。与刚才证明存在性时一样，它的 $p^m$ 个不同根构成子域
+\[
+ E=\{a\in L\mid a^{p^m}=a\}.
+\]
+由分类定理，$E\cong\F_{p^m}$。另一方面，$L$ 中任一 $p^m$ 元子域的元素都满足 $a^{p^m}=a$，故必包含在 $E$ 中；两者元素个数相同，因而相等，这就唯一确定了嵌入的像。
+
+\begin{supplement}[用迭代看同一个整除条件]
+在 $L$ 的某个扩域中添齐 $X^{p^m}-X$ 的根。若 $a^{p^m}=a$，将这个等式反复取 $p^m$ 次幂，便有 $a^{p^{km}}=a$，所以这些根本来就在 $L$ 中，恰为 $\Phi^m$ 在 $L$ 中的全部不动点。
+\end{supplement}
+
+\textbf{再看生成元。} 由 $|L^\times|=p^n-1$ 和 Lagrange 定理即可推出每个非零元都满足 $a^{p^n-1}=1$，但要用同一个元素的幂列出全部非零元，则须借助乘法群的循环性。有限域是完全域，它的有限扩张都可分，不过 §10.6 处理有限基域时并未依赖可分性：直接取 $L^\times$ 的生成元 $\alpha$，它的幂连同 $0$ 就给出了 $L$ 的全部元素，故
+\[
+  L=\F_p(\alpha),\qquad \deg m_{\alpha,\F_p}=[L:\F_p]=n.
+\]
+由于极小多项式不可约，这也顺带证明了对每个正整数 $n$，$\F_p[X]$ 中都存在 $n$ 次不可约多项式。
+
+\coursetopic{像相同的嵌入怎样区分}
+当 $m\mid n$ 时，所有嵌入 $\F_{p^m}\hookrightarrow L$ 的像都是同一个子域 $E$；要区分这些嵌入，只需看它们把小域的一个生成元送到了哪里。
+
+\begin{classroomqa}[一个阶数只对应一个域，是否意味着同构也只有一个？]
+分裂域的唯一性保证两个同阶有限域之间存在同构，但只要其中一个域有非恒等的自同构，把它与原来的同构复合，就会得到不同的同构。以 $\F_4=\F_2(v)$ 为例，$v^2+v+1=0$，因此 $v^2=v+1\ne v$；恒等映射和平方映射 $\Phi(x)=x^2$ 都固定 $\F_2$，一个把 $v$ 送到 $v$，另一个把它送到 $v+1$。
+\end{classroomqa}
+
+四元域里的平方映射给出了一个非平凡自同构。在八元域里，把同一个元素反复平方会依次得到哪些元素？这个具体计算将同时揭示生成元的共轭根与全域的自同构群。
+
+\begin{supplement}[从八元域到任意有限域的自同构群]
+\textbf{（1）在八元域里区分两组根。} 在 $\F_2[X]$ 中，三次多项式 $h(X)=X^3+X+1$ 代入 $0,1$ 均非零，故在 $\F_2$ 上不可约。令 $L=\F_2[X]/(h)$、$r=\overline X$，则 $L$ 中每个元素都唯一写成 $a+br+cr^2$（$a,b,c\in\F_2$），共 $8$ 个元素，这八个元素恰为 $X^8-X$ 的全部根。
+
+那么其中有几个是 $h$ 自身的根？利用特征 $2$ 下的平方同态对 $r^3+r+1=0$ 连续平方，即得 $h(r^2)=h(r^4)=0$。又由 $r^3=r+1$ 算出 $r^4=r^2+r$，可见 $r,r^2,r^4$ 在基 $1,r,r^2$ 下坐标互异，已是 $h$ 的全部三个根；再平方一次便有 $r^8=r$，回到起点。这三个根恰好对应 $L$ 的三个 $\F_2$-自同构。尽管 $h$ 与 $X^8-X$ 的分裂域相同，决定生成元 $r$ 的去向仍须以极小多项式 $h$ 为准。
+
+\medskip
+\textbf{（2）推广到任意有限域。} 在八元域的例子中，反复平方就列出了全部自同构。一般地，设 $L=\F_{p^n}$，令 Frobenius 映射 $\Phi(x)=x^p$。有限性使这个单射自动成为自同构，而 $x^{p^n}=x$ 对每个 $x\in L$ 成立，所以 $\Phi^n=\id_L$。若有 $0<d<n$ 使 $\Phi^d=\id_L$，则 $p^n$ 个元素都会成为 $p^d$ 次多项式 $X^{p^d}-X$ 的根，矛盾，故 $\Phi$ 的阶恰为 $n$。
+
+每个域自同构都固定 $1$，从而逐点固定素域 $\F_p$。又因 $L$ 是 $X^{p^n}-X$ 的分裂域，$L/\F_p$ 正规，故 §10.4 中可直接取目标域 $M=L$。由嵌入上界，自同构至多有 $[L:\F_p]=n$ 个，而刚才得到的 $n$ 个幂已用尽这个上界，故
+\[
+   \Aut_{\F_p}(L)=\{\id_L,\Phi,\ldots,\Phi^{n-1}\}
+                 =\langle\Phi\rangle\cong C_n .
+\]
+\end{supplement}
+
+上面数的是整个域的自同构。若只观察单个元素 $\alpha$，可能还没到第 $n$ 步就已经出现 $\Phi^d(\alpha)=\alpha$；这个最小周期记录了什么信息？
+
+\par\Needspace{8\baselineskip}
+\begin{supplement}[从 Frobenius 轨道读出极小多项式]
+设 $\alpha\in\F_{p^n}$，从 $\alpha$ 出发反复施行 $\Phi$，第一次回到 $\alpha$ 所需的步数记作 $d$，由 $\Phi^n=\id$ 知 $d\mid n$。把沿途遇到的不同元素作为根，令
+\[
+ P(X)=\prod_{j=0}^{d-1}\bigl(X-\alpha^{p^j}\bigr).
+\]
+对系数施行 $\Phi$ 只会把这些因子循环移位，因此每个系数都满足 $x^p=x$，属于 $\F_p$。既然 $P(\alpha)=0$，就有 $m_{\alpha,\F_p}\mid P$；反过来，对 $m_{\alpha,\F_p}(\alpha)=0$ 反复取 $p$ 次幂，可见轨道中的每个元素都是极小多项式的根。两式首一，故
+\[
+ m_{\alpha,\F_p}=P,\qquad [\F_p(\alpha):\F_p]=d.
+\]
+例如在 $\F_{16}^\times$（它是 $15$ 阶循环群）中取一个阶为 $5$ 的元素 $a$：反复平方时，指数模 $5$ 依次为 $1,2,4,3,1$，因此 $a$ 在 $\F_2$ 上的次数为 $4$，生成整个域 $\F_{16}$，但它的乘法幂只有五个。由 $a^5=1$ 且 $a\ne1$，还可读出它的极小多项式为 $X^4+X^3+X^2+X+1$。可见生成域的元素未必生成乘法群。
+\par\medskip
+\noindent\textbf{怎样数出给定次数的不可约多项式？}
+把所有轨道放在一起，就能分解 $X^{p^n}-X$。对 $\F_p[X]$ 中任一 $d$ 次首一不可约式 $h$，在 $\F_p[X]/(h)$ 中取 $a=\overline X$：这个域有 $p^d$ 个元素且由 $a$ 生成，而 $h=m_{a,\F_p}$ 是 $a$ 在 $\F_p$ 上的极小多项式。由刚才的结论，$a$ 在 Frobenius 映射 $\Phi$ 下的最小周期（即轨道长度）恰为 $d$，所以
+\[
+  h\mid X^{p^n}-X\iff a^{p^n}=a\iff d\mid n.
+\]
+又因 $X^{p^n}-X$ 的导数为 $-1$，每个出现的不可约因子只出现一次。记 $I_p(d)$ 为 $\F_p$ 上 $d$ 次首一不可约多项式的个数，比较两边次数便得
+\[
+ p^n=\sum_{d\mid n}d\,I_p(d).
+\]
+例如 $I_2(1)=2$；依次取 $n=2,3$，得到 $4=2+2I_2(2)$ 与 $8=2+3I_2(3)$，故 $I_2(2)=1$、$I_2(3)=2$；再取 $n=6$，由 $64=2+2+6+6I_2(6)$ 得 $I_2(6)=9$。这里的系数 $d$ 有直观的含义：每个 $d$ 次不可约因子恰好贡献一条长度为 $d$ 的轨道。
+\end{supplement}
+
+\par\Needspace{11\baselineskip}
+\coursetopic{正规性与可分性怎样决定自同构的个数}
+
+设 $K/F$ 有限，取包含 $K$ 的有限正规扩域 $M/F$。$F$-嵌入 $K\to K$ 是有限维空间到自身的线性单射，因而必为满射。把 $K$ 的 $F$-自同构与包含映射 $K\hookrightarrow M$ 复合，便得到不等式链
+\[
+|\Aut_F(K)|\ \le\ |\Hom_F(K,M)|\ \le\ [K:F].
+\]
+开头的两个例子正好分别展示了两处不等号的含义：对 $\Q(\sqrt[3]{2})/\Q$，三个数依次是 $1,3,3$，有两个嵌入把实立方根送到了域外；对 $\F_p(u)/\F_p(t)$（$u^p=t$），三个数依次是 $1,1,p$，极小多项式的全部根都在域内，却只有一个不同的根。
+
+\par\Needspace{12\baselineskip}
+\begin{supplement}[有限扩张的自同构数何时达到扩张次数]
+第二个不等号取等当且仅当 $K/F$ 可分，这就是前面的嵌入判据；第一个不等号取等当且仅当 $K/F$ 正规。
+
+若 $K/F$ 正规，任一 $F$-嵌入 $\sigma:K\hookrightarrow M$ 都把每个 $\alpha\in K$ 送到它在 $F$ 上的某个共轭根，因而 $\sigma(K)\subseteq K$。反过来，假设第一个不等号取等，则每个这样的嵌入都来自 $K$ 的 $F$-自同构。任取 $\alpha\in K$：因 $M/F$ 正规，$m_{\alpha,F}$ 的根都在 $M$ 中；对任一根 $\beta$，先取把 $\alpha$ 送到 $\beta$ 的 $F$-嵌入 $F(\alpha)\hookrightarrow M$，再按 §10.4 逐个添入其余生成元将其延拓到 $K$，由假设即得 $\beta\in K$。于是每个在 $K$ 中有根的 $F$-不可约多项式都在 $K$ 中完全分裂，这正是正规性。
+
+综上，对有限扩张有
+\[
+ |\Aut_F(K)|=[K:F]\quad\Longleftrightarrow\quad
+ K/F\ \text{既正规又可分。}
+\]
+\end{supplement}
+
+回看开头的两个例子：逐点固定基域的自同构虽然都只剩恒等映射，背后的原因却截然不同——实立方根有两个共轭根落在域外，而 $t$ 的 $p$ 次根压根没有别的共轭根。对有限可分扩张 $K/F$，一个本原元的像就决定了整个 $F$-嵌入；若 $K/F$ 还正规，本原元的每个共轭根都给出一个 $F$-自同构。
+
+若有多个生成元，选取它们的像时就必须保持生成元之间的全部代数关系。这与第一回 §1.1 数正方形的对称变换如出一辙：两个相邻顶点的像决定了整个对称变换，而这两个像必须仍然相邻。
+
+反过来，知道了自同构，又能找出哪些子域？$\F_{p^n}$ 的自同构都是 Frobenius 映射 $\Phi$ 的幂；若 $d\mid n$，则 $\F_{p^d}$ 恰由满足 $\Phi^d(x)=x$ 的元素组成，而这些元素也被 $\Phi^d$ 的一切幂固定，故 $\F_{p^d}$ 正是子群 $\langle\Phi^d\rangle$ 的公共不动点集。还有哪些扩张能这样找出全部中间域？这正是下一回 Galois 理论要回答的核心问题。
+
+\begin{furtherreading}
+肖梁《Honors Abstract Algebra at Peking University》（2023），§16.4 定理 16.4.1 与引理 16.4.3（印刷页 112）。Dummit--Foote《Abstract Algebra》（第 3 版），§13.5 命题 37 后的有限域例题（印刷页 549--550）。两处都可核对从“有 $q$ 个根”到“分裂域只有 $q$ 个元素”的关键一步。
+\end{furtherreading}
+
+\clearpage
+\fi
+
+\BookReview{%
+\ReviewSection{从形式导数读出不同根的个数}
+若 $(X-a)^2$ 整除 $f$，求导后仍会留下因子 $X-a$；这一判别能否推广到没有极限概念的抽象域上？
+
+对域 $F$ 上的多项式 $f=\sum_i a_iX^i$，定义形式导数 $Df=\sum_{i\ge1}ia_iX^{i-1}$（常数导数为零），它是 $F$-线性的且满足 Leibniz 乘法法则。写 $f=(X-\alpha)h$ 即得 $Df(\alpha)=h(\alpha)$，故已知根 $\alpha$ 的重数至少为 $2$ 当且仅当 $Df(\alpha)=0$。对非常数多项式 $f$，只需在 $F[X]$ 中求首一最大公因式便可判别重根：
+\[
+     f\text{ 在分裂域中无重根}\iff (f,Df)=(1)\iff \gcd(f,Df)=1.
+\]
+互素时 Bézout 等式 $Af+B\,Df=1$ 在分裂域中排除了公共根；反之，若 $f=c\prod_{i=1}^n(X-\alpha_i)$ 的根互异，则 $Df(\alpha_i)=c\prod_{j\ne i}(\alpha_i-\alpha_j)\ne0$，使首一公因式不含任何一次因子，从而只能是 $1$。
+
+对\textbf{不可约}多项式，无重根称为可分，有重根称为不可分。此时不可分等价于 $f\mid Df$，又因非零导数次数严格低于 $\deg f$，等价于 $Df=0$（去掉不可约性则不成立，如 $\Q[X]$ 中的 $X^2$）。特征零时不可约多项式一律可分；特征 $p>0$ 时，$Df=0$ 表明所有非零项指数都被 $p$ 整除，写 $f=g(X^p)$ 后 $g$ 仍不可约。反复剥离指数中的 $p$ 因子，可唯一写成
+\[
+ f(X)=g(X^{p^e}),\qquad e\ge0,\quad g\text{ 不可约且可分}.
+\]
+先取 $g$ 的分裂域再对各根 $b_i$ 开 $p^e$ 次根，得 $X^{p^e}-b_i=(X-u_i)^{p^e}$；这些 $u_i$ 生成 $f$ 的分裂域且与 $b_i$ 一一对应，故 $f$ 有 $\deg g$ 个不同根，各重 $p^e$ 次。若 $F$ 完全（$F^p=F$）且 $e>0$，系数可逐项开 $p$ 次根使 $f$ 化为 $p$ 次幂，与不可约性矛盾；反之若 $a\in F\setminus F^p$，则 $X^p-a$ 不可约而不可分。故完全域等价于所有不可约多项式可分。
+
+\par\Needspace{9\baselineskip}
+\ReviewSection{用嵌入数检验整个扩张}
+代数元 $\alpha$ 在 $F$ 上可分，指 $m_{\alpha,F}$ 无重根；代数扩张 $K/F$ 可分，指其中每个元素都在 $F$ 上可分。若 $F\subseteq E\subseteq K$，由 $m_{\alpha,E}\mid m_{\alpha,F}$ 知扩大基域保持元素的可分性。
+
+设 $K/F$ 有限，取包含 $K$ 的正规扩张 $M/F$，用 $\Hom_F(K,M)$ 表示从 $K$ 到 $M$ 且逐点固定 $F$ 的嵌入集合。若 $K=F(\alpha)$，$m_{\alpha,F}$ 的每个不同根恰给出一个 $F$-嵌入。例如 $\Q(\sqrt[3]{2})$ 到 $X^3-2$ 的分裂域有三个 $\Q$-嵌入，到自身却只有一个；而对 $F=\F_p(t)$，由于 $X^p-t$ 只有一个不同的根，$F(t^{1/p})$ 到任何包含它的正规扩域都只有一个 $F$-嵌入。
+
+\begin{courserecap}[有限扩张的三个等价条件]
+总有 $|\Hom_F(K,M)|\le[K:F]$；存在一组对 $F$ 可分的有限生成元、上述不等式取等号、$K/F$ 可分，三者等价。
+\end{courserecap}
+
+设 $K=F(\alpha_1,\dots,\alpha_n)$，令 $E_0=F$、$E_i=F(\alpha_1,\ldots,\alpha_i)$。给定 $F$-嵌入 $\sigma:E_{i-1}\hookrightarrow M$，其延拓须把 $\alpha_i$ 送到 $\sigma_*h$ 的根，其中 $\sigma_*h$ 由 $\sigma$ 逐个作用于 $h=m_{\alpha_i,E_{i-1}}$ 的系数得到。因 $\sigma$ 固定 $F$，有 $\sigma_*h\mid m_{\alpha_i,F}$，由正规性知这些根都在 $M$ 中，且每个不同根恰给出一个延拓。同构保持不可约性并与形式求导交换，因此把 $h$ 写成可分多项式关于 $X^{p^e}$ 的表达式时，换系数不改变可分部分的次数，从而不同根数 $r_i$ 与 $\sigma$ 无关（特征零时直接取 $r_i=\deg h$）。按限制到前一层分组相乘便得
+\[
+ |\Hom_F(K,M)|=\prod_{i=1}^n r_i\le\prod_{i=1}^n[E_i:E_{i-1}]=[K:F].
+\]
+换一组生成元不改变左端的嵌入数。若生成元都对 $F$ 可分，则各步均取等；反过来，若有不可分元，将它排在第一层，第一步就严格小于上界，以后无法补回。故取等时整个扩张可分，特别地，单个可分元生成可分扩张。
+
+\par\Needspace{8\baselineskip}
+\ReviewSection{有限化、传递性与可分闭包}
+设 $K/E$、$E/F$ 都是可分代数扩张。即使扩张次数无限，检验单个元素 $\alpha\in K$ 是否可分也只用到有限个系数：写 $h=m_{\alpha,E}=X^d+\sum_{i<d}a_iX^i$，取 $E'=F(a_0,\ldots,a_{d-1})$、$K'=E'(\alpha)$。这些系数对 $F$ 都可分，故 $E'/F$ 有限可分；而 $h$ 在 $E$ 上不可约，在更小的域 $E'$ 上自然也不可约，故 $h=m_{\alpha,E'}$，从而 $K'/E'$ 有限可分。取包含 $K'$ 的正规扩张 $M/F$，$E'$ 的 $[E':F]$ 个 $F$-嵌入各有 $[K':E']$ 种延拓，相乘得 $|\Hom_F(K',M)|=[K':F]$，故 $K'/F$ 可分，特别是 $\alpha$ 对 $F$ 可分。这就证明了可分性的传递性（对比之下，正规性并不传递，如 $\Q\subset\Q(\sqrt2)\subset\Q(\sqrt[4]{2})$）。
+
+对代数扩张 $K/F$，$K^s=\{u\in K:u\text{ 对 }F\text{ 可分}\}$ 是 $F$ 在 $K$ 中的相对可分闭包。任意两个可分元生成的域全体可分，故 $K^s$ 对四则运算封闭，且由传递性知上层 $K/K^s$ 纯不可分。特征 $p>0$ 时，由 $m_{u,F}=g(X^{p^e})$（$g$ 可分）可知 $u^{p^e}\in K^s$。若 $K/F$ 有限，取包含 $K$ 的正规扩域 $M/F$，每个 $F$-嵌入 $K^s\hookrightarrow M$ 都唯一延拓到 $K$，于是 $|\Hom_F(K,M)|=[K^s:F]=[K:F]_{\mathrm{sep}}$，且不可分次数 $[K:K^s]$ 为 $p$ 的幂；特征零时 $K^s=K$。
+
+\ifreviewonly\else\clearpage\fi
+\ReviewSection{本原元与有限域}
+每个有限可分扩张都是单扩张，证明时只需逐对合并生成元：若 $\alpha,\beta$ 都在 $F$ 上代数且 $\beta$ 在 $F$ 上可分，则存在 $\theta$ 使 $F(\alpha,\beta)=F(\theta)$。$\beta\in F$ 时直接取 $\theta=\alpha$。
+
+设 $F$ 无限且 $\beta\notin F$，令 $f=m_{\alpha,F}$、$g=m_{\beta,F}$。在 $fg$ 的分裂域中列出两式的不同根 $\alpha_i,\beta_j$（$\alpha_1=\alpha,\ \beta_1=\beta$），取 $c\in F$ 避开有限多个值 $(\alpha_i-\alpha_1)/(\beta_1-\beta_j)$（$j\ne1$）；这样 $c\ne0$，且每当 $j\ne1$ 就有 $\theta=\alpha+c\beta\ne\alpha_i+c\beta_j$。由此可得在 $F(\theta)[X]$ 中有
+\[
+  \bigl(f(\theta-cX),g(X)\bigr)=(X-\beta),\quad\text{即}\quad
+  \gcd_{F(\theta)[X]}\bigl(f(\theta-cX),g(X)\bigr)=X-\beta .
+\]
+事实上，任一公共根 $\beta_j$ 都满足 $\theta-c\beta_j=\alpha_i$，由 $c$ 的选法只能有 $j=1$；再由 $g$ 可分，分裂域中的首一最大公因式恰为 $X-\beta$，而首一最大公因式不随扩域改变（由 Bézout 等式保证），故它在 $F(\theta)[X]$ 中也是 $X-\beta$。比较常数项得 $\beta\in F(\theta)$，从而 $\alpha=\theta-c\beta\in F(\theta)$。注意避开这些值只是充分条件（如 $F=\Q$、$\alpha=\beta=\sqrt2$ 时，$c=0$ 仍给出本原元 $\sqrt2$）。若 $F$ 有限，则有限扩张 $K$ 也是有限域，直接取循环群 $K^\times$ 的一个生成元即为本原元。
+
+去掉可分性后，两个生成元未必能合并：取代数独立变元 $x,y$，令 $F=\F_p(x,y)$、$u^p=x$、$v^p=y$、$K=F(u,v)$。在 $\F_p(y)[x]$ 中对素元 $x$ 用 Eisenstein 判别得 $[F(u):F]=p$，又因 $u,y$ 仍代数独立，在 $\F_p(u)[y]$ 中对素元 $y$ 同样判别得 $[K:F(u)]=p$，故 $[K:F]=p^2$；但每个 $w\in K$ 均有 $w^p\in F$，从而 $[F(w):F]\le p<p^2$，不可能单生成。
+
+\ifreviewonly\par\Needspace{17\baselineskip}\else\clearpage\fi
+\textbf{有限域的构造与分类。} 设有限域的特征为 $p$，它在 $\F_p$ 上的维数是 $n$，则元素个数为 $q=p^n$。每个非零元都满足 $a^{q-1}=1$，连同 $0$ 在内，全体元素恰好是 $X^q-X$ 的全部根，因此它是 $X^q-X$ 在 $\F_p$ 上的分裂域，在同构意义下唯一。反过来，给定 $q=p^n$，取 $X^q-X$ 在 $\F_p$ 上的分裂域：其导数为 $-1$，故有 $q$ 个不同的根；这些根正是 Frobenius 映射第 $n$ 次迭代 $\Phi^n(x)=x^q$ 的不动点，含有 $\F_p$ 且对四则运算封闭，已经构成一个域，从而就是整个分裂域。
+
+\textbf{自同构群与子域。} 在 $\F_{p^n}$ 上，$\Phi(x)=x^p$ 满足 $\Phi^n=\id$，而 $0<d<n$ 时 $X^{p^d}-X$ 的根不够多，故 $\Phi^d\ne\id$；结合嵌入上界即得 $\Aut_{\F_p}(\F_{p^n})=\langle\Phi\rangle\cong C_n$。若存在 $p^d$ 元子域，记上层次数为 $r$，按坐标计数得 $p^n=(p^d)^r$，故 $d\mid n$；反之若 $d\mid n$，则 $x^{p^d}=x$ 的全部根都满足 $x^{p^n}=x$（也可由 $p^d-1\mid p^n-1$ 用等比求和得 $X^{p^d}-X\mid X^{p^n}-X$），恰构成唯一的 $p^d$ 元子域。取乘法群生成元 $\alpha$ 即有 $\F_{p^n}=\F_p(\alpha)$，因而 $\deg m_{\alpha,\F_p}=n$。
+
+\textbf{补充。} 元素 $\alpha$ 的 Frobenius 轨道长度就是它在 $\F_p$ 上的次数：以轨道上的各元素为根作一次因子乘积，系数被 $\Phi$ 固定而落在 $\F_p$ 中，所得首一式恰为极小多项式；由此可得 $X^{p^n}-X$ 是次数整除 $n$ 的全部首一不可约式之积，且每个只出现一次。
+
+对任意有限扩张 $K/F$，取包含 $K$ 的有限正规扩域 $M/F$，则 $|\Aut_F(K)|\le|\Hom_F(K,M)|\le[K:F]$：前一处取等当且仅当 $K/F$ 正规（因为任一共轭根都能由某个 $F$-嵌入实现），后一处取等当且仅当 $K/F$ 可分。
+
+\paragraph{补充自检。}
+设 $p$ 是奇素数，$F=\F_p(t)$，$u^{2p}=t$。计算 $K=F(u)$ 的次数、嵌入数和 $K^s$，并判断这个扩张是否正规、可分、单生成。
+
+\textit{核对思路。}
+$X^{2p}-t$ 由素元 $t$ 的 Eisenstein 判别不可约，又等于 $(X-u)^p(X+u)^p$，故次数为 $2p$，嵌入数为 $2$，两个不同根都在 $K$ 中。它正规、不可分，却由 $u$ 单生成。$u^p$ 的极小多项式是 $X^2-t$，故 $F(u^p)$ 是二次可分子域，已达到可分次数 $2$，恰为 $K^s$。
+}

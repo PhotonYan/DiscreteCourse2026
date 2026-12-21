@@ -1,0 +1,756 @@
+\chapter{察合成因子辨可解性\quad 借共轭作用构半直积}
+\ifreviewonly\else
+
+\begin{coursemotivation}
+研究一个复杂的有限群，就像分解一个大整数一样，最自然的策略是找一个正规子群 $N\trianglelefteq G$，把 $G$ 拆成更小的正规子群 $N$ 与商群 $G/N$ 两块来分而治之。由此立刻产生两个互逆的核心问题：\textbf{“怎么拆”}（一路拆到底，拆出的最小部件是否唯一？如何借此区分群的复杂程度？）与\textbf{“怎么拼”}（反过来，给定 $N$ 和商群 $Q$，能拼出多少种不同的群 $G$？）。
+
+先看“拼”的微妙之处。从四阶循环群 $C_4=\langle a\rangle$ 中取出二阶正规子群 $\{1,a^2\}$，商群同构于 $C_2$；在 Klein 四元群 $C_2\times C_2$ 中任选一个二阶正规子群，商群也同样同构于 $C_2$。两者的“零件”完全相同，为什么拼出来的原群却不同构？差别就在子群之外的元素怎么相乘：在 $C_4$ 里，子群外的元素平方后落到了 $a^2$ 上；而在 $C_2\times C_2$ 里，它们的平方全等于单位元。可见，光知道正规子群和商群，还不足以还原原来群里的乘法。
+
+再看“拆”的另一面：固定 $C_2\times C_2$，它有三个不同的二阶子群，无论先挑哪一个，拆出来的两部分都是 $C_2$。换成更复杂的有限群，如果每一步都可以自由选择不同的正规子群一路拆下去，最后得到的那批“不可再分”的小群（单群），还会保持一样吗？本回正是围绕“拆解唯一性（Jordan--Hölder、可解与幂零）”与“拼装机制（直积、半直积与群扩张）”这两条主线展开。
+\end{coursemotivation}
+
+\section{正规列、Jordan--Hölder 定理与交错群 \texorpdfstring{$A_n$}{An} 的单性}
+
+\coursetopic{单群与有限单群分类}
+
+给定有限群 $G$，若能找到非平凡真正规子群 $1<N<G$，那么 $|N|$ 与 $|G/N|$ 都严格小于 $|G|$；对这两个更小的群继续如法炮制，群阶每一步都严格下降，拆分过程必然在有限步内终止。
+
+一个非平凡群如果只有 $1$ 和自身两个正规子群，就称为\textbf{单群}（simple group）。这里排除平凡群，理由与算术基本定理中不把 $1$ 算作素数完全相同。需要留意的是，单群只是没有非平凡真\emph{正规}子群，它完全可以包含许多普通的真子群——例如下文即将证明为单群的 $A_5$ 就拥有大量非平凡真循环子群，只是它们都不正规。
+
+\textbf{Hölder 纲领}把有限群的分类拆解为前后衔接的两大任务：先列出所有有限单群；再给定正规子群 $N$ 与商群 $Q$，找出全部以 $N$ 为核、以 $Q$ 为商的群 $G$。后一个问题称为\textbf{群扩张问题}，开头的 $C_4$ 与 $C_2\times C_2$ 已经说明，即便 $N$ 与 $Q$ 都取 $C_2$，扩张的答案也并不唯一。
+
+先找出全部阿贝尔单群。若阿贝尔群 $G$ 是单群，任取非单位元 $g\ne 1$，循环子群 $\langle g\rangle$ 自动正规，故必等于全群 $G$；而无限循环群 $\Z$ 有真子群 $2\Z$，合数阶循环群 $C_{ab}$（$a,b>1$）有 $b$ 阶真子群，唯有素数阶群由第一回 §1.2 Lagrange 定理绝无非平凡真子群。因此，\textbf{全部阿贝尔单群恰好是素数阶循环群 $C_p$}。
+
+相比之下，非阿贝尔有限单群的分类历时数十年才告完成。\textbf{有限单群分类定理（CFSG）}指出，每个有限单群都同构于以下四类之一：
+\begin{enumerate}
+  \item 素数阶循环群 $C_p$；
+  \item 交错群 $A_n$（$n\ge 5$）；
+  \item 有限李型单群（通常归为十六个无穷族），最典型的代表是有限域 $\F_q$ 上的射影特殊线性群 $\PSL_n(\F_q)=\SL_n(\F_q)/Z(\SL_n(\F_q))$（其中中心由满足 $\lambda^n=1$ 的标量阵 $\lambda I$ 组成）；对 $n\ge 2$，唯有 $\PSL_2(\F_2)\cong S_3$ 与 $\PSL_2(\F_3)\cong A_4$ 这两个小阶例外不单；
+  \item 二十六个游离于所有无穷族之外的散在单群，例如 Mathieu 群 $M_{11}$ 的阶为 $7920$，其中最大的两个称为魔群（Monster）与小魔群（Baby Monster）。
+\end{enumerate}
+
+当群阶较小时，来自不同无穷族的构造偶尔会碰巧同构，例如
+\[
+  A_5\cong\PSL_2(\F_5)\ (\text{阶 }60),\qquad
+  A_6\cong\PSL_2(\F_9)\ (\text{阶 }360),\qquad
+  \PSL_2(\F_7)\cong\PSL_3(\F_2)\ (\text{阶 }168).
+\]
+先来核对这几对群的阶。在 $\SL_2(\F_q)$ 中，第一列可以是任意非零向量，共有 $q^2-1$ 种选法；第一列定为 $(a,b)^{\mathsf T}$ 后，第二列 $(x,y)^{\mathsf T}$ 须满足 $ay-bx=1$，由于 $a,b$ 至少其一非零，可以自由选定另一分量再由方程唯一解出余下分量，故有 $q$ 种选法。当 $q$ 为奇素数幂时，中心恰好是 $\{\pm I\}$，取商即得
+\[
+ |\PSL_2(\F_q)|=q(q^2-1)/2.
+\]
+代入 $q=5,7,9$，依次算出 $60,168,360$。而 $\PSL_3(\F_2)=\GL_3(\F_2)$ 的阶就是 $\F_2^3$ 中有序基的个数，即 $(8-1)(8-2)(8-4)=168$。
+
+当然，群阶相同一般并不足以断定同构；不过已知 $60$ 阶单群与 $360$ 阶单群在同构意义下各只有一个（分别是 $A_5$ 与 $A_6$），也可以借助几何作用直接构造 $A_6\cong\PSL_2(\F_9)$；至于 $\PSL_2(\F_7)\cong\PSL_3(\F_2)$，则可以通过考察两个群在由 $\F_2^3$ 构造的 Fano 射影平面（共 $7$ 点 $7$ 线）上的作用来显式实现。数学家常开玩笑说六十岁生日格外值得庆祝，因为最小的非阿贝尔单群 $A_5$ 的阶恰好是 $60$，而下一个就要等到 $168$ 阶的 $\PSL_2(\F_7)$ 了。
+
+\begin{supplement}[注记：有限单群分类与奇数阶定理的证明规模]
+有限单群分类的证明分散在一百多位作者的论文中，累计超过一万页。主要工作始于 1955 年，1983 年宣布完成，后来发现的一处缺口直到 2004 年才由一部上千页的专著补齐；把这批文献重整为便于查阅和核对的系统证明，同样需要几代数学家的接力。
+
+Feit--Thompson 奇数阶定理断言一切奇数阶有限群皆可解，1963 年的原证明长达 255 页。Gonthier 团队于 2012 年借助 Coq 完成了全文的形式化机器验证（成果发表于 2013 年）。尽管计算机能够逐步核验推理无误，数学家们依然在追寻更简短、更透明的证明，以期真正看清“群阶为奇数”这一条件究竟在深层怎样约束了群的结构。
+\end{supplement}
+
+单群也并非有限群的专利。预先借用本节末尾将证的交错群单性，将 $A_n\hookrightarrow A_{n+1}$ 视为固定新增字母，取递增并 $A_\infty=\bigcup_{n\ge 5}A_n$。任意非平凡正规子群 $K\trianglelefteq A_\infty$ 必含某个 $1\ne g\in K\cap A_n$，于是对一切 $m\ge\max(n,5)$，$K\cap A_m$ 都是 $A_m$ 的非平凡正规子群，由 $A_m$ 的单性即得 $K\cap A_m=A_m$，取并便得 $K=A_\infty$。虽然 $A_\infty$ 不是有限生成的（有限个元素只扰动有限个字母），但数学中也确实存在有限生成乃至有限表现的无限单群。
+
+\coursetopic{合成列与 Jordan--Hölder 定理}
+
+要把逐层拆分的过程严格记录下来，就需要借助子群链的语言。
+
+\begin{courseconcept}[次正规列与合成列]
+群 $G$ 的一条有限\textbf{次正规列}（subnormal series）是指子群链
+\[
+  1 = G_0 \trianglelefteq G_1 \trianglelefteq \cdots \trianglelefteq G_t = G,
+\]
+只要求每一项正规于紧邻其上的下一项（不必正规于整个 $G$）。若每一步都是严格包含且每个相邻商 $G_i/G_{i-1}$ 都是单群，则称它为\textbf{合成列}（composition series），各商称为\textbf{合成因子}（平凡群的合成列长为 $0$）。
+\end{courseconcept}
+
+由第一回 §1.3 第四同构定理，$G_i/G_{i-1}$ 的正规子群恰对应 $G_i$ 中包含 $G_{i-1}$ 的正规子群，因此 $G_i/G_{i-1}$ 单等价于 $G_{i-1}$ 是 $G_i$ 的极大真正规子群。对任意有限群，合成列必然存在：既可以从顶端逐次选取极大真正规子群使群阶严格递减，也可以对 $|G|$ 归纳——若存在 $1<N\triangleleft G$，分别给 $N$ 与 $Q=G/N$ 取合成列，再将 $Q$ 的列经自然投影 $\pi:G\to Q$ 取逆像接在 $N$ 上方，第一回 §1.3 第三同构定理保证 $\pi^{-1}(Q_j)/\pi^{-1}(Q_{j-1})\cong Q_j/Q_{j-1}$ 完整保留全部单商。须留意，群的有限性只在保证合成列\emph{存在}时用到；下面证明合成因子唯一性的 Jordan--Hölder 定理，对一切拥有有限合成列的群皆成立。
+
+不妨先在 $D_8$ 上对照两条截然不同的合成列（每步指数均为 $2$）：
+\[
+  1\triangleleft\langle r^2\rangle\triangleleft\langle r\rangle\triangleleft D_8,
+  \qquad
+  1\triangleleft\langle s\rangle\triangleleft\langle s,r^2\rangle\triangleleft D_8.
+\]
+在第二条链中，$\langle s\rangle$ 在 $\langle s,r^2\rangle$ 中正规，却不在 $D_8$ 中正规（因为 $rsr^{-1}=r^2s$），再次印证了正规性不能传递。同时可以看到，两条链中间的四阶子群分别同构于 $C_4$ 与 $C_2\times C_2$，但每条链的三个相邻商却全都是 $C_2$。为什么换一条合成列，这些单商的同构类型与重数依然丝毫不变？
+
+\begin{courseboard}[Jordan--Hölder 定理]
+若群 $G$ 存在有限合成列，则 $G$ 的任意两条有限合成列长度相等，且它们的合成因子在允许重排的意义下一一同构（计入重数）。特别地，对有限群有 $|G|=\prod_{i=1}^t |G_i/G_{i-1}|$。
+\end{courseboard}
+
+Jordan--Hölder 定理可以视作群论中的“算术基本定理”：正如每个正整数都能唯一分解成素数的乘积，每个有限群也拥有唯一一组作为“原子部件”的简单群（合成因子），绝不会因拆解路径的不同而变样。与整数唯一不同的是，知道全部素因子就能直接乘回原整数，但知道全部合成因子后，把它们重新“拼回”原群却可以有多种不同构的方式（正如开头 $C_4$ 与 $C_2\times C_2$ 的合成因子同为两个 $C_2$）。
+
+下面给出两种各有千秋的证法。第一种是 Schreier--Zassenhaus 加细法，通过一张二维网格同时比较两条列的全部相邻商——它对拥有有限合成列的无限群同样适用，且把子群乘积换成子模之和就能原样推广到模论。第二种则从两条合成列的顶端入手，借交子群把两条链拉到一起，再施以简洁的归纳。
+
+\paragraph{证法一（集合格直觉 $\to$ Zassenhaus 加细法）。}
+先用普通集合打个比方，看清为什么要细分两条链。设集合 $S$ 有两条递增链 $\varnothing=A_0\subset\cdots\subset A_m=S$ 与 $\varnothing=B_0\subset\cdots\subset B_n=S$。记每个元素在第一条链中首次出现的层号为 $i$、在第二条链中首次出现的层号为 $j$，把它填入第 $i$ 行第 $j$ 列，就得到格子
+\[
+ D_{ij}=(A_i\setminus A_{i-1})\cap(B_j\setminus B_{j-1}).
+\]
+现在分别按行和按列扫过整张表：按行读，取完前 $i-1$ 行的全部元素再加上第 $i$ 行的前 $j$ 格，得到 $X_{ij}=A_{i-1}\cup(A_i\cap B_j)$；按列读，取完前 $j-1$ 列再加上第 $j$ 列的前 $i$ 格，得到 $Y_{ij}=B_{j-1}\cup(B_j\cap A_i)$。
+
+观察下图中第 $3$ 行第 $2$ 列的深色格子：按行读，从浅色的 $X_{31}=A_2\cup(A_3\cap B_1)$ 走到 $X_{32}=A_2\cup(A_3\cap B_2)$，新多出来的正是这一格；按列读，从 $Y_{22}$ 走到 $Y_{32}$，新多出来的同样是它，即 $X_{32}\setminus X_{31}=Y_{32}\setminus Y_{22}=D_{32}$。等价地，从 $A_3\cap B_2$ 中挖去已经读过的 L 形区域 $(A_2\cap B_2)\cup(A_3\cap B_1)$，剩下的也是同一格。
+
+\begin{center}
+\begin{tikzpicture}[xscale=1.45,yscale=0.78]
+  % 网格 4x3 示意 A_i (横层) 与 B_j (纵列)
+  % 填充 (A_2) 横向旧层与 A_3\cap B_1
+  \fill[CourseResult!14] (0,0) rectangle (3,2);
+  \fill[CourseResult!14] (0,2) rectangle (1,3);
+  % 填充 目标格 D_{32} = (A_3\A_2) \cap (B_2\B_1)
+  \fill[CourseDefinition!35] (1,2) rectangle (2,3);
+  \draw[step=1.0,gray!60] (0,0) grid (3,4);
+  \draw[very thick,CourseDefinition] (1,2) rectangle (2,3);
+  \node at (1.5,2.5) {\small $D_{32}$};
+  % 标注 A 链与 B 链
+  \foreach \i/\prev in {1/0,2/1,3/2,4/3}{
+    \node[left] at (-0.10,\i-0.5) {\scriptsize $A_{\i}\setminus A_{\prev}$};
+  }
+  \foreach \j/\prev in {1/0,2/1,3/2}{
+    \node[below] at (\j-0.5,-0.12) {\scriptsize $B_{\j}\setminus B_{\prev}$};
+  }
+  \draw[decorate,decoration={brace,amplitude=4pt}] (3.12,2.0) -- (3.12,0.0) node[midway,right=5pt] {\scriptsize $A_2$};
+  \node[right] at (3.22,2.5) {\scriptsize 阴影 $=A_2\cup(A_3\cap B_1)$};
+\end{tikzpicture}
+\end{center}
+
+回到群的两条合成列 $1=A_0\triangleleft\cdots\triangleleft A_m=G$ 与 $1=B_0\triangleleft\cdots\triangleleft B_n=G$，把集合并翻译成子群乘积，构造两条加细链：
+\[
+  A'_{ij}=A_{i-1}(A_i\cap B_j),\qquad B'_{ij}=B_{j-1}(B_j\cap A_i).
+\]
+因 $A_{i-1}\trianglelefteq A_i$，每个 $A'_{ij}$ 都是子群，且第 $i$ 行从 $A'_{i0}=A_{i-1}$ 递增至 $A'_{in}=A_i$；列方向完全对称。固定 $(i,j)$，简记 $C=A_i\cap B_j$、$U=A_{i-1}\cap B_j$、$W=A_i\cap B_{j-1}$。由于 $U=C\cap A_{i-1}$、$W=C\cap B_{j-1}$ 且 $C\le A_i,B_j$，有 $U,W\trianglelefteq C$，因而 $UW=WU\trianglelefteq C$。
+
+盯着这一格看清两边的商：沿行从 $A_{i-1}W$ 跨到 $A_{i-1}C$ 时，新添的陪集代表都可以在 $C$ 里取，而已经落在前一项里的元素恰由 $W$ 与 $C\cap A_{i-1}=U$ 共同拼出；沿列读时，$U$ 与 $W$ 恰好互换角色。因此我们从公共群 $C$ 出发，先确认相邻项正规，再证明两次取商的核都是同一个 $UW$：
+
+\begin{itemize}
+  \item \textbf{相邻正规性：} 考察 $A'_{i,j-1}=A_{i-1}W\le A_{i-1}C=A'_{ij}$。在商映射 $\pi:A_i\to A_i/A_{i-1}$ 下，对任意 $a,b\in A_{i-1},\,u\in C,\,w\in W$，有 $\pi((au)(bw)(au)^{-1})=\pi(uwu^{-1})\in\pi(W)$；由于 $\pi^{-1}(\pi(W))=A_{i-1}W$，该共轭仍落入 $A_{i-1}W$（换用 $(au)^{-1}$ 同理），故 $A'_{i,j-1}\trianglelefteq A'_{ij}$。纵向对称地有 $B'_{i-1,j}\trianglelefteq B'_{ij}$。
+  \item \textbf{蝴蝶（Zassenhaus）引理：} 考察复合群同态 $\phi:C\hookrightarrow A_{i-1}C\twoheadrightarrow A_{i-1}C/A_{i-1}W$。任意 $az\in A_{i-1}C$（$a\in A_{i-1},z\in C$）可改写为 $z(z^{-1}az)\in zA_{i-1}$，故 $\phi$ 满射；又 $z\in\ker\phi$ 当且仅当 $z=aw$（$a\in A_{i-1},w\in W$），此时 $a=zw^{-1}\in C\cap A_{i-1}=U$，故 $\ker\phi=UW$。由第一回 §1.3 第一同构定理及对称性，得到每一格对应的同构：
+  \[
+    \frac{A'_{ij}}{A'_{i,j-1}}
+    \;\cong\; \frac{A_i\cap B_j}{(A_{i-1}\cap B_j)(A_i\cap B_{j-1})}
+    \;\cong\; \frac{B'_{ij}}{B'_{i-1,j}}.
+  \]
+  \item \textbf{为何每行每列恰有一个非平凡商：} 至此尚未用到单群假设——事实上，对任意两条有限次正规列，上述构造已证明总能插入中间项使两条加细列的相邻商重排后逐项同构，这就是 \textbf{Schreier 加细定理}。现在启用合成列的单群条件：把第 $i$ 行各项模去 $A_{i-1}$，由第一回 §1.3 第四（对应）同构定理得到单群 $A_i/A_{i-1}$ 的一条次正规列；删去重复项后，倒数第二项作为单群的真正规子群只能平凡，因此第 $i$ 行恰好只有唯一一步严格增大。记这一步所在的列为 $\sigma(i)$，便有
+  \[
+    A'_{i,\sigma(i)}/A'_{i,\sigma(i)-1}\cong A_i/A_{i-1}.
+  \]
+  同理，第 $j$ 列恰有唯一一行 $\tau(j)$ 给出非平凡商。对同一格而言，按行与按列算出的商同构，故 $j=\sigma(i)$ 当且仅当 $i=\tau(j)$；于是 $\sigma,\tau$ 互逆，立得 $m=n$ 且 $A_i/A_{i-1}\cong B_{\sigma(i)}/B_{\sigma(i)-1}$。
+\end{itemize}
+
+\begin{supplement}[在 $\Z/6\Z$ 上把加细格完整算一遍]
+取两条合成列 $0\triangleleft A_1=\langle\bar 3\rangle\triangleleft \Z/6\Z$（因子 $C_2,C_3$）与 $0\triangleleft B_1=\langle\bar 2\rangle\triangleleft \Z/6\Z$（因子 $C_3,C_2$），有 $A_1\cap B_1=0$ 且 $A_1+B_1=\Z/6\Z$。逐格计算商群 $(A_i\cap B_j)/[(A_{i-1}\cap B_j)+(A_i\cap B_{j-1})]$：
+\[
+\begin{array}{c|cc}
+  (i,j) & j=1\ (B_1=C_3) & j=2\ (B_2=\Z/6\Z) \\ \hline
+  i=1\ (A_1=C_2) & 0/0 \cong 1 & A_1/0 \cong C_2 \\
+  i=2\ (A_2=\Z/6\Z) & B_1/0 \cong C_3 & (\Z/6\Z)/(A_1+B_1) \cong 1
+\end{array}
+\]
+果然每行每列恰出现一个非平凡单群，配对置换 $\sigma$ 把 $C_2$ 与 $C_3$ 的位置互换。
+\end{supplement}
+
+\paragraph{证法二（从两条合成列的顶端开始比较）。}
+对有限群的阶 $|G|$ 作强归纳（平凡群只有长为 $0$ 的合成列）。设 $G\ne1$，记两条合成列中紧接在 $G$ 下方的子群分别为 $M,N$，由于 $G/M,G/N$ 皆为单群，$M,N$ 都是 $G$ 的极大真正规子群。
+
+若 $M=N$，两条列的末商相同，对 $M$ 用归纳假设即毕。若 $M\ne N$，由 $N$ 的极大性知 $N\not\le M$，故正规子群 $MN$ 严格包含 $M$，再由 $M$ 的极大性迫使 $MN=G$。令 $D=M\cap N$，对照下图，第二同构定理给出两组对边对应的商同构：
+\[
+  M/D\cong G/N,\qquad N/D\cong G/M.
+\]
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=.80cm,every node/.style={inner sep=1.8pt}]
+  \node (G) at (0,2.5) {$G$};
+  \node (M) at (-2.2,1.25) {$M$};
+  \node (N) at (2.2,1.25) {$N$};
+  \node (D) at (0,0) {$D=M\cap N$};
+  \draw[thick,CourseResult] (G)--node[above left,font=\scriptsize] {$S_1$} (M);
+  \draw[thick,CourseResult] (G)--node[above right,font=\scriptsize] {$S_2$} (N);
+  \draw[thick,CourseResult] (M)--node[below left,font=\scriptsize] {$S_2$} (D);
+  \draw[thick,CourseResult] (N)--node[below right,font=\scriptsize] {$S_1$} (D);
+\end{tikzpicture}
+\end{center}
+记 $S_1=G/M$、$S_2=G/N$。任取 $D$ 的一条合成列，在末尾分别接上 $D\triangleleft M\triangleleft G$ 与 $D\triangleleft N\triangleleft G$，新增的两个商分别依次为 $(S_2,S_1)$ 与 $(S_1,S_2)$，因此这两条新列的合成因子仅差末尾两项的次序。再分别把第一条原列与经过 $M$ 的新列去掉顶端 $G$ 后放在 $M$ 内用归纳假设比较（两者接回 $G$ 后各添同一个 $S_1$），并对经过 $N$ 的两条列如法炮制，即完成证明。
+
+\begin{classroomqa}[如何把短归纳证法推广至拥有有限合成列的无限群？]
+只需将归纳参数从群阶换成 $G$ 的\textbf{最短合成列长度} $t$。对任意真正规子群 $K\triangleleft G$，将一条最短列 $1=G_0\triangleleft\cdots\triangleleft G_t=G$ 逐项与 $K$ 相交得 $1=K\cap G_0\trianglelefteq\cdots\trianglelefteq K\cap G_t=K$。在投影 $G_i\to G_i/G_{i-1}$ 下，$K\cap G_i$ 的像正规于单群 $G_i/G_{i-1}$ 且核为 $K\cap G_{i-1}$，故每步商要么平凡、要么同构于 $G_i/G_{i-1}$。若全部 $t$ 步皆满射，则每步都有 $G_i=(K\cap G_i)G_{i-1}$，从 $G_0=1\subseteq K$ 逐层推上去便得 $G\subseteq K$，与 $K$ 真包含矛盾。因此删去重复项后，就得到 $K$ 的一条长度严格小于 $t$ 的合成列；于是 $M,N,D$ 皆拥有更短的合成列，短归纳证法无需修改便对无限群照常成立。
+\end{classroomqa}
+
+\coursetopic{可解群与上三角矩阵群}
+
+我们已经知道阿贝尔单群全是素数阶循环群 $C_p$。哪些有限群的合成因子全由这类阿贝尔单群组成？这一问题直接关联多项式方程的求根：在特征零的 Galois 理论中，一个多项式方程可用根式求解当且仅当它的 Galois 群拥有一条相邻商皆为阿贝尔群的次正规列——这正是\textbf{可解群}一词的由来。
+
+\begin{courseconcept}[可解群（solvable group）]
+若群 $G$ 存在一条有限次正规列 $1=G_0\trianglelefteq\cdots\trianglelefteq G_k=G$，使每个相邻商 $G_i/G_{i-1}$ 都是阿贝尔群，则称 $G$ 为\textbf{可解群}。
+\end{courseconcept}
+
+对有限群而言，可解恰好等价于“合成因子全为素数阶循环群”：若 $G$ 可解，把每个有限阿贝尔商 $G_i/G_{i-1}$ 继续拆成合成列（阿贝尔群的子群与商群仍阿贝尔，故单商必为 $C_p$），再用第一回 §1.3 第四同构定理拉回 $G_{i-1}$ 与 $G_i$ 之间便拼出 $G$ 的合成列，由本节 §3.1 Jordan--Hölder 定理，一切合成列的因子皆如此；反之，合成因子全为 $C_p$ 的合成列本身就是一条阿贝尔商列。注意这里的有限性用于保证能继续拆到单群为止——例如 $\Z$ 是阿贝尔群因而是可解群，却根本没有有限合成列（否则列中最小的非零子群 $d\Z$ 必单，但它还含真正规子群 $2d\Z$）。
+
+即便不假定存在合成列，可解性也对正规子群与商群保持极好的封闭性：设 $N\trianglelefteq G$，若 $G$ 可解，将 $G$ 的可解列分别与 $N$ 相交或映到 $G/N$，所得相邻商分别是原阿贝尔商的子群或商群，故仍阿贝尔；反之若 $N$ 与 $G/N$ 皆可解，把 $G/N$ 的可解列拉回 $G$ 接在 $N$ 的可解列上方，就拼出 $G$ 的可解列。下节我们还将用导列重证这一性质，并说明它与一般五次方程无根式解的关系。
+
+\begin{example}[三阶复上三角矩阵群 $B$ 的可解列]
+令 $B\le\GL_3(\C)$ 为三阶复可逆上三角矩阵群。取对角元满同态 $\delta:B\to(\C^\times)^3$，其核为上单位三角矩阵群
+\[
+  U=\left\{u(a,b,c)=\begin{pmatrix}1&a&c\\0&1&b\\0&0&1\end{pmatrix}:a,b,c\in\C\right\},
+\]
+乘法公式为 $u(a,b,c)u(a',b',c')=u(a+a',b+b',c+c'+ab')$。交叉项 $ab'$ 使得 $(a,b,c)$ 不能直接给出到 $(\C^3,+)$ 的同态，但投影 $(a,b,c)\mapsto(a,b)$ 仍是到 $(\C^2,+)$ 的满同态，且核 $T=\{u(0,0,c)\}\cong(\C,+)$ 恰好落在 $U$ 的中心。于是链 $1\trianglelefteq T\trianglelefteq U\trianglelefteq B$ 的相邻商依次为 $(\C,+),\,(\C^2,+),\,(\C^\times)^3$，全部阿贝尔，证得 $B$ 可解。下节我们将重访同一组子群 $B,U,T$，看清为何 $B$ 虽可解却不幂零。
+\end{example}
+
+\coursetopic{交错群及其单性证明}
+
+怎样具体找到不可解群？既然有限可解群的合成因子必全为素数阶循环群，只要找到一个非阿贝尔单群，便立刻得到不可解群。下面证明，当 $n\ge5$ 时，$S_n$ 中全体偶置换构成的群 $A_n$ 正是这样的单群。
+
+对任意置换 $\sigma\in S_n$，令它置换变量作用于 Vandermonde 多项式 $\Delta=\prod_{1\le i<j\le n}(x_i-x_j)$，即有 $\sigma(\Delta)=\prod_{i<j}(x_{\sigma(i)}-x_{\sigma(j)})=(-1)^{I(\sigma)}\Delta$（$I(\sigma)$ 为逆序数）。先后作用使符号相乘，从而定义出满同态 $\sgn:S_n\to\{\pm 1\}$（$n\ge 2$）。因为每个换位的符号都是 $-1$，一个置换拆成换位乘积时换位个数的奇偶性绝不依赖拆法。定义核 $A_n:=\ker\sgn$ 为\textbf{交错群}（alternating group）；当 $n\ge 2$ 时 $|A_n|=n!/2$ 且 $S_n/A_n\cong C_2$。
+
+\begin{courseboard}[交错群的单性]
+当 $n\ge 5$ 时，$A_n$ 是非阿贝尔单群。低次情形中：$A_1=A_2=1$，$A_3=\langle(1\,2\,3)\rangle\cong C_3$，而 $A_4$ 含有 $4$ 阶正规 Klein 四元子群 $V_4=\{1,(1\,2)(3\,4),(1\,3)(2\,4),(1\,4)(2\,3)\}$。
+\end{courseboard}
+
+在 $A_4$ 中，$V_4$ 之所以正规，是因为共轭重命名总把双换位映成双换位，且任意两个不同双换位之积正是第三个。而当 $n\ge 5$ 时，$A_n$ 的单性说明 $1\triangleleft A_n\triangleleft S_n$ 就是 $S_n$ 的合成列。
+
+\begin{proof}
+\textbf{思路：}要证任意非平凡正规子群 $N\trianglelefteq A_n$ 必等于全群，不必逐个枚举偶置换，只需利用 $3$-循环既生成 $A_n$ 又在 $N$ 中彼此连带的性质，将目标化归为“从任取的 $1\ne\sigma\in N$ 出发，借助短循环共轭交换子消去无关循环，最终在 $N$ 中造出一个 $3$-循环”。
+
+设 $N\trianglelefteq A_n$ 为非平凡正规子群（$n\ge 5$），记 $\supp(\sigma)=\{i:\sigma(i)\ne i\}$ 为置换 $\sigma$ 的支集。
+
+\textbf{第一步：全体 $3$-循环生成 $A_n$。} 任何偶置换均可写成偶数个换位两两配对的乘积：相同换位直接抵消，共享一点时 $(a\,b)(a\,c)=(a\,c\,b)$，互不相交时 $(a\,b)(c\,d)=(a\,c\,b)(a\,c\,d)$，故全体 $3$-循环生成 $A_n$。
+
+\textbf{第二步：含一个 $3$-循环即含全部 $3$-循环。} 设 $(i\,j\,k)\in N$，对任意目标 $3$-循环 $(a\,b\,c)$，先取 $\rho\in S_n$ 使 $\rho(i,j,k)=(a,b,c)$。若 $\rho\in A_n$，共轭即得 $\rho(i\,j\,k)\rho^{-1}=(a\,b\,c)\in N$；若 $\rho\notin A_n$，则 $\rho(i\,j)\in A_n$，共轭给出 $(a\,b\,c)^{-1}\in N$，取逆（或平方）仍得 $(a\,b\,c)\in N$。（若进一步想证 $3$-循环在 $A_n$ 中\emph{彼此共轭}，当 $n\ge 5$ 时只需在另外两个未触及的字母上补乘一个换位，即可修正 $\rho$ 的奇偶性。）
+
+\textbf{第三步：从任意 $1\ne\sigma\in N$ 造出一个 $3$-循环。} 因为 $N$ 正规，对任意 $t\in A_n$，乘积 $t\sigma t^{-1}\sigma^{-1}$ 与 $\sigma^{-1}(t\sigma t^{-1})$ 都仍在 $N$ 中；只要选一个只扰动少数字母的 $3$-循环 $t$，$\sigma$ 中未触及的其余循环就会与 $\sigma^{-1}$ 中的对应项自动抵消。以下把 $\sigma$ 写成不交循环的乘积，不同数字代表不同字母：
+\begin{enumerate}
+  \item \textbf{含长度 $r\ge 4$ 的循环：} 写 $\sigma=\mu(1\,2\,3\,\dots\,r)$（$\mu$ 支集不交）。取 $t=(1\,2\,3)\in A_n$，逐点追踪 $1\mapsto 4\mapsto 3$、$3\mapsto 1\mapsto r$、$r\mapsto 2\mapsto 1$ 而其余字母不动，即得
+  \[
+    \sigma^{-1}(t\sigma t^{-1}) = (1\,2\,3\,\dots\,r)^{-1}(2\,3\,1\,4\,\dots\,r) = (1\,3\,r)\in N.
+  \]
+  \item \textbf{仅含 $2$-循环与 $3$-循环：} 考察 $\sigma^2$（消去全部 $2$-循环）与 $\sigma^3$（消去全部 $3$-循环）。因 $\sigma=\sigma^3(\sigma^2)^{-1}\ne 1$，两者必至少其一非平凡；以该非平凡幂替代 $\sigma$，化归为纯 $2$-循环或纯 $3$-循环（若仅剩单个 $3$-循环则已完毕）。
+  \item \textbf{纯 $2$-循环（偶性要求至少两个）：} 写 $\sigma=\mu(1\,2)(3\,4)$，先取 $t=(1\,2\,3)\in A_n$ 抵消 $\mu$，得到纯双换位
+  \[
+    \tau = t\sigma t^{-1}\sigma^{-1} = (2\,3)(1\,4)(1\,2)(3\,4) = (1\,3)(2\,4)\in N.
+  \]
+  此刻 $\tau$ 仅移动四个字母（即便原 $\mu$ 动过第五个字母，$\tau$ 也已固定它）。现在动用\textbf{关键假设 $n\ge 5$}：取第五字母 $5$ 并令 $u=(1\,2\,5)\in A_n$，算出 $u\tau u^{-1}\tau^{-1}=(1\,2\,5\,4\,3)\in N$，归入情形 1。
+  \item \textbf{至少两个不交 $3$-循环：} 写 $\sigma=\mu(1\,2\,3)(4\,5\,6)$，取 $t=(1\,2\,4)\in A_n$，算出
+  \[
+    t\sigma t^{-1}\sigma^{-1} = (2\,4\,3)(1\,5\,6)(1\,3\,2)(4\,6\,5) = (1\,2\,5\,3\,4)\in N,
+  \]
+  同样归入情形 1。
+\end{enumerate}
+综上必有 $N=A_n$，故 $A_n$ 单；再由 $(1\,2\,3)(1\,2\,4)\ne(1\,2\,4)(1\,2\,3)$ 知其非阿贝尔。
+\end{proof}
+
+刚才的证明按循环型逐类消去无关循环；如果一开始就在 $N$ 中挑出支集最小的非单位元，分类会更紧凑——只要造出移动字母更少的非单位元，就能直接排除对应情形。
+
+\begin{supplement}[另一种证明：最小支集法]
+从非平凡正规子群 $N\trianglelefteq A_n$ 中选取移动字母数 $|\supp(g)|$ 最少的非单位元 $g$。若 $g$ 是 $3$-循环，由第一、二步即得 $N=A_n$；若 $g$ 含长度 $\ge 4$ 的循环，情形 1 已产出 $3$-循环。
+
+若 $g$ 含 $3$-循环 $(a\,b\,c)$ 且还移动另一点 $d$（记 $e=g(d)\ne d$，因循环不交 $e\notin\{a,b,c\}$），取 $t=(a\,b\,d)\in A_n$，则 $gtg^{-1}=(b\,c\,e)$，于是 $c\in\supp(gtg^{-1})\setminus\supp(t)$ 保证 $w=gtg^{-1}t^{-1}=g(tg^{-1}t^{-1})\in N$ 非平凡且至多移动 $\{a,b,c,d,e\}$ 五点；然而 $g$ 在 $(a\,b\,c)$ 之外的剩余偶置换至少还要移动 $3$ 点（故 $|\supp(g)|\ge 6$），与最小支集矛盾。
+
+最后，若 $g$ 纯由换位组成，由最小支集结合情形 3 首步知 $g$ 必为双换位 $(a\,b)(c\,d)$；取第五点 $e$ 与 $u=(c\,d\,e)\in A_n$，则 $gug^{-1}=u^{-1}$，故 $gug^{-1}u^{-1}=u^{-2}=u\in N$ 直接产出 $3$-循环。
+\end{supplement}
+
+下面借助合成列检验 $S_4$ 与 $S_5$ 的可解性，并顺手回答第二回 §2.3 留下的问题：$12$ 阶群 $A_4$ 为何没有 $6$ 阶子群？
+
+\begin{supplement}[精选例题：$S_4$ 与 $S_5$ 的合成列，以及 $A_4$ 为何没有 $6$ 阶子群]
+（1）分别写出 $S_4$ 与 $S_5$ 的合成列，判断它们是否可解。\\
+（2）证明 $12$ 阶群 $A_4$ 不存在 $6$ 阶子群（这是 Lagrange 定理逆命题失效的最小反例）。
+
+\medskip\noindent\textbf{解}\quad （1）对 $S_4$，利用正规子群 $V_4=\{1,(1\,2)(3\,4),(1\,3)(2\,4),(1\,4)(2\,3)\}\trianglelefteq A_4$，得到合成列
+\[
+  1 \triangleleft \langle(1\,2)(3\,4)\rangle \triangleleft V_4 \triangleleft A_4 \triangleleft S_4,
+\]
+相邻合成因子依次为 $C_2,\,C_2,\,C_3,\,C_2$，全为素数阶循环群，故 $S_4$ 可解（同时再次看到 $\langle(1\,2)(3\,4)\rangle\not\trianglelefteq A_4$）。对 $S_5$，由于 $A_5$ 是非阿贝尔单群，其合成列为 $1\triangleleft A_5\triangleleft S_5$，合成因子为 $A_5,\,C_2$，故 $S_5$ 不可解。
+
+（2）反设 $A_4$ 有 $6$ 阶子群 $H$。由 $[A_4:H]=2$ 即得 $H\trianglelefteq A_4$ 且商群 $A_4/H\cong C_2$。考察 $A_4$ 中任意一个 $3$-循环 $x$：在商群中一方面 $\bar x^3=\bar 1$，另一方面因商群阶为 $2$ 有 $\bar x^2=\bar 1$，相除即得 $\bar x=\bar 1$，即 $x\in H$。然而 $A_4$ 共有 $8$ 个 $3$-循环，它们不可能全部塞进 $6$ 阶子群 $H$ 中，矛盾。故 $A_4$ 无 $6$ 阶子群。
+\end{supplement}
+
+\section{导列、中心列、可解群与幂零群}
+
+在 §3.1 中，为了验证上三角矩阵群可解，我们先按矩阵各项的位置选出一列子群，再逐项检验相邻商是否交换。面对一个陌生的群，有没有一套标准程序，不必靠猜就能直接判别可解性？不妨反过来问：要让商群 $G/N$ 交换，哪些元素必须被送入 $N$？在商群里 $xy$ 与 $yx$ 要落在同一个陪集，就意味着 $(yx)^{-1}xy$ 必须落在 $N$ 中。把所有这类元素收拢起来，恰好就能生成最小的“使商群交换”的正规子群。
+
+\coursetopic{交换子、导子群与阿贝尔化}
+
+对 $x,y\in G$，定义\textbf{交换子}（commutator）为
+\[
+  [x,y] = x^{-1}y^{-1}xy.
+\]
+由 $yx[x,y]=xy$ 可见，把 $yx$ 调整为 $xy$ 只需在右侧补乘 $[x,y]=(yx)^{-1}(xy)$；特别地，$[x,y]=1$ 当且仅当 $xy=yx$。（部分文献采用 $xyx^{-1}y^{-1}$ 作定义，相当于把 $x,y$ 换成各自的逆元，遍取全群时生成的子群完全相同。）
+
+定义 $G$ 的\textbf{交换子群}（或称\textbf{导子群}，derived subgroup）为全体交换子生成的子群：
+\[
+  G' = G^{(1)} = G^{\mathrm{der}} = [G,G] = \langle [x,y] : x,y\in G\rangle.
+\]
+须留意：在一般群中，导子群里的元素未必能写成单个交换子，必须允许有限个交换子的乘积（逆元因 $[x,y]^{-1}=[y,x]$ 已自动包含）。任意群同态 $f:G\to H$ 都保持交换子：$f([x,y])=[f(x),f(y)]$；特别地，对任意自同构 $\alpha\in\Aut(G)$ 均有 $\alpha(G')=G'$，故 $G'\charsub G$，进而 $G'\trianglelefteq G$。
+
+由此立刻看出 $G'$ 的最小性：若 $N\trianglelefteq G$ 且 $G/N$ 交换，则每个 $[x,y]$ 在商群中都变为单位元，迫使 $G'\le N$；反过来，只要把 $G'$ 压成单位元，等式 $xy=yx[x,y]$ 在商群中便化作交换律。这正引出了下面的阿贝尔化泛性质。
+
+\begin{courseboard}[阿贝尔化的泛性质]
+记 $G_\ab = G/G'$，$\pi:G\to G_\ab$ 为自然投影，称为 $G$ 的\textbf{阿贝尔化}（abelianization）。$G_\ab$ 是阿贝尔群，且对任意阿贝尔群 $A$ 及任意群同态 $f:G\to A$，存在唯一的群同态 $\bar f:G_\ab\to A$ 使 $f=\bar f\circ\pi$。即与 $\pi$ 复合给出自然双射
+\[
+  \Hom(G_\ab,A) \xrightarrow{\ \sim\ } \Hom(G,A).
+\]
+\end{courseboard}
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\small]
+  \node (G) at (0,1.6) {$G$};
+  \node (Gab) at (0,0) {$G_\ab = G/G'$};
+  \node (A) at (3.2,1.6) {$A$（阿贝尔群）};
+  \draw[->>] (G) -- (Gab) node[midway,left] {$\pi$};
+  \draw[->] (G) -- (A) node[midway,above] {$f$};
+  \draw[->,dashed,CourseResult,thick] (Gab) -- (A) node[midway,below right] {$\exists!\,\bar f$};
+\end{tikzpicture}
+\end{center}
+
+\begin{proof}
+对任意 $x,y\in G$，在商群 $G/G'$ 中有 $(xG')(yG')=(xy)G'=(yx[x,y])G'=(yG')(xG')$，故 $G_\ab$ 阿贝尔。若 $f:G\to A$ 映入阿贝尔群，则 $f([x,y])=[f(x),f(y)]=1$，即 $G'\le\ker f$，由第一回 §1.3 商群的泛性质即得唯一的 $\bar f:G_\ab\to A$ 满足 $f=\bar f\circ\pi$。
+\end{proof}
+
+将此泛性质应用于商映射 $G\to G/M$（$M\trianglelefteq G$），读出判据：$G/M$ 是阿贝尔群当且仅当 $G'\le M$。这说明 $G$ 的每一个阿贝尔商都是 $G/G'$ 的进一步商群，正因如此，$G_\ab$ 常称为 $G$ 的“最大阿贝尔商”。
+
+\paragraph{二面体群的导子群与阿贝尔化。} 在 $D_{2n}=\langle r,s\mid r^n=s^2=1,\ srs=r^{-1}\rangle$ 中，先算一个交换子 $[s,r]=s^{-1}r^{-1}sr=r^2$，可知 $\langle r^2\rangle\le D_{2n}'$。另一方面，$\langle r^2\rangle\trianglelefteq D_{2n}$，且在商群 $D_{2n}/\langle r^2\rangle$ 中 $\bar r^2=1$ 推出 $\bar r^{-1}=\bar r$，原关系化作 $\bar s\bar r\bar s=\bar r$，两生成元交换故商群阿贝尔；结合导子群的最小性，就得到 $D_{2n}'=\langle r^2\rangle$。
+
+计算阿贝尔化时，与第一回 §1.3 计算 $\Hom(D_{2n},\{\pm 1\})$ 时一样，按 $n$ 的奇偶性分两种情形：当 $n$ 为奇数时，$\gcd(2,n)=1$ 故 $\langle r^2\rangle=\langle r\rangle$，由 $r\mapsto 1,\ s\mapsto -1$ 给出到 $\{\pm 1\}$ 的满同态；当 $n$ 为偶数时，由 $r\mapsto(1,-1),\ s\mapsto(-1,1)$ 给出到 $\{\pm 1\}^2$ 的满同态（验证 $r^n=1$ 恰好用到 $n$ 为偶数，再借标准形易核其核正是 $\langle r^2\rangle$）。几何上，第一坐标记录变换是否保持平面定向（旋转保定向、反射反定向）；而只有当 $n$ 为偶数时，第二坐标才能无歧义地记录旋转步数的奇偶——$n$ 为奇数时绕满一圈 $r^n=1$ 会把幂次的奇偶颠倒，第二项便无从定义。综上，
+\[
+  (D_{2n})_\ab \cong
+  \begin{cases}
+    C_2, & n\text{ 为奇数},\\
+    C_2\times C_2, & n\text{ 为偶数}.
+  \end{cases}
+\]
+
+\coursetopic{用导列判定可解性}
+
+现在把取导子群的操作递归下去，定义\textbf{导列}（derived series）：$G^{(0)}=G$，$G^{(i+1)}=[G^{(i)},G^{(i)}]$。因 $G^{(i+1)}\charsub G^{(i)}$，由特征性的传递性知每一项 $G^{(i)}$ 都特征于全群 $G$，且每步商 $G^{(i)}/G^{(i+1)}$ 都是阿贝尔群。
+
+把它与任意阿贝尔商列 $G=H_0\trianglerighteq H_1\trianglerighteq\cdots\trianglerighteq H_d=1$ 对照：每一步 $H_i/H_{i+1}$ 阿贝尔都等价于 $[H_i,H_i]\le H_{i+1}$；从 $G^{(0)}=H_0$ 出发，只要 $G^{(i)}\le H_i$，就有 $G^{(i+1)}\le[H_i,H_i]\le H_{i+1}$。归纳便得 $G^{(i)}\le H_i$（$0\le i\le d$），特别有 $G^{(d)}=1$。反之，若 $G^{(d)}=1$，导列本身就是一条阿贝尔商列。可见导列是所有阿贝尔商列中\emph{下降最快}的一条；使 $G^{(d)}=1$ 的最小非负整数 $d$ 称为 $G$ 的\textbf{可解长度}（derived length）。
+
+借助导列，很容易验证可解性在子群、商群与扩张下都保持不变：若 $K\le G$，则 $K$ 中交换子也是 $G$ 中交换子，归纳即得 $K^{(i)}\le G^{(i)}$；若 $f:G\twoheadrightarrow Q$ 为满同态，在 $G$ 中取原像即知 $f(G^{(i)})=Q^{(i)}$，因此只要 $G$ 的导列触底，$K$ 与 $Q$ 的导列也都触底。反过来，若 $N\trianglelefteq G$ 且 $N$ 与 $G/N$ 的可解长度分别为 $s,t$，则 $G^{(t)}$ 在商群中像为 $1$（即 $G^{(t)}\le N$），再取 $s$ 次导子群便得 $G^{(t+s)}\le N^{(s)}=1$，故 $G$ 也可解。
+
+如果 $G$ 是非阿贝尔单群，那么 $G'$ 既正规又非平凡，只能等于 $G$，导列便永远原地踏步。例如 $A_5'=A_5$，因此 $A_5$ 不可解，包含它的 $S_5$ 也随之不可解；再结合 Feit--Thompson 奇数阶定理，立刻可知一切非阿贝尔有限单群的阶必为偶数。
+
+\begin{supplement}[五次方程的根式可解性]
+在特征零的 Galois 理论中，多项式方程可用根式求解当且仅当其 Galois 群可解。一般五次方程的 Galois 群是 $S_5$，正因 $S_5$ 不可解才不存在通用的根式求根公式；但个别特殊五次方程（如 $x^5-2=0$）的 Galois 群依然可解，其根仍可用根式显式表出为 $2^{1/5}\zeta_5^k$（其中 $\zeta_5=(\sqrt 5-1+i\sqrt{10+2\sqrt 5})/4$，可令 $t=\zeta_5+\zeta_5^{-1}$ 解二次方程 $t^2+t-1=0$ 求得）。
+\end{supplement}
+
+\coursetopic{中心列、上下中心列与幂零群}
+
+把可解列的条件再拧紧一格，就步入了幂零群的世界。对子群 $H,K\le G$，记 $[H,K]=\langle [h,k]:h\in H,\ k\in K\rangle$。一条\textbf{中心列}（central series）是指子群链
+\[
+  1 = H_0 \le H_1 \le \cdots \le H_c = G,\qquad [G,H_i] \le H_{i-1}\quad (1\le i\le c).
+\]
+对照可解列就能看清二者的本质差别：导列只要求 $H_i$ \emph{内部}元素模 $H_{i-1}$ 彼此交换，中心列却要求 $H_i$ 的元素与\emph{整个大群 $G$} 的所有元素模 $H_{i-1}$ 交换。由于 $g^{-1}hg=h[h,g]\in H_i$（$[h,g]=[g,h]^{-1}\in H_{i-1}\le H_i$），该条件自动保证每个 $H_i\trianglelefteq G$，因此可等价改写为
+\[
+  H_i/H_{i-1} \le Z(G/H_{i-1}) \qquad (1\le i\le c).
+\]
+存在有限中心列的群称为\textbf{幂零群}（nilpotent group），最短中心列的长度称为\textbf{幂零类}（nilpotency class）。平凡群的幂零类为 $0$，非平凡阿贝尔群的幂零类为 $1$。
+
+之所以沿用线性代数里的“幂零”一词，是因为从 $G$ 出发反复作 $H\mapsto[G,H]$，若中心列长为 $c$，至多经过 $c$ 步就必定归于平凡群，颇似幂零矩阵乘到一定次数后变成零矩阵；下文的上单位三角矩阵群 $U$ 更给出了直观原型——它的每个元素都形如 $I+N$，其中 $N$ 恰为严格上三角的幂零矩阵。
+
+中心列的每个相邻商都含于相应商群的中心，自然都是阿贝尔群，因此幂零群必可解。下图把有限群中的几类基本结构排成一条严格包含链，每个箭头下方的反例都说明包含不可逆转：
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\small]
+  \node[draw=CourseResult,fill=CourseResult!8,rounded corners=3pt,inner xsep=8pt,inner ysep=5pt] (C) at (0,0) {循环群};
+  \node[draw=CourseResult,fill=CourseResult!8,rounded corners=3pt,inner xsep=8pt,inner ysep=5pt] (A) at (2.5,0) {阿贝尔群};
+  \node[draw=CourseRecall,fill=CourseRecall!8,rounded corners=3pt,inner xsep=8pt,inner ysep=5pt] (N) at (5.3,0) {幂零群};
+  \node[draw=CourseDefinition,fill=CourseDefinition!8,rounded corners=3pt,inner xsep=8pt,inner ysep=5pt] (S) at (8.0,0) {可解群};
+  \node[draw=black!50,fill=black!4,rounded corners=3pt,inner xsep=8pt,inner ysep=5pt] (F) at (10.7,0) {有限群};
+
+  \node at (1.15,0) {$\subsetneq$};
+  \node at (3.90,0) {$\subsetneq$};
+  \node at (6.65,0) {$\subsetneq$};
+  \node at (9.35,0) {$\subsetneq$};
+
+  \node[font=\footnotesize,color=CourseVoice] at (1.15,-0.65) {$C_2\times C_2$};
+  \node[font=\footnotesize,color=CourseVoice] at (3.90,-0.65) {$D_8,Q_8$};
+  \node[font=\footnotesize,color=CourseVoice] at (6.65,-0.65) {$S_3$};
+  \node[font=\footnotesize,color=CourseVoice] at (9.35,-0.65) {$A_5$};
+\end{tikzpicture}
+\end{center}
+
+仿照导列的做法，怎样系统地构造出最短的中心列？从顶端 $G$ 向下走，每一步至少要保留 $[G,H_i]$，因此每步取这个最小选择；从底端 $1$ 向上爬，每一步模去前一项后至多能取到整个商群中心 $Z(G/H_{i-1})$，因此每步取它的全原像。顺着这两个方向分别得到两条标准列：
+\begin{itemize}
+  \item \textbf{下中心列（lower central series）：} 令 $\gamma_1(G)=G$，$\gamma_{j+1}(G)=[G,\gamma_j(G)]$（部分文献从 $0$ 编号，记 $G^0=G,\,G^{i+1}=[G,G^i]$，即 $\gamma_{i+1}=G^i$；本书带圆括号的 $G^{(i)}$ 专指导列）。
+  \item \textbf{上中心列（upper central series）：} 令 $Z_0(G)=1$，并定义 $Z_{i+1}(G)$ 为商群中心 $Z(G/Z_i(G))$ 在 $G$ 中的全逆像，即
+  \[
+    \begin{gathered}
+    Z_1(G)=Z(G),\qquad Z_{i+1}(G)/Z_i(G)=Z\bigl(G/Z_i(G)\bigr),\\
+    Z_{i+1}(G)=\{g\in G:[G,\langle g\rangle]\le Z_i(G)\}.
+    \end{gathered}
+  \]
+\end{itemize}
+两条标准列的每一项都特征于 $G$（下中心列由自同构保交换子归纳，上中心列由保持 $Z_i(G)$ 的自同构诱导商群自同构从而保持商群中心之原像归纳）。将下中心列与导列逐项对照：起点 $G^{(0)}=\gamma_1(G)$，若 $G^{(i)}\le\gamma_{i+1}(G)$，则 $G^{(i+1)}=[G^{(i)},G^{(i)}]\le[G,\gamma_{i+1}(G)]=\gamma_{i+2}(G)$，故恒有 $G^{(i)}\le\gamma_{i+1}(G)$——这直观解释了为何下中心列往往比导列下降得更慢。
+
+\begin{courseboard}[用上下中心列刻画幂零类]
+给定整数 $c\ge 0$，以下三条等价：
+\begin{enumerate}
+  \item $G$ 存在长度至多 $c$ 的中心列；
+  \item $Z_c(G)=G$；
+  \item $\gamma_{c+1}(G)=1$。
+\end{enumerate}
+因此两条标准列必在同一最短长度（即幂零类）处分别登顶与触底；不同教材无论采用哪一条作为幂零群的定义，所得概念与幂零类都完全一致。
+\end{courseboard}
+
+将可解群与幂零群并置对比，能看清两者刻画的层次差异：可解群只要求每一层内部交换，仍允许外层元素通过共轭强烈扭转内层（例如 $S_3$ 中换位把 $3$-循环共轭成其逆）；幂零群则进一步要求每一层模去下层后与\emph{整个}大群交换，从而彻底消除了层与层之间的共轭扭转，其“幂零类”精确衡量了群距离阿贝尔群还有多少步。
+
+\begin{proof}
+\textbf{思路：}任意一条长为 $c$ 的中心列在每一层都被上下中心列一左一右“夹住”——从底端向上归纳证明每项不超过上中心列，从顶端向下归纳证明每项包含下中心列，取两端端点立得等价性。
+
+设 $1=H_0\le H_1\le\cdots\le H_c=G$ 为长为 $c$ 的中心列（若更短，在末尾重复 $G$ 补齐）。从底端向上归纳：若 $H_{i-1}\le Z_{i-1}(G)$，则 $[G,H_i]\le H_{i-1}\le Z_{i-1}(G)$，依定义即 $H_i\le Z_i(G)$。从顶端向下归纳：若 $\gamma_j(G)\le H_{c+1-j}$，则 $\gamma_{j+1}(G)=[G,\gamma_j(G)]\le [G,H_{c+1-j}]\le H_{c-j}$。把这两条包含关系合起来，就得到
+\[
+  \gamma_{c+1-i}(G) \le H_i \le Z_i(G) \qquad (0\le i\le c).
+\]
+取 $i=c$ 得 $G=H_c\le Z_c(G)$ 故 $Z_c(G)=G$；取 $i=0$ 得 $\gamma_{c+1}(G)\le H_0=1$。反之，若 $Z_c(G)=G$，上中心列本身便是长为 $c$ 的中心列；若 $\gamma_{c+1}(G)=1$，将下中心列倒排即得长为 $c$ 的中心列。
+\end{proof}
+
+\begin{classroomqa}[另一种证明：商去中心后的错位归纳与中间项比较]
+也可以在商群 $\bar G=G/Z(G)$（记 $Z=Z(G)$，$\pi:G\to\bar G$ 为商映射）上对长度 $c$ 归纳证明 $\gamma_{c+1}(G)=1\implies Z_c(G)=G$。因 $\pi$ 满射，下中心列下标不变：$\pi(\gamma_j(G))=\gamma_j(\bar G)$；而上中心列会整体平移一格：
+\[
+  Z_i(\bar G) = Z_{i+1}(G)/Z,\qquad \pi^{-1}(Z_i(\bar G)) = Z_{i+1}(G)\qquad (i\ge 0).
+\]
+验证只需对 $i$ 归纳：$i=0$ 时 $\bar G$ 的平凡子群原像恰为 $\ker\pi=Z=Z_1(G)$；若第 $i$ 层已证，则 $\bar x\in Z_{i+1}(\bar G)$ 当且仅当对一切 $\bar g\in\bar G$ 有 $\pi([g,x])=[\bar g,\bar x]\in Z_i(\bar G)$，等价于 $[g,x]\in Z_{i+1}(G)$，即 $x\in Z_{i+2}(G)$。
+
+接着对 $c$ 归纳：$c=0$ 时 $\gamma_1(G)=1$ 即 $G=1=Z_0(G)$；当 $c\ge1$ 时，$\gamma_{c+1}(G)=[G,\gamma_c(G)]=1$ 蕴含 $\gamma_c(G)\le Z$，故 $\gamma_c(\bar G)=1$，由归纳假设 $Z_{c-1}(\bar G)=\bar G$，取原像即得 $Z_c(G)=G$。
+
+顺着这一归纳还能比较两列的中间项：由商群中的 $\gamma_{i+1}(\bar G)\le Z_{c-1-i}(\bar G)$（$0\le i\le c-1$）取逆像得
+\[
+  \gamma_{i+1}(G) \le \pi^{-1}\bigl(\gamma_{i+1}(\bar G)\bigr) = \gamma_{i+1}(G)Z
+  \le \pi^{-1}\bigl(Z_{c-1-i}(\bar G)\bigr) = Z_{c-i}(G).
+\]
+第一处包含取等当且仅当 $Z\le\gamma_{i+1}(G)$，这正说明为何两列虽长度相等、中间项却未必重合。例如在幂零类为 $2$ 的 $G=D_8\times C_2$ 中，$\gamma_2(G)=D_8'\times 1\cong C_2$ 严格小于 $Z_1(G)=Z(D_8)\times C_2\cong C_2\times C_2$。
+\end{classroomqa}
+
+\coursetopic{再看三阶上三角矩阵群：导列与下中心列的对照}
+
+为了直观感受导列和下中心列会在哪一步分道扬镳，回到 §3.1 的三阶复可逆上三角矩阵群 $B$ 及其子群 $U=\{u(a,b,c)\}$、$T=\{u(0,0,c)\}$。已知 $B/U\cong(\C^\times)^3$，故 $B'\le U$。在 $U$ 中直接算出逆与交换子：
+\[
+  u(a,b,c)^{-1} = u(-a,-b,ab-c),\qquad
+  [u(a,b,c),u(a',b',c')] = u(0,0,ab'-a'b).
+\]
+对任意 $c\in\C$，取 $a=c,b'=1,b=a'=0$ 即得 $u(0,0,c)$，故 $U'=T$；又 $u(a,b,c)\in Z(U)$ 当且仅当对一切 $a',b'\in\C$ 有 $ab'-a'b=0$，迫使 $a=b=0$，即 $Z(U)=T$。于是 $U$ 是幂零类为 $2$ 的非阿贝尔幂零群（常称 Heisenberg 群），且 $U/T\cong(\C,+)^2$、$T\cong(\C,+)$。
+
+现在把视线放回整个 $B$。对 $1\le i<j\le 3$ 与 $t\in\C$，记初等矩阵 $X_{ij}(t)=I+tE_{ij}$，由 $u(a,b,c)=X_{12}(a)X_{23}(b)X_{13}(c-ab)$ 知这三族初等矩阵生成 $U$。取对角阵 $D=\operatorname{diag}(d_1,d_2,d_3)\in B$，共轭作用为 $DX_{ij}(t)D^{-1}=X_{ij}((d_i/d_j)t)$。在 $\C$ 中可取 $d_i/d_j=2$，立即算出
+\[
+  [D^{-1},X_{ij}(-t)] = DX_{ij}(t)D^{-1}X_{ij}(t)^{-1} = X_{ij}(2t)X_{ij}(-t) = X_{ij}(t).
+\]
+这表明全部生成元 $X_{ij}(t)$ 皆属于 $[B,U]$，结合 $U\trianglelefteq B\implies [B,U]\le U$，便得 $[B,U]=U$ 且 $B'=U$。将 $B$ 的导列与下中心列并排对照：
+\[
+  \begin{gathered}
+  B^{(0)}=B,\quad B^{(1)}=U,\quad B^{(2)}=T,\quad B^{(3)}=1;\\
+  \gamma_1(B)=B,\quad \gamma_2(B)=\gamma_3(B)=\cdots=U.
+  \end{gathered}
+\]
+从第二步起，两列截然分叉：导列只在 $U$ 内部取交换子，非零非对角项迅速被推到右上角并在下一步归零；下中心列每一步却仍允许动用 $B$ 中的对角阵作共轭伸缩，把所有初等矩阵悉数复原，因而永远停留在 $U$，使 $B$ 可解却不幂零。
+
+\begin{supplement}[换成特征二的域时，哪一步需要改写？]
+上面在 $\C$ 上取了 $d_i/d_j=2$；若把基域换成特征为 $2$ 的域（如 $\F_4$），因 $2=0$ 不能这样取。但只要基域 $F$ 至少含三个元素，就总能选出 $\lambda\in F^\times\setminus\{1\}$，令 $d_i/d_j=\lambda$ 且 $u=t/(\lambda-1)$，立刻得
+\[
+  DX_{ij}(u)D^{-1}X_{ij}(u)^{-1} = X_{ij}\bigl((\lambda-1)u\bigr) = X_{ij}(t).
+\]
+故 $B$ 在 $\F_4$ 上依然可解而不幂零。唯一的例外是二元域 $\F_2$：此时可逆对角阵仅有 $I$，于是 $B=U$ 成为幂零类为 $2$ 的 $8$ 阶群。令 $x=X_{12}(1)$、$y=X_{23}(1)$，有 $x^2=y^2=1$ 且 $(xy)^2=X_{13}(1)\ne 1$；取 $r=xy$、$s=x$，便有 $|r|=4$ 与 $srs=r^{-1}$，故 $U(\F_2)\cong D_8$。
+\end{supplement}
+
+\coursetopic{有限 \texorpdfstring{$p$}{p}-群与有限幂零群的结构定理}
+
+把第二回 §2.2 证明的有限 $p$-群不动点同余式用于共轭作用与陪集作用，会陆续得到有限 $p$-群的三条标志性性质：
+\begin{enumerate}
+  \item \textbf{非平凡正规子群必与中心相交非平凡：} 设 $1\ne N\trianglelefteq P$，让 $P$ 共轭作用于 $N$，不动点集恰为 $N\cap Z(P)$。由不动点同余式 $|N\cap Z(P)|\equiv |N|\equiv 0\pmod p$ 且含 $1$，必有 $|N\cap Z(P)|\ge p$。特别地，反复商去非平凡中心会使阶严格下降而在有限步内抵达平凡群，故\textbf{一切有限 $p$-群皆幂零}。
+  \item \textbf{正规化子严格增长条件：} 设 $H<P$，对 $|P|$ 归纳证 $H<N_P(H)$。若 $Z(P)\not\subseteq H$，任取 $z\in Z(P)\setminus H$ 皆在 $N_P(H)\setminus H$ 中；若 $Z(P)\le H$，在阶更小的商群 $\bar P=P/Z(P)$ 中对真子群 $\bar H=H/Z(P)$ 用归纳假设，取 $\bar x\in N_{\bar P}(\bar H)\setminus\bar H$ 的原像 $x$，即有 $x\in N_P(H)\setminus H$。
+  \item \textbf{指数为 $p$ 的子群必正规：} 若 $[P:H]=p$，则 $H<N_P(H)\le P$ 迫使 $N_P(H)=P$（这也是 §1.3 最小素因子指数判据的特例；若仅知指数为某个素数，如 $S_3$ 中指数为 $3$ 的 $2$ 阶子群，结论并不成立）。
+\end{enumerate}
+
+将第二条“正规化子严格增长”与第二回 §2.3 的“Sylow 正规化子自正规化”（$N_G(N_G(P))=N_G(P)$）摆在一起，立刻产生奇妙的碰撞：如果一个有限幂零群 $G$ 对任意真子群都满足 $H<N_G(H)$，那么 $N_G(P)$ 绝不可能是真子群，只能等于 $G$——也就是说，幂零性迫使每个 Sylow 子群都正规。这正是有限幂零群结构定理的精髓。
+
+\begin{courseboard}[有限幂零群的四个等价刻画]
+设有限群 $G$ 的阶为 $|G|=\prod_{i=1}^k p_i^{a_i}$（$p_i$ 为相异素数，$a_i>0$，平凡群对应空积），$P_i\in\Syl_{p_i}(G)$。以下四条等价：
+\begin{enumerate}
+  \item $G$ 是幂零群；
+  \item 对每个真子群 $H<G$，均有 $H<N_G(H)$；
+  \item 每个 Sylow 子群 $P_i$ 都正规于 $G$；
+  \item $G\cong P_1\times P_2\times\cdots\times P_k$。
+\end{enumerate}
+\end{courseboard}
+
+\begin{proof}
+\textbf{思路：}按 $(1)\Rightarrow(2)\Rightarrow(3)\Rightarrow(4)\Rightarrow(1)$ 构成闭环：先借上中心列推出正规化子严格扩张，再用 Sylow 正规化子的自正规性推出每个 $P_i$ 正规，进而由阶互素得到直积分解，最后用直积中交换子逐分量计算回到幂零性。
+
+\textbf{(1)$\Rightarrow$(2)：} 设 $H<G$，在上中心列中取最小的 $i\ge 1$ 使 $Z_i(G)\not\subseteq H$，则 $Z_{i-1}(G)\le H$。任取 $z\in Z_i(G)\setminus H$，对一切 $h\in H$ 皆有 $[h,z]\in [G,Z_i(G)]\le Z_{i-1}(G)\le H$，从而 $z^{-1}hz=h[h,z]\in H$（同理 $zhz^{-1}\in H$），故 $z\in N_G(H)\setminus H$。（对比前段对有限 $p$-群作阶归纳的证法，这一上中心列论证不仅推广了它，还完全摆脱了有限性前提。）
+
+\textbf{(2)$\Rightarrow$(3)：} 记 $D=N_G(P_i)$。若 $D<G$，则由 (2) 得 $D<N_G(D)$，与第二回 §2.3 证得的 $N_G(D)=D$ 直接矛盾。故必有 $N_G(P_i)=G$，即 $P_i\trianglelefteq G$。
+
+\textbf{(3)$\Rightarrow$(4)：} 若 $x\in P_i,\ y\in P_j$（$i\ne j$），由两个子群各自正规可知 $[x,y]=x^{-1}(y^{-1}xy)\in P_i$ 且 $(x^{-1}y^{-1}x)y\in P_j$；因为两子群阶互素、交平凡，故 $xy=yx$。由此乘法映射 $\mu:P_1\times\cdots\times P_k\to G,\ (x_1,\ldots,x_k)\mapsto x_1\cdots x_k$ 是群同态。对因子个数 $r$ 归纳验证单射性：若前 $r-1$ 个因子的乘积群阶为 $|P_1|\cdots|P_{r-1}|$（与 $|P_r|$ 互素），则由 $x_1\cdots x_r=1$ 得 $x_r^{-1}=x_1\cdots x_{r-1}$ 同时属于两群，只能为 $1$，再由归纳假设知其余 $x_i$ 全为 $1$。取 $r=k$ 时像的阶达到 $|G|$，故 $\mu$ 为同构。
+
+\textbf{(4)$\Rightarrow$(1)：} 空积对应幂零类为 $0$ 的平凡群。当 $k\ge 1$ 时，每个有限 $p_i$-群 $P_i$ 皆已证幂零；又直积中的交换子逐分量计算，故 $\gamma_j(\prod_i P_i)=\prod_i \gamma_j(P_i)$。取各 $P_i$ 幂零类的最大值 $c$，即得 $\gamma_{c+1}(G)=1$，从而 $G$ 幂零。
+\end{proof}
+
+这条结构定理揭示了有限幂零群最深刻的特征：在有限幂零群中，不同素数对应的 Sylow 子群彼此完全互不干扰（全部正规且逐元交换），整座群直接裂解成各个 Sylow $p$-子群的直积。因此，分类有限幂零群完全归结为分别分类各个素数对应的有限 $p$-群。
+
+\begin{supplement}[精选例题：判定二面体群 $D_{2n}$ 何时可解、何时幂零]
+对正整数 $n\ge 1$，证明二面体群 $D_{2n}$ 恒可解，并且 $D_{2n}$ 幂零当且仅当 $n$ 是 $2$ 的幂。
+
+\medskip\noindent\textbf{解（法一：由本节 §3.2 有限幂零群结构定理判别）}\quad 旋转子群 $\langle r\rangle\cong C_n$ 在 $D_{2n}$ 中指数为 $2$ 因而正规，且商群 $D_{2n}/\langle r\rangle\cong C_2$ 阿贝尔；两项均阿贝尔，故 $D_{2n}$ 可解（可解长度至多为 $2$，$n\ge 3$ 时恰为 $2$）。
+
+关于幂零性：若 $n=2^m$，则 $|D_{2n}|=2^{m+1}$ 是有限 $2$-群，必幂零。反之，若 $n$ 含奇素因子 $p$，写 $n=p^a k$（$p\nmid k$），则 $|D_{2n}|=2p^a k$。由于反射元皆为 $2$ 阶，全部 $p$ 幂阶元素都落在循环子群 $\langle r\rangle$ 中，故 $P=\langle r^k\rangle\cong C_{p^a}$ 是唯一的 Sylow $p$-子群。倘若 $D_{2n}$ 幂零，按本节 §3.2 有限幂零群结构定理，包含 $\langle s\rangle$ 的 Sylow $2$-子群必与 $P$ 逐元交换；然而 $sr^ks^{-1}=r^{-k}\ne r^k$（因 $|r^k|=p^a\ge 3$），矛盾。故 $n$ 无奇素因子，必为 $2$ 的幂。
+
+\medskip\noindent\textbf{解（法二：直接计算下中心列）}\quad 已知 $\gamma_2(D_{2n})=D_{2n}'=\langle r^2\rangle$。一般地，一方面 $[s,r^m]=r^{2m}$ 给出了下一层的生成元，另一方面共轭 $r^m$ 时旋转使之不变、反射使之变为 $r^{-m}$，故与 $\langle r^m\rangle$ 的所有交换子均落在 $\langle r^{2m}\rangle$ 中。归纳即得
+\[
+  \gamma_{j+1}(D_{2n}) = \langle r^{2^j} \rangle \qquad (j\ge 1).
+\]
+因此存在 $j$ 使 $\gamma_{j+1}(D_{2n})=1$，当且仅当存在 $j$ 使 $n\mid 2^j$，即 $n=2^m$（且当 $n=2^m\ge 4$ 时顺带读出幂零类恰为 $m$）。第一种证法点明了奇素因子破坏不同 Sylow 子群间直积交换性的根源，第二种证法则顺带给出了精确的幂零类。
+\end{supplement}
+
+\section{群的直积、半直积与小阶有限群分类}
+
+现在回到 Hölder 纲领的第二半：已知正规子群 $N$ 与商群 $G/N$，如何拼出原来的群 $G$？最简单的拼法是直积，它足以刻画全部有限生成阿贝尔群，却装不下非交换的 $S_3$——$S_3$ 有正规子群 $A_3\cong C_3$ 与商群 $C_2$，但直积 $C_3\times C_2$ 却是阿贝尔群。症结在于换位 $s=(1\,2)$ 与三循环 $r=(1\,2\,3)$ 并不交换，而是满足 $srs^{-1}=r^{-1}$；要算清任意两个乘积的相乘，就必须记录把 $s$ 移到 $r$ 右侧时发生的共轭扭转。下面我们先整理好直积的理论，再引入带扭转的半直积。
+
+\coursetopic{有限生成阿贝尔群的两种分解与中国剩余定理}
+
+每个阿贝尔群都自带整数倍运算 $n\cdot x$（第七回 §7.1 将把它纳入 $\Z$-模的统一框架）。若阿贝尔群 $G$ 由 $g_1,\dots,g_k$ 生成，则满同态 $\Z^k\to G,\ (a_1,\dots,a_k)\mapsto\sum_i a_i g_i$ 的核记录了生成元之间的全部整数线性关系。只要能为 $\Z^k$ 与这个核同时选出适配基，使核的每个基向量只有一个非零坐标，就能逐坐标取商，将 $G$ 拆成若干循环群的直和。下面先陈述这一基本定理，完整证明留到第七回 §7.5 作为主理想整环上有限生成模结构定理的特例给出。
+
+\begin{courseboard}[有限生成阿贝尔群基本定理]
+每个有限生成阿贝尔群 $G$ 均同构于
+\[
+  G \cong \Z^r \oplus C_{d_1}\oplus\cdots\oplus C_{d_t},
+  \qquad r\ge 0,\quad 2\le d_1\mid d_2\mid\cdots\mid d_t
+\]
+（有限循环因子可空），其中自由秩 $r$ 与\textbf{不变因子}序列 $(d_1,\dots,d_t)$ 由 $G$ 唯一决定（有限部分恰好由 $G$ 中全体有限阶元素组成，且 $G$ 有限当且仅当 $r=0$）。等价地，有限部分还可唯一拆成若干素数幂阶循环群 $C_{p^a}$ 的直和，这批素数幂构成的多重集称为\textbf{初等因子}。
+\end{courseboard}
+
+不变因子与初等因子之间的自由互换，依靠的是互素阶的\textbf{中国剩余定理（CRT）}：当 $\gcd(m,n)=1$ 时，自然同态
+\[
+  \phi: C_{mn}\longrightarrow C_m\times C_n,\qquad [x]_{mn}\longmapsto([x]_m,[x]_n)
+\]
+核平凡（$m\mid x$ 且 $n\mid x$ 蕴含 $mn\mid x$），两端同阶即得同构。若要像“韩信点兵”那样从一对余数显式还原原数，取 Bézout 等式 $um+vn=1$，对任意 $(a\bmod m,b\bmod n)$ 令 $x=a\,vn+b\,um$，即同时满足 $x\equiv a\pmod m$ 与 $x\equiv b\pmod n$。（若 $\gcd(m,n)=d>1$，两余数必须模 $d$ 同余，映射不再满射，如 $C_4\to C_2\times C_2$ 的像仅为对角线。）
+
+具体换算时，将每个不变因子按互素素数幂拆开即得初等因子；反向合并时，把每个素数的幂次升序排列、短行左端补零，再将同列的素数幂逐列相乘，就自动保持整除链（例如 $C_{12}\times C_{18}$ 的 $2$-部分 $(2,4)$ 与 $3$-部分 $(3,9)$ 逐列合并得 $C_6\times C_{36}$；$C_2\times C_4\times C_3$ 将 $3$ 靠右对齐得 $C_2\times C_{12}$）。由此得到阶为 $\prod_p p^{a_p}$ 的有限阿贝尔群同构类数为 $\prod_p P(a_p)$（$P(a)$ 为 $a$ 的整数分拆数）。例如 $12=2^2\cdot 3$ 恰有 $P(2)P(1)=2$ 个阿贝尔群：$C_4\times C_3\cong C_{12}$ 与 $C_2\times C_2\times C_3\cong C_2\times C_6$（前者有 $12$ 阶元，后者元素阶皆整除 $6$，故不同构）。
+
+\coursetopic{外直积的泛性质与内直积判别}
+
+回到一般的群直积。外直积 $H\times K$ 自带典范嵌入 $i_H(h)=(h,1),\,i_K(k)=(1,k)$（群论中“嵌入”指保持运算的单同态，类似拓扑学里到像上的同胚）与满投影 $\pi_H,\pi_K$；由于两投影的核分别是另一坐标轴，两轴皆正规且 $(H\times K)/i_H(H)\cong K$。
+
+给定任意一对同态 $f_H:P\to H$ 与 $f_K:P\to K$，若希望将它们拼成一个同态 $f:P\to H\times K$ 使得 $\pi_H\circ f=f_H$ 且 $\pi_K\circ f=f_K$，两个坐标就已被唯一锁定为 $f(p)=(f_H(p),f_K(p))$；而直积逐坐标相乘，这个映射自动保持乘法。这便是\textbf{直积的泛性质}。
+
+与第一回 §1.3 的商群泛性质对照，两者的箭头方向恰好相反：商群刻画“从商群出发”的同态，直积刻画“以直积为目标”的同态，且两者都能在唯一同构的意义下确定对象本身。以直积为例，若另一带投影的群 $(P',p_H,p_K)$ 也满足同一泛性质，则两组投影分别诱导出保投影同态 $u:P'\to H\times K$ 与 $v:H\times K\to P'$；复合 $u\circ v$ 的两个坐标与恒等映射一致，故由唯一性得 $u\circ v=\id_{H\times K}$，同理 $v\circ u=\id_{P'}$，从而 $u$ 是唯一保持两组投影的群同构。
+
+\begin{center}
+\begin{tikzpicture}[scale=0.92,>=Stealth]
+  \node (P)  at (0,1.65) {$P$};
+  \node (HK) at (0,0)    {$H\times K$};
+  \node (H)  at (-3.55,-0.8) {$H$};
+  \node (K)  at (3.55,-0.8)  {$K$};
+  \draw[->,thick,dashed,CourseResult] (P) -- node[pos=.62,right] {\small $\exists!\,f$} (HK);
+  \draw[->,thick] (P) -- node[above left] {\small $f_H$} (H);
+  \draw[->,thick] (P) -- node[above right] {\small $f_K$} (K);
+  \draw[->>,thick] (HK) -- node[below right] {\small $\pi_H$} (H);
+  \draw[->>,thick] (HK) -- node[below left] {\small $\pi_K$} (K);
+\end{tikzpicture}
+\end{center}
+
+对任意指标集 $I$，直积 $\prod_{i\in I}G_i$ 由所有元组 $(g_i)_{i\in I}$（$g_i\in G_i$）组成；其中仅有限多个坐标非单位元的元组构成一个子群，称为受限直积，在阿贝尔群情形下通常称作\textbf{直和} $\bigoplus_{i\in I}G_i$（非交换群一般不用“直和”一词）。只要只有有限多个 $G_i$ 非平凡，两者完全重合；一旦有无穷多个非平凡因子，在每个非平凡坐标上各挑一个非单位元就得到属于直积却不属于受限直积的元素——例如把 $C_2=\Z/2\Z$ 写作加法群时，全 $1$ 序列 $(\bar1,\bar1,\ldots)$ 落在 $\prod_{n\ge1}C_2$ 中，却不在 $\bigoplus_{n\ge1}C_2$ 里。
+
+若已知一个大群 $G$ 及其两个子群 $H,K$，何时能在内部直接认出直积？
+
+\begin{courseboard}[内直积判别准则]
+设 $H,K\trianglelefteq G$ 且 $H\cap K=1$。则 $HK\trianglelefteq G$，且乘法映射 $H\times K\xrightarrow{\sim} HK,\ (h,k)\mapsto hk$ 是群同构。若更有 $HK=G$，则称 $G$ 为 $H,K$ 的\textbf{内直积}。
+\end{courseboard}
+
+\begin{proof}
+\textbf{思路：}两子群的乘积要按分量相乘，必须能交换来自不同子群的因子。利用两边的正规性，看看交换这两个因子所差的元素同时落在哪两个子群中。
+
+欲证乘法映射为同态，只需验证 $H,K$ 逐元交换，即 $khk^{-1}h^{-1}=1$。由 $H\trianglelefteq G$ 知 $(khk^{-1})h^{-1}\in H$，由 $K\trianglelefteq G$ 知 $k(hk^{-1}h^{-1})\in K$，于是它落入 $H\cap K=1$ 中。映射显然满射到 $HK$；又 $hk=1$ 推出 $h=k^{-1}\in H\cap K=1$，故单射。
+\end{proof}
+
+\coursetopic{半直积的乘法是怎样得到的？}
+
+内直积之所以能推出两子群逐元交换，靠的是两个子群\emph{都}正规。如果只保留其中一边正规（$N\trianglelefteq G$、$H\le G$ 且 $N\cap H=1$），乘法会怎样变化？在 $D_6$ 中取 $N=\langle r\rangle\cong C_3$ 与 $H=\langle s\rangle\cong C_2$，由于 $sr=r^{-1}s$，把 $s$ 移到右侧时必须顺手把 $r$ 换成它的逆。
+
+一般地，想把 $h$ 越过 $n$ 移到右边，恒有 $hn=(hnh^{-1})h$；既然 $N$ 正规，括号内的元素仍在 $N$ 中，于是共轭定义出同态 $\alpha:H\to\Aut(N),\ \alpha_h(n)=hnh^{-1}$。把这一步用在中间的 $h_1n_2$ 上，立得
+\[
+  (n_1h_1)(n_2h_2) = n_1\alpha_{h_1}(n_2)\,h_1h_2.
+\]
+这条公式只涉及 $N,H$ 各自的乘法以及作用 $\alpha$，哪怕事先没有环境群 $G$，也可以直接拿来构造新群。
+
+\begin{courseboard}[外半直积与内半直积判别]
+给定群 $N,H$ 及同态 $\alpha:H\to\Aut(N)$，在集合 $N\times H$ 上定义乘法
+\[
+  (n,h)(n',h') = \bigl(n\,\alpha_h(n'),\,hh'\bigr),
+\]
+即得群 $N\rtimes_\alpha H$（符号 $\rtimes$ 的三角形尖端指向正规因子 $N$，与 $N\trianglelefteq G$ 方向一致），其单位元为 $(1,1)$，逆元为 $(n,h)^{-1}=(\alpha_{h^{-1}}(n^{-1}),h^{-1})$。
+
+反之，在群 $G$ 中若 $N\trianglelefteq G$、$H\le G$ 且 $N\cap H=1$，令 $\alpha_h(n)=hnh^{-1}$，则 $(n,h)\mapsto nh$ 给出同构 $N\rtimes_\alpha H\xrightarrow{\sim} NH$；若进一步满足 $NH=G$，则 $G\cong N\rtimes_\alpha H$（称\textbf{内半直积}）。
+\end{courseboard}
+
+结合律只需核对首分量：分别利用 $\alpha$ 为同态与 $\alpha_{h_1}\in\Aut(N)$，直接计算即知，$((n_1,h_1)(n_2,h_2))(n_3,h_3)$ 与 $(n_1,h_1)((n_2,h_2)(n_3,h_3))$ 的首分量同为
+\[
+  n_1\alpha_{h_1}(n_2)\alpha_{h_1h_2}(n_3)
+  = n_1\alpha_{h_1}(n_2)(\alpha_{h_1}\circ\alpha_{h_2})(n_3)
+  = n_1\alpha_{h_1}\bigl(n_2\alpha_{h_2}(n_3)\bigr).
+\]
+至于逆元，右乘得 $(n\,\alpha_h(\alpha_{h^{-1}}(n^{-1})),\,hh^{-1})=(nn^{-1},1)=(1,1)$，左乘的首分量为 $\alpha_{h^{-1}}(n^{-1})\alpha_{h^{-1}}(n)=1$、次分量同样为 $1$。
+
+对内半直积而言，由上面的乘法公式立刻看出 $\Psi:N\rtimes_\alpha H\to NH,\ (n,h)\mapsto nh$ 是满同态；若 $nh=1$，则 $n=h^{-1}\in N\cap H=1$，核平凡故 $\Psi$ 是同构。须注意，到这里我们仅确定了子群 $NH$ 的结构，若要用半直积刻画整个 $G$，还必须确认 $NH=G$；同样，写外半直积时务必指明作用 $\alpha$，因为同一对群配上不同作用可能给出不同构的群。
+
+在群扩张的整体版图中，半直积恰好架在“直积”与“一般扩张”之间：直积要求 $N$ 与 $H$ 互不干扰（作用 $\alpha$ 平凡），半直积则放开了 $H$ 对 $N$ 的共轭扭转 $\alpha:H\to\Aut(N)$，但仍要求商群 $H$ 能作为补子群完整嵌回 $G$ 中；至于连补子群都不存在的非分裂扩张（如 $C_4$ 扩张 $C_2$ 与 $C_2$），则要靠下文介绍的 $2$-上循环来刻画。
+
+换个角度，从商群反过来审视半直积：给定满同态 $\pi:G\to H$，若想把 $H$ 嵌入 $G$ 当作补群来用，就要为每个 $h\in H$ 挑一个原像代表 $s(h)$，并且要求代表之间的乘法完全服从 $s(h)s(h')=s(hh')$。仅满足 $\pi(s(h))=h$ 未必能做到这一点，例如在 $\Z/4\Z\to\Z/2\Z$ 中，非零类的两个原像 $\bar1,\bar3$ 加倍后都得到 $\bar2\ne\bar0$，都不可能成为二阶元的同态像。
+
+用同态的语言表述，半直积恰好对应\textbf{分裂短正合列}。在 $N\rtimes_\alpha H$ 中，嵌入 $i_N(n)=(n,1)$、$i_H(h)=(1,h)$ 与满投影 $\pi(n,h)=h$ 满足 $i_N$ 单射、$\pi$ 满射且 $\im i_N=\ker\pi$（称一条\textbf{短正合列}），并且带有满足 $\pi\circ s=\id_H$ 的同态\textbf{截面}（section）$s=i_H$：
+\begin{center}
+\begin{tikzpicture}[scale=1.0,>=Stealth]
+  \node (O1) at (0,0) {$1$};
+  \node (N)  at (1.4,0) {$N$};
+  \node (E)  at (3.5,0) {$N\rtimes_\alpha H$};
+  \node (H)  at (5.7,0) {$H$};
+  \node (O2) at (7.0,0) {$1$};
+  \draw[->,thick] (O1)--(N);
+  \draw[->,thick] (N)--node[above]{\small $i_N$}(E);
+  \draw[->>,thick] (E)--node[above]{\small $\pi$}(H);
+  \draw[->,thick] (H)--(O2);
+  \draw[->,thick,dashed,CourseResult,bend left=28] (H) to node[below]{\small $s=i_H\ (\pi\circ s=\id_H)$} (E);
+\end{tikzpicture}
+\end{center}
+其中 $(1,h)(n,1)(1,h)^{-1}=(\alpha_h(n),1)$ 精准复现了给定作用；相对于这两个嵌入，它退化为内直积当且仅当 $\alpha$ 平凡（等价于 $i_H(H)$ 也正规）。反过来，只要任意满同态 $\pi:G\to Q$ 拥有同态截面 $s:Q\to G$（$\pi\circ s=\id_Q$），令 $N=\ker\pi$、$H=s(Q)$，对任意 $g\in G$ 由 $\pi(g\,s(\pi g)^{-1})=1$ 知 $g=(g\,s(\pi g)^{-1})s(\pi g)\in NH$，且若 $x=s(q)\in N\cap H$ 则 $1=\pi(x)=\pi(s(q))=q\implies x=1$，即得 $G\cong N\rtimes Q$。
+
+看两个典型实例。其一是二面体群：令 $\{\pm 1\}$ 以反号作用于 $\Z/n\Z$，乘法 $(a,\varepsilon)(b,\delta)=(a+\varepsilon b,\varepsilon\delta)$ 借 $(a,+1)\mapsto r^a,\ (a,-1)\mapsto r^as$ 给出
+\[
+  D_{2n} \cong (\Z/n\Z)\rtimes\{\pm 1\}.
+\]
+取 $n=3$ 时，同一对因子 $C_3,C_2$ 配平凡作用得 $C_6$，配反号作用则得非阿贝尔群 $D_6\cong S_3$。其二是 $\SL_2(\R)$ 的上三角子群 $B$：记 $u(s)=\begin{psmallmatrix}1&s\\0&1\end{psmallmatrix}$ 与 $d(t)=\begin{psmallmatrix}t&0\\0&t^{-1}\end{psmallmatrix}$（$t\ne 0$），每个矩阵 $\begin{psmallmatrix}t&c\\0&t^{-1}\end{psmallmatrix}$ 都唯一写成 $u(ct)d(t)$；共轭计算 $d(t)u(s)d(t)^{-1}=u(t^2s)$（左乘第一行、右乘第二列各贡献一个 $t$）给出乘法 $(s,t)(s',t')=(s+t^2s',tt')$，即 $B\cong(\R,+)\rtimes\R^\times$，其中 $t$ 按 $s\mapsto t^2s$ 作用——注意此时 $t=-1$ 对应的 $-I$ 作用平凡，说明半直积中的作用完全允许拥有非平凡的核。
+
+\begin{classroomqa}[辨析：为何并非所有扩张都是半直积？]
+把 $C_4$ 写成加法群，取模 $2$ 得短正合列 $1\to C_2\to C_4\to C_2\to 1$。商群中 $\bar1+\bar1=\bar0$，所以同态截面必须把 $\bar1$ 送到一个二阶元，然而 $\bar1$ 的两个原像 $1,3$ 都是四阶元。换个角度，$C_4$ 唯一的二阶子群就是核，根本挑不出与核交平凡的二阶补群；倘若这个阿贝尔群扩张分裂，共轭作用必平凡，所得群只能是 $C_2\times C_2$。
+\end{classroomqa}
+
+这一障碍对任意循环商群都可以写成一个简洁的判据：
+
+\begin{supplement}[精选例题：怎样判断循环商群能否选出同态截面？]
+设 $n\ge 2$，$\pi:G\twoheadrightarrow C_n$，$N=\ker\pi$。取一个原像 $t$ 使 $\pi(t)=\bar1$。截面完全由 $\bar1$ 的像决定，而这个像必落在陪集 $Nt$ 中。由于循环群 $C_n$ 的唯一定义关系是生成元的 $n$ 次幂为 $1$，故
+\[
+  \pi\text{ 有同态截面}\quad\Longleftrightarrow\quad
+  \text{存在 }u\in N\text{ 使 }(ut)^n=1.
+\]
+确实，此时 $s(\bar k)=(ut)^k$ 与代表元无关且 $\pi(s(\bar k))=\bar k$；又因 $\pi(ut)$ 已有阶 $n$，$ut$ 的阶必恰为 $n$。
+
+若 $N\le Z(G)$，该条件可进一步改写为在核中解方程 $u^n=t^{-n}$。例如自然投影 $C_{mn}\to C_n$ 的核由 $\bar n$ 生成，用加法记号，$\bar1$ 的原像形如 $\overline{1+kn}$，所求条件化为
+\[
+  mn\mid n(1+kn)\quad\Longleftrightarrow\quad kn\equiv-1\pmod m .
+\]
+由 Bézout 等式，恰在 $\gcd(m,n)=1$ 时有解——这同时解释了为何 $C_6\to C_2$ 可以取截面而 $C_4\to C_2$ 不行。若核不在中心，展开 $(ut)^n$ 时须依次对 $u$ 作共轭，不可直接写成 $u^nt^n$。
+\end{supplement}
+
+回到第二回 §2.3 分析过的 $12$ 阶群：两个 Sylow 子群交平凡且乘积为全群，其中至少一个正规，另一个自然充当补群。现在只需枚举所有可能的作用并区分它们的同构类。
+
+\begin{supplement}[精选例题：用半直积构造三类不同的 $12$ 阶非阿贝尔群]
+在暂不用 Sylow 定理的前提下，利用半直积分类所有能写成 $C_4\rtimes C_3$、$C_3\rtimes C_4$、$V_4\rtimes C_3$ 与 $C_3\rtimes V_4$（其中 $V_4=C_2\times C_2$）的 $12$ 阶群，并与 $D_{12}\cong C_6\rtimes C_2$ 对比。
+
+\medskip\noindent\textbf{解}\quad 逐一计算各正规因子的自同构群与可能的作用同态：
+\begin{itemize}
+  \item \textbf{$C_4\rtimes C_3$：} 因 $\Aut(C_4)\cong(\Z/4\Z)^\times\cong C_2$，任何同态 $C_3\to\Aut(C_4)$ 必把 $3$ 阶生成元映到阶整除 $\gcd(3,2)=1$ 的元素，只能平凡，故只得直积 $C_4\times C_3\cong C_{12}$。
+  \item \textbf{$C_3\rtimes C_4$：} 因 $\Aut(C_3)\cong(\Z/3\Z)^\times\cong C_2$，除平凡作用给出 $C_{12}$ 外，还有唯一的非平凡同态 $\alpha:C_4=\langle t\rangle\to\Aut(C_3)$ 使 $tat^{-1}=a^{-1}$（$C_3=\langle a\rangle$），所得非阿贝尔群称为\textbf{双循环群} $\Dic_{12}=\langle a,t\mid a^3=t^4=1,\,tat^{-1}=a^{-1}\rangle$。计算它的 $2$ 阶元：对任意 $a^it^j$，当 $j=1,3$ 时 $(a^it^j)^2=a^i(t^ja^it^{-j})t^{2j}=a^{i-i}t^2=t^2\ne 1$（阶为 $4$），当 $j=0$ 时阶整除 $3$，当 $j=2$ 时 $t^2$ 落在中心故 $(a^it^2)^2=a^{2i}$ 仅在 $i=0$ 时为 $1$。因此 $\Dic_{12}$ \textbf{恰有唯一的 $2$ 阶元 $t^2$}，可知与含 $7$ 个 $2$ 阶元的 $D_{12}$ 不同构。
+  \item \textbf{$V_4\rtimes C_3$：} $V_4=C_2\times C_2$ 的自同构等价于置换三个非单位元，故 $\Aut(V_4)\cong S_3$。平凡作用给出 $V_4\times C_3\cong C_2\times C_6$；两条非平凡同态将 $C_3$ 的生成元分别送到互逆的两个 $3$-循环，互换 $C_3$ 的生成元即得同构群，其作用恰好轮换三个非单位元，所得非阿贝尔群正是 $A_4=V_4\rtimes C_3$（因 $V_4\trianglelefteq A_4$ 且 $(1\,2\,3)$ 共轭轮换三个双换位）。
+  \item \textbf{$C_3\rtimes V_4$：} 平凡作用给出 $C_2\times C_6$；非平凡作用的核为 $V_4$ 中的一个二阶因子，它与 $C_3$ 交换，另一因子对 $C_3$ 取逆，因此得到 $C_2\times S_3$。在 $D_{12}$ 中，$\langle r^3\rangle$ 是中心二阶子群，$\langle r^2,s\rangle\cong S_3$，两者交平凡且乘积为全群，所以这个群正是 $D_{12}$。
+\end{itemize}
+三个非阿贝尔群 $\Dic_{12},A_4,D_{12}$ 的 $2$ 阶元个数分别为 $1,3,7$，因而两两不同构；再结合第二回 §2.3 的 Sylow 穷举，一切 $12$ 阶群恰好就归为这五类：$C_{12},\,C_2\times C_6,\,D_{12},\,A_4,\,\Dic_{12}$。
+\end{supplement}
+
+对于分裂扩张，核、商与共轭作用三者已经完全锁定了乘法；但在 $C_4$ 与 $C_2\times C_2$ 这对非分裂与分裂扩张中，这三项数据完全一致，乘法却仍有偏差。把这份偏差写进公式，就自然看到了二阶群上同调的几何与代数意义。
+
+\begin{supplement}[从半直积到二阶群上同调 $H^2(Q,N)$]
+设 $1\to N\to G\xrightarrow{\pi} Q\to 1$ 是一条短正合列，先假设 $N$ 为阿贝尔群。虽然未必存在\emph{群同态}截面，但作为集合，总能为每个陪集 $x\in Q$ 选定一个代表元 $s(x)\in G$（并约定 $s(1)=1$）。
+
+用 $s(x)$ 共轭 $N$ 得到作用 $\alpha_x(n)=s(x)ns(x)^{-1}$；因 $N$ 交换，把代表元换成 $ns(x)$ 丝毫不影响共轭结果，故同态 $\alpha:Q\to\Aut(N)$ 良定义。接下来比较两代表元的乘积：$s(x)s(y)$ 与 $s(xy)$ 落在同一陪集，必相差一个 $N$ 中元素：
+\[
+  s(x)s(y) = f(x,y)\,s(xy),\qquad f(x,y)\in N.
+\]
+截面 $s$ 是同态当且仅当 $f$ 恒为 $1$。将 $s(x)s(y)s(z)$ 分别按两种顺序结合，并把所有属于 $N$ 的因子移到左侧（右侧结合时 $f(y,z)$ 越过 $s(x)$ 多出一次作用 $\alpha_x$），比较两边 $s(xyz)$ 前的系数，便得\textbf{$2$-上循环条件}
+\[
+  f(x,y)\,f(xy,z) = \alpha_x\bigl(f(y,z)\bigr)\,f(x,yz).
+\]
+若改换一套代表元 $s'(x)=c(x)s(x)$（$c:Q\to N$ 且 $c(1)=1$），展开 $s'(x)s'(y)$ 并从右侧提出 $s'(xy)$，得
+\[
+  f'(x,y)=c(x)\,\alpha_x(c(y))\,c(xy)^{-1}\,f(x,y).
+\]
+乘在 $f$ 前面的因子称为\textbf{$2$-余边界}。全体满足 $f(1,y)=f(x,1)=1$ 的归一化 $2$-上循环模去归一化 $2$-余边界，便构成\textbf{二阶群上同调} $H^2(Q,N)$（与非归一化版本同构）。固定核 $N$、商 $Q$ 与作用 $\alpha$ 后，$H^2(Q,N)$ 精确分类了全部扩张的等价类（两扩张间的同构须在指定核与商上诱导恒等），而扩张分裂恰等价于能改选代表使 $f\equiv 1$，即上同调类 $[f]=0$。
+
+反过来，每个归一化 $2$-上循环 $f$ 也确能重建一个扩张：在 $N\times Q$ 上定义
+\[
+  (n,x)(m,y)=\bigl(n\,\alpha_x(m)f(x,y),\,xy\bigr).
+\]
+展开三重乘积，结合律恰归结为 $2$-上循环条件，归一化保证 $(1,1)$ 为单位元；给定任一因子与乘积，先在 $Q$ 中解出第二坐标再借 $\alpha_x$ 可逆解出第一坐标，故左右逆皆存在，且投影到 $Q$ 的核正是 $N\times\{1\}$。记这个群为 $G_f$。若 $f'$ 由上述换代表元公式给出，则新代表 $s'(x)=c(x)s(x)$ 对应坐标变换
+\[
+ G_{f'}\longrightarrow G_f,\qquad (n,x)\longmapsto(nc(x),x),
+\]
+代入乘法即得保乘性，逆映射只需将 $c(x)$ 换成 $c(x)^{-1}$。反过来，任何保持指定核与商不变的同构都将 $(1,x)$ 送到某个 $(c(x),x)$，比较乘积便恢复同一换元公式。
+
+以 $N=Q=C_2$ 配平凡作用为例，记商群非单位元为 $q$。归一化后唯一待定值是 $f(q,q)=s(q)^2\in N$；换代表元 $s'(q)=c(q)s(q)$ 时因作用平凡且 $c(q)^2=1$，这个平方不变。于是平方取 $1$ 给出分裂扩张 $C_2\times C_2$，平方取 $N$ 的非单位元给出 $4$ 阶元生成的 $C_4$，两种可能都可实现，这与 $H^2(C_2,C_2)\cong C_2$ 的计算结果完全一致。
+\end{supplement}
+
+回到本回开头的两个四阶群，“拆开”与“拼回”这两件事如今已界限分明：拆开时，Jordan--Hölder 定理保证无论沿哪条合成列拆到底，所得单群因子及重数不变，而可解性与幂零性分别从相邻商的交换性和中心位置刻画群的层次结构；拼回时，仅给出两个 $C_2$ 并不足以定型，能否选出满足 $s(q)^2=1$ 的代表元区分了分裂的 $C_2\times C_2$ 与非分裂的 $C_4$，一般扩张则同时依赖代表元对核的共轭作用以及乘法偏差 $f(x,y)$。
+
+至此我们已经见识了群在集合上的作用，也见识了群在另一个群上的自同构作用。下一回把作用的对象换成复向量空间，要求每个群元按线性变换来作用——由此可以动用线性代数和矩阵的迹（特征标），从全新的维度反观有限群的结构。
+
+\begin{furtherreading}
+合成列、Jordan--Hölder 定理、$A_n$ 单性、直积与半直积可对照肖梁《Honors Abstract Algebra at Peking University》（2023），§§3.3--3.4、§§4.1--4.4、§§5.1--5.4（印刷页 21--40），以及 Dummit--Foote《Abstract Algebra》（第 3 版），§§3.4--3.5、§4.6、§§5.1--5.5（印刷页 101--111、149--151、152--187）。关于小阶群的几何实现，可参 J.-P. Serre《Finite Groups: An Introduction》（2016），§§10.1--10.2（印刷页 154--160），看 $A_4,S_4,A_5$ 如何出现为射影线性群的子群；奇数阶定理形式化验证见 G. Gonthier 等，《A Machine-Checked Proof of the Odd Order Theorem》（2013）。
+
+导列、可解群、上下中心列与有限幂零群可对照肖梁《Honors Abstract Algebra at Peking University》（2023），§8（印刷页 54--62），以及 Dummit--Foote《Abstract Algebra》（第 3 版），§6.1（印刷页 188--200）。
+\end{furtherreading}
+\fi
+
+\BookReview{%
+\ReviewSection{合成列能确定什么}
+非平凡群若没有非平凡真正规子群，称为\textbf{单群}。全部阿贝尔单群恰为素数阶循环群 $C_p$；有限单群分类定理进一步给出其余三类——交错群 $A_n$（$n\ge 5$）、有限李型单群以及 $26$ 个散在单群。
+
+有限次正规列 $1=G_0\trianglelefteq\cdots\trianglelefteq G_t=G$ 只要求每项正规于紧邻其上的下一项；若每个相邻商 $G_i/G_{i-1}$ 都是单群，则称其为\textbf{合成列}，各商称为合成因子。有限群可从顶端不断选取极大真正规子群使群阶严降，故合成列必然存在。
+
+\paragraph{Jordan--Hölder 定理。}
+凡有有限合成列的群，其任意两条合成列长度相同，且合成因子计入重数后至多相差排列次序。对有限群按阶归纳：若两列顶端的极大真正规子群相同，直接在其中归纳；若为不同的 $M,N$，极大性迫使 $MN=G$，令 $D=M\cap N$，由第二同构定理得
+\[
+  M/D\cong G/N,\qquad N/D\cong G/M.
+\]
+给 $D$ 取一条合成列，在末尾分别接上 $M,G$ 与 $N,G$，所得两条新列仅在最后两个商的次序上有别；分别在 $M,N$ 内用归纳假设将两条原列与对应新列比较，即证。
+
+若群无限但拥有有限合成列，改按最短合成列的长度 $t$ 归纳：让真正规子群 $K$ 与最短列逐项相交，每个相邻商同构于原单商的正规子群（故或平凡或满射）；若全为满射则每步有 $G_i=(K\cap G_i)G_{i-1}$，逐层推上得 $G\le K$ 矛盾，故删去重复项即得 $K$ 的更短合成列。
+
+\paragraph{交错群的单性。}
+置换的符号等于任意换位分解中 $(-1)^{\text{换位数}}$，亦等于 $(-1)^{\text{逆序数}}$ 从而良定义；符号同态的核 $A_n$ 为偶置换群。把换位两两配对，相同者抵消，共一点者相乘得 $3$-循环，不交者满足 $(ab)(cd)=(acb)(acd)$，故全体 $3$-循环生成 $A_n$。当 $n\ge 5$ 时，重命名若为奇置换可在另两字母上补乘换位修正，因此 $3$-循环在 $A_n$ 中彼此共轭。欲证 $1\ne N\trianglelefteq A_n$ 必为全群，只需从任取的 $1\ne\sigma\in N$ 中借共轭交换子消去无关循环、造出一个 $3$-循环：
+\begin{itemize}
+  \item 若 $\sigma$ 含长度 $r\ge 4$ 的循环 $(1\,2\,\dots\,r)$，取 $t=(1\,2\,3)$，则 $\sigma^{-1}t\sigma t^{-1}=(1\,3\,r)\in N$；
+  \item 否则取 $\sigma^2$ 与 $\sigma^3$ 中非平凡者化为纯 $3$-循环或纯换位之积（单个 $3$-循环已毕）；若含两个 $3$-循环 $(123)(456)$，取 $t=(124)$ 得五循环 $t\sigma t^{-1}\sigma^{-1}=(12534)\in N$，归入前一种情形；
+  \item 若纯由换位组成，必至少含 $(12)(34)$，用 $t=(123)$ 作同一乘积得双换位 $(13)(24)$；重命名为 $\tau=(ab)(cd)$ 并取第五字母 $e$ 与 $u=(cde)$，算得 $\tau u\tau^{-1}u^{-1}=u^{-2}=u\in N$（这正是 $n\ge 5$ 不可或缺之处；$A_4$ 中 $1$ 与三个双换位恰构成真正规子群 $V_4$）。
+\end{itemize}
+
+\ifreviewonly\Needspace{10\baselineskip}\else\Needspace{18\baselineskip}\fi
+\ReviewSection{导列与中心列的区别}
+记交换子 $[x,y]=x^{-1}y^{-1}xy$，$[H,K]$ 为所有 $[h,k]$（$h\in H,k\in K$）生成的子群。由 $xy=yx[x,y]$ 知，对 $N\trianglelefteq G$，$G/N$ 阿贝尔当且仅当导子群 $G'=[G,G]\le N$，故一切到阿贝尔群的同态都唯一地经阿贝尔化 $G_\ab=G/G'$ 分解。
+
+\begin{itemize}
+  \item \textbf{可解性：} 若群 $G$ 有一个相邻商均为阿贝尔群的有限次正规列，就称 $G$ 可解。令 $G^{(0)}=G,\ G^{(i+1)}=[G^{(i)},G^{(i)}]$；从 $G$ 往下数，任意阿贝尔商列的第 $i$ 步都包含 $G^{(i)}$，故可解等价于导列有限步抵达 $1$（对有限群又等价于合成因子全为素数阶循环群）。
+  \item \textbf{幂零性：} 存在有限中心列 $1=H_0\le\cdots\le H_c=G$ 满足 $[G,H_i]\le H_{i-1}$（即 $H_i/H_{i-1}\le Z(G/H_{i-1})$）的群称为幂零群。定义下中心列 $\gamma_1=G,\ \gamma_{j+1}=[G,\gamma_j]$ 与上中心列 $Z_0=1,\ Z_{i+1}/Z_i=Z(G/Z_i)$，从两端归纳夹逼得
+  \[
+    \gamma_{c+1-i}\le H_i\le Z_i\qquad(0\le i\le c),
+  \]
+  故存在长度至多为 $c$ 的中心列 $\iff\gamma_{c+1}=1\iff Z_c=G$。最小的 $c$ 称为幂零类。
+\end{itemize}
+
+以 $S_3$ 为例，$S_3'=A_3$ 而 $S_3^{(2)}=1$，故 $S_3$ 可解；但换位把 $3$-循环共轭为其逆，导致 $[S_3,A_3]=A_3$，于是 $\gamma_j(S_3)=A_3$ 对一切 $j\ge 2$ 恒成立，说明可解群未必幂零。
+
+\paragraph{有限幂零群结构定理。}
+在幂零群 $G$ 中，对真子群 $H<G$ 取首个不含于 $H$ 的 $Z_i(G)$，其中的元素模 $Z_{i-1}(G)\le H$ 与全群交换，故 $Z_i(G)\le N_G(H)$，从而 $H<N_G(H)$。另一方面，对任意有限群 $G$ 的 Sylow $p$-子群 $P$，令 $D=N_G(P)$；因 $P$ 是 $D$ 中唯一的 Sylow $p$-子群，正规化 $D$ 的元素也必正规化 $P$，故 $N_G(D)=D$。若 $G$ 幂零，则 $D<G$ 会与 $D<N_G(D)$ 冲突，迫使 $D=G$，即每个 Sylow 子群都正规；不同素数的 Sylow 子群阶互素且逐元交换，全群遂为它们的直积。反之，非平凡有限 $p$-群中心非平凡，对中心取商归纳知有限 $p$-群幂零，而有限直积的交换子逐分量计算，故这类直积亦必幂零。
+
+\clearpage
+\ReviewSection{直积、半直积与扩张}
+有限生成阿贝尔群总同构于 $\Z^r\oplus C_{d_1}\oplus\cdots\oplus C_{d_t}$（$r\ge 0$，$2\le d_1\mid\cdots\mid d_t$，有限部分可空），自由秩 $r$ 与不变因子序列唯一决定。由中国剩余定理，$\gcd(m,n)=1$ 时 $C_{mn}\cong C_m\times C_n$，因此可自由按素数幂拆成初等因子；反向合并时只需把各素数的幂次升序排列、靠右对齐，再逐列相乘。
+
+在群 $G$ 内，若 $H,K\trianglelefteq G$ 且 $H\cap K=1$，则 $[H,K]\le H\cap K=1$ 保证逐元交换，乘法给出内直积 $H\times K\cong HK$。若放松为 $N\trianglelefteq G$、$H\le G$，由共轭关系 $hn=\alpha_h(n)h$（$\alpha_h(n)=hnh^{-1}$）引出半直积乘法
+\[
+  (n,h)(n',h')=\bigl(n\,\alpha_h(n'),\,hh'\bigr).
+\]
+任给同态 $\alpha:H\to\Aut(N)$，该公式都在 $N\times H$ 上构成外半直积 $N\rtimes_\alpha H$；在环境群 $G$ 内识别 $G\cong N\rtimes_\alpha H$ 时，须同时核验 $N\cap H=1$（写法唯一）与 $NH=G$（穷尽全群）。例如 $D_{2n}\cong C_n\rtimes C_2$，其中 $C_2$ 的非单位元把旋转送成其逆；具体在 $S_3$ 中取 $r=(1\,2\,3)$ 与 $s=(1\,2)$，用 $sr=r^{-1}s$ 将中间的 $s$ 移至右侧即得乘法
+\[
+ (r^is^j)(r^ks^\ell)=r^{i+(-1)^j k}s^{j+\ell}\qquad(i,k\bmod 3,\ j,\ell\bmod 2),
+\]
+式中的负号记录了换位对三循环的共轭作用，若撤去负号让两因子直接交换，便回到 $C_3\times C_2$。
+
+\begin{courserecap}[核与商都是 $C_2$，为何仍有两种群？]
+短正合列 $1\to N\to G\xrightarrow{\pi} H\to 1$ 表示 $\pi$ 满射且 $N$ 经单射等同于 $\ker\pi$。若存在同态截面 $s:H\to G$ 使 $\pi\circ s=\id_H$，称扩张分裂；此时 $N\cap s(H)=1$ 且任意 $g\in G$ 可拆成 $(g\,s(\pi g)^{-1})s(\pi g)\in N\cdot s(H)$，故 $G\cong N\rtimes s(H)$。
+
+若 $N=H=C_2$，因为 $\Aut(C_2)$ 平凡，分裂时只能得到 $C_2\times C_2$；而把 $C_4$ 模掉二阶子群虽然也得到 $C_2$，商群的生成元却只有两个四阶原像，无法选出同态截面。一般地，$C_n$ 的生成元满足 $x^n=1$，所以有截面当且仅当它有 $n$ 阶原像。
+\end{courserecap}
+}

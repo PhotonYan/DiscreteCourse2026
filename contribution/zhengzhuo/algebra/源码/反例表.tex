@@ -1,0 +1,35 @@
+% 两版共用。详版排在全书末尾，复习版排在卷首。
+\noindent\begin{minipage}{\textwidth}
+\textbf{用十组反例检验定理的条件}
+\begin{center}
+\footnotesize\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{3.45cm}
+  >{\raggedright\arraybackslash}p{4.85cm}
+  >{\raggedright\arraybackslash}p{6.55cm}@{}}
+\toprule
+反例 / 边界情形 & 具体构造与现象 & 可以推出什么 \\
+\midrule
+Lagrange 逆命题与正规性不传递 & $A_4$ 无 $6$ 阶子群；$D_8$ 中 $\langle s\rangle\trianglelefteq\langle s,r^2\rangle\trianglelefteq D_8$ 但 $\langle s\rangle\not\trianglelefteq D_8$ & 群阶的因子未必是子群的阶；正规性不传递（区别于特征子群） \\
+\addlinespace[2pt]
+合成因子相同的两个群 & $C_4$ 与 $C_2\times C_2$ 均有正规子群 $C_2$，商群也为 $C_2$ & 前者非分裂，后者为直积；合成因子无法唯一决定群 \\
+\addlinespace[2pt]
+可解性、幂零性与 $S_6$ 外自同构 & $S_3$ 可解，但 $\gamma_j(S_3)=A_3$ 对一切 $j\ge2$ 成立；$S_6$ 的外自同构把换位映为三个两两不相交的换位之积 & 可解群未必幂零；$n=6$ 是 $\Aut(S_n)=\Inn(S_n)$ 的唯一例外（一般自同构未必是共轭） \\
+\addlinespace[2pt]
+不变补空间与特征标表 & $C_p$ 的生成元在 $\F_p^2$ 上作用为 $(x,y)\mapsto(x+y,y)$，直线 $y=0$ 无不变补；$D_8\not\cong Q_8$ 特征标表相同 & 域的特征整除群阶时，完全可约性可失效；普通复特征标表不完全决定群同构类 \\
+\addlinespace[2pt]
+素理想、极大理想与非交换单环 & $\Z[x]$ 中 $(x),(2)$ 素而不极大；$M_2(\C)$ 有非零奇异矩阵却无非平凡双边理想 & 交换环的素理想保证商为整环；非交换环即使没有非平凡双边理想，也未必是域 \\
+\addlinespace[2pt]
+几类整环的区别 & $\Z[\frac{1+\sqrt{-19}}{2}]$（PID 非 ED）；$\Z[x]$（UFD 非 PID）；$\Z[\sqrt{-5}]$（整闭非 UFD） & 域 $\subsetneq$ ED $\subsetneq$ PID $\subsetneq$ UFD $\subsetneq$ GCD $\subsetneq$ 整闭 $\subsetneq$ 整环 \\
+\addlinespace[2pt]
+四次多项式没有有理根仍可能可约 & $x^4+4=(x^2+2x+2)(x^2-2x+2)\in\Q[x]$ & 无有理根判不可约仅对二、三次有效；四次还要排除二次因式 \\
+\addlinespace[2pt]
+自由模与有限生成模 & 理想 $(x,y)$ 作为 $k[x,y]$-模非自由（$k$ 为域）；$\Q$ 作为 $\Z$-模不是有限生成的 & PID 上自由模的子模仍自由；结构定理的有限直和分类要求被分类的模有限生成 \\
+\addlinespace[2pt]
+扩张次数与合成域 & $\Q^{\mathrm{alg}}/\Q$ 是无限次代数扩张，$\Q(T)/\Q$ 由超越元 $T$ 生成且次数无限；取 $E_1=E_2=\Q(\sqrt2)$ 则 $[E_1E_2:\Q]=2<2\cdot 2$ & 扩张有限当且仅当它是有限生成的代数扩张；合成域次数满足 $[E_1E_2:F]\le[E_1:F][E_2:F]$，等号未必成立 \\
+\addlinespace[2pt]
+正规性、重根与 Galois 群 & $\Q\subset\Q(\sqrt[3]{2})\subset\Q(\sqrt[3]{2},\zeta_3)$；$X^p-T$ 在 $\F_p(T)$ 上不可约但在分裂域中等于 $(X-T^{1/p})^p$；$\bigcup_{n\ge0}\F_p(T^{1/p^n})$ 完全而 $\F_p(T)$ 不完全；$\Gal(\Q(\zeta_8)/\Q)\cong C_2\times C_2$ & 域塔顶层正规不代表中间域正规；非完全域上不可约多项式可有重根；无限扩张中完全性不向下传递；单生成扩张的 Galois 群未必循环 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{minipage}\par

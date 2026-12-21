@@ -1,0 +1,498 @@
+\chapter{选适配基分解商模\quad 凭不变因子辨相似}
+\ifreviewonly\else
+
+\begin{coursemotivation}
+在线性代数中，向量空间的标量来自域，非零标量都能做除法，所以高斯消元畅通无阻——只要生成向量之间满足 $2v_1+3v_2=0$，在实数域上只需移项除以 $2$ 写成 $v_1=-\frac32v_2$，便能直接把 $v_1$ 从生成元中删去。可一旦标量来自不能随便做除法的环（例如整数环 $\Z$ 或多项式环 $F[x]$），这套做法就会立刻卡壳：比如在加法群 $\Z/2\Z$ 中，$\bar 1$ 生成全群且满足 $2\bar 1=0$，却绝不能两边除以 $2$ 推出 $\bar 1=0$。
+
+把向量空间的标量域推广为一般环，得到的新结构就是\textbf{模}。它能把看似无关的两大经典问题——\textbf{有限生成阿贝尔群的分类}（标量环为 $\Z$）与\textbf{矩阵的有理标准形、Jordan 标准形}（标量环为 $F[x]$）——纳入同一套框架。面对无法靠除法直接消去的生成元关系，我们自然要问：能否重新挑选一组生成元，再配上一组基本关系，使每条基本关系只牵涉单个生成元，而其余所有关系都由它们推出？
+\end{coursemotivation}
+
+在动手处理这组关系之前，先厘清一个更根本的问题：当标量不再来自域（不能随意除以非零元）时，我们在线性代数中习以为常的运算与化简方法，究竟还有哪些可以照常运转？
+
+\section{模的定义与环上的标量作用}
+
+在任意加法群里，$3v$ 表示 $v+v+v$；按同样的方式理解整数倍，就能直接验证 $2(3v)=6v$ 与 $2v+3v=5v$。回头看第六回 §6.3 的商环 $F[x]/(f)$，拿多项式去乘一个剩余类，也同样满足结合律与分配律。把这些在一般环上依然成立的数乘规则抽象出来，就得到了\textbf{模}（module）的定义。
+
+本回默认标量环 $R$ 是交换含幺环，标量统一写在左侧。（若 $R$ 非交换，左模的 $(rs)m=r(sm)$ 与右模的 $m(rs)=(mr)s$ 必须严格区分，不可随意调换次序。）
+
+\begin{courseconcept}[$R$-模与子模]
+设 $R$ 为交换含幺环。一个\textbf{$R$-模}（$R$-module）由阿贝尔群 $(M,+)$ 与标量乘法 $R\times M\to M,\ (r,m)\mapsto rm$ 组成，满足对一切 $r,s\in R$ 与 $m,n\in M$：
+\[
+  r(sm) = (rs)m,\qquad 1_R m = m,\qquad
+  r(m+n) = rm+rn,\qquad (r+s)m = rm+sm.
+\]
+前两式刻画环乘法如何顺次作用，后两式则把环的加法与模的加法连为一体。加法子群 $L\subseteq M$ 若对数乘封闭（$\forall\,r\in R,\ rL\subseteq L$），称为\textbf{子模}（submodule）。
+\end{courseconcept}
+
+由 $(0_R+0_R)m=0_Rm+0_Rm$ 消去得 $0_Rm=0_M$，再对 $(1_R+(-1_R))m$ 用分配律得 $(-1_R)m=-m$。两条分配律各司其职：固定 $r\in R$ 时，$m\mapsto rm$ 保持加法，是阿贝尔群自同态环 $\End(M,+)$ 的元素；固定 $m\in M$ 时，$r\mapsto rm$ 同样保持加法。连同结合律与 $1_Rm=m$，赋予阿贝尔群 $M$ 一个 $R$-模结构完全等价于指定一个含幺环同态
+\[
+  R \longrightarrow \End(M,+),\qquad r \longmapsto (m\longmapsto rm)
+\]
+（右端的乘法是映射复合）。对照第四回 §4.1 的群表示：群元皆可逆，因而群表示取值于可逆变换群 $\GL(V)$；而在环上标量未必可逆（如乘 $0$ 会把整个模映到 $0$），因此必须放宽到全体加法群自同态组成的环 $\End(M,+)$。反过来，给定含幺环同态 $\rho:R\to\End(M,+)$，令 $rm=\rho(r)(m)$，四条模公理分别对应 $\rho(rs)=\rho(r)\circ\rho(s)$、$\rho(1_R)=\id_M$、$\rho(r)$ 保加法以及 $\rho(r+s)=\rho(r)+\rho(s)$。
+
+\par\Needspace{5\baselineskip}
+下面四类常见模展示了标量作用的多样面貌：
+\begin{itemize}
+  \item \textbf{向量空间与理想：} 当 $R=F$ 为域时，$F$-模正是 $F$-向量空间；当 $M=R$ 以环乘法作数乘时，$R$ 的子模恰是 $R$ 的理想。
+  \item \textbf{阿贝尔群即 $\Z$-模：} 每个阿贝尔群 $A$ 上恰有唯一的 $\Z$-模结构（$1\cdot a=a$ 与分配律一起迫使正整数倍就是反复相加、$(-n)a=-(na)$），且 $\Z$-模同态就是群同态。
+  \item \textbf{直积与直和：} 一族模的直积 $\prod_{i\in I}M_i$ 逐坐标运算；直和 $\bigoplus_{i\in I}M_i$ 是其中仅有限个坐标非零的子模。有限指标时两者重合；无限指标时，直和恰由取自各坐标嵌入子模的有限和构成（即便各 $M_i$ 没有基亦然），例如 $(1,1,1,\ldots)$ 落在 $\prod_{n\ge 1}\Z$ 中，却不在 $\bigoplus_{n\ge 1}\Z$ 中。
+  \item \textbf{限制标量与 $R$-代数：} 给定含幺环同态 $\rho:R\to S$，任何 $S$-模借 $rm=\rho(r)m$ 退化为 $R$-模，称为\textbf{限制标量}。特别地，配备结构映射 $\rho:R\to S$ 的交换环 $S$ 兼有加法、环乘法与来自 $R$ 的数乘，且满足 $r(st)=(rs)t=s(rt)$，称为一个\textbf{$R$-代数}（$R$-algebra）。
+\end{itemize}
+
+\begin{classroomqa}[{群环 $\C[G]$ 的左模怎样给出第四回 §4.1 的群表示？}]
+这里暂时放开非交换标量环。给定有限群 $G$ 的有限维复表示 $\rho:G\to\GL(V)$，线性延拓
+\[
+  \Bigl(\sum_{g\in G} a_g g\Bigr)v = \sum_{g\in G}a_g\rho(g)v
+\]
+便给出一个含幺环同态 $\C[G]\to\End_\C(V)$（由 $\rho(gh)=\rho(g)\rho(h)$ 保乘法），使 $V$ 成为左 $\C[G]$-模。反过来，在任意复有限维左 $\C[G]$-模中，乘以 $g$ 是可逆复线性变换（逆变换为乘 $g^{-1}$），因此单看群元的作用即可完整还原群表示。两种语言一一对应：子表示即子模，交织算子即模同态，不可约表示即单模；而让群代数通过增广映射 $\varepsilon:\C[G]\to\C$ 作用于 $\C$ 上，每个 $g$ 都作用为 $1$，所得正是平凡表示 $\mathbf 1$。
+
+不过 $\C[G]$ 与本回的 PID 风格迥异：只要 $G\ne 1$，任取 $g\ne 1$ 皆有 $(g-1)\sum_{h\in G}h=0$，故 $\C[G]$ 既有零因子又在 $G$ 非阿贝尔时不交换；其上每个子模皆存在直补（半单性）依靠的是第四回 §4.1 的 Maschke 定理，而本回 §7.4 即将建立的适配基定理则根植于交换 PID 的整除结构。
+\end{classroomqa}
+
+\section{模同态、商模与生成关系}
+
+如果一个模中的元素满足 $2v_1+3v_2=0$，把 $v_1,v_2$ 送到另一个模中的 $w_1,w_2$ 后，我们希望仍有 $2w_1+3w_2=0$。正如向量空间之间用线性映射保持线性关系，对模也定义：若映射 $f:M\to N$ 保持加法且满足 $f(rm)=rf(m)$，则称其为\textbf{$R$-模同态}（或 $R$-线性映射），全体组成集合 $\Hom_R(M,N)$。
+
+在 $\Hom_R(M,N)$ 上逐点定义加法与数乘 $(rf)(m)=rf(m)$，它本身也成为 $R$-模；验证 $rf$ 仍为模同态时，下面倒数第二步正用到了 $R$ 的交换律：
+\[
+  (rf)(sm) = r(f(sm)) = r(sf(m)) = (rs)f(m) = (sr)f(m) = s((rf)(m)).
+\]
+对任意模同态 $f:M\to N$，其核 $\ker f$ 与像 $\im f$ 都对数乘封闭（$f(m)=0\implies f(rm)=0$，$n=f(m)\implies rn=f(rm)$），因而是子模；与群同态一样，$f$ 单射当且仅当 $\ker f=0$，双射同态即为模同构。
+
+再看取商：在加法商群 $M/L$ 中，代表元 $m$ 与 $m+\ell$（$\ell\in L$）乘上标量 $r$ 后相差 $r\ell$；要使数乘 $r(m+L)=rm+L$ 良定义，充要条件恰是对一切 $r\in R,\ \ell\in L$ 有 $r\ell\in L$，即 $L$ 是子模。由此得到\textbf{商模} $M/L$。取 $L=\ker f$ 时，群论第一同构定理已给出加法群双射 $\bar f:M/L\to\im f,\ m+L\mapsto f(m)$，再核对
+\[
+  \bar f\bigl(r(m+L)\bigr)=f(rm)=rf(m)=r\bar f(m+L),
+\]
+立知 $\bar f$ 是模同构，即模的\textbf{第一同构定理}。
+
+\begin{supplement}[模的第二、第三、第四同构定理与 Jordan--Hölder 定理]
+将第一回 §1.3 群论的同构定理施于底层加法群，再核实各诱导映射保持数乘，得到：
+\begin{enumerate}
+  \item \textbf{第二同构定理：} 对子模 $A,B\subseteq M$，复合 $A\hookrightarrow A+B\twoheadrightarrow(A+B)/B$ 满射且核为 $A\cap B$，故 $A/(A\cap B)\cong(A+B)/B$。
+  \item \textbf{第三同构定理：} 若 $L\subseteq B\subseteq M$，$(m+L)+(B/L)\mapsto m+B$ 给出 $(M/L)/(B/L)\cong M/B$。
+  \item \textbf{第四同构定理（子模对应）：} 投影 $\pi:M\twoheadrightarrow M/L$ 经 $B\mapsto B/L$ 与 $K\mapsto\pi^{-1}(K)$ 在“$M$ 中含 $L$ 的子模”与“$M/L$ 的全体子模”间建立保包含互逆双射。
+  \item \textbf{模的有限合成列与 Jordan--Hölder 定理：} 不含非零真子模的非零模称为\textbf{单模}；从 $M$ 到 $0$ 的有限严格降链若每步相邻商皆为单模，称为有限合成列。任意两条有限合成列必等长，且单因子计重数后完全相同。证明做法和第三回 §3.1 的短归纳法相同（对第一列长度归纳：若两列首项极大真子模 $A\ne B$，则 $A+B=M$，令 $C=A\cap B$，由本节 §7.2 模第二同构定理得 $A/C\cong M/B$ 与 $B/C\cong M/A$，再把第一列逐项与 $C$ 相交删重得到 $C$ 的更短合成列，分别在 $A,B$ 中施归纳假设配对）。当然并非每个模都有有限合成列：$\Z$ 作为 $\Z$-模因有无穷降链 $\Z\supsetneq 2\Z\supsetneq 4\Z\supsetneq\cdots$ 而无有限合成列。
+\end{enumerate}
+\end{supplement}
+
+\coursetopic{有限生成、自由模、有限表现与挠子模}
+
+对子集 $S\subseteq M$，由 $S$ 生成的子模 $\langle S\rangle$ 是全部有限 $R$-线性组合 $\sum_{i=1}^k r_is_i$（$k\ge 0$，空和为 $0$）。给定有限组元素 $a_1,\ldots,a_n\in M$，考察 $R$-线性映射
+\[
+  \pi : R^n \longrightarrow M,\qquad (r_1,\ldots,r_n)\longmapsto \sum_{i=1}^n r_i a_i.
+\]
+它的像恰为 $\langle a_1,\ldots,a_n\rangle$，因此 $\pi$ 满射等价于这组元素生成 $M$（存在这样有限组生成元时称 $M$ \textbf{有限生成}）；它的核 $\ker\pi$ 则记录了生成元间的全部线性关系。特别地，由单个元素 $v$ 生成的模 $Rv$ 称为\textbf{循环模}，此时核是理想 $\operatorname{Ann}(v)=\{r\in R:rv=0\}$（称为 $v$ 的\textbf{零化理想}），第一同构定理即得 $Rv\cong R/\operatorname{Ann}(v)$。
+
+若每个元素都能唯一表为某族元素的有限线性组合，称这族元素为一组\textbf{基}，称该模为\textbf{自由模}（free module）。对上述有限组，存在且唯一等价于 $\pi:R^n\xrightarrow{\sim} M$ 是同构。当 $R\ne 0$ 时，自由模的\textbf{秩}（rank）$n$ 绝不依赖基的选取：任取 $R$ 的一个极大理想 $\mathfrak m$ 并记域 $k=R/\mathfrak m$，任何模同构 $R^m\cong R^n$ 必将 $\mathfrak m R^m$ 映到 $\mathfrak m R^n$，取商得向量空间同构 $k^m\cong k^n$，从而 $m=n$（零环上 $R^0\cong R^1=0$，正显非零前提之必要）。若 $M$ 不仅有限生成，还能令关系子模 $\ker\pi$ 同样有限生成，则称 $M$ 为\textbf{有限表现模}：把生成 $\ker\pi$ 的 $s$ 个关系向量排成矩阵 $A$ 的列，便写成正合列（前一映射之像恰为后一映射之核）
+\[
+  R^s\xrightarrow{\ A\ } R^n\xrightarrow{\ \pi\ } M \longrightarrow 0.
+\]
+
+即便模本身是自由模，也未必能像向量空间那样从给定生成元里直接删出一组基：例如 $\Z$ 由 $\{2,3\}$ 生成（$1=3-2$），满射 $\pi:\Z^2\to\Z,\ (a,b)\mapsto 2a+3b$ 的核由 $(3,-2)$ 生成，两者线性相关，可删去任一个就不再生成 $\Z$——只有允许对生成元作线性组合，才能换出真正的基 $\{1\}$。而像 $\Z/n\Z$（$n>1$）这样的模，每个元素都被非零整数 $n$ 消去，因而根本没有基。
+
+事实上，在整环 $R$ 上的自由模里，若 $rm=0$ 且 $r\ne 0$，把 $m$ 按基展开后由整环消去律迫使每个坐标为零，即 $m=0$。因此只要找到一个能被某个非零标量消去的非零元素，就足以断定模不自由。
+
+\begin{courseconcept}[挠元、挠子模与无挠模]
+设 $R$ 为整环，$M$ 为 $R$-模。若存在非零标量 $r\in R\setminus\{0\}$ 使 $rm=0$，称 $m\in M$ 为\textbf{挠元}（torsion element）。全体挠元组成集合
+\[
+  T(M) = \{m\in M : \exists\,r\in R\setminus\{0\},\ rm=0\}.
+\]
+因为 $R$ 是整环，若非零 $r_1,r_2$ 分别满足 $r_1m_1=0$ 与 $r_2m_2=0$，则 $r_1r_2\ne 0$ 且 $r_1r_2(m_1-m_2)=0$，故 $T(M)$ 对减法封闭；又 $rm=0\implies r(am)=a(rm)=0$，它也对数乘封闭，因而是 $M$ 的子模，称为\textbf{挠子模}（torsion submodule）。若 $T(M)=0$，称 $M$ 为\textbf{无挠模}；若 $T(M)=M$，称 $M$ 为\textbf{挠模}。
+\end{courseconcept}
+
+此外，商模 $M/T(M)$ 永远无挠：若非零标量 $r$ 使 $rm\in T(M)$，则另有非零标量 $s$ 使 $srm=0$，由整环 $sr\ne 0$ 可知 $m\in T(M)$。无挠能否反过来保证自由？下文的结构定理会给出肯定回答：只要 $R$ 是 PID 且 $M$ 有限生成，这个无挠商模就必定自由。
+
+\section{线性算子的 \texorpdfstring{$F[x]$}{F[x]}-模表述}
+
+第六回 §6.3 在商环 $F[x]/(f)$ 上反复乘 $\bar x$，就能算出任意多项式怎样作用。反过来，只要给定一个向量空间与它上面的单个线性算子，就能自然赋予这个空间一个 $F[x]$-模结构。
+
+设 $V$ 是域 $F$ 上的向量空间（暂不限维数），$T:V\to V$ 为线性算子。把“作 $F$-线性组合”与“反复施行 $T$”合并成一种数乘：规定不定元 $x$ 作用为 $T$、$x^j$ 作用为 $T^j$、常数 $a$ 作用为 $a\id_V$，按加法展开便唯一得到
+\[
+  (a_0 + a_1 x + \cdots + a_d x^d)\cdot v = a_0 v + a_1 T(v) + \cdots + a_d T^d(v).
+\]
+由 $(fg)(T)=f(T)g(T)$，数乘满足结合律。反之，给定任意 $F[x]$-模 $V$，限制到常数多项式得到 $F$-向量空间，再令 $T(v)=x\cdot v$ 即得线性算子 $T$，且按上式算出的 $f(T)v$ 正是原模中的 $f\cdot v$。
+
+由此，关于单个线性算子 $T$ 的一切线性代数概念都能精确翻译成 $F[x]$-模语言：
+\begin{itemize}
+  \item \textbf{子模 $\longleftrightarrow$ $T$-不变子空间：} 子空间对乘 $x$ 封闭当且仅当在 $T$ 下不变，从而在全部多项式 $f(T)$ 下不变。
+  \item \textbf{模同态 $\longleftrightarrow$ 交织线性映射：} 对 $(V,T)$ 与 $(W,S)$，若 $A:V\to W$ 是 $F[x]$-线性的，将 $A(x\cdot v)=x\cdot A(v)$ 改写为算子记号即 $AT=SA$；反之，若 $A$ 为 $F$-线性且 $AT=SA$，归纳可得 $AT^j=S^jA$，按系数线性组合即得 $Af(T)=f(S)A$，故 $A$ 是 $F[x]$-模同态。当 $A$ 可逆时，$AT=SA$ 等价于 $S=ATA^{-1}$，因此\textbf{在 $F$ 上有限维的 $F[x]$-模的同构类，恰好一一对应于 $F$ 上方阵的相似类}。
+  \item \textbf{有限维 $\longleftrightarrow$ 有限生成挠模：} 若 $\dim_F V<\infty$，一组 $F$-基自然有限生成 $V$，且对每个 $v\in V$，向量列 $v,Tv,T^2v,\ldots$ 必线性相关，故存在非零多项式 $g$ 使 $g(T)v=0$（即 $V$ 为挠模）。反之，若有限个非零挠元 $v_1,\ldots,v_n$ 生成 $V$，对每个 $v_i$ 取首一零化多项式 $g_i$（次数 $d_i$），把任意多项式 $h$ 除以 $g_i$ 得余式 $r$ 后有 $h(T)v_i=r(T)v_i$，可见只需有限个向量 $\{T^j v_i:0\le j<d_i\}$ 便张成 $V$，故 $\dim_F V<\infty$。（若去掉挠的条件，$F[x]$ 本身由 $1$ 生成，在 $F$ 上却无限维。）
+\end{itemize}
+
+再看最简单的基本块——循环子模 $F[x]\cdot v\cong F[x]/\operatorname{Ann}(v)$。若 $v\ne 0$ 是挠元，其零化理想由唯一的首一非常数多项式 $g$（次数 $d=\deg g$）生成。借 $g$ 作带余除法，商模有一组典范 $F$-基 $1,\bar x,\ldots,\bar x^{d-1}$（对应 $v,Tv,\ldots,T^{d-1}v$）；在这组基下，乘 $\bar x$ 将前 $d-1$ 个基向量顺次后移一位，末步按 $g(\bar x)=0$ 折回低次幂，所得矩阵正是 $g$ 的\textbf{伴随矩阵}（companion matrix）$C(g)$。例如对 $g(x)=x^3+x+1$，在基 $1,\bar x,\bar x^2$ 下乘 $\bar x$ 依次送至 $\bar x,\,\bar x^2,\,-1-\bar x$，矩阵为
+\[
+  C(x^3+x+1) = \begin{pmatrix} 0&0&-1 \\ 1&0&-1 \\ 0&1&0 \end{pmatrix}.
+\]
+反过来，若 $\operatorname{Ann}(v)=0$，则 $F[x]\cdot v\cong F[x]$，单是这个循环子模就已有无限维。这套翻译揭示了为何要引入 $F[x]$-模：线性算子 $T$ 的不变子空间分解、矩阵相似分类、最小多项式与伴随矩阵，全部对应到主理想整环 $F[x]$ 上模的直和分解与循环商。由此可见，一旦证明一般主理想整环（PID，即每个理想都可由单个元素生成的整环）上的有限生成模能分解为自由模与若干循环挠模的直和，取 $R=\Z$ 即得有限生成阿贝尔群分类，取 $R=F[x]$ 便自动在任意域上导出有理标准形，并在最小多项式分裂时进一步导出 Jordan 标准形。
+
+\section{PID 上自由模的子模自由性与适配基定理}
+
+把有限生成模写成 $R^m/L$ 后，我们希望为关系子模 $L$ 挑选一组好基，使每条基本关系都只牵涉单个坐标（它们的线性组合当然仍可涉及多个坐标，例如 $2e_1,2e_2$ 是 $2\Z^2$ 的基，而 $2e_1+2e_2$ 也在其中）。直接把 $L$ 的基扩充成 $R^m$ 的基通常办不到（如 $2$ 是 $2\Z$ 的基，却不能扩充成 $\Z$ 的基）；但若允许取标量倍，能否为 $R^m$ 选出基 $y_1,\ldots,y_m$，使 $a_1y_1,\ldots,a_ny_n$ 构成 $L$ 的基，且系数依次整除？
+
+证明需要逐个从 $L$ 中剥离出线性无关的直和项；为保证这个过程必在有限步内停下，先借分式域说明 $R^m$ 中最多只有 $m$ 个线性无关元。
+
+\begin{courseboard}[整环自由模的线性相关引理]
+设 $R$ 为整环，则 $R^m$ 中任意 $m+1$ 个元素必在 $R$ 上线性相关。
+\end{courseboard}
+
+\begin{proof}
+将 $R^m$ 嵌入向量空间 $K^m$（$K=\Frac(R)$）。由维数知这 $m+1$ 个向量在 $K$ 上线性相关，存在不全为零的 $c_1,\ldots,c_{m+1}\in K$ 使 $\sum c_iv_i=0$；同乘全部分母之积 $D\in R\setminus\{0\}$（整环保证非零），便得 $R$ 中不全为零的系数 $Dc_i$ 使 $\sum(Dc_i)v_i=0$。
+\end{proof}
+
+\begin{courseboard}[PID 上自由模子模的适配基定理]
+设 $R$ 为 PID，$M\cong R^m$ 是秩 $m$ 的自由 $R$-模，$L\subseteq M$ 是子模。则存在 $M$ 的一组基 $y_1,\ldots,y_m$ 以及非零元 $a_1\mid a_2\mid\cdots\mid a_n$（$0\le n\le m$），使得 $a_1y_1,\ldots,a_ny_n$ 构成 $L$ 的一组基。特别地，$L$ 必是秩 $n\le m$ 的自由模。
+\end{courseboard}
+
+\begin{proof}
+\textbf{思路：}对环境自由模的秩 $m$ 归纳。第一步借 PID 的升链条件在所有线性泛函对 $L$ 的像理想中挑出极大元 $f(L)=(a_1)$；第二步用 Bézout 组合证出原像 $u$ 可提出公因子写成 $u=a_1y_1$ 且 $f(y_1)=1$，从而同步分裂出 $M=Ry_1\oplus\ker f$ 与 $L=Ra_1y_1\oplus(L\cap\ker f)$；第三步先在原环境 $M$ 内重复剥离秩 $1$ 直和项，借线性相关引理证出所有子模（含 $\ker f$）皆自由，从而对 $\ker f$ 施归纳；第四步再造一个线性泛函闭合整除关系 $a_1\mid a_2$。
+
+对 $M$ 的秩 $m$ 归纳。若 $m=0$ 或 $L=0$，取 $n=0$ 并任选 $M$ 的一组基即可。以下设 $L\ne 0$。
+
+\textbf{第一步：选出第一个系数 $a_1$。} 先倒推直觉：倘若适配基已经找到，取第一坐标投影 $f$ 便有 $f(L)=(a_1)$，而对任意线性泛函 $h:M\to R$，每个 $h(a_jy_j)=a_jh(y_j)$ 都是 $a_1$ 的倍数，故 $h(L)\subseteq(a_1)$。据此，直接考察全体像理想组成的族 $\mathcal S=\{f(L):f\in\Hom_R(M,R)\}$。任取非零 $w\in L$，至少有一个坐标投影在 $w$ 上非零，故 $\mathcal S$ 含非零理想；由第六回 §6.1 PID 满足主理想升链条件（ACC），必可在 $\mathcal S$ 中挑出一个按包含关系极大的理想 $f(L)=(a_1)$（极大性仅限于 $\mathcal S$ 内比较），并取 $u\in L$ 使 $f(u)=a_1\ne 0$。
+
+\textbf{第二步：同时分裂 $M$ 与 $L$。} 要把 $u$ 写成 $a_1y_1$，须证 $u$ 的每个坐标都被 $a_1$ 整除；注意极大性只排除了严格大于 $(a_1)$ 的像理想，尚未排除与它不可比较的理想。为此任取 $h\in\Hom_R(M,R)$，记 $d=\gcd(a_1,h(u))$，借 Bézout 等式选 $s,t\in R$ 使
+\[
+  d=sa_1+th(u)=(sf+th)(u),\qquad
+  (a_1)\subseteq(d)\subseteq(sf+th)(L).
+\]
+最右端仍属于族 $\mathcal S$，由极大性迫使三者相等，故 $a_1\mid h(u)$。让 $h$ 遍历全部坐标投影，即可把 $u$ 的每个坐标除以 $a_1$，写成 $u=a_1y_1$（$y_1\in M$）。
+
+代入 $f$ 得 $a_1f(y_1)=f(u)=a_1\ne 0$，消去 $a_1$ 得 $f(y_1)=1$。这意味着映射 $r\mapsto ry_1$ 是 $f$ 的截面，而对应的投影 $z\mapsto f(z)y_1$ 恰好给出两个同步直和分解：
+\[
+  M = R y_1 \oplus \ker f,\qquad L = R a_1 y_1 \oplus (L\cap\ker f).
+\]
+确实，对任意 $z\in M$，拆成 $z=f(z)y_1+(z-f(z)y_1)$，后项落入 $\ker f$ 且交平凡（$cy_1\in\ker f\implies c=0$）；当 $z\in L$ 时，$f(z)\in f(L)=(a_1)$ 保证了前项 $f(z)y_1\in Ra_1y_1\subseteq L$，故后项亦落入 $L\cap\ker f$。
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\small]
+  % Outer box M
+  \draw[rounded corners=5pt,fill=CourseRecall!5,draw=CourseRecall!70,thick] (0,0) rectangle (10.6,2.85);
+  \node[above,font=\bfseries,color=CourseRecall] at (5.3,2.9) {环境自由模 $M = R y_1 \oplus \ker f$};
+  \draw[CourseRecall!65,dashed,thick] (5.0,0) -- (5.0,2.85);
+  \node[font=\footnotesize,color=CourseRecall] at (2.5,2.38) {$R y_1$（由截面 $s:1\mapsto y_1$ 生成）};
+  \node[font=\footnotesize,color=CourseRecall] at (7.8,2.38) {$\ker f$（自由，秩 $m-1$）};
+
+  % Inner box L
+  \draw[rounded corners=4pt,fill=CourseResult!10,draw=CourseResult,thick] (0.55,0.35) rectangle (10.05,1.75);
+  \node[font=\footnotesize\bfseries,color=CourseResult] at (2.75,1.05) {$R a_1 y_1$};
+  \node[font=\footnotesize\bfseries,color=CourseResult] at (7.55,1.05) {$L\cap \ker f$};
+  \node[below,font=\footnotesize,color=CourseVoice] at (5.3,-0.15) {同一投影 $z\mapsto f(z)y_1$ 在 $M$ 上的像为 $Ry_1$，在 $L$ 上的像为 $Ra_1y_1$};
+\end{tikzpicture}
+\end{center}
+
+\textbf{第三步：先证子模自由，再对环境秩归纳。} 为了避免循环论证（此时尚未证明 $\ker f$ 是自由模），我们先把目标放宽为仅证“$R^m$ 的一切子模皆自由”：对剩余子模 $L_1=L\cap\ker f$，仍把它视作\emph{原环境} $M$ 的子模重复前两步，每步都从剩余子模中分出一个秩 $1$ 自由直和项。做了 $k$ 次后得到
+\[
+  L = R b_1 w_1 \oplus \cdots \oplus R b_k w_k \oplus L_k
+\]
+（首项 $b_1w_1=a_1y_1$）。若过程不止，便会在 $M\cong R^m$ 中得到 $m+1$ 个线性无关元，与线性相关引理矛盾，故至多 $m$ 步必有 $L_k=0$。因此 $R^m$ 的任意子模都是有限秩自由模。
+
+将这一结论施于子模 $\ker f$，设 $\ker f\cong R^\ell$，由 $R^m\cong M=Ry_1\oplus\ker f\cong R^{\ell+1}$ 与自由模秩的唯一性即得 $\ell=m-1$。现在便可对秩 $m-1$ 的自由模 $\ker f$ 与子模 $L\cap\ker f$ 施归纳假设，得到 $\ker f$ 的基 $y_2,\ldots,y_m$ 与 $a_2\mid\cdots\mid a_n$ 使 $a_2y_2,\ldots,a_ny_n$ 为 $L\cap\ker f$ 的基。
+
+\Needspace{7\baselineskip}
+\textbf{第四步：闭合整除链 $a_1\mid a_2$。} 若 $n\le 1$ 无需检验；若 $n\ge 2$，写 $d=\gcd(a_1,a_2)=sa_1+ta_2$。在新基 $y_1,\ldots,y_m$ 上定义线性泛函 $g:M\to R$，把 $y_1,y_2$ 分别映为 $s,t$、其余基向量映为零，则 $a_1y_1+a_2y_2\in L$ 的像恰为 $d$。由 $(a_1)\subseteq(d)\subseteq g(L)$ 与 $(a_1)$ 在 $\mathcal S$ 中的极大性迫使 $(a_1)=(d)$，故 $a_1\mid a_2$。
+\end{proof}
+
+适配基定理揭示了 PID 上自由模子模的“同时对角化”本质：虽然我们无法直接把子模 $L$ 的基扩充成环境自由模 $M$ 的基，但总能为 $M$ 换出一组新基 $y_1,\ldots,y_m$，使 $L$ 恰好沿着坐标轴伸缩成 $a_1y_1,\ldots,a_ny_n$ 且系数依次整除。这不仅证明了 PID 上自由模的子模必定仍自由，也直接把商模 $M/L$ 里纠缠在一起的关系彻底解耦。
+
+回味一下为何要让 $h$ 遍取全体线性泛函 $\Hom_R(M,R)$：选定一组基把 $u$ 写成 $\sum_i c_ie_i$，由于各 $h(e_i)$ 可任取，像集 $\{h(u):h\in\Hom_R(M,R)\}$ 恰好等于理想 $(c_1,\ldots,c_m)$——它完全不依赖基的选取，因此换基不会改变各坐标的最大公因子（至多差一个单位），唯有另挑向量 $u$ 才能改变这一理想。例如对 $L=\langle(2,2),(0,6)\rangle\subseteq\Z^2$，若取 $u=(0,6)$，两坐标最大公因子是 $6$，不能整除 $(2,2)$ 的坐标；改取 $u=(2,2)$ 并令 $f$ 取第一坐标，则 $f(L)=2\Z$ 已包含所有 $h(L)$，由此得 $y_1=u/2=(1,1)$，从 $z=a(2,2)+b(0,6)$ 减去 $f(z)y_1=2ay_1$ 余下 $b(0,6)$，故取 $y_2=(0,1)$（换基行列式为 $1$），立即写出 $L=\Z(2y_1)\oplus\Z(6y_2)$。
+
+若去掉 $R$ 是 PID 的假设，自由模的子模未必再自由：在 $R=k[x,y]$ 中考察秩 $1$ 自由模 $R$ 的子模 $I=(x,y)$，若 $I$ 自由则由线性相关引理秩至多为 $1$，从而是主理想，生成元必同整除 $x,y$ 而为单位，但 $1\notin(x,y)$（在原点求值为 $0$），矛盾。
+
+\section{有限生成模结构定理、有理标准形与 Jordan 标准形}
+
+在刚才 $\Z^2/L$ 的例子里，原先的关系 $(2,2)$ 纠缠着两个坐标，换用适配基后 $L=\Z(2y_1)\oplus\Z(6y_2)$ 彻底解耦，商模中的两个坐标便能各自独立地模 $2$ 与模 $6$。对一般 PID 上的商模 $R^m/L$，适配基做的是完全相同的事：若 $a_i$ 是单位，关系 $a_i(y_i+L)=0$ 令该坐标直接归零；若 $a_i$ 非零非单位，该坐标模 $(a_i)$ 给出 $R/(a_i)$；其余不受关系约束的坐标各留下一份自由项 $R$。这就引出了 PID 上有限生成模的完整分类定理。
+
+\Needspace{16\baselineskip}
+\begin{courseboard}[PID 上有限生成模结构定理]
+设 $R$ 为 PID，$M$ 为有限生成 $R$-模。
+\begin{enumerate}
+  \item \textbf{不变因子形式：} 存在唯一的非负整数 $r$（称为\textbf{秩}）及一列可为空、在相伴意义下唯一、非零非单位的\textbf{不变因子} $a_1\mid a_2\mid\cdots\mid a_t$，使得
+  \[
+    M \cong R^r \oplus R/(a_1) \oplus R/(a_2) \oplus \cdots \oplus R/(a_t).
+  \]
+  \item \textbf{初等因子形式：} 取各个出现的素元相伴类代表 $p_1,\ldots,p_h$，按非降序排列各类的指数 $1\le r_{i1}\le\cdots\le r_{is_i}$。下式中 $r$、素元类集合及每个指数的重数皆由 $M$ 唯一决定：
+  \[
+    M \cong R^r \oplus \bigoplus_{i=1}^h \bigoplus_{j=1}^{s_i} R/(p_i^{r_{ij}}).
+  \]
+\end{enumerate}
+\end{courseboard}
+
+同一个模可以选不同的生成元，写出不同的关系。结构定理说明，对 PID 上的有限生成模，自由部分的秩与挠部分的不变因子却由模本身确定。不变因子排成一条整除链，便于读出矩阵的最小多项式与有理标准形。若要写出有限阿贝尔群的素幂分解，或按特征值列出 Jordan 块，就把循环挠部分再拆成初等因子形式。
+
+\begin{classroomqa}[辨析：有限生成性为何不可省略？]
+把 $\Q$ 看作 $\Z$-模，它是无挠模（非零整数乘非零有理数非零），却不能有限生成：任取有限个有理数，设公分母为 $D$，它们的整线性组合全落在 $\frac{1}{D}\Z$ 中，无法表出 $1/(2D)$。它也绝不可能是无限秩自由模，因为任取两个非零有理数 $a,b$，写 $a/b=m/n$ 即得非平凡关系 $na-mb=0$，说明任何基至多含一个元素，与非有限生成矛盾。可见一旦撤去有限生成假设，无挠模未必自由。
+\end{classroomqa}
+
+\coursetopic{存在性证明、双形式互换与矩阵标准形}
+
+\begin{proof}[存在性证明]
+\textbf{思路：}用一组有限生成元将 $M$ 表成自由模 $R^m$ 对关系子模 $L$ 的商，调用适配基定理同时对角化 $R^m$ 与 $L$ 即得不变因子形式；再借中国剩余定理与素分解，建立不变因子与初等因子两种形式的互换。
+
+取 $M$ 的一组有限生成元 $v_1,\ldots,v_m$，令满同态 $\pi:R^m\twoheadrightarrow M$ 将第 $i$ 个标准基向量映为 $v_i$，记关系子模 $L=\ker\pi$。由本回 §7.4 适配基定理，存在 $R^m$ 的基 $y_1,\ldots,y_m$ 与非零元 $a_1\mid\cdots\mid a_n$ 使 $L=Ra_1y_1\oplus\cdots\oplus Ra_ny_n$（这同时表明 $M$ 必有限表现）。
+
+在这组基下，映射 $\sum c_iy_i\mapsto([c_1],\ldots,[c_n],c_{n+1},\ldots,c_m)$ 显然满射，其核恰是前 $n$ 个系数分别被 $a_i$ 整除、后 $m-n$ 个系数全为零的向量，即 $L$。由本回 §7.2 模第一同构定理得
+\[
+  M \cong R^m/L \cong R/(a_1) \oplus \cdots \oplus R/(a_n) \oplus R^{m-n}.
+\]
+删去整除链前端由单位产生的零商，将余下因子重编号为 $a_1\mid\cdots\mid a_t$ 并令 $r=m-n$，即得不变因子形式。因全部循环商直和被 $\prod a_i$ 消去而自由部分无挠，该直和恰为 $T(M)$，且 $M/T(M)\cong R^r$——特别地，\textbf{PID 上有限生成无挠模必自由}。
+
+把每个 $a_\ell$ 作素分解，不相伴素元的幂两两共极大，由第五回 §5.2 中国剩余定理把每个 $R/(a_\ell)$ 拆成素幂循环模的直和，按素元归类即得初等因子形式。反过来，给定初等因子时，由于整除链 $a_\ell\mid a_{\ell+1}$ 要求每个素元 $p_i$ 的指数随 $\ell$ 非降，只需把各素元的非降指数列 $(r_{i1},\ldots,r_{is_i})$ 右端对齐、左端补零至统一长度 $t=\max_i s_i$，记补齐后的指数为 $e_{i\ell}$，逐列相乘即唯一还原不变因子 $a_\ell=\prod_{i=1}^h p_i^{e_{i\ell}}$（例如初等因子 $2,4,3$ 对应指数列 $(1,2)$ 与 $(0,1)$，合并得 $2\mid 12$；最长列无需补零保证了每个 $a_\ell$ 皆非单位）。由第六回 §6.1 PID 的唯一分解性，两种形式在相伴意义下互相唯一确定，故只需证其中一种的唯一性。
+\end{proof}
+
+在证明唯一性之前，先看看这两套标准形如何瞬间统一阿贝尔群分类与矩阵标准形：
+\begin{itemize}
+  \item 取 $R=\Z$，即得第三回 §3.3 \textbf{有限生成阿贝尔群基本定理}的分解（唯一性紧随其后证毕）。
+  \item 取 $R=F[x]$ 与非零有限维空间上的算子 $(V,T)$：因 $V$ 为有限生成挠模，必有 $r=0$。
+  \begin{enumerate}
+    \item 把不变因子规范为首一多项式 $a_1\mid\cdots\mid a_t$，在每个循环商 $F[x]/(a_i)$ 中取幂基，乘 $x$ 的矩阵即伴随矩阵 $C(a_i)$，分块对角排列便得到任意域 $F$ 上的\textbf{有理标准形}（Rational Canonical Form）。
+
+    由此一眼读出\textbf{最小多项式}：在第 $i$ 个分量 $F[x]/(a_i)$ 上，$f(T)$ 零化该分量当且仅当 $f(T)[1]=[f]=0$，即 $a_i\mid f$；要同时零化全部分量，充要条件是 $a_t\mid f$（因 $a_1\mid\cdots\mid a_t$），故最大不变因子 $a_t$ 正是 $T$ 的最小多项式（它与后文域论中代数元的极小多项式本质相同，都是零化理想的首一生成元）。
+
+    再算\textbf{特征多项式}：对 $a=x^d+c_{d-1}x^{d-1}+\cdots+c_0$，沿 $xI-C(a)$ 的末列 $(c_0,\ldots,c_{d-2},x+c_{d-1})^{\mathsf T}$ 展开，前 $d-1$ 列仅主对角线为 $x$、下副对角线为 $-1$，去掉第 $j$ 行末列后剩余两三角块对角元分别为 $j-1$ 个 $x$ 与 $d-j$ 个 $-1$，故代数余子式为 $(-1)^{j+d}x^{j-1}(-1)^{d-j}=x^{j-1}$，求和立得 $\det(xI-C(a))=a(x)$。各块相乘得 $T$ 的特征多项式为 $a_1\cdots a_t$——它与 $a_t$ 共享全部不可约因子且是 $a_t$ 的倍式，代入 $T$ 必为零，顺手证毕 \textbf{Cayley--Hamilton 定理}。
+    \item 若最小多项式在 $F$ 上完全分裂（例如 $F$ 代数闭），全部初等因子皆形如 $(x-\lambda)^e$。在 $F[x]/((x-\lambda)^e)$ 中记 $u=[x-\lambda]$，按降幂取基 $u^{e-1},\ldots,u,1$，由 $x\cdot u^j=\lambda u^j+u^{j+1}$（$u^e=0$）知矩阵主对角线全为 $\lambda$、上副对角线全为 $1$，正是 $e$ 阶 Jordan 块；并列各块即得 \textbf{Jordan 标准形}。（反之 Jordan 块的最小多项式皆为一次式之幂，故最小多项式不分裂时绝无原域上的 Jordan 标准形。）
+  \end{enumerate}
+\end{itemize}
+
+\coursetopic{怎样从商空间的维数确定初等因子？}
+
+\begin{coursemotivation}
+上面已经证明了分解存在，但同一模可能有很多套不同的生成元与关系，如何确保两种不同方法拆出的自由秩 $r$ 与初等因子完全一致？直接比较两组生成元非常繁琐，更好的办法是绕过基与生成元，直接从模 $M$ 自身构造出\textbf{同构不变量}。
+
+先看两个四元阿贝尔群 $M=\Z/4\Z$ 与 $M=(\Z/2\Z)^2$：把它们反复乘以 $2$，得到降链 $M\supseteq 2M\supseteq 4M\supseteq\cdots$，再看相邻两层的商 $M/2M$ 与 $2M/4M$ 在域 $\F_2$ 上的维数——对 $\Z/4\Z$ 依次是 $1,1$，对 $(\Z/2\Z)^2$ 则是 $2,0$。直观上，第一层数出了共有几个 $2$-幂循环项，第二层数出了其中有几个经得起再乘一次 $2$。这一观察启发我们对每个素元 $p$ 考察相邻两层 $p^sM/p^{s+1}M$ 的维数序列，把环上的模唯一性问题转化回域上的向量空间维数。
+\end{coursemotivation}
+
+\begin{proof}[唯一性证明]
+\textbf{思路：}对每个素元 $p$ 构造相邻层商 $E_s(M;p)=p^sM/p^{s+1}M$，将其视作剩余域 $\kappa_p=R/(p)$ 上的向量空间；先验证层商维数是同构不变量且对直和可加，再算出自由项与各素幂循环项的贡献，最后从维数阶梯的稳定值与落差唯一反推出自由秩和各初等因子的重数。
+
+若 $R$ 为域，唯一性即向量空间维数唯一。以下设 $R$ 是非域 PID，因而至少存在一个素元。固定任意素元 $p\in R$，因 PID 中非零素理想极大，剩余环 $\kappa_p=R/(p)$ 是域（不必有限）。对任意 $R$-模 $M$ 与整数 $s\ge 0$，记 $p^sM=\{p^sm:m\in M\}$，定义\textbf{第 $s$ 层商模}：
+\[
+  E_s(M;p) = p^s M / p^{s+1} M.
+\]
+若 $a-b\in(p)$，则对任意 $z\in p^sM$ 有 $(a-b)z\in p^{s+1}M$，故该商上的数乘自然诱导 $\kappa_p$-向量空间结构。由于模同构将 $p^sM$ 与 $p^{s+1}M$ 分别映到目标模的对应层，且乘 $p$ 在直和中逐分量进行，层商具有同构不变性与直和可加性：
+\[
+  E_s(A\oplus B;p)\cong E_s(A;p)\oplus E_s(B;p).
+\]
+
+逐一计算三类基本直和项的层商维数（$e\ge 1$，$q$ 为与 $p$ 不相伴的素元）：
+\[
+\begin{array}{c|c|c|c}
+  \text{直和项 } N & p^s N & E_s(N;p)=p^s N/p^{s+1}N & \dim_{\kappa_p} E_s(N;p) \\ \hline
+  R & p^s R & p^s R/p^{s+1}R \cong \kappa_p & 1 \\
+  R/(p^e),\ s<e & p^s R/p^e R & p^s R/p^{s+1}R \cong \kappa_p & 1 \\
+  R/(p^e),\ s\ge e & 0 & 0 & 0 \\
+  R/(q^e) & R/(q^e) & 0 & 0
+\end{array}
+\]
+核实表中各项：对自由项 $R$，满同态 $R\twoheadrightarrow p^sR/p^{s+1}R,\ a\mapsto p^sa+p^{s+1}R$ 的核由 $p^sa=p^{s+1}b$ 消去 $p^s$ 得 $(p)$，故商为 $\kappa_p$；对 $R/(p^e)$，$s<e$ 时第三同构定理得 $(p^sR/p^eR)/(p^{s+1}R/p^eR)\cong p^sR/p^{s+1}R\cong\kappa_p$，$s\ge e$ 时分子归零；对 $R/(q^e)$（$q\not\sim p$），Bézout 等式 $ap+bq^e=1$ 表明乘 $p$ 在商上可逆，故 $p^sN=N=p^{s+1}N$，每层商皆为零。
+
+将三类基本项代入初等因子分解，对任意素元 $p$ 记 $d_{p,s}=\dim_{\kappa_p}E_s(M;p)$（下图中简记 $d_s$，以 $e$ 简记指数 $r_{p,j}$），记 $p$ 对应的指数列为 $r_{p,1}\le\cdots\le r_{p,s_p}$（不出现则为空）。汇总各直和项的维数贡献，即得：
+\[
+  \boxed{\, d_{p,s} = r + \#\{j : r_{p,j}\ge s+1\} \,},\qquad
+  d_{p,s} - d_{p,s+1} = \#\{j : r_{p,j} = s+1\}.
+\]
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\footnotesize]
+  % Staircase bar diagram illustrating d_{p,s}
+  \draw[->] (0,0) -- (7.6,0) node[right] {层数 $s$};
+  \draw[->] (0,0) -- (0,3.6) node[above] {$d_s = d_{p,s}=\dim_{\kappa_p}E_s(M;p)$};
+  % Free rank baseline r=1
+  \fill[CourseRecall!18] (0.2,0) rectangle (7.0,0.65);
+  \draw[CourseRecall,dashed] (0,0.65) -- (7.2,0.65);
+  \node[left,color=CourseRecall] at (0,0.65) {$r$};
+  \node[color=CourseRecall] at (3.6,0.32) {自由秩 $r$（每层恒存）};
+
+  % Bars for example: r=1, exponents (1,3,3) -> d_0=r+3, d_1=r+2, d_2=r+2, d_3=r, d_4=r
+  \draw[fill=CourseResult!22,draw=CourseResult] (0.35,0.65) rectangle (1.15,2.55);
+  \draw[fill=CourseResult!22,draw=CourseResult] (1.65,0.65) rectangle (2.45,1.90);
+  \draw[fill=CourseResult!22,draw=CourseResult] (2.95,0.65) rectangle (3.75,1.90);
+
+  % Horizontal reference steps for drops
+  \draw[CourseDefinition!65,densely dotted] (1.15,2.55) -- (1.42,2.55);
+  \draw[CourseDefinition!65,densely dotted] (1.15,1.90) -- (1.65,1.90);
+  \draw[CourseDefinition!65,densely dotted] (3.75,1.90) -- (4.15,1.90);
+
+  % X-axis labels
+  \node[below] at (0.75,0) {$0$};
+  \node[below] at (2.05,0) {$1$};
+  \node[below] at (3.35,0) {$2$};
+  \node[below] at (4.65,0) {$3$};
+  \node[below] at (5.95,0) {$4$};
+
+  % Bar top labels
+  \node[above=1pt,color=CourseResult] at (0.75,2.55) {$r+3$};
+  \node[above=1pt,color=CourseResult] at (2.05,1.90) {$r+2$};
+  \node[above=1pt,color=CourseResult] at (3.35,1.90) {$r+2$};
+  \node[above=1pt,color=CourseRecall] at (4.65,0.68) {$r$};
+  \node[above=1pt,color=CourseRecall] at (5.95,0.68) {$r$};
+
+  % Clean non-overlapping drop callouts
+  \draw[<->,CourseDefinition,thick] (1.35,1.90) -- (1.35,2.55);
+  \node[color=CourseDefinition,align=left] (c1) at (3.35,3.10) {$d_0-d_1=\#\{e=1\}$};
+  \draw[->,CourseDefinition!80,thin] (c1.west) to[out=180,in=45] (1.42,2.28);
+
+  \draw[<->,CourseDefinition,thick] (4.05,0.65) -- (4.05,1.90);
+  \node[color=CourseDefinition,align=left] (c2) at (6.15,1.80) {$d_2-d_3=\#\{e=3\}$};
+  \draw[->,CourseDefinition!80,thin] (c2.west) -- (4.15,1.35);
+\end{tikzpicture}
+\end{center}
+
+从图中一眼就能读出全部分解信息：当 $s$ 足够大、所有 $p$-幂循环项都不再贡献维数时，稳定下来的高度正是自由秩 $r$；$p$ 出现当且仅当 $d_{p,0}>r$；而从第 $s$ 层到第 $s+1$ 层每下降一格，就对应一个指数为 $s+1$ 的项（例如图中从 $0$ 到 $1$ 降 $1$ 格、从 $2$ 到 $3$ 降 $2$ 格，对应指数列 $1,3,3$）。由于全部 $d_{p,s}$ 皆由 $M$ 本身唯一决定，自由秩与各初等因子的重数也就随之唯一确定。
+\end{proof}
+
+上述计算一次确定了自由秩与全部指数；也可以分两步走，先借 $M/T(M)\cong R^r$ 读出自由秩，再仅对 $p$-准素分量 $T_p(M)=\{m\in M:\exists\,k\ge 1,\ p^km=0\}$ 计算层商。另外留意区分 $Q_k(M)=M/p^kM$ 与 $E_{k-1}(M;p)$：自然满射 $Q_k(M)\twoheadrightarrow Q_{k-1}(M)$ 的核正是 $p^{k-1}M/p^kM=E_{k-1}(M;p)$（对 $R/(p^e)$ 有 $Q_k\cong R/(p^{\min(k,e)})$，从 $k=e$ 起稳定；对 $q\not\sim p$ 的 $R/(q^e)$ 两者皆零）。
+
+顺带提醒，这一分类同样离不开\emph{有限生成}假设：在 $\Z$-模 $\Q$ 上乘任意素数 $p$ 皆为双射，故 $E_s(\Q;p)=0$；给有限生成 $\Z$-模 $M$ 添上直和项 $\Q$ 后所有层商维数毫无变化，但 $M\oplus\Q$ 绝不同构于 $M$（否则投影到 $\Q$ 会让有限生成模满射到 $\Q$，矛盾）。
+
+\begin{example}[由层商维数反推初等因子与不变因子]
+设有限生成 $\Z$-模 $M$ 在 $p=2$ 的层商维数列为 $(4,3,3,1,1,\ldots)$，在 $p=3$ 为 $(2,2,1,1,\ldots)$，其余素数恒为 $1$。稳定值给自由秩 $r=1$；作相邻差，$p=2$ 得 $(1,0,2,0,\ldots)$ 对应 $\Z/2\Z\oplus(\Z/8\Z)^2$，$p=3$ 得 $(0,1,0,\ldots)$ 对应 $\Z/9\Z$，故初等因子分解为 $M\cong\Z\oplus\Z/2\Z\oplus(\Z/8\Z)^2\oplus\Z/9\Z$。左补零对齐指数列（$2$ 为 $(1,3,3)$，$3$ 为 $(0,0,2)$），逐列相乘对应的素数幂，得不变因子 $2,8,72$，即 $M\cong\Z\oplus\Z/2\Z\oplus\Z/8\Z\oplus\Z/72\Z$。
+\end{example}
+
+下面从两个方向实战演练结构定理：先用 Smith 化简从关系矩阵算出阿贝尔群的不变因子与适配基，再借 $F[x]$-模同时读出矩阵的两种标准形，并揭示为何相似性不随扩域而改变。
+
+\begin{supplement}[精选例题：用适配基消元法计算有限生成阿贝尔群]
+将阿贝尔群 $M=\Z^3/L$（$L=\langle(2,4,2),\,(4,2,10)\rangle$）化为不变因子与初等因子标准形，并显式给出一组适配基。
+
+\medskip\noindent\textbf{解}\quad 把关系向量 $v_1,v_2$ 排成矩阵 $A$ 的两列：可逆整行变换对应更换 $\Z^3$ 的基，可逆整列变换对应更换关系子模 $L$ 的基。施行 Smith 化简得
+\[
+  \begin{pmatrix} 2&4\\4&2\\2&10 \end{pmatrix}
+  \xrightarrow{R_2-2R_1,\ R_3-R_1}
+  \begin{pmatrix} 2&4\\0&-6\\0&6 \end{pmatrix}
+  \xrightarrow{C_2-2C_1}
+  \begin{pmatrix} 2&0\\0&-6\\0&6 \end{pmatrix}
+  \xrightarrow{R_3+R_2,\ -R_2}
+  \begin{pmatrix} 2&0\\0&6\\0&0 \end{pmatrix}.
+\]
+读出不变因子 $2\mid 6$ 与自由秩 $3-2=1$，故
+\[
+  M \cong \Z \oplus \Z/2\Z \oplus \Z/6\Z \cong \Z \oplus (\Z/2\Z)^2 \oplus \Z/3\Z.
+\]
+记全部行变换左乘之积为 $P$，新坐标为旧坐标左乘 $P$，故适配基向量正是 $P^{-1}$ 的各列：将行变换逆向还原得 $y_1=(1,2,1),\ y_2=(0,-1,1),\ y_3=(0,0,1)$（过渡矩阵行列式为 $-1\in\Z^\times$），且 $v_1=2y_1$、$v_2-2v_1=(0,-6,6)=6y_2$，恰有 $L=\Z(2y_1)\oplus\Z(6y_2)$。
+
+对任意整数矩阵，这一算法总能终止：先把非零元换到左上角并调正为主元 $d$，对首行、首列作带余除法并把非零余数换到左上角使 $d$ 严格减小；若首行、首列清零后右下角仍有不被 $d$ 整除的条目 $b$，就把 $b$ 所在行加到首行再作列带余除法继续压小 $d$，直至主元整除右下角全部元素，再对右下子阵递归。也可用各阶行列式因子验算：可逆整行列变换保持各阶子式的最大公因数，本题一阶、二阶子式最大公因数分别为 $2$ 与 $\gcd(-12,12,36)=12$，恰得 $a_1=2,\ a_2=12/2=6$。
+\end{supplement}
+
+为何在关系矩阵 $A:R^s\to R^n$ 中允许左右独立地做行、列变换，而判断矩阵相似却必须左右乘互逆矩阵？因为关系矩阵的定义域标记关系、陪域标记生成元，右乘可逆阵只是改写关系基，左乘可逆阵 $P$ 则由 $[v]\mapsto[Pv]$ 给出商模同构；而线性算子 $T:V\to V$ 的输入与输出共用同一组基，要想借用双侧独立变换，须先写出刻画这个 $F[x]$-模的关系矩阵——它恰是特征矩阵 $xI-A$。
+
+\begin{supplement}[{精选例题：从 $F[x]$-模同时读出两种标准形，以及为何化简 $xI-A$}]
+已知 $4$ 维复向量空间 $V$ 上算子 $T$ 的特征多项式为 $(x-2)^3(x+1)$ 且 $\dim\ker(T-2I)=2$，求 $T$ 的初等因子、不变因子、最小多项式、Jordan 标准形与有理标准形。
+
+\medskip\noindent\textbf{解}\quad 对有限维 $F[x]$-模 $V$ 与特征值 $\lambda$，由秩--零度定理 $\dim(T-\lambda I)^kV=\dim V-\dim\ker(T-\lambda I)^k$ 两项相减，层商维数立化为
+\[
+  \dim_F E_s(V;x-\lambda) = \dim\ker(T-\lambda I)^{s+1} - \dim\ker(T-\lambda I)^s.
+\]
+所有初等因子之积等于特征多项式 $(x-2)^3(x+1)$，故 $x+1$ 对应 $(x+1)$，而 $x-2$ 的指数和为 $3$ 且项数 $d_{x-2,0}=\dim\ker(T-2I)=2$，唯一分拆 $3=1+2$ 给出全部初等因子 $(x-2),\ (x-2)^2,\ (x+1)$。由此立即写出 Jordan 标准形 $J$；再按指数列 $(1,2)$ 与 $(0,1)$ 逐列乘对应的多项式幂，得不变因子 $a_1(x)=x-2$ 与最小多项式 $a_2(x)=(x-2)^2(x+1)=x^3-3x^2+4$，并列伴随矩阵即得有理标准形：
+\[
+  J = \begin{pmatrix} 2&0&0&0 \\ 0&2&1&0 \\ 0&0&2&0 \\ 0&0&0&-1 \end{pmatrix},\qquad
+  \mathrm{RCF} = \begin{pmatrix} 2&0&0&0 \\ 0&0&0&-4 \\ 0&1&0&0 \\ 0&0&1&3 \end{pmatrix}.
+\]
+
+\par\Needspace{9\baselineskip}
+\textbf{附：已知矩阵 $A\in M_n(F)$ 时，为何直接对 $xI-A$ 作 Smith 化简？} 考虑满模同态 $\pi:F[x]^n\twoheadrightarrow V=F^n,\ w(x)=\sum_{j=0}^d x^j v_j\mapsto\sum_{j=0}^d A^jv_j$。定义域上乘 $x$ 经 $\pi$ 后变为乘 $A$，故 $xI-A$ 的每一列皆落入 $\ker\pi$，即 $(xI-A)F[x]^n\subseteq\ker\pi$。反之，对 $j\ge 1$ 与常向量 $v$，由幂差公式
+\[
+  x^jv-A^jv=(xI-A)\bigl(x^{j-1}v+x^{j-2}Av+\cdots+A^{j-1}v\bigr)
+\]
+（$j=1$ 时括号内仅余 $v$）逐项相加，得 $w(x)-\pi(w)\in(xI-A)F[x]^n$，故 $\pi(w)=0\implies w(x)\in(xI-A)F[x]^n$。由此 $V\cong F[x]^n/(xI-A)F[x]^n$，这正解释了为何 $xI-A$ 的多项式 Smith 标准形去掉单位后余下的首一对角元恰是 $T$ 的不变因子（如 $A=\begin{psmallmatrix}0&-1\\1&0\end{psmallmatrix}$ 时 $xI-A$ 含条目 $1$ 且行列式为 $x^2+1$，可知不变因子唯有 $x^2+1$，整个空间是循环模）。
+\end{supplement}
+
+上述旋转矩阵在 $\R$ 上没有特征向量，扩到 $\C$ 后却能对角化。扩域虽然改变了初等因子的分解，却绝不会让原本在原域上不相似的两个矩阵变得相似：
+
+\begin{supplement}[注记：矩阵相似性的域无关性——为何在 $\C$ 上相似的实矩阵必在 $\R$ 上相似？]
+设 $F\subseteq K$ 为域扩张，$A,B\in M_n(F)$。若存在 $P\in\GL_n(K)$ 使 $P^{-1}AP=B$，则必存在 $Q\in\GL_n(F)$ 满足 $Q^{-1}AQ=B$。
+
+先在原域 $F$ 上将 $A$ 化为有理标准形 $\operatorname{diag}(C(a_1),\ldots,C(a_t))$。原换基矩阵的行列式在 $K$ 中仍非零，因此这组列向量也是 $K^n$ 的基，各伴随块依旧对应循环模 $K[x]/(a_i)$，且整除链 $a_1\mid\cdots\mid a_t$ 在 $K[x]$ 中仍成立，因此它同时也是 $A$ 在 $K$ 上的有理标准形。对 $B$ 作同样论证，再由 $K$ 上有理标准形的唯一性，即知 $A,B$ 在 $F$ 上本就拥有相同的有理标准形，因而在 $F$ 上已相似。
+
+至于扩域后为何有时能对角化，以旋转矩阵 $\begin{psmallmatrix}0&-1\\1&0\end{psmallmatrix}=C(x^2+1)$ 为例：在 $\R$ 与 $\C$ 上它唯一的不变因子都是 $x^2+1$，只不过该多项式在 $\R$ 上不可约，到了 $\C$ 上才拆成 $(x-i)(x+i)$，生出两个特征值与两条特征直线——扩域改变的不是不变因子本身，而是不变因子能拆成多少不可约因子。
+\end{supplement}
+
+\paragraph{补充（不求特征值也能数出初等因子）}
+若首一不可约多项式 $p\in F[x]$ 的次数为 $d>1$，记 $k_s=\dim_F\ker p(T)^s$，此时不能直接把 $k_{s+1}-k_s$ 当作块数：层商 $E_s(V;p)$ 的标量域是 $F[x]/(p)$，它在 $F$ 上有 $d$ 维，因此由秩--零度定理得
+\[
+  k_{s+1}-k_s
+  =\dim_F \frac{p(T)^s V}{p(T)^{s+1}V}
+  =d\,d_{p,s},
+\]
+须先除以 $d$ 才得到指数大于 $s$ 的 $p$-初等因子个数。例如在 $\R^6$ 上取 $p=x^2+1$，已知 $\dim\ker(T^2+I)=4$ 且 $(T^2+I)^2=0$，由 $(k_0,k_1,k_2,k_3)=(0,4,6,6)$ 除以 $2$ 得层商维数列 $(2,1,0)$，说明两个初等因子中恰有一个指数大于 $1$，即初等因子为 $p,p^2$，有理标准形为 $C(p)\oplus C(p^2)$（扩到 $\C$ 后 $i$ 与 $-i$ 各配一个一阶块与一个二阶块，维数合计仍为 $6$）。
+
+回到开头的关系 $2v_1+3v_2=0$：先在自由模 $\Z^2$ 中把 $v_1,v_2$ 当作基向量，若全部关系由该式生成，可换基为 $y_1=2v_1+3v_2,\ y_2=v_1+2v_2$（换元矩阵行列式 $2\cdot 2-3\cdot 1=1$，整数逆变换存在）；换基后取商只需令 $y_1=0$，剩下 $y_2$ 自由生成——既没有除以 $2$，也没有丢失原关系。
+
+随着本回收官，整个卷二“环与模”已与卷一汇成一条清晰的脉络：$\Z$ 与 $F[x]$ 同为 PID，因此同一套适配基与结构定理既证毕了有限生成阿贝尔群基本定理，也给出了任意域上矩阵的有理标准形与分裂时的 Jordan 标准形。临近卷三之前，不妨停下来俯瞰一下群、环、模三类“取商与分类”背后的共同骨架。
+
+\begin{courseconcept}[从取余数看群、环与模的商]
+在 $\Z$ 中模 $5$ 时，把 $a$ 换成 $a+5k$，加 $b$ 相差 $5k$，乘 $b$ 相差 $5kb$，结果仍落回同一余数类。将这一“代表元无关”的要求搬到三种代数结构上，便自然长出了各自对应的“零化对象”：
+\begin{itemize}
+  \item \textbf{群：} 把 $a$ 与 $ah$（$h\in H$）归为同类，右乘 $b$ 后写 $(ah)b=ab(b^{-1}hb)$，要求 $b^{-1}hb\in H$，这就是第一回 §1.3 的\textbf{正规子群}；
+  \item \textbf{环：} 要使差值留在加法子群内且经得起左右任意环元乘法吸收，这就是第五回 §5.2 的\textbf{双边理想}；
+  \item \textbf{模：} 要使差值在数乘下仍留在子群内，这就是本回的\textbf{子模}。
+\end{itemize}
+三类结构的第一同构定理之所以形式如出一辙，道理也完全相同：把映到同一像的元素归为同类（即模去核 $\ker f$），就立刻在商对象与像之间建立起双射同构
+\[
+  \text{原对象}/\ker f\ \cong\ \im f,\qquad [a]\longmapsto f(a).
+\]
+\end{courseconcept}
+
+\paragraph{知道各部分是什么，能确定原来的对象吗？}
+很多不变量足以排除同构，却未必足以断言同构——回顾前七回，有三组对照格外发人深省：
+\begin{itemize}
+  \item \textbf{群的扩张：} $C_4$ 与 $C_2\times C_2$ 都有 $2$ 阶正规子群且商群同为 $C_2$，但 $C_4$ 在子群外任取元素的平方非单位元，不存在同态截面，而 $C_2\times C_2$ 有截面（第三回 §3.3 的半直积）。
+  \item \textbf{模的层商：} 改用加法记号，把 $\Z/4\Z$ 与 $(\Z/2\Z)^2$ 同乘 $2$，前者留有非零元 $\bar 2$ 而后者全归零。一般地，在非域 PID 上，$R/(p^2)$ 与 $(R/(p))^2$ 虽有相同的合成因子，但通过相邻层商维数 $d_{p,s}=\dim_{R/(p)}p^sM/p^{s+1}M$，便能由落差 $d_{p,j-1}-d_{p,j}$ 逐一读出 $R/(p^j)$ 的重数，由稳定值读出自由秩，从而彻底决定有限生成模的同构类。
+  \item \textbf{群表示与特征标表：} 固定有限群 $G$ 后，特征标完全决定复表示的同构类；但若反过来企图单靠普通特征标表辨认群本身，信息就不够了——$D_8$ 与 $Q_8$ 共享完全相同的普通特征标表，却并不同构。
+\end{itemize}
+
+最后回到前面的实旋转矩阵：求有理标准形可以全程留在 $\R$ 中，但要写出 Jordan 标准形，就必须引入 $x^2+1$ 的根 $i,-i$，将系数域扩大到 $\C$。在那个例子里我们碰巧早就认识 $\C$；若只给出一个抽象域 $F$ 与一个多项式，该如何凭空构造出包含它的根的新域？下一回（卷三开篇）就从这个问题出发，进入域扩张与 Galois 理论的世界。
+
+\begin{furtherreading}
+肖梁《Honors Abstract Algebra at Peking University》（2023），§13（印刷页 87--93）中的定理 13.3.2、13.3.4 与引理 13.3.6 可对照适配基、分类与层商（留意印刷页 93 引理 13.3.6(3) 误写 $p^sM=0$，实际对 $M=R/(q^e)$ 且 $(q)\ne(p)$ 有 $p^sM=M$，为零的是相邻层商）。模的基础与两种标准形亦见 Dummit--Foote《Abstract Algebra》（第 3 版），§§10.1--10.3（印刷页 337 起）与 §§12.1--12.3（分别自印刷页 458、472、491 起）。
+\end{furtherreading}
+\fi
+
+\BookReview{%
+\ReviewSection{从生成元、关系到循环模}
+设 $R$ 为交换含幺环。把向量空间的标量域换成 $R$，保留加法阿贝尔群结构与数乘公理 $1m=m$、$(rs)m=r(sm)$ 及两条分配律，便得到 $R$-模 $M$。加法商群 $M/L$ 上的数乘 $r(m+L)=rm+L$ 良定义，当且仅当加法子群 $L$ 对数乘封闭（即子模）。保持加法与数乘的映射称为模同态，对任意模同态 $f:M\to N$ 有第一同构定理 $M/\ker f\cong\im f$。
+
+给定 $a_1,\ldots,a_m\in M$，映射 $\pi:R^m\to M,\ (r_i)\mapsto\sum r_i a_i$ 的像是它们生成的子模，核 $\ker\pi$ 是关系子模：满射即生成，单射即线性无关，双射即构成基（有基的模称为自由模）。单生成模 $M=Rv$ 称为循环模，核为零化理想 $\operatorname{Ann}(v)=\{r\in R:rv=0\}$，故 $M\cong R/\operatorname{Ann}(v)$。注意生成元未必能靠删减得到基（如 $2,3$ 生成 $\Z$，删去任一个即不生成），而 $\Z/n\Z$（$n>1$）中每个元素都被 $n$ 消去，根本没有基。
+
+在整环 $R$ 上，被非零标量消去的元素称为挠元，全体组成挠子模 $T(M)$；自由模必无挠（$T(M)=0$）。在 PID 上，有限生成无挠模必自由；去掉有限生成假设则失效（如 $\Q$ 是无挠 $\Z$-模却既不有限生成也不自由）。
+
+\ReviewSection{适配基与结构定理的存在性}
+设 $R$ 为 PID，$M$ 有限生成。取满同态 $\pi:E=R^m\twoheadrightarrow M$ 并记 $L=\ker\pi$。适配基定理断言：存在 $E$ 的基 $y_1,\ldots,y_m$ 与非零元 $b_1\mid\cdots\mid b_n$（$0\le n\le m$），使 $b_1y_1,\ldots,b_ny_n$ 为 $L$ 的基。当 $L\ne 0$ 时，分四步完成选基：
+\begin{enumerate}
+  \item 由 PID 的主理想升链条件，在像理想族 $\{f(L):f\in\Hom_R(E,R)\}$ 中选极大非零理想 $f(L)=(b_1)$，取 $u\in L$ 使 $f(u)=b_1$；
+  \item 对任意泛函 $h$，Bézout 等式写 $\gcd(b_1,h(u))=(sf+th)(u)\in(sf+th)(L)$，极大性迫使 $b_1\mid h(u)$；逐坐标应用得 $u=b_1y_1$ 且 $f(y_1)=1$，于是投影 $z\mapsto f(z)y_1$ 同步分裂出 $E=Ry_1\oplus\ker f$ 与 $L=Rb_1y_1\oplus(L\cap\ker f)$；
+  \item 在原环境 $E$ 中反复对剩余子模剥离秩 $1$ 自由直和项，借分式域维数知 $R^m$ 至多含 $m$ 个无关元，故一切子模必自由；由此得知 $\ker f$ 是秩 $m-1$ 的自由模，方可对 $(\ker f,L\cap\ker f)$ 施归纳假设；
+  \item 若 $n\ge 2$，在新基上令泛函把 $y_1,y_2$ 映为 Bézout 系数 $s,t$（$sb_1+tb_2=\gcd(b_1,b_2)$），再由极大性闭合整除链 $b_1\mid b_2$。
+\end{enumerate}
+
+\par\Needspace{7\baselineskip}
+逐坐标取商，令 $r=m-n$，删去单位产生的零商，余下的不变因子记作 $a_1\mid\cdots\mid a_t$。将各 $a_i$ 作素分解，出现的素元按相伴类各取代表 $p$，由中国剩余定理得
+\[
+  M \cong R^r\oplus\bigoplus_{i=1}^t R/(a_i)
+    \cong R^r\oplus\bigoplus_p\bigoplus_{j=1}^{s_p} R/(p^{r_{p,j}}),
+\]
+其中 $r_{p,1},\ldots,r_{p,s_p}$ 依次列出 $p$ 在各 $a_i$ 中的正指数。循环商的直和恰为挠子模 $T(M)$，且 $M/T(M)\cong R^r$。
+
+\par\Needspace{10\baselineskip}
+\ReviewSection{用层商维数证明唯一性}
+若 $R$ 为域，唯一性即维数唯一；否则固定素元 $p$，考察第 $s$ 层商 $E_s(M;p)=p^sM/p^{s+1}M$。它在剩余域 $\kappa_p=R/(p)$ 上的维数 $d_{p,s}$ 同构不变且对直和可加：自由项 $R$ 每层贡献 $1$，$R/(p^e)$ 仅在 $0\le s<e$ 贡献 $1$，与 $p$ 不相伴的素元对应的 $R/(q^e)$ 每层贡献 $0$（因乘 $p$ 可逆）。因此
+\[
+  d_{p,s}=r+\#\{j:r_{p,j}\ge s+1\},\qquad
+  d_{p,s}-d_{p,s+1}=\#\{j:r_{p,j}=s+1\}.
+\]
+稳定值即自由秩 $r$，$p$ 出现当且仅当 $d_{p,0}>r$，相邻差给出各指数的重数。将各素元的指数升序排列、左端补零对齐后逐列相乘对应的素元幂，便唯一还原不变因子链（如 $2$ 的 $(1,3,3)$ 与 $3$ 的 $(0,0,2)$ 合并得 $2,8,72$）。
+
+\ifreviewonly\else\Needspace{18\baselineskip}\fi
+
+\ReviewSection{阿贝尔群与矩阵标准形}
+取 $R=\Z$ 得有限生成阿贝尔群分类，关系矩阵 $A$ 经可逆整行、整列变换化为 Smith 标准形即可读出自由秩与不变因子。
+
+对非零有限维空间上的算子 $T$，取 $R=F[x]$，令 $f(x)\cdot v=f(T)v$，则子模即 $T$-不变子空间，模同构等价于矩阵相似；$F[x]$-模在 $F$ 上有限维当且仅当有限生成且为挠模（$r=0$）。对每个首一不变因子 $a_i$，在 $F[x]/(a_i)$ 中取幂基 $1,\bar x,\ldots,\bar x^{\deg a_i-1}$，乘 $x$ 的伴随矩阵 $C(a_i)$ 分块排列即得\textbf{有理标准形}：各块特征多项式之积 $\prod_i a_i$ 为 $T$ 的特征多项式，最大不变因子 $a_t$ 为最小多项式（立证 Cayley--Hamilton 定理）。
+
+若最小多项式在 $F$ 上分裂，对每个初等因子 $(x-\lambda)^e$ 记 $u=[x-\lambda]$，在基 $u^{e-1},\ldots,u,1$ 下乘 $x$ 给出 $e$ 阶 Jordan 块，合得 \textbf{Jordan 标准形}。记 $k_s=\dim_F\ker(T-\lambda I)^s$（$k_0=0$），由秩--零度定理得
+\[
+  k_{s+1}-k_s = d_{x-\lambda,s} = \#\{\lambda\text{ 的 Jordan 块中阶数 }\ge s+1\text{ 者}\}.
+\]
+若改用次数为 $d$ 的首一不可约多项式 $p$，因剩余域在 $F$ 上有 $d$ 维，则有 $\dim_F\ker p(T)^{s+1}-\dim_F\ker p(T)^s=d\,d_{p,s}$。
+
+\paragraph{补充自检：特征多项式与最小多项式够用吗？}
+两个六阶矩阵的特征多项式同为 $x^6$、最小多项式同为 $x^3$，它们未必相似：两项条件只说明 Jordan 块阶数之和为 $6$、最大块阶数为 $3$，可能的分拆有 $(3,3)$、$(3,2,1)$ 与 $(3,1,1,1)$，对应的核维数（即块数）分别为 $2,3,4$，三者两两不相似。
+}

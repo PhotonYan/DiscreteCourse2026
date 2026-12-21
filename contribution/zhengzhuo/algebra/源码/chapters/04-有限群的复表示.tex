@@ -1,0 +1,661 @@
+\chapter{作群平均巧分复表示\quad 观特征标细辨同构类}
+\ifreviewonly\else
+
+\begin{coursemotivation}
+直接研究抽象群的乘法表往往看不清全貌；如果能把群里的每个元素实现成向量空间上的可逆线性变换（即矩阵），就可以立刻动用线性代数的整套工具——不变子空间、特征值、内积与矩阵的迹——来拆解群的结构。这就是\textbf{群表示论}的核心出发点。
+
+来看一个具体例子：把正方形旋转半周，或者沿一条对角线翻折，这两种变换各做两次都会回到原位，因此在正方形的对称群中都是二阶元。但如果观察四个顶点的去向，它们的作用却截然不同：旋转半周没有固定任何一个顶点，翻折则固定了对角线上的两个顶点。要把这种差异记录进矩阵，可以给四个顶点分别配上基向量 $e_1,e_2,e_3,e_4$：只要变换把第 $j$ 个顶点送到第 $i$ 个顶点，就让对应的矩阵把 $e_j$ 映为 $e_i$。这样一来，矩阵的第 $j$ 个对角元当且仅当第 $j$ 个顶点不动时为 $1$，否则为 $0$，于是矩阵的迹恰好等于不动点数。刚才那两个变换对应的矩阵，迹分别是 $0$ 和 $2$。
+\end{coursemotivation}
+
+一个 $4\times 4$ 矩阵有十六个位置，取迹之后只剩下一个数。假如我们把群里每个对称变换对应的迹都记录下来，这些看似高度压缩的数值，还能反过来还原原来那组矩阵是如何作用的吗？
+
+\section{有限群的线性表示、Maschke 定理与 Schur 引理}
+
+\begin{coursemotivation}
+记 $P_g$ 为对称变换 $g$ 对应的矩阵。先作 $h$ 再作 $g$，第 $j$ 个顶点的最终去向与一次作复合变换 $gh$ 完全相同，反映在基向量上就是 $P_gP_he_j=P_{gh}e_j$。两个线性变换在全部基向量上取值一致，便有 $P_gP_h=P_{gh}$——这条等式把抽象的群乘法直接翻译成了矩阵乘法。
+\end{coursemotivation}
+
+\coursetopic{从集合上的作用到线性表示}
+
+\begin{courseconcept}[复线性表示与表示同态]
+设 $G$ 为群，$V$ 为复向量空间。$G$ 在 $V$ 上的一个\textbf{线性表示}（linear representation）是指群同态 $\rho:G\to\GL(V)$；等价地，是满足线性律与结合律的左作用 $G\times V\to V$：
+\[
+  \begin{gathered}
+  g(av+bw) = a(gv)+b(gw),\quad 1\cdot v = v,\quad g(hv) = (gh)v\\
+  (\forall\,g,h\in G,\ a,b\in\C,\ v,w\in V).
+  \end{gathered}
+\]
+当 $\dim V=n<\infty$ 时，选定 $V$ 的一组基就把 $\rho$ 写成了矩阵同态 $G\to\GL_n(\C)$；更换基等价于用同一个可逆矩阵把\emph{所有} $\rho(g)$ 同时作相似共轭。
+
+设 $(\rho_V,V)$ 与 $(\rho_W,W)$ 为 $G$ 的两个表示。线性映射 $A:V\to W$ 若对一切 $g\in G$ 满足 $A\rho_V(g)=\rho_W(g)A$，则称为\textbf{表示同态}（亦称\textbf{$G$-等变映射}或\textbf{交织算子}），全体这类映射组成向量空间 $\Hom_G(V,W)$；当 $V=W$ 时记作 $\End_G(V)=\Hom_G(V,V)$。若存在可逆的交织算子 $A$，则称两表示\textbf{同构}，记作 $V\cong W$。
+
+若子空间 $W\le V$ 满足对一切 $g\in G$ 有 $\rho(g)(W)\subseteq W$（对 $g^{-1}$ 同用即得等号），称 $W$ 为\textbf{子表示}（或\textbf{$G$-不变子空间}）。若 $V\ne 0$ 且仅含 $0$ 与 $V$ 两个子表示，称 $V$ 为\textbf{不可约表示}（irreducible representation）。
+\end{courseconcept}
+
+上述定义本身并不限制群是否有限，也不限制向量空间的维数；只是在研究无限维表示或拓扑群表示时，通常还需补充拓扑与连续性条件。本回将专注于\textbf{有限群的有限维复表示}。在展开一般理论之前，先熟悉两类最基本的表示：
+\begin{itemize}
+  \item \textbf{一维表示：} 当 $\dim V=1$ 时，$\GL(V)\cong\C^\times$ 是阿贝尔群，因此任意一维表示 $\rho:G\to\C^\times$ 必把每个换位子 $xyx^{-1}y^{-1}$ 映为 $1$，从而将换位子群（导子群）$G'$ 映入 $\ker\rho$。由第三回 §3.2 阿贝尔化的泛性质（任何映入阿贝尔群的同态都唯一地通过最大阿贝尔商 $G_\ab=G/G'$ 分解），$G$ 的一维表示与 $G_\ab$ 的一维表示一一对应。其中把所有群元都映为 $1$ 的表示称为\textbf{平凡表示}，记作 $\mathbf 1$。
+  \item \textbf{置换表示与左正则表示：} 给任意 $G$-集 $X$ 中的每个元素 $x$ 配一根形式基向量 $e_x$，就把集合上的群作用线性化成了复向量空间
+  \[
+    \C[X] = \left\{ \sum_{x\in X} a_x e_x : a_x\in\C,\ \text{仅有限多个 }a_x\ne 0 \right\},
+  \]
+  规定 $g\bigl(\sum_x a_xe_x\bigr)=\sum_x a_xe_{gx}$，所得表示称为\textbf{置换表示}（permutation representation）。相应地，对任意 $G$-等变映射 $f:X\to Y$，令 $e_x\mapsto e_{f(x)}$ 并线性延拓，便得到表示同态 $\C[f]:\C[X]\to\C[Y]$。
+
+  特别地，取 $X=G$ 并让 $G$ 以左乘作用于自身，即得\textbf{左正则表示} $\C[G]$。它有一个极为便利的性质：由于左乘算子 $L_g$ 满足 $L_g e_1=e_g$，把线性组合 $\sum_g a_g L_g$ 作用在 $e_1$ 上就得到 $\sum_g a_g e_g$，因此仅看 $e_1$ 的像便足以唯一确定全部系数 $a_g$。一般地，对任意表示 $\rho$，我们也常用形式和 $\sum_g a_gg$ 简记算子 $\sum_g a_g\rho(g)$；到第五回 §5.1 引入这些形式和的乘法后，它们就正式构成了群代数。
+
+  另外，当 $X$ 非空有限时，任意置换只是重排 $w=\sum_{x\in X}e_x$ 的各项次序，因而 $w$ 在全群作用下保持不动，张成一个平凡子表示 $\C w\cong\mathbf 1$。左正则表示 $\C[G]$ 自然也包含这一平凡子表示。
+\end{itemize}
+
+对任意表示同态 $A:V\to W$，它的核 $\ker A$ 与像 $\im A$ 都自动是子表示：若 $Av=0$，则 $A(gv)=g(Av)=0$，故 $gv\in\ker A$；若 $w=Av$，则 $gw=A(gv)\in\im A$。后面要凭借不可约性判定一个非零同态是否为同构，依靠的正是这两个不变子空间。
+
+还需说明，表示论反映的是群的同构不变量。若 $\alpha:G\xrightarrow{\sim}H$ 是群同构，把 $H$ 的表示 $\rho$ 拉回成 $G$ 的表示 $\rho\circ\alpha$，作用在空间上的线性变换集合丝毫未变，不变子空间也随之完全相同；沿 $\alpha^{-1}$ 又能原样换回。因此同构的群拥有完全对应的表示，特别地，不可约表示的维数多重集是群的同构不变量。
+
+\coursetopic{Maschke 定理：用群平均造出不变补空间}
+
+如果 $W$ 是表示 $V$ 的一个子表示，线性代数保证存在补空间 $U$ 使 $V=W\oplus U$，但随手挑出的 $U$ 在群作用下未必保持不变。那么，能否总选出一个同样是 $G$-不变的补空间，进而把整个表示拆成不可约子表示的直和？
+
+先明确表示的直和：若 $G$ 分别作用在 $U$ 与 $W$ 上，让 $g$ 分量式地作用在 $U\oplus W$ 上，即 $g(u,w)=(gu,gw)$，便得到\textbf{直和表示} $U\oplus W$，此时各分量的嵌入与投影都是表示同态。
+
+现在已知 $W\le V$ 是子表示，先在线性代数层面取普通补空间得 $V=W\oplus U$。如果 $U$ 本身不不变，直觉上也许会想把所有 $gU$ 加起来，让它变大成不变子空间；但这样做虽然保证了不变性，却可能破坏“与 $W$ 仅交于零”的条件。例如让二阶群的生成元在 $\C^2$ 上作反射 $(x,y)\mapsto(x,-y)$，取 $W$ 为横轴、$U$ 为直线 $y=x$。$U$ 的像是直线 $y=-x$，两条斜线各自与横轴仅交于原点，它们的和却铺满了整个平面，把横轴也吞了进去。可见直接对子空间求和行不通。
+
+不妨换一个角度，把“找补空间”改写成“找投影”。由 $V=W\oplus U$，把每个 $v=w+u$ 映到 $P(v)=w$，得到一个满足 $\im P\subseteq W$、$P|_W=\id_W$ 且 $\ker P=U$ 的投影算子 $P$。不难验证：$U$ 是 $G$-不变子空间，当且仅当 $P$ 与群作用交换（即对一切 $g\in G$ 有 $P(gv)=gP(v)$）。确实，若 $U$ 不变，则 $P(gv)$ 与 $gP(v)$ 皆等于 $gw$；反之若 $P$ 交织，则 $P(u)=0$ 推出 $P(gu)=gP(u)=0$，故 $\ker P$ 不变。于是问题彻底转化成了：如何把普通投影 $P$ 改造成一个与群作用交换的投影？
+
+这里便轮到\textbf{群平均}登场了。对每个 $g\in G$，共轭后的算子 $gPg^{-1}$ 依然把全空间映入 $W$，且在 $W$ 上依然是恒等映射；把这 $|G|$ 个算子取算术平均，这两条性质在平均后原样保留，因此平均算子仍是投向 $W$ 的投影，而群乘法对求和指标的重排又迫使它与群作用交换，它的核正是所求的不变补空间。
+
+回到刚才的平面例子：沿 $y=x$ 投向横轴的普通投影是 $P(x,y)=(x-y,0)$，用反射 $g(x,y)=(x,-y)$ 共轭后得到 $gPg^{-1}(x,y)=(x+y,0)$；把二者取平均即得 $(x,y)\mapsto(x,0)$，它的核恰好是纵轴，在反射下保持不变。
+
+\begin{courseboard}[Maschke 定理与平均化]
+设 $G$ 为有限群，$(\rho,V)$ 为有限维复表示。若 $W\le V$ 是子表示，则存在子表示 $W'\le V$ 使 $V=W\oplus W'$。特别地，每个有限群的有限维复表示都是有限个不可约子表示的直和（\textbf{完全可约性}）。
+\end{courseboard}
+
+因此，要描述一个有限群的有限维复表示，先要找出不可约表示，再要知道每一种在直和中出现多少次。分解时补空间的选法很多，同一种不可约表示出现的次数会不会也随之改变？
+
+\begin{proof}
+\textbf{思路：}先对一般线性映射构造群平均算子，把任意线性映射改造成交织算子；再将这一技巧施于子表示 $W$ 的普通线性投影，证明所得平均算子仍是投向 $W$ 的 $G$-等变投影，其核即为互补子表示；最后对维数归纳即得完全可约性。
+
+先看一般线性映射的平均化。对任意普通线性映射 $A:V\to V'$，定义其群平均为
+\[
+  \widetilde A = \frac{1}{|G|}\sum_{g\in G}\rho_{V'}(g)\,A\,\rho_V(g^{-1}).
+\]
+对任意 $h\in G$，作代换 $u=hg$（随 $g$ 遍历全群 $G$），可得
+\[
+  \rho_{V'}(h)\,\widetilde A\,\rho_V(h^{-1})
+  = \frac{1}{|G|}\sum_{g\in G}\rho_{V'}(hg)\,A\,\rho_V\bigl((hg)^{-1}\bigr)
+  = \frac{1}{|G|}\sum_{u\in G}\rho_{V'}(u)\,A\,\rho_V(u^{-1}) = \widetilde A,
+\]
+即 $\widetilde A\rho_V(h)=\rho_{V'}(h)\widetilde A$，说明 $\widetilde A\in\Hom_G(V,V')$（将指标换为 $g^{-1}$ 可见反向平均 $\frac{1}{|G|}\sum_g\rho_{V'}(g^{-1})A\rho_V(g)$ 给出同一算子）。而且，如果 $A$ 本身已是交织算子，那么求和中的每一项都等于 $A$，因子 $1/|G|$ 恰好保住 $\widetilde A=A$。
+
+现在对子表示 $W\le V$ 任取一个普通线性投影 $P:V\to W$（即 $\im P\subseteq W$ 且 $P|_W=\id_W$），对其作群平均：
+\[
+  P_G = \frac{1}{|G|}\sum_{g\in G}\rho(g)\,P\,\rho(g^{-1})\in\End_G(V).
+\]
+对任意 $v\in V$，因 $P(\rho(g^{-1})v)\in W$ 且 $W$ 不变，每一项 $\rho(g)P(\rho(g^{-1})v)$ 都落在 $W$ 内，故 $\im P_G\subseteq W$。对任意 $w\in W$，由 $\rho(g^{-1})w\in W$ 得 $P(\rho(g^{-1})w)=\rho(g^{-1})w$，于是 $\rho(g)P(\rho(g^{-1})w)=w$；求和得 $|G|w$，除以 $|G|$ 正好恢复 $P_G(w)=w$。由此可知 $P_G^2=P_G$ 且 $\im P_G=W$，于是将任意 $v\in V$ 拆为 $v=P_Gv+(v-P_Gv)$ 便给出直和 $V=W\oplus\ker P_G$。因为 $P_G$ 是表示同态，$\ker P_G$ 自动是 $G$-不变子空间，取 $W'=\ker P_G$ 即证。
+
+最后，若非零表示 $V$ 可约，取非零真子表示 $W$ 拆得 $V=W\oplus W'$，两项的维数都严格小于 $\dim V$，按维数归纳即可将其分解为有限个不可约子表示的直和。
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\small]
+  % Left: Equivariant square
+  \node (V1) at (0,2.2) {$V$};
+  \node (Vp1) at (2.4,2.2) {$V'$};
+  \node (V2) at (0,0.2) {$V$};
+  \node (Vp2) at (2.4,0.2) {$V'$};
+  \draw[->] (V1) -- (Vp1) node[midway,above] {$\widetilde A$};
+  \draw[->] (V2) -- (Vp2) node[midway,below] {$\widetilde A$};
+  \draw[->] (V1) -- (V2) node[midway,left] {$\rho_V(h)$};
+  \draw[->] (Vp1) -- (Vp2) node[midway,right] {$\rho_{V'}(h)$};
+  \node[font=\footnotesize,color=CourseVoice] at (1.2,-0.55) {交织条件 $\widetilde A\rho_V(h)=\rho_{V'}(h)\widetilde A$};
+
+  % Right: Maschke projection schematic
+  \begin{scope}[xshift=6.5cm,yshift=0.1cm]
+    \draw[->,thick,CourseResult] (0,0) -- (3.8,0) node[right] {$W$（不变子空间）};
+    \draw[->,thick,CourseRecall] (0,0) -- (0.85,2.35) node[above] {$\ker P_G$（不变直补）};
+    \draw[->,dashed,black!45] (0,0) -- (-1.15,1.85) node[above,font=\footnotesize] {$\ker P$（原补）};
+    \fill[CourseDefinition] (2.8,1.65) circle (1.8pt) node[right=2pt] {$v$};
+    \draw[CourseRecall,thick,densely dashed] (2.8,1.65) -- (2.20,0);
+    \fill[CourseRecall] (2.20,0) circle (1.5pt) node[below,font=\footnotesize] {$P_G v$};
+    \draw[CourseResult,thick,densely dashed] (2.8,1.65) -- (0.60,1.65);
+    \fill[CourseResult] (0.60,1.65) circle (1.5pt) node[left=2pt,font=\footnotesize] {$v-P_G v$};
+    \node[font=\footnotesize,color=CourseVoice] at (1.8,-0.65) {平均投影给出 $V=W\oplus\ker P_G$};
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+
+左图中的两条路径分别对应“先作用再映射”与“先映射再作用”，交织条件正是要求这两条路径殊途同归；右图则对比了平均前后的补空间——原本随手选出的 $\ker P$ 未必在群作用下不变，改取 $\ker P_G$ 才满足不变性。
+
+对照第三回 §3.1 的 Hölder 纲领，便能体会 Maschke 定理的威力。在群扩张中，即便已知正规子群与商群，也未必存在互补子群（例如 $C_4$ 只有一个 $2$ 阶子群，找不到另一个 $2$ 阶子群与它互补），因而扩张问题极为微妙；但在有限群的复表示中，每个子表示都拥有不变直补，原表示总是子表示与商表示的直和，扩张问题完全消失了。
+
+顺带核对证明所依赖的前提：求和需要群 $G$ 有限，乘以 $1/|G|$ 需要 $|G|$ 在基域 $F$ 中可逆（即 $\charac F=0$ 或 $\charac F\nmid |G|$），而让递归分解在有限步内终止则用到了 $V$ 有限维。整个证明既不要求基域代数闭，也不依赖内积。
+
+\begin{supplement}[平均投影算例、特征整除反例与复表示的酉化]
+\textbf{（1）$S_3$ 在 $\C^3$ 上的平均投影。} 让 $S_3$ 置换 $\C^3$ 的三个坐标，取不变直线 $W=\C w$（$w=(1,1,1)$）与普通投影 $P(x_1,x_2,x_3)=x_1 w$。对基向量 $e_1=(1,0,0)$ 有 $P((12)e_1)=0\ne w=(12)P(e_1)$，可见 $P$ 不交织。将其沿 $S_3$ 的 $6$ 个元素共轭平均后，每个坐标各出现 $2$ 次，于是得到
+\[
+  P_G(x_1,x_2,x_3) = \frac{x_1+x_2+x_3}{3}\,w,\qquad
+  \ker P_G = \{(x_1,x_2,x_3)\in\C^3 : x_1+x_2+x_3=0\}.
+\]
+这里 $\ker P_G$ 恰好与标准内积下 $W$ 的正交补重合，但一般平均投影并不依赖内积。
+
+\textbf{（2）当 $\charac F\mid |G|$ 时 Maschke 定理失效。} 在特征 $p$ 的域 $\F_p$ 上，令循环群 $C_p=\langle g\rangle$ 以剪切变换 $T(x,y)=(x+y,y)$ 作用在 $\F_p^2$ 上。因 $T^p=I$ 这确为表示，且 $x$-轴 $W=\F_p(1,0)$ 是不变子空间。任何一维补空间必由某向量 $(a,1)$ 张成；倘若它不变，则 $T(a,1)=(a+1,1)=\lambda(a,1)$，比较第二坐标得 $\lambda=1$，代回第一坐标却得 $a+1=a$，矛盾。可见当 $|G|$ 不可除时，不变补空间本身都可能不存在。
+
+\textbf{（3）复表示为何总可酉化？} 换一种思路，如果把群平均施于内积，也能直接借助正交补重证 Maschke 定理。在有限维复表示 $(\rho,V)$ 上任取一个普通正定 Hermitian 内积 $\langle\cdot,\cdot\rangle_0$，作群平均
+\[
+  \langle u,v\rangle_G := \frac{1}{|G|}\sum_{g\in G}\bigl\langle \rho(g)u,\,\rho(g)v\bigr\rangle_0.
+\]
+由于各项都是正定 Hermitian 型，平均后仍然正定；将 $u,v$ 同时换成 $\rho(h)u,\rho(h)v$ 只是重排求和指标，因而 $\langle\rho(h)u,\rho(h)v\rangle_G=\langle u,v\rangle_G$。
+
+从矩阵角度看，在这个 $G$-不变内积的标准正交基下，每个 $\rho(g)$ 都是\textbf{酉矩阵}，因而满足 $\rho(g^{-1})=\rho(g)^*$（若未选酉基，切忌把逆矩阵直接写成共轭转置）。从子空间角度看，若 $W$ 是子表示，对任意 $v\in W^\perp$ 与 $w\in W$，由 $g^{-1}w\in W$ 立得 $\langle gv,w\rangle_G=\langle v,g^{-1}w\rangle_G=0$，故 $W^\perp$ 也是不变子空间，$V=W\oplus W^\perp$ 正是所求分解。
+
+对紧群的有限维连续复表示，用归一化 Haar 测度积分代替有限平均即可同样构造不变内积，这就是李理论中著名的 \textbf{Weyl 酉技巧}。
+\end{supplement}
+
+\coursetopic{Schur 引理与不可约重数的唯一性}
+
+Maschke 定理保证了每个有限维复表示都能拆成不可约子表示的直和，但具体拆出来的子空间未必唯一——例如平凡群作用在 $\C^2$ 上时，任意两条不同的过原点直线都构成直和分解，尽管每次拆出的都是两个一维平凡表示。自然要问：能否像第三回 §3.1 用 Jordan--Hölder 定理比较合成因子那样，证明\emph{每种不可约表示出现的次数与分解方式无关}？
+
+设同一个表示有两套不可约直和分解。从第一套中取一个不可约分量，再把它的向量分别投影到第二套的各个不可约分量上，得到的都是不可约表示之间的同态。如果某个投影非零，能否立刻断定这两个不可约分量同构？这正是 \textbf{Schur 引理}的核心内容。
+
+\begin{courseboard}[Schur 引理]
+设 $U,W$ 是群 $G$ 的不可约有限维复表示。
+\begin{enumerate}
+  \item 若 $T:U\to W$ 是非零表示同态，则 $T$ 是同构。特别地，两个不同构的不可约表示之间唯有零同态。
+  \item 任意自同态 $T\in\End_G(U)$ 必为标量变换，即 $\End_G(U)=\C\cdot I_U$。
+\end{enumerate}
+\end{courseboard}
+
+\begin{proof}
+\textbf{思路：}先看核与像。不可约性把两者的选择都限制在零空间与全空间之间。对自同态 $T$，再选取特征值 $\lambda$，使 $T-\lambda I$ 的核不为零。
+
+（1）因 $T\ne 0$，$\ker T\subsetneq U$ 是 $U$ 的真子表示，不可约性迫使 $\ker T=0$；同时 $\im T\ne 0$ 是 $W$ 的非零子表示，不可约性迫使 $\im T=W$。于是 $T$ 是双射，即表示同构。
+
+（2）要证明 $T$ 是标量算子，只需找到 $\lambda\in\C$ 使 $T-\lambda I_U=0$。注意到 $T-\lambda I_U$ 仍是 $U$ 的表示自同态，由（1），只要它有非零的核就只能为零——换言之，只需取 $\lambda$ 为 $T$ 的一个特征值。因为 $\C$ 代数闭且 $0<\dim U<\infty$，$T$ 的特征多项式必有复根 $\lambda$，取该根即得 $T=\lambda I_U$。
+\end{proof}
+
+Schur 引理揭示了不可约表示的“刚性”：不同构的不可约表示之间彻底隔绝（只有零同态），而同一个不可约表示自身的对称变换也极其贫乏，唯有标量倍乘。正因如此，接下来我们才能用 $\Hom_G$ 的维数直接数出重数，并把特征标变成正交基。
+
+注意两条结论对前提的要求不同：第（1）条只用到核、像与不可约性，对任意群、任意域乃至无限维表示都成立；第（2）条依赖特征值的存在，因此需要空间有限维且基域代数闭。若把基域换成实数域 $\R$，让 $C_3$ 的生成元在 $\R^2$ 上作用为旋转 $120^\circ$ 的矩阵 $T$，其特征多项式 $t^2+t+1$ 无实根，故无实不变直线、表示不可约；此时 $T$ 与群中每个元素的作用（都是 $T$ 的幂）都交换，却不是实标量矩阵。把基域扩大到 $\C$ 后，两条复特征直线才将它拆成两个一维复表示。
+
+现在很容易证明不可约重数的唯一性。设同一表示有两套不可约分解，把各自同构的直和项归并后记同构为
+\[
+  T:\bigoplus_j U_j^{\oplus m_j}\xrightarrow{\sim}\bigoplus_k W_k^{\oplus n_k}.
+\]
+固定一种不可约表示 $U$，设左、右两边分别有 $m,n$ 个与 $U$ 同构的分量。把左边这 $m$ 项的直和经 $T$ 映入右边，再投影到任意与 $U$ 不同构的分量上，由本节 §4.1 Schur 引理（1），所得映射皆为零，因此左边这 $m$ 项的直和整个落入右边那 $n$ 项的直和之中。由 $T$ 单射得 $m\dim U\le n\dim U$，即 $m\le n$；对 $T^{-1}$ 同理得 $n\le m$，故 $m=n$。
+
+更进一步，我们甚至可以直接从 $V$ 读出这个重数，而不必先找出分解：设 $V\cong\bigoplus_{j=1}^r U_j^{\oplus m_j}$（各 $U_j$ 两两不同构），固定 $U_i$，把每个交织算子 $U_i\to V$ 分别投影到各直和项上，给出同构
+\[
+  \Hom_G(U_i,V) \cong \bigoplus_{j=1}^r \Hom_G(U_i,U_j)^{\oplus m_j}.
+\]
+由本节 §4.1 Schur 引理，右端只有 $j=i$ 一项非零且每一份都是 $1$ 维，因此立即得到\textbf{重数公式}：
+\[
+  \dim_\C \Hom_G(U_i,V) = m_i
+\]
+（若某不可约表示 $U$ 未在 $V$ 中出现，则 $\Hom_G(U,V)=0$）。左端的维数完全不依赖分解的选法，重数唯一性也就水到渠成。
+
+\coursetopic{从旧表示造新表示：直和、张量积与对偶}
+
+重数 $m_i$ 虽已化为 $\dim_\C\Hom_G(U_i,V)$，直接求这个维数仍需解一组线性方程。如果能造出一个以 $\Hom_G(V,W)$ 为像的投影算子，那么只要计算该投影的迹就够了。由于群平均能把任意表示投影到它的不动子空间，我们的目标便很明确：在全体线性映射空间 $\Hom_\C(V,W)$ 上定义一个自然的群作用，使其不动子空间恰好等于 $\Hom_G(V,W)$。要同时刻画映射的输入与输出，自然需要张量积表示与对偶表示。
+
+\begin{itemize}
+  \item \textbf{张量积表示 $V\otimes W$：} 用来记录两个空间如何同步变化。若 $\{v_i\}$、$\{w_j\}$ 分别为 $V,W$ 的基，则 $\{v_i\otimes w_j\}$ 构成 $V\otimes W$ 的基（$\dim(V\otimes W)=\dim V\cdot\dim W$），符号 $v\otimes w$ 对两个变元分别线性；规定 $g(v_i\otimes w_j)=(gv_i)\otimes(gw_j)$ 并线性延拓，便对一切向量有 $g(v\otimes w)=(gv)\otimes(gw)$。
+  \item \textbf{对偶表示 $V^*=\Hom_\C(V,\C)$：} 记自然求值配对为 $\langle\lambda,v\rangle=\lambda(v)$。要定义群元作用后的新泛函 $\rho^*(g)\lambda$，最自然的要求是群作用保持配对不变，即 $\langle g\lambda,gv\rangle=\langle\lambda,v\rangle$。令 $u=gv$ 立刻迫使我们写下
+  \[
+    \langle \rho^*(g)\lambda, u\rangle = \langle \lambda, \rho(g^{-1})u\rangle \qquad (\forall\,g\in G,\ \lambda\in V^*,\ u\in V).
+  \]
+  这里 $g^{-1}$ 的出现既是保配对所需，也维护了左作用的复合顺序：$(g(h\lambda))(u)=\lambda(h^{-1}g^{-1}u)=((gh)\lambda)(u)$（若误写成 $\rho(g)$ 则次序颠倒）。在对偶基下，$\rho^*(g)$ 的矩阵正是 $\rho(g^{-1})^{\mathsf T}$。
+\end{itemize}
+
+取 $\{v_i\}$ 的对偶基 $\{v_i^*\}$，纯张量 $v_i^*\otimes w_j$ 正好对应“把 $v_i$ 送到 $w_j$、其余基向量映为零”的线性映射，由此得到典范同构 $\Hom_\C(V,W)\cong V^*\otimes W$。把张量积表示搬运到 $\Hom_\C(V,W)$ 上：纯张量 $\lambda\otimes w$（即映射 $v\mapsto\lambda(v)w$）经 $g$ 作用变为 $v\mapsto\lambda(g^{-1}v)\,gw$，因此这个自然表示恰好是
+\[
+  (g\cdot A)(v) = \rho_W(g)\,A\bigl(\rho_V(g^{-1})v\bigr).
+\]
+由此一眼就能认出它的不动点：对每个 $g\in G$，等式 $g\cdot A=A$ 等价于
+\[
+  \rho_W(g)A\rho_V(g)^{-1}=A
+  \quad\Longleftrightarrow\quad
+  \rho_W(g)A=A\rho_V(g),
+\]
+右端正是表示同态的定义，故 $\Hom_\C(V,W)^G=\Hom_G(V,W)$。回头再看 Maschke 定理证明里把 $A$ 换成群平均 $\widetilde A$ 的做法，它其实就是把任意线性映射投影到不动子空间 $\Hom_G(V,W)$ 上。
+
+\begin{coursemotivation}
+在物理与化学中分析分子或晶体的对称性时，常需把状态空间拆成对称群的不可约表示（Serre 的 \textit{Linear Representations of Finite Groups} 第一部分最初正是为量子化学研究者所写）。现在分解的存在性与唯一性都已确立，但落到实际计算还剩下两个核心问题：怎样确定不可约表示已经列全？又怎样高效算出每种不可约表示的重数？下一节将看到，只需借助矩阵的迹，这两个问题便能迎刃而解。
+\end{coursemotivation}
+
+\section{特征标正交关系、特征标表与维数整除}
+
+求 $\dim\Hom_G(V,W)$，可以从 §4.1 中投向 $\Hom_G(V,W)$ 的群平均投影入手。为什么只需算它的迹？对任意投影算子，沿像与核取基后矩阵的对角线先是一排 $1$、再是一排 $0$，因此它的迹就等于像的维数。把群平均逐项取迹，就能用两个表示的特征标算出这个维数。
+
+\coursetopic{特征标与类函数空间上的内积}
+
+给定有限维复表示 $(\rho,V)$，定义其\textbf{特征标}（character）为复值函数
+\[
+  \chi_V : G \longrightarrow \C,\qquad \chi_V(g) = \tr\rho(g).
+\]
+因为相似矩阵迹相等，特征标与选基无关，同构表示必有相同特征标；并且由 $\rho(hgh^{-1})=\rho(h)\rho(g)\rho(h)^{-1}$ 得 $\chi_V(hgh^{-1})=\chi_V(g)$，即 $\chi_V$ 在每个共轭类上取常值，称为\textbf{类函数}（class function）。
+
+特征标把表示的基本运算直接翻译成了函数的代数运算：
+\begin{enumerate}
+  \item $\chi_V(1)=\tr I_V=\dim V$；
+  \item $\chi_{V\oplus W}=\chi_V+\chi_W$（分块对角阵的迹等于各块迹之和）；
+  \item $\chi_{V\otimes W}=\chi_V\chi_W$：对固定的 $g$，若选一般基使矩阵为 $A=(a_{ij}),\,B=(b_{kl})$，张量积矩阵对角元为 $a_{ii}b_{kk}$，求和即得 $(\sum_i a_{ii})(\sum_k b_{kk})$（亦可对固定的 $g$ 分别取特征基，特征值 $\alpha_i,\beta_j$ 给出张量积特征值 $\alpha_i\beta_j$，求和同样得证）；
+  \item $\chi_{V^*}(g)=\chi_V(g^{-1})=\overline{\chi_V(g)}$。
+\end{enumerate}
+第 4 条包含两步：先由转置不改迹得 $\chi_{V^*}(g)=\chi_V(g^{-1})$（这一步对任意群都成立）；再说明为何在有限群中取逆恰等于取复共轭。固定 $g\in G$ 并记其阶为 $N$，则 $\rho(g)^N=I$，故 $\rho(g)$ 的极小多项式整除 $t^N-1$。在 $\C$ 上 $t^N-1$ 与其导数 $Nt^{N-1}$ 互素，没有重根，因此 $\rho(g)$ 可对角化，且每个特征值 $\lambda_i$ 都是 $N$ 次单位根。取逆后特征值变为 $\lambda_i^{-1}=\overline{\lambda_i}$，求和即得 $\chi_V(g^{-1})=\sum_i\overline{\lambda_i}=\overline{\chi_V(g)}$。（注意这里只对单个 $g$ 选取特征基，并未要求全群的矩阵同时对角化。）
+
+记 $G$ 上全体类函数组成的复向量空间为 $\mathcal C(G)$。若 $G$ 有 $k$ 个共轭类 $C_1,\ldots,C_k$（代表元 $c_j$，大小 $s_j=|C_j|$），各类的示性函数 $\mathbf 1_{C_1},\ldots,\mathbf 1_{C_k}$ 显然构成 $\mathcal C(G)$ 的一组基，故 $\dim_\C\mathcal C(G)=k$。回到群平均算子的迹：对任意有限维复表示 $(\sigma,M)$，记不动子空间与群平均算子分别为
+\[
+  M^G=\{m\in M:\forall\, g\in G,\ \sigma(g)m=m\},\qquad
+  P_M=\frac{1}{|G|}\sum_{g\in G}\sigma(g).
+\]
+将求和指标 $g$ 换为 $hg$ 可见 $\sigma(h)P_M=P_M$，故 $\im P_M\subseteq M^G$，又 $P_M$ 逐点固定 $M^G$，所以 $P_M$ 正是投向 $M^G$ 的投影算子。取 $M=\Hom_\C(V,W)\cong V^*\otimes W$ 时，$\sigma(g)$ 的迹恰好为 $\chi_W(g)\overline{\chi_V(g)}$。这便自然引出了类函数空间 $\mathcal C(G)$ 上的 Hermitian 内积：
+\[
+  \langle f,h\rangle = \frac{1}{|G|}\sum_{g\in G} f(g)\overline{h(g)}
+  = \frac{1}{|G|}\sum_{j=1}^k s_j\, f(c_j)\overline{h(c_j)}.
+\]
+该内积对第一变元线性、对第二变元共轭线性且正定（$\langle f,f\rangle=|G|^{-1}\sum_g|f(g)|^2\ge 0$，等号仅当 $f=0$）；按共轭类计算时切记乘上类大小权重 $s_j$。特别地，对任意两个表示的特征标，作代换 $g\mapsto g^{-1}$ 可见
+\[
+  \langle\chi_W,\chi_V\rangle
+  = \frac{1}{|G|}\sum_{g\in G}\chi_W(g)\chi_V(g^{-1})
+  = \frac{1}{|G|}\sum_{g\in G}\chi_W(g^{-1})\chi_V(g)
+  = \langle\chi_V,\chi_W\rangle,
+\]
+故特征标之间的内积自动对称且取实值（马上可见它总是非负整数）。
+
+\coursetopic{特征标的正交关系与重数公式}
+
+\begin{courseboard}[第一正交关系与重数公式]
+对有限群 $G$ 的任意有限维复表示 $V,W$，恒有
+\[
+  \langle\chi_W,\chi_V\rangle = \dim_\C\Hom_G(V,W).
+\]
+特别地，若 $U,W$ 为不可约表示，则
+\[
+  \langle\chi_W,\chi_U\rangle =
+  \begin{cases}
+    1, & U\cong W,\\
+    0, & U\not\cong W.
+  \end{cases}
+\]
+\end{courseboard}
+
+下面给出两种证明：第一种通过对矩阵单位作群平均，能顺带揭示更精细的矩阵系数正交关系；若只关心重数，则如第二种证明那样直接对投影算子 $P_M$ 取迹更为简捷。
+
+\begin{proof}[证明一（矩阵系数平均缩并）]
+\textbf{思路：}对矩阵单位 $E_{ij}$ 作群平均得到不可约表示间的交织算子，用 Schur 引理与取迹算出矩阵系数的正交关系，再对对角指标求和过渡到特征标内积，最后结合完全可约分解算出一般表示间的交织维数。
+
+先设 $U,W$ 不可约，各选一组基（若 $U\cong W$ 则经同构等同为同一表示与同一组基）。设 $E_{ij}:U\to W$ 是仅把第 $j$ 个基向量映为第 $i$ 个基向量、其余基向量映为零的线性映射（矩阵仅在 $(i,j)$ 位为 $1$）。对其作群平均 $\widetilde E_{ij}=|G|^{-1}\sum_g\rho_W(g)E_{ij}\rho_U(g^{-1})\in\Hom_G(U,W)$，展开矩阵乘法即得其 $(k,l)$ 项：
+\[
+  (\widetilde E_{ij})_{kl} = \frac{1}{|G|}\sum_{g\in G}\rho_W(g)_{ki}\,\rho_U(g^{-1})_{jl}.
+\]
+若 $U\not\cong W$，Schur 引理立得 $\widetilde E_{ij}=0$；若 $U=W$（记 $d=\dim U$），则 $\widetilde E_{ij}=\lambda I_d$，两边取迹并利用相似保迹得 $d\lambda=\tr\widetilde E_{ij}=\tr E_{ij}=\delta_{ij}$，故 $(\widetilde E_{ij})_{kl}=\delta_{ij}\delta_{kl}/d$。（注意此处未假定所选基为酉基，故须保留逆矩阵 $\rho_U(g^{-1})$，切不可贸然改写为 $\overline{\rho_U(g)_{lj}}$。）
+
+要从矩阵系数过渡到特征标，只需令两因子都取对角元，即令 $k=i,\,l=j$ 并对所有 $i,j$ 求和。固定 $g$ 看内层和：
+\[
+  \sum_{i,j}\rho_W(g)_{ii}\rho_U(g^{-1})_{jj}
+  =\Bigl(\sum_i\rho_W(g)_{ii}\Bigr)\Bigl(\sum_j\rho_U(g^{-1})_{jj}\Bigr)
+  =\chi_W(g)\overline{\chi_U(g)},
+\]
+再对 $g$ 取平均即得左端为 $\langle\chi_W,\chi_U\rangle$。对照右端：若 $U\not\cong W$ 则每项皆为零；若 $U=W$ 则仅有 $i=j$ 的 $d$ 项非零，每项为 $1/d$，求和恰为 $1$。
+
+最后，把一般表示写成 $V\cong\bigoplus_i U_i^{\oplus m_i}$ 与 $W\cong\bigoplus_i U_i^{\oplus n_i}$（未出现的不可约类型记重数为 $0$）。任意交织映射分块后，每一块都从某份 $U_i$ 映向某份 $U_j$；由本回 §4.1 Schur 引理，唯有 $i=j$ 时存在一个自由标量可选，故对固定的 $i$ 共有 $m_i n_i$ 维，从而 $\dim_\C\Hom_G(V,W)=\sum_i m_i n_i$。另一方面，将特征标内积按双线性展开，由刚证的不可约正交性及重数为实数同样得到 $\langle\chi_W,\chi_V\rangle=\sum_i m_i n_i$，证毕。
+\end{proof}
+
+\begin{supplement}[证明二（用平均投影的迹直接求重数）]
+设 $(\sigma,M)$ 是任意有限维表示，令 $P_M=|G|^{-1}\sum_{g\in G}\sigma(g)$。左乘 $\sigma(h)$ 仅重排求和项，故 $P_Mv$ 总是不动向量；反之若 $v\in M^G$，每项都给出 $v$，故 $P_Mv=v$。因此 $P_M^2=P_M$ 且 $\im P_M=M^G$；沿像与核取基后矩阵分块为单位阵与零阵，从而 $\tr P_M=\dim M^G$。
+
+取 $M=\Hom_\C(V,W)\cong V^*\otimes W$，其不动子空间为 $\Hom_G(V,W)$，特征标为 $\chi_{V^*}\chi_W=\overline{\chi_V}\chi_W$。对 $P_M$ 的定义式两边取迹即得
+\[
+  \dim_\C\Hom_G(V,W) = \tr P_M = \frac{1}{|G|}\sum_{g\in G}\chi_W(g)\overline{\chi_V(g)} = \langle\chi_W,\chi_V\rangle.
+\]
+\end{supplement}
+
+第一正交关系揭示了特征标的惊人威力：原本需要解一整组矩阵交织方程才能求出的 $\dim_\C\Hom_G(V,W)$，被彻底化简成了一次对群元求和的迹内积。由此，不可约分解立刻化成了简单的内积计算：设 $V\cong\bigoplus_i U_i^{\oplus m_i}$（$U_i$ 两两不同构不可约，特征标记为 $\chi_i$），则 $\chi_V=\sum_i m_i\chi_i$，从而
+\[
+  m_j = \langle\chi_V,\chi_j\rangle,\qquad \langle\chi_V,\chi_V\rangle = \sum_i m_i^2.
+\]
+前式直接读出每个不可约分量的重数，后式则给出了极为简便的判别准则：
+\begin{itemize}
+  \item \textbf{不可约判据：} $V$ 不可约 $\iff \langle\chi_V,\chi_V\rangle=1$（非负整数平方和为 $1$ 只能恰有一个 $m_i=1$、其余全为 $0$）。
+  \item \textbf{同构判据：} $V\cong W \iff \chi_V=\chi_W$（特征标相等意味着与每个 $\chi_j$ 的内积全等，从而全部不可约重数完全一致）。
+\end{itemize}
+
+\begin{classroomqa}[辨析：只记迹为何不丢失同构信息？]
+单个矩阵的迹通常不足以决定其相似类。但特征标记录的是\emph{全部群元}作用矩阵的迹，它使我们能够与各个不可约特征标作内积，逐一读出每个不可约分量的重数；再配合 Maschke 定理保证表示就是这些不可约分量的直和，全部重数便足以唯一确定表示的同构类。
+\end{classroomqa}
+
+\coursetopic{正则表示分解与不可约特征标的完备性}
+
+重数公式需要逐一用到全部不可约特征标，可我们怎样知道手里的不可约表示清单已经列全了呢？如果能找到一个具体表示，使每种不可约表示都在其中出现且重数容易计算，问题就迎刃而解了——左正则表示 $\C[G]$ 恰好同时满足这两个条件。
+
+先算一般有限置换表示 $\C[X]$ 的特征标：群元 $g$ 的置换矩阵第 $x$ 列只在第 $gx$ 行取 $1$，它落在对角线上当且仅当 $gx=x$，故 $\chi_{\C[X]}(g)=|\{x\in X:gx=x\}|$ 正是不动点数。特别取左正则表示 $\C[G]$，等式 $gx=x$ 仅在 $g=1$ 时成立，于是
+\[
+  \chi_\reg(g) =
+  \begin{cases}
+    |G|, & g=1,\\
+    0, & g\ne 1.
+  \end{cases}
+\]
+代入重数公式，对\emph{任意}不可约表示 $U$，它在 $\C[G]$ 中的重数立刻算得
+\[
+  \langle\chi_\reg,\chi_U\rangle = \frac{1}{|G|}\cdot |G|\,\overline{\chi_U(1)} = \dim U > 0.
+\]
+这一步无需事先知道不可约表示有多少种：任一不可约表示 $U$ 在 $\C[G]$ 中都以正重数 $\dim U$ 出现，而 $\C[G]$ 有限维，故不可约表示的同构类必为有限个。取一组代表记为 $\Irr(G)$，在正则表示的直和分解中，每个 $U$ 出现 $\dim U$ 次、每次贡献 $\dim U$ 维，比较两端维数便得到\textbf{维数平方和公式}：
+\[
+  \C[G] \cong \bigoplus_{U\in\Irr(G)} U^{\oplus\dim U},\qquad
+  |G| = \sum_{U\in\Irr(G)} (\dim U)^2.
+\]
+
+进一步，既然不可约特征标在 $k$ 维空间 $\mathcal C(G)$ 中两两正交（$k$ 为共轭类数），立知 $|\Irr(G)|\le k$。它们是否已经张满整个类函数空间，还是会漏掉某个与全体不可约特征标都正交的方向？将类函数 $f$ 写成群代数形式和 $\sum_g f(g)g$，由于 $f$ 在共轭下不变，它在每个表示上诱导的算子都将与群作用交换——借助本回 §4.1 Schur 引理与左正则表示，我们立刻证明它们恰好组成一组标准正交基。
+
+\begin{courseboard}[不可约特征标的完备性]
+有限群 $G$ 的全体不可约特征标构成类函数空间 $\mathcal C(G)$ 的一组标准正交基；特别地，不可约复表示的同构类数恰好等于 $G$ 的共轭类数：
+\[
+  |\Irr(G)| = \#\{\text{$G$ 的共轭类}\}.
+\]
+\end{courseboard}
+
+\begin{proof}
+\textbf{思路：}在有限维内积空间 $\mathcal C(G)$ 中，只需证明与所有不可约特征标正交的类函数 $f$ 必为零。利用 $f$ 的共轭不变性构造交织算子 $\rho_f=\sum_g f(g)\rho(g)$，借 Schur 引理与对偶不可约表示证出它在每个不可约表示上皆为零，再施于左正则表示 $\C[G]$ 的基向量 $e_1$ 即可逐个读出 $f(g)=0$。
+
+设类函数 $f\in\mathcal C(G)$ 与全体不可约特征标正交。对任意表示 $(\rho,V)$，定义算子
+\[
+  \rho_f = \sum_{g\in G} f(g)\rho(g).
+\]
+由于 $f$ 是类函数，对任意 $h\in G$ 令 $x=hgh^{-1}$，有
+\[
+  \rho(h)\rho_f\rho(h^{-1}) = \sum_{g\in G} f(g)\rho(hgh^{-1})
+  = \sum_{x\in G} f(h^{-1}xh)\rho(x) = \sum_{x\in G} f(x)\rho(x) = \rho_f,
+\]
+故 $\rho_f\in\End_G(V)$。当 $V=U_i$ 不可约（维数 $d_i$）时，Schur 引理断言 $\rho_f=\lambda_i I_{U_i}$；两边取迹得
+\[
+  \lambda_i = \frac{1}{d_i}\sum_{g\in G} f(g)\chi_i(g)
+  = \frac{|G|}{d_i}\cdot\frac{1}{|G|}\sum_{g\in G} f(g)\overline{\chi_{U_i^*}(g)}
+  = \frac{|G|}{d_i}\langle f,\chi_{U_i^*}\rangle.
+\]
+这里因为内积对第二个变元取共轭，自然出现了对偶表示的特征标 $\overline{\chi_{U_i^*}}=\chi_i$。由 $\langle\chi_{U_i^*},\chi_{U_i^*}\rangle=\langle\chi_i,\chi_i\rangle=1$ 可知 $U_i^*$ 同样不可约（也可直接从不变子空间验证：若 $0\subsetneq L\subsetneq U_i^*$ 不变，则其零化子 $L^\circ=\{v\in U_i:\forall\,\lambda\in L,\ \lambda(v)=0\}$ 维数为 $\dim U_i-\dim L$，且对 $v\in L^\circ,\ \lambda\in L$ 有 $\lambda(gv)=(g^{-1}\lambda)(v)=0$，故 $L^\circ$ 是 $U_i$ 的非零真不变子空间，矛盾）。由正交假设，$\langle f,\chi_{U_i^*}\rangle=0$，于是 $\rho_f$ 在每个不可约表示上都为零算子。
+
+最后把 $\rho_f$ 施于左正则表示 $\C[G]$：因 $\C[G]$ 是不可约子表示的直和，$\rho_f$ 在整个 $\C[G]$ 上必为零算子。将其作用在基向量 $e_1$ 上，由 $L_g e_1=e_g$ 得
+\[
+  0 = \rho_f(e_1) = \sum_{g\in G} f(g)e_g.
+\]
+既然 $\{e_g:g\in G\}$ 线性无关，必有对一切 $g\in G$ 皆有 $f(g)=0$。
+\end{proof}
+
+不可约特征标构成类函数空间的一组基，故两两不同构的不可约复表示的总数等于共轭类数。把它们的特征标按共轭类排成的\textbf{特征标表}就是方阵。实际列举时，先确认所得表示不可约且两两不同构，再用共轭类数核对种数，用 $\sum d_i^2=|G|$ 核对维数，便能判断有没有遗漏。
+
+不妨对照左正则表示在这两个证明中的不同角色：在维数平方和公式中，我们利用它的特征标算出每个不可约表示的重数为 $\dim U$，得到 $|G|=\sum_i d_i^2$；在完备性证明中，我们则利用 $ge_1=e_g$ 与基的线性无关性，从算子 $\rho_f$ 在 $\C[G]$ 上为零直接逐点读出 $f(g)=0$，从而得到 $|\Irr(G)|=k$。
+
+由此可以立刻刻画全部有限阿贝尔群的不可约复表示：
+
+\begin{courseboard}[推论：有限阿贝尔群的不可约复表示全是一维]
+若 $A$ 为有限阿贝尔群，则 $A$ 的每个不可约复表示均为 $1$ 维，且同构类恰有 $|A|$ 个（即群同态集 $\widehat A=\Hom(A,\C^\times)$）。一般地，任意有限群 $G$ 恰有 $|G_\ab|$ 个一维复表示。
+\end{courseboard}
+
+\begin{proof}
+\textbf{思路：}群交换时，每个群元的作用本身就是表示自同态。先用 Schur 引理确定它能怎样作用，再借阿贝尔化处理一般群的一维表示。
+
+设 $(\rho,U)$ 为 $A$ 的不可约复表示。因 $A$ 交换，每个 $\rho(a)$ 都与全体 $\rho(b)$ 交换，即 $\rho(a)\in\End_A(U)$。由本回 §4.1 Schur 引理（2），每个 $\rho(a)$ 都是标量变换，于是 $U$ 中任意一维直线都在 $A$ 下不变，不可约性迫使 $\dim U=1$。结合维数平方和（或共轭类数等于 $|A|$）即得 $A$ 恰有 $|A|$ 个一维表示。对一般有限群 $G$，一维表示由第三回 §3.2 阿贝尔化泛性质一一对应于 $\Hom(G_\ab,\C^\times)$，个数恰为 $|G_\ab|$。（当 $A=C_n$ 时，这 $n$ 个一维特征标的正交完备性，正是循环群上离散 Fourier 变换的代数基础。）
+\end{proof}
+
+\begin{supplement}[从特征标表读出中心化子的阶（第二正交关系）]
+第一正交关系是把两个特征标在全群上的取值相乘求和；反过来，若固定两个群元 $c,h$，能否用全部不可约特征标在这两点的取值判断它们是否共轭？直接记录“是否与 $c$ 共轭”的类函数正是 $c$ 所在共轭类 $C$ 的示性函数 $\mathbf 1_C$。
+
+把 $\mathbf 1_C$ 按不可约特征标这组标准正交基展开。计算展开系数时，内积求和只剩 $C$ 中的项，而 $\chi_i$ 在 $C$ 上取常值 $\chi_i(c)$，故
+\[
+  \langle\mathbf 1_C,\chi_i\rangle
+  =\frac{1}{|G|}\sum_{x\in C}\overline{\chi_i(x)}
+  =\frac{|C|}{|G|}\overline{\chi_i(c)}.
+\]
+代入 $\mathbf 1_C(h)=\sum_i\langle\mathbf 1_C,\chi_i\rangle\chi_i(h)$，再由第二回 §2.1 轨道--稳定子定理将 $|G|/|C|$ 改写为中心化子阶 $|C_G(c)|$ 并乘到等式两边，便得到\textbf{第二正交关系}：
+\[
+  \sum_{i}\overline{\chi_i(c)}\chi_i(h)
+  = \begin{cases} |C_G(c)|, & h\in C,\\ 0, & h\notin C.\end{cases}
+\]
+特别取 $h=c$，沿\emph{同一共轭类}将全部不可约特征标的模平方求和，即得中心化子阶 $|C_G(c)|$。例如在下文的 $S_3$ 特征标表中取换位类：$1^2+|-1|^2+0^2=2=|C_{S_3}((12))|$，可知该类大小为 $6/2=3$（注意求和对象固定在同一共轭类上，无论表格按行还是按列排布均同；可对照 Dummit--Foote 第 3 版 §18.3 定理 16，印刷页 872）。
+\end{supplement}
+
+\coursetopic{代数整数与维数整除定理}
+
+仅凭维数平方和 $|G|=\sum_{i=1}^k d_i^2$，单从算术上看似乎容许诸如 $9=1^2+2^2+2^2$ 的拆法；然而 $9$ 阶群必阿贝尔，绝不可能出现 $2$ 维不可约复表示。这暗示不可约表示的维数还受制于一条更强的算术约束。
+
+\begin{courseboard}[不可约表示维数整除群阶]
+对有限群 $G$ 的任意不可约复表示 $(\rho,U)$，其维数 $d=\dim U$ 必整除群阶 $|G|$。
+\end{courseboard}
+
+记 $\chi=\chi_U$。要证明 $|G|/d$ 是整数，先借第一正交关系把它按共轭类改写：在每个共轭类 $C$ 中取代表 $c\in C$，则
+\[
+  \frac{|G|}{d}=\frac{1}{d}\sum_{g\in G}|\chi(g)|^2
+  =\sum_C\frac{|C|\chi(c)}{d}\,\overline{\chi(c)}.
+\]
+右端各项未必是有理数，怎样由此推出左端是整数呢？关键在于引入\textbf{代数整数}：我们将证明带分母的因子 $|C|\chi(c)/d$ 其实是某个整矩阵的特征值，从而满足首一整系数多项式方程；这样右端每一项及它们的和都是代数整数，而一个有理数只要是代数整数就必为整数。
+
+称复数 $\alpha$ 为\textbf{代数整数}（algebraic integer），若存在首一整系数多项式 $t^n+c_{n-1}t^{n-1}+\cdots+c_0\in\Z[t]$ 以 $\alpha$ 为根。证明只依赖两条基础性质（第二条的矩阵证明紧随定理之后）：
+\begin{enumerate}
+  \item \textbf{有理的代数整数必为整数。} 设既约分数 $a/b$（$b>0$）满足首一整系数方程，同乘 $b^n$ 得 $a^n+c_{n-1}a^{n-1}b+\cdots+c_0b^n=0$，故 $b\mid a^n$，由 $\gcd(a,b)=1$ 迫使 $b=1$。
+  \item \textbf{全体代数整数对加法与乘法封闭。}
+\end{enumerate}
+
+\begin{proof}[维数整除定理证明]
+\textbf{思路：}类和算子在不可约表示上作用为标量 $\lambda_C=|C|\chi(c)/d$。先在左正则表示的整系数基底 $\Z[G]$ 上构造首一整系数零化多项式，借此证明 $\lambda_C$ 是代数整数；再按共轭类改写第一正交关系，将有理数 $|G|/d$ 写成代数整数之和，从而断定其为整数。
+
+对每个共轭类 $C$（取代表 $c\in C$），考察类和算子 $\rho(z_C)=\sum_{g\in C}\rho(g)$（即本节 §4.2 完备性证明中取类函数 $f=\mathbf 1_C$）。因 $\mathbf 1_C$ 是类函数，$\rho(z_C)\in\End_G(U)$，由本回 §4.1 Schur 引理存在标量 $\lambda_C\in\C$ 使 $\rho(z_C)=\lambda_C I_U$。两边取迹得
+\[
+  d\lambda_C = \sum_{g\in C}\chi(g) = |C|\chi(c),\qquad \text{即 }\lambda_C = \frac{|C|\chi(c)}{d}.
+\]
+\textbf{第一步：证明 $\lambda_C$ 是代数整数。} 原表示 $\rho$ 的矩阵未必是整矩阵，但在左正则表示中每个群元都对应置换矩阵，因此先在那里寻找首一整系数零化多项式。
+
+在自由阿贝尔群 $\Z[G]=\bigoplus_{x\in G}\Z e_x$ 上令 $L_g(e_x)=e_{gx}$，并取 $L_C=\sum_{g\in C}L_g$。对固定的 $x$，不同的 $g$ 给出不同的 $gx$，故 $L_C$ 的矩阵元素只有 $0$ 和 $1$，其特征多项式 $F_C(t)=\det(tI-L_C)$ 首一且系数为整数。由线性代数中的 Cayley--Hamilton 定理（第七回 §7.5 也将用模论重证），$F_C(L_C)=0$。
+
+接着把这条多项式关系搬运到 $U$ 上：记形式和 $z_C=\sum_{g\in C}g$，因 $L_aL_b=L_{ab}$，把 $F_C(z_C)$ 展开成 $\sum_g b_g g$ 后作用在 $e_1$ 上，得
+\[
+  0 = F_C(L_C)e_1 = \sum_{g\in G} b_g L_g e_1 = \sum_{g\in G} b_g e_g,
+\]
+故每个系数 $b_g=0$，即在形式和意义下恒有 $F_C(z_C)=0$。再把每个群元 $g$ 替换成 $\rho(g)$ 并线性延拓：由于 $\rho(a)\rho(b)=\rho(ab)$ 且 $\rho(1)=I_U$，这一代换保持加法、乘法与单位元，因此
+\[
+  0 = F_C(\rho(z_C)) = F_C(\lambda_C)I_U.
+\]
+由 $d>0$ 得 $F_C(\lambda_C)=0$，证得 $\lambda_C$ 是代数整数。
+
+\textbf{第二步：按共轭类重组正交关系。} 特征值都是单位根，每个 $N$ 次单位根又满足首一整系数方程 $t^N-1=0$，故 $\chi(c^{-1})$ 作为单位根之和仍是代数整数。由代数整数对加、乘封闭，和式 $\sum_C\lambda_C\chi(c^{-1})$ 依然是代数整数。另一方面，直接展开该和式得
+\[
+  \sum_{C}\lambda_C\chi(c^{-1})
+  = \sum_{C}\frac{|C|}{d}\chi(c)\chi(c^{-1})
+  = \frac{1}{d}\sum_{g\in G}\chi(g)\overline{\chi(g)}
+  = \frac{|G|}{d}\langle\chi,\chi\rangle
+  = \frac{|G|}{d}.
+\]
+于是有理数 $|G|/d$ 也是代数整数，必为整数，即 $d\mid |G|$。
+\end{proof}
+
+这条维数整除定理一方面给出了极强的算术筛子——例如开头提到的 $9=1^2+2^2+2^2$ 因为 $2\nmid 9$ 立刻被排除，直接说明 $9$ 阶群不可能有二维不可约复表示，只能全是一维从而必阿贝尔；另一方面，它也展示了代数整数工具如何让复表示论反过来约束抽象群的内部结构。顺带一提，Burnside 在证明著名的 $p^aq^b$ 定理（阶至多含两个不同素因子的有限群必可解）时，正是沿着类和算子与代数整数这一路线推进的——这是复特征标理论反哺有限群结构研究的早期里程碑。
+
+\begin{supplement}[代数整数对加、乘封闭的矩阵证明]
+巧用伴随矩阵与张量积，可以将两条封闭性一次证毕。若 $\alpha$ 满足首一整系数方程 $P(t)=t^m+\sum_{j=0}^{m-1}c_jt^j=0$，定义整矩阵 $A$ 将列向量 $(x_0,\ldots,x_{m-1})^{\mathsf T}$ 映为
+\[
+  \Bigl(x_1,\ldots,x_{m-1},-\sum_{j=0}^{m-1} c_jx_j\Bigr)^{\mathsf T}
+\]
+（这是 $P$ 的伴随矩阵之转置，与第七回 §7.5 按幂基写出的伴随矩阵互为转置，取此形式便于直接写出特征向量）。令 $u=(1,\alpha,\ldots,\alpha^{m-1})^{\mathsf T}$，由 $P(\alpha)=0$ 知 $Au$ 的末坐标恰为 $\alpha^m$，故 $Au=\alpha u$。同理对 $\beta$ 的 $n$ 次首一整系数方程造出整矩阵 $B$ 与非零向量 $v$ 使 $Bv=\beta v$。在 $\C^m\otimes\C^n$ 上考察算子 $A\otimes I_n+I_m\otimes B$ 与 $A\otimes B$：它们在标准基下皆为 $mn\times mn$ 整矩阵，特征多项式均为首一整系数多项式；而直接作用在非零向量 $u\otimes v$ 上可见
+\[
+  (A\otimes I_n + I_m\otimes B)(u\otimes v) = (\alpha+\beta)(u\otimes v),\qquad
+  (A\otimes B)(u\otimes v) = (\alpha\beta)(u\otimes v).
+\]
+故 $\alpha+\beta$ 与 $\alpha\beta$ 皆为整矩阵的特征值，从而都是代数整数。
+\end{supplement}
+
+\coursetopic{怎样列出特征标表，又能从表中读出什么？}
+
+下面通过几组代表性的小阶群，演示如何编排特征标表并从中提取群的结构信息：先由 $S_3$ 熟悉张量积分解与类和标量的核算；再看 $A_4$ 中共轭类分裂如何引出非实特征标；接着并列 $D_8$ 与 $Q_8$，观察同表未必同构的现象；最后系统回答单凭一张特征标表究竟能读出哪些正规子群与群性质。
+
+\begin{supplement}[$S_3$ 的特征标表、张量分解与整除验证]
+$S_3$ 有三个共轭类，代表元取 $1,(12),(123)$，大小依次为 $1,3,2$。除两个一维表示 $\mathbf 1$ 与 $\sgn$ 外，由 $1^2+1^2+d^2=6$ 知剩余唯一不可约表示必为 $2$ 维。三点置换表示 $\C^3$ 的特征标等于不动点数 $(3,1,0)$，减去平凡子表示 $(1,1,1)$ 得补平面 $U=\{x_1+x_2+x_3=0\}$ 的特征标 $\chi_{\mathrm{std}}=(2,0,-1)$，算得 $\langle\chi_{\mathrm{std}},\chi_{\mathrm{std}}\rangle=(1\cdot 4+3\cdot 0+2\cdot 1)/6=1$，确不可约。
+\[
+\begin{array}{c|r|rrr}
+  \text{代表元 } c & |C| & \chi_{\mathbf 1} & \chi_{\sgn} & \chi_{\mathrm{std}} \\ \hline
+  1 & 1 & 1 & 1 & 2 \\
+  (12) & 3 & 1 & -1 & 0 \\
+  (123) & 2 & 1 & 1 & -1
+\end{array}
+\]
+由此得张量平方 $U\otimes U$ 的特征标为 $(4,0,1)$；与三列不可约特征标分别作内积均得 $1$（依次为 $(4+2)/6$、$(4+2)/6$、$(8-2)/6$），故 $U\otimes U\cong \mathbf 1\oplus\sgn\oplus U$（维数校核：$4=1+1+2$）。顺带核对维数整除定理中的类和标量：在 $U$ 上三类标量 $\lambda_C=|C|\chi_{\mathrm{std}}(c)/2$ 依次为 $1,0,-1$（全是整数；三个换位对应的算子在 $U$ 上的和为零，尽管每个换位本身可逆），而 $\sum_C\lambda_C\overline{\chi_{\mathrm{std}}(c)}=1\cdot 2+0\cdot 0+(-1)(-1)=3=6/2$。
+\end{supplement}
+
+在 $S_3$ 的例子中，三点置换表示去掉常向量直线后恰好不可约。那么对于一般的传递作用，去掉常向量直线后剩下的补空间何时不可约呢？这个问题正好与第二回 §2.2 的 Burnside 引理无缝衔接。
+
+\paragraph{补充（从有序点对判断不可约性）}
+设有限群 $G$ 传递作用在有限集 $X$ 上（$|X|\ge 2$）。在 $\C[X]$ 中，常系数向量张成平凡子表示，系数和为零的向量构成不变补空间 $W$。传递性保证了不变向量的全部坐标必相等，故平凡表示恰好出现一次。记 $\chi(g)=|X^g|$，则
+\[
+  1+\langle\chi_W,\chi_W\rangle
+  =\langle\chi,\chi\rangle
+  =\frac{1}{|G|}\sum_{g\in G}|X^g|^2
+  =|(X\times X)/G|.
+\]
+最后一步是对对角作用 $g(x,y)=(gx,gy)$ 应用第二回 §2.2 Burnside 引理：一个有序点对不动当且仅当两个坐标同时不动，这正解释了 $|X^g|^2$ 的由来。
+
+由于对角线 $\{(x,x):x\in X\}$ 已经形成一条轨道，$W$ 不可约（即 $\langle\chi_W,\chi_W\rangle=1$）当且仅当其余有序点对也只形成一条轨道，也就是作用为\textbf{二重传递}。例如正方形四个顶点的对称作用不是二重传递的（相异顶点对分“相邻”与“相对”两条轨道），故 $\langle\chi_W,\chi_W\rangle=2$；按顶点顺序编号，向量 $e_1-e_2+e_3-e_4$ 张成的不变直线就在 $W$ 中，而在以 $\{e_i\}$ 为标准正交基的内积下置换矩阵为酉矩阵，该直线在 $W$ 中的正交补便是一个不变的二维子空间，且因重数平方和为 $2$ 而必不可约。
+
+这个判据也能直接预告下一题的结论：在 $A_4$ 中，一个顶点的稳定子由其余三点上的 $3$-轮换生成，因此四点作用是二重传递的，去掉常向量直线后所得的三维表示必定不可约。
+
+\begin{supplement}[精选例题：$A_4$ 的完整特征标表与非实特征标]
+求出交错群 $A_4$ 的完整特征标表，并用特征标分解四点置换表示 $\C^4$ 及 $3$ 维不可约表示 $V$ 的张量平方 $V\otimes V$。
+
+\medskip\noindent\textbf{解}\quad $|A_4|=12$。将 $S_4$ 的共轭类限制到 $A_4$ 时发生一次关键分裂：与 $(123)$ 交换的置换必固定 $4$ 且在 $\{1,2,3\}$ 上为 $(123)$ 的幂，故 $C_{S_4}((123))=\langle(123)\rangle\le A_4$，从而 $(123)$ 在 $A_4$ 中的共轭类大小为 $12/3=4$；换位 $(23)$ 把 $(123)$ 共轭成 $(132)$，其余实现此共轭的置换全落在奇置换陪集 $(23)C_{S_4}((123))$ 中，因此 $(123)$ 与 $(132)$ 在 $A_4$ 中分属两个大小为 $4$ 的类。三个双换位在 $(123)$ 共轭下轮换而合为一类，连同单位元共得 $4$ 个共轭类：
+\[
+  \mathcal C_1=\{1\}\ (1),\quad \mathcal C_2=\{(12)(34),\ldots\}\ (3),\quad \mathcal C_3=\{(123),\ldots\}\ (4),\quad \mathcal C_4=\{(132),\ldots\}\ (4).
+\]
+由第三回 §3.1 知 $V_4=\mathcal C_1\cup \mathcal C_2\trianglelefteq A_4$ 且 $A_4/V_4\cong C_3$，故 $A_4'\le V_4$；因 $A_4$ 非交换，$A_4'$ 至少含一个双换位，由正规性含全部三个，从而 $A_4'=V_4$。类 $\mathcal C_3,\mathcal C_4$ 恰好是商群中互逆的两个非平凡陪集：令 $\omega=e^{2\pi i/3}$，把 $(123)V_4$ 分别映为 $1,\omega,\omega^2$，即得三个一维表示 $\chi_1,\chi_2,\chi_3$（在逆元上取共轭，$\overline\omega=\omega^2$，$1+\omega+\omega^2=0$）。由 $1^2+1^2+1^2+(\dim V)^2=12$ 知剩余唯一不可约表示 $V$ 的维数为 $3$（恰整除 $12$）。
+
+四点置换表示 $\C^4$ 的不动点数特征标为 $(4,0,1,1)$，减去平凡表示 $(1,1,1,1)$ 得 $\chi_V=(3,-1,0,0)$，检验 $\langle\chi_V,\chi_V\rangle=(1\cdot 9+3\cdot 1)/12=1$ 确认不可约。完整特征标表如下：
+\[
+\begin{array}{c|r|rrrr}
+  \text{代表元} & |\mathcal C| & \chi_1 & \chi_2 & \chi_3 & \chi_V \\ \hline
+  1 & 1 & 1 & 1 & 1 & 3 \\
+  (12)(34) & 3 & 1 & 1 & 1 & -1 \\
+  (123) & 4 & 1 & \omega & \omega^2 & 0 \\
+  (132) & 4 & 1 & \omega^2 & \omega & 0
+\end{array}
+\]
+由此得到 $\C^4\cong\mathbf 1\oplus V$。再逐点平方得 $\chi_{V\otimes V}=(9,1,0,0)$，它与 $\chi_1,\chi_2,\chi_3$ 的内积皆为 $(9+3)/12=1$，与 $\chi_V$ 的内积为 $(27-3)/12=2$，故（将一维表示与其同态等同）
+\[
+  V\otimes V \cong \chi_1 \oplus \chi_2 \oplus \chi_3 \oplus V^{\oplus 2} \qquad (9=1+1+1+6).
+\]
+留意此例中 $\chi_2,\chi_3$ 互为对偶、两类 $3$-循环互逆而不重合：倘若计算内积时忘了给第二项取复共轭，算 $\chi_2$ 自身内积便会错得 $(1+3+4\omega^2+4\omega)/12=0$，而正确结果是 $(1+3+4|\omega|^2+4|\omega^2|^2)/12=1$。
+\end{supplement}
+
+上面两张表都是从已知群出发计算出来的。反过来，如果只给出特征标表本身，还能唯一认出原来的群吗？下面这组 $8$ 阶非阿贝尔群给出了否定的答案。
+
+\begin{supplement}[精选例题：用特征标表对照 $D_8$ 与 $Q_8$——同表未必同构]
+计算 $8$ 阶非阿贝尔群 $D_8$ 与 $Q_8$ 的特征标表，并说明两者的特征标表完全相同。
+
+\medskip\noindent\textbf{解}\quad 无论 $G=D_8$ 还是 $G=Q_8$，中心均只有 $2$ 阶（记唯一 $2$ 阶中心元为 $z$），且商群 $G/Z(G)\cong C_2\times C_2$ 阿贝尔，故 $1\ne G'\le Z(G)$ 迫使 $G'=Z(G)$ 与 $G_\ab\cong C_2\times C_2$。于是两者均恰有 $4$ 个一维表示；由于群非阿贝尔，其余不可约表示的维数满足 $\sum d_i^2=8-4=4$（$d_i\ge 2$），唯一解是仅有一个 $2$ 维不可约表示 $U$。共轭类方面：两个中心元 $\{1\},\{z\}$ 各自成类；对非中心元 $g$，由商群交换知其共轭类含于两元陪集 $gZ(G)$ 中，又它不在中心故共轭类大小大于 $1$，从而恰等于 $gZ(G)$，由此得其余三个大小为 $2$ 的类 $K_1,K_2,K_3$。
+
+$4$ 个一维表示全部经 $G/Z(G)\cong C_2\times C_2$ 拉回，在 $1,z$ 上皆取 $1$，在 $(K_1,K_2,K_3)$ 上依次取 $(1,1,1),(1,-1,-1),(-1,1,-1),(-1,-1,1)$。至于 $\chi_U$：显然 $\chi_U(1)=2$；对中心元 $z$，Schur 引理给出 $\rho_U(z)=\lambda I_2$（$\lambda=\pm 1$），若 $\lambda=1$ 则 $Z(G)\le\ker\rho_U$，使 $U$ 成为阿贝尔群 $G/Z(G)$ 的不可约复表示，维数只能为 $1$，矛盾。故必有 $\lambda=-1$，即 $\chi_U(z)=-2$。代入归一化条件 $\langle\chi_U,\chi_U\rangle=1$ 得
+\[
+  1 = \frac{1\cdot 2^2 + 1\cdot(-2)^2 + \sum_{j=1}^3 2|\chi_U(K_j)|^2}{8}
+  = 1 + \frac{1}{4}\sum_{j=1}^3 |\chi_U(K_j)|^2,
+\]
+因每项非负，只能有 $\chi_U(K_1)=\chi_U(K_2)=\chi_U(K_3)=0$。将两个群的共轭类按上述方式对应起来，便得到同一张表：
+\[
+\begin{array}{c|r|rrrrr}
+  \text{共轭类} & |C| & \chi_1 & \chi_2 & \chi_3 & \chi_4 & \chi_U \\ \hline
+  \{1\} & 1 & 1 & 1 & 1 & 1 & 2 \\
+  \{z\} & 1 & 1 & 1 & 1 & 1 & -2 \\
+  K_1 & 2 & 1 & 1 & -1 & -1 & 0 \\
+  K_2 & 2 & 1 & -1 & 1 & -1 & 0 \\
+  K_3 & 2 & 1 & -1 & -1 & 1 & 0
+\end{array}
+\]
+由此可见：在固定群 $G$ 之后，特征标唯一决定表示的同构类；但在不同的群之间，非同构群仍可能共享同一张普通特征标表——$D_8$ 有五个二阶元，而 $Q_8$ 仅有一个。
+\end{supplement}
+
+仅从普通特征标表看不出 $D_8$ 与 $Q_8$ 中的元素平方后分别落在哪个共轭类里。那么，只看迹能辨认哪些元素？在 $d$ 维复表示中，恒等变换的迹是 $d$。若群元作用为 $\lambda I$，则 $\lambda$ 是单位根，迹 $\lambda d$ 的模仍为 $d$。这两条必要条件是否也各自充分？回答了这个问题，就能从表中找出全部正规子群。
+
+\begin{supplement}[精选例题：只看特征标表，如何读出正规子群、中心与导子群？]
+设 $\chi=\chi_V$ 是有限群 $G$ 的非零 $d$ 维复表示 $(\rho,V)$ 的特征标。证明：
+\begin{enumerate}
+  \item 对一切 $g\in G$ 有 $|\chi(g)|\le\chi(1)=d$；其中 $\chi(g)=d\iff g\in\ker\rho$（记作 $\ker\chi$），而 $|\chi(g)|=d\iff\rho(g)$ 为标量变换 $\lambda I_V$（记这类元素为 $Z(\chi)$）；
+  \item $G$ 的每个正规子群 $N\trianglelefteq G$ 都是若干不可约特征标之核的交；特别地，$Z(G)=\bigcap_{U_i\in\Irr(G)} Z(\chi_{U_i})$，$G'=\bigcap_{\chi_i(1)=1}\ker\chi_i$。
+\end{enumerate}
+
+\medskip\noindent\textbf{解}\quad （1）因 $g$ 有限阶，$\rho(g)$ 可对角化且特征值 $\lambda_1,\ldots,\lambda_d$ 全是单位根（$|\lambda_j|=1$）。由三角不等式 $|\chi(g)|=|\lambda_1+\cdots+\lambda_d|\le d$，等号 $|\chi(g)|=d$ 成立当且仅当各单位根沿同一射线同向，即 $\lambda_1=\cdots=\lambda_d=\lambda$，结合可对角化性得 $\rho(g)=\lambda I_V$；若更有 $\chi(g)=d$，则迫使 $\lambda=1$，即 $g\in\ker\rho$。
+
+（2）任取 $N\trianglelefteq G$，将商群 $G/N$ 的忠实左正则表示沿投影 $G\twoheadrightarrow G/N$ 拉回为 $G$ 的表示 $\sigma$，则 $\ker\sigma=N$；把 $\sigma$ 拆成不可约直和 $\bigoplus U_i^{\oplus m_i}$，矩阵分块对角化即得 $N=\ker\sigma=\bigcap_{m_i>0}\ker\chi_i$。至于中心：若 $g\in Z(G)$，由本回 §4.1 Schur 引理，$\rho_i(g)$ 在每个不可约表示上为标量，故 $g\in\bigcap_i Z(\chi_i)$；反之若对一切 $i$ 均有 $\rho_i(g)=\lambda_i I$，则对任意 $h\in G$ 有 $\rho_i([g,h])=I$，即 $[g,h]\in\bigcap_i\ker\chi_i=\ker\rho_\reg=\{1\}$，从而 $g\in Z(G)$。至于导子群：全体一维表示恰来自阿贝尔商 $G/G'$，而 $G/G'$ 的正则表示忠实且拆成一维表示直和，故它们在商群上的公共核为 $\{1\}$，拉回 $G$ 后的公共核恰为 $G'$。
+
+将此判据用于前面两张表：在 $A_4$ 的表中，$\ker\chi_1=A_4$、$\ker\chi_2=\ker\chi_3=\mathcal C_1\cup\mathcal C_2=V_4$、$\ker\chi_V=\{1\}$，取各种交所得正规子群唯有 $\{1\},V_4,A_4$，一眼看出 $A_4$ 不含 $6$ 阶正规子群，从而不含 $6$ 阶子群（指数为 $2$ 必正规）。在 $D_8$ 与 $Q_8$ 共用的表中，$\chi_U$ 列满足 $|\chi_U(g)|=2$ 的类仅有 $\{1\},\{z\}$，故 $Z(G)=\{1,z\}$；四个一维特征标的公共核同样是 $\{1,z\}$，故 $G'=\{1,z\}$。
+
+更进一步，列出所有 $\ker\chi_i$ 的交便得到全部正规子群及其阶（所含共轭类大小之和），由此连\textbf{可解性与幂零性}也能直接从表读出：
+\begin{itemize}
+  \item \textbf{可解性：} 检验能否用 $G$ 的正规子群从 $1$ 串到 $G$，使每步指数都是某个素数幂（素数可随步变化）。若能找到这样的链，相邻商都是有限 $p$-群，因而可解，逐次扩张即得 $G$ 可解。反之，若 $G$ 可解，导列各项都是 $G$ 的特征子群，且相邻商 $G^{(k)}/G^{(k+1)}$ 是有限阿贝尔群；$G$ 的共轭作用在每个导列商上都诱导出自同构，因此保持其中的各素数主分量及其部分积，把这些子群取原像就能把导列细化为全由 $G$-正规子群组成的素数幂指数链（如 $1<V_4<A_4$，指数依次为 $4,3$）。
+  \item \textbf{幂零性：} 有限群幂零当且仅当每个 Sylow 子群都正规，故只需对每个 $p\mid |G|$ 检查正规子群表中是否存在阶恰等于 $|G|$ 的 $p$-部分的子群即可（$A_4$ 的正规子群中缺 $3$ 阶项，所以它虽可解却不幂零）。
+\end{itemize}
+\end{supplement}
+
+回头再看开头正方形四个顶点的置换表示：四个基向量之和在全群下不变，而旋转四分之一圈会把四个坐标依次轮换，故任何不动向量的四个坐标必全相等，平凡表示恰好出现一次。用特征标内积来算也完全一致：恒等变换固定 $4$ 个顶点，两条对角线翻折各固定 $2$ 个顶点，其余五个变换均无不动顶点，与平凡特征标取内积立得 $(4+2+2)/8=1$。
+
+把第三回 §3.1 与本回对照起来：第三回用合成列分解群本身，本回则固定群去分解它的复表示——Maschke 定理保证完全可约，特征标内积算出每种不可约分量的重数，不可约表示的种类数恰好等于共轭类数，且每种维数都整除群阶 $|G|$。
+
+最后留意维数整除定理证明中的一个关键动作：我们先把多项式关系 $F_C(z_C)=0$ 在形式和层面建立起来，再把每个群元 $g$ 替换成矩阵 $\rho(g)$，从而得出 $F_C(\rho(z_C))=0$。这一步之所以成立，是因为计算多项式只涉及加法、乘法与标量系数，而该代换同时保持加法、乘法并把单位元 $1$ 送到单位矩阵。下一回，我们将正式进入卷二，系统研究同时配备加法与乘法的代数结构——环，以及保持这两种运算的环同态。
+
+\begin{furtherreading}
+Dummit--Foote《Abstract Algebra》（第 3 版），§§18.1--18.3（印刷页 840--879）建立表示与特征标理论，§19.1（印刷页 880--886）列小阶群特征标表，维数整除见 §19.2 推论 5（印刷页 888--889）。Serre《Linear Representations of Finite Groups》（1977）第一部分 §2 讲正交关系、§5.7 算 $A_4$，第二部分 §6.5（印刷页 52--53）用代数整数证明维数整除。
+\end{furtherreading}
+\fi
+
+\BookReview{%
+\ReviewSection{怎样分解有限群的复表示}
+如果一组矩阵都保持同一个子空间不变，能否总挑出一个同样被它们保持不变的补空间？
+
+设 $G$ 是有限群，$V$ 是有限维复向量空间。复线性表示即群同态 $\rho:G\to\GL(V)$（简记 $gv=\rho(g)v$）；在全群作用下不变的子空间称为子表示；仅含 $0$ 与自身的非零表示称为不可约表示。为分解 $V$ 并比较不同分解，还需考察满足 $T(gv)=gT(v)$ 的表示同态空间 $\Hom_G(V,W)$，其核与像自动是子表示。
+\begin{itemize}
+  \item \textbf{Maschke 定理：} 对子表示 $W\le V$ 任取普通投影 $P:V\to W$，作群平均
+  \[
+    P_G=\frac{1}{|G|}\sum_{g\in G}\rho(g)P\rho(g)^{-1}.
+  \]
+  该算子与群作用交换、像落在 $W$ 内且在 $W$ 上为恒等，故 $V=W\oplus\ker P_G$ 是子表示直和；按维数归纳即得完全可约性（依赖群有限与 $|G|$ 在基域中可逆）。
+  \item \textbf{Schur 引理：} 不可约表示间非零同态必为同构；在代数闭域上，有限维不可约表示的自同态必有特征值 $\lambda$，由 $\ker(T-\lambda I)\ne 0$ 迫使 $T=\lambda I$（实平面上 $C_3$ 的 $120^\circ$ 旋转给出非代数闭域的反例）。
+\end{itemize}
+
+特征标 $\chi_V(g)=\tr\rho(g)$ 在每个共轭类上取常值（即类函数），并把直和、张量积化为函数的加法、乘法。对偶表示由 $(g\lambda)(v)=\lambda(g^{-1}v)$ 定义；因有限阶复矩阵可对角化且特征值为单位根，故 $\chi_{V^*}(g)=\chi_V(g^{-1})=\overline{\chi_V(g)}$。若 $d=\dim V>0$，将 $d$ 个单位根相加，模达到 $d$ 当且仅当它们全相同，故 $|\chi_V(g)|=d$ 判定 $\rho(g)$ 是标量变换，$\chi_V(g)=d$ 才判定它是恒等变换。
+
+在类函数空间 $\mathcal C(G)$ 上定义 Hermitian 内积
+\[
+  \langle f,h\rangle=\frac{1}{|G|}\sum_{g\in G}f(g)\overline{h(g)}.
+\]
+让 $g$ 通过 $T\mapsto\rho_W(g)T\rho_V(g)^{-1}$ 作用在 $\Hom_\C(V,W)\cong V^*\otimes W$ 上，群平均算子正是投向不动子空间 $\Hom_G(V,W)$ 的投影，两边取迹即得第一正交关系与重数公式：
+\[
+  \dim_\C\Hom_G(V,W)=\langle\chi_W,\chi_V\rangle.
+\]
+结合 Schur 引理，两两不同构的不可约表示的特征标构成标准正交系；记 $\Irr(G)=\{U_i\}$、$\chi_i=\chi_{U_i}$、$d_i=\dim U_i$，对 $V\cong\bigoplus_i U_i^{\oplus m_i}$ 有 $\chi_V=\sum_i m_i\chi_i$ 与 $\langle\chi_V,\chi_V\rangle=\sum_i m_i^2$。
+
+\ifreviewonly\Needspace{10\baselineskip}\fi
+\ReviewSection{从正交完备性到维数整除}
+\paragraph{为什么不可约特征标恰好张满类函数空间？}
+只需证明与每个不可约特征标都正交的类函数 $f\in\mathcal C(G)$ 必为零。对任意表示 $\rho$，令 $\rho_f=\sum_g f(g)\rho(g)$；因 $f$ 在共轭下不变，$\rho_f$ 与群作用交换。在不可约表示 $U_i$ 上，Schur 引理给出 $\rho_f=\lambda_i I$，两边取迹得
+\[
+  d_i\lambda_i=\sum_g f(g)\chi_i(g)=|G|\langle f,\chi_{U_i^*}\rangle.
+\]
+此处因内积对第二变元取共轭而出现对偶表示；由 $\langle\chi_{U_i^*},\chi_{U_i^*}\rangle=1$ 知 $U_i^*$ 仍不可约，故右端为零，即 $\lambda_i=0$。由完全可约性，$\rho_f$ 在左正则表示 $\C[G]$ 上也为零算子，作用在基向量 $e_1$ 上得 $\sum_g f(g)e_g=0$，因而 $f\equiv 0$。这证明了不可约特征标构成 $\mathcal C(G)$ 的标准正交基，于是 $|\Irr(G)|=\dim\mathcal C(G)=\#\{\text{共轭类}\}$。
+
+\paragraph{为什么不可约表示的维数整除群阶？}
+设 $U$ 是 $d$ 维不可约表示，特征标为 $\chi$。对每个共轭类 $C$（代表元 $c$），类和 $z_C=\sum_{g\in C}g$ 与群元交换，故在 $U$ 上作用为标量 $\lambda_C=|C|\chi(c)/d$。在以 $\{e_g\}$ 为基的 $\Z[G]$ 上，左乘 $z_C$ 的矩阵全是整数，其特征多项式 $F_C(t)$ 首一且整系数；由 Cayley--Hamilton 定理作用于 $e_1$ 得 $F_C(z_C)=0$，映射到 $U$ 上即得 $F_C(\lambda_C)=0$，说明 $\lambda_C$ 是代数整数。
+
+另一方面，代数整数对加、乘封闭：把两代数整数借伴随矩阵实现为整矩阵 $A,B$ 的特征值，特征向量张量积即分别为整矩阵 $A\otimes I+I\otimes B$ 与 $A\otimes B$ 的特征向量，特征值恰为两数之和与积。既然单位根之和 $\chi(c^{-1})$ 也是代数整数，和式 $\sum_C\lambda_C\chi(c^{-1})=|G|\langle\chi,\chi\rangle/d=|G|/d$ 既是代数整数又是有理数，必为整数，即 $d\mid |G|$。
+
+\par\Needspace{12\baselineskip}
+\ifreviewonly\else\Needspace{20\baselineskip}\fi
+\begin{courserecap}[计算特征标常用的四个等式]
+\begin{enumerate}
+  \item \textbf{重数公式：} 设 $c_j$ 代表共轭类 $C_j$（$1\le j\le k$），按类求和须乘以类大小权重：
+  \[
+    m_i=\langle\chi_V,\chi_i\rangle=\frac{1}{|G|}\sum_{j=1}^k |C_j|\,\chi_V(c_j)\overline{\chi_i(c_j)},
+  \]
+  算毕可用 $\dim V=\sum_i m_i\chi_i(1)$ 核验。
+  \item \textbf{不可约与同构判据：} $V$ 不可约 $\iff\langle\chi_V,\chi_V\rangle=1$；$V\cong W\iff\chi_V=\chi_W$。
+  \item \textbf{正则分解与计数：} 左正则表示的特征标在 $1$ 处为 $|G|$、其余处为 $0$，代入重数公式即得 $\C[G]\cong\bigoplus_{U\in\Irr(G)} U^{\oplus\dim U}$、$|G|=\sum_{i=1}^k d_i^2$。另由完备性得 $k=|\Irr(G)|=\#\{\text{共轭类}\}$。
+  \item \textbf{维数整除与一维表示：} 对每个不可约表示皆有 $d_i\mid |G|$。对有限阿贝尔群 $A$，每个 $\rho(a)$ 与群作用交换，Schur 引理迫使不可约复表示全为一维，共 $|A|$ 个；对一般有限群 $G$，一维表示全经 $G_\ab$ 分解，个数恰为 $|G_\ab|$。
+\end{enumerate}
+\end{courserecap}
+
+\textbf{补充（用 $S_3$ 检验权重）。} 在 $1,(12),(123)$ 三类（大小 $1,3,2$）上，三点置换表示的不动点数特征标为 $(3,1,0)$；剔除常向量直线得二维补平面 $U$ 的特征标 $(2,0,-1)$，其范数平方 $(1\cdot 4+3\cdot 0+2\cdot 1)/6=1$ 确证不可约。将它逐点平方得 $\chi_{U\otimes U}=(4,0,1)$，与 $\mathbf 1,\sgn,U$ 分别作加权内积皆得 $1$，即得 $U\otimes U\cong\mathbf 1\oplus\sgn\oplus U$。
+}
+
+% 两册的目录第二页都从卷二开始。
+\addtocontents{toc}{\protect\newpage}
