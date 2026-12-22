@@ -1,0 +1,1022 @@
+% !TEX program = xelatex
+\IfFileExists{../elegantbook-cn.tex}{%
+  \documentclass[../elegantbook-cn.tex]{subfiles}
+}{%
+  \PassOptionsToPackage{fontset=fandol}{ctex}
+  \PassOptionsToPackage{bookmarks=false,implicit=false}{hyperref}
+  \documentclass[lang=cn,scheme=chinese,math=newtx]{elegantbook}
+  \usepackage{bbold}
+  \setCJKfamilyfont{dftkai}[BoldFont=FandolKai-Regular.otf]{FandolKai-Regular.otf}
+  \renewcommand{\kaishu}{\CJKfamily{dftkai}}
+  \setcounter{chapter}{15}
+  \hypersetup{pdftitle={图论基础}}
+}
+
+\begin{document}
+
+\chapter{图论基础 (Graph Theory)}
+
+本章默认无向图都是有限简单图。将图写成矩阵后，矩阵乘法可以计数游走，行列式可以计数生成树和有向无环图中的路径。
+
+\section{无向图的基本定义}
+
+\begin{definition}
+\textbf{图（Graph）}记为 $G=(V,E)$，其中 $V$ 是顶点集合，$|V|=n$（通常取 $V=[n]=\{1,2,\ldots,n\}$），$E$ 是边集合，$|E|=m$。
+\end{definition}
+
+\begin{definition}
+\textbf{简单图（Simple Graph）}指满足以下条件的无向图：
+\begin{itemize}
+\item 边无方向；
+\item 不存在重边（multi-edge）；
+\item 不存在自环（self-loop）。
+\end{itemize}
+\end{definition}
+
+因此 $E\subseteq\binom{V}{2}$，即每条边可写成由两个不同顶点组成的无序对。若 $\{u,v\}\in E$，就称 $u$ 与 $v$ 相邻，记为 $u\sim v$。
+\begin{definition}
+\textbf{度（Degree）}是一个函数 $\deg:V\to\mathbb{Z}_{\ge 0}$，其中
+$$
+\deg(v)=\#\{e\in E: v\in e\}.
+$$
+\end{definition}
+
+把所有顶点的度相加，每条边恰在两个端点各出现一次，因而
+\[
+    \sum_{v\in V}\deg(v)=2m.
+\]
+这称为\textbf{握手定理}。于是平均度为 $2m/n$（$n>0$），奇数度顶点的个数一定是偶数。
+
+\begin{definition}
+\textbf{子图（Subgraph）} $G'=(V',E')$ 满足 $V'\subseteq V$、$E'\subseteq E$，且 $E'$ 中每条边的两个端点都在 $V'$ 中。常见的两种情形是
+\begin{itemize}
+\item 只删边所得的生成子图 $(V,E')$，保留所有顶点；
+\item 点诱导子图 $(V',E')$，其中 $E'=\{\{u,v\}\in E: u,v\in V'\}$。
+\end{itemize}
+\end{definition}
+
+\section{路径、连通性与树}
+
+\begin{definition}
+\textbf{游走（Walk）}是一个顶点序列 $u_0,u_1,\ldots,u_\ell$，满足
+$$
+\{u_{i-1},u_i\}\in E, \quad i=1,2,\ldots,\ell.
+$$
+游走的\textbf{长度}定义为其中边的条数，即 $\ell$。
+
+\end{definition}
+
+\begin{definition}
+\textbf{路径（Path）}是一个不含重复顶点的游走。
+\end{definition}
+
+\begin{definition}
+\textbf{环（Cycle）}是满足 $\ell\ge 3$ 和 $u_0=u_\ell$ 的游走，其中 $u_0,u_1,\ldots,u_{\ell-1}$ 互不相同。
+\end{definition}
+
+经过所有顶点的路径和环分别称为\textbf{哈密顿路径}和\textbf{哈密顿环}。例如一条有 $n\ge 3$ 个顶点的链有哈密顿路径，但两个端点的度为 $1$，都不可能在环上。
+
+\begin{definition}
+若存在一条从 $u$ 到 $v$ 的游走（或路径），则称 $u$ 与 $v$ \textbf{连通}。
+
+若任意 $u,v\in V$ 都连通，则称图 $G$ 是\textbf{连通图}。
+
+\end{definition}
+
+若游走中 $u_i=u_j$ 且 $i<j$，可以把 $u_{i+1},\ldots,u_j$ 整段删掉，仍得到端点不变的游走。反复删除就得到一条路径。特别地，最短游走一定没有重复顶点。
+
+\begin{definition}
+两点 $u,v$ 之间的\textbf{距离} $distance(u,v)$ 定义为从 $u$ 到 $v$ 的最短路径长度。两点不连通时，距离取 $+\infty$。
+\end{definition}
+
+\begin{definition}
+\textbf{连通分量（Connected Component）}是连通关系下的等价类。长度为零的路径给出自反性，反向走给出对称性，拼接游走给出传递性。
+\end{definition}
+
+\begin{definition}
+设 $n\ge 1$。\textbf{树（Tree）}是满足下列等价条件的图：
+\begin{itemize}
+\item 连通且无环；
+\item 连通且恰有 $n-1$ 条边；
+\item 无环且恰有 $n-1$ 条边；
+\item 任意两点之间存在唯一一条简单路径。
+\end{itemize}
+\end{definition}
+
+\begin{definition}
+\textbf{森林（Forest）}是每个连通分量都是树的图，等价地说，是一个无环图。
+\end{definition}
+
+\textbf{为什么树有四种等价的定义？}\quad 从 $n$ 个孤立点开始，把森林中的边逐一放回。每放一条边，它的两个端点必在不同分量，否则这条边和已有路径将组成一个环。因此每步恰好减少一个分量。记最后的分量数为 $c$，则
+\[
+    \text{森林的边数}\quad m=n-c .
+\]
+这说明无环图连通当且仅当 $m=n-1$。反过来，任一连通图都能从每个尚存的环中删一条边而保持连通，因为可以沿环的另一侧绕行。一直删到无环，得到一棵保留所有顶点的树，称为\textbf{生成树}。若原图只有 $n-1$ 条边，便一条也删不掉，故原图已是树。
+
+在连通图中，若两条不同的简单路径连接同一对端点，从首次分叉处沿一条路走到再次遇到另一条路的位置，中间两段便围出一个环。反之，环上任意两个不同顶点都能沿两个方向相连。这就得到唯一路径的刻画。
+
+\newpage
+\section{图的矩阵表示}
+
+\begin{definition}
+\textbf{邻接矩阵（Adjacency Matrix）} $A\in\{0,1\}^{n\times n}$ 定义为
+$$
+A_{ij}=\begin{cases}
+1, & \text{若 } \{i,j\}\in E \\
+0, & \text{否则}\\
+\end{cases}
+$$
+\end{definition}
+
+简单无向图的 $A$ 对称，主对角线上全为 $0$，每行之和是对应顶点的度。
+
+$A^\ell$ 的 $(i,j)$ 元是从 $i$ 到 $j$ 长度恰为 $\ell$ 的游走数。$\ell=0$ 时 $A^0=I$，对应停在起点。按最后一步之前的顶点 $k$ 分类，计数递推恰好是
+\[
+    (A^{\ell+1})_{ij}=\sum_{k=1}^n (A^\ell)_{ik}A_{kj}.
+\]
+例如 $(A^2)_{ii}=\deg(i)$，因为可以沿任一条邻边走出去再原路返回。这些游走都重复了起点。
+
+\begin{definition}
+\textbf{拉普拉斯矩阵（Laplacian Matrix）}定义为$L=D-A$,
+其中 $D$ 是度矩阵，$D_{ii}=\deg(i)$，其余元素为 $0$。
+\end{definition}
+
+\begin{definition}
+    给每条边任选一个方向。记第 $i$ 条边为 $u_i\to v_i$。\textbf{关联矩阵} $E\in\mathbb R^{n\times m}$ 的第 $i$ 列 $a_i$ 在 $u_i$ 行取 $1$、在 $v_i$ 行取 $-1$，其余为 $0$。
+\end{definition}
+\begin{theorem}
+    $EE^T=L$，与选择的边方向无关。
+\end{theorem}
+\begin{proof}
+    $EE^T=\sum_{i=1}^m a_ia_i^T$。每一项在两个端点的对角位置各加 $1$，在 $(u_i,v_i),(v_i,u_i)$ 两处各加 $-1$，相加恰得 $D-A$。反转一条边只将 $a_i$ 换成 $-a_i$，外积不变。
+\end{proof}
+\begin{lemma}[Cauchy--Binet 公式]
+    令 $A$ 为 $n\times m$ 矩阵，$B$ 为 $m\times n$ 矩阵。对 $S\subseteq[m]$，记 $A_S$ 为 $A$ 中取列下标在 $S$ 内的子矩阵，$B_S$ 为 $B$ 中取行下标在 $S$ 内的子矩阵。则
+    $$\det(AB)=\sum\limits_{S\subseteq[m],\,|S|=n}\det(A_S)\det(B_S).
+    $$
+    当 $n>m$ 时，右边是空和，左边因 $\operatorname{rank}(AB)\le m<n$ 也为 $0$。
+\end{lemma}
+\begin{proof}
+    记 $A$ 的各列为 $a_1,\ldots,a_m$。将 $AB$ 的第 $j$ 列写成 $\sum_k a_k B_{kj}$，按列的多线性展开得
+    \[
+        \det(AB)=\sum_{k_1,\ldots,k_n\in[m]}
+        \det(a_{k_1},\ldots,a_{k_n})\prod_{j=1}^n B_{k_j j}.
+    \]
+    下标有重复的项为零。固定一组不同下标 $S=\{s_1<\cdots<s_n\}$，它们的各种排列都给出同一因子 $\det(A_S)$，相差排列符号。剩下的系数之和为
+    $\sum_{\sigma}\operatorname{sgn}(\sigma)\prod_j B_{s_{\sigma(j)},j}=\det(B_S)$。
+\end{proof}
+
+\textbf{怎样在行列式中选边？}\quad 关联矩阵的一列对应一条边。若直接计算 $\det L$，由于 $L\mathbf 1=0$，答案恒为 $0$。删除同一顶点对应的一行一列后，剩下的矩阵是 $(n-1)$ 阶，恰好使 Cauchy--Binet 公式每次选出 $n-1$ 列。
+
+\newpage
+\begin{theorem}[矩阵树定理]
+    从 $L$ 删去任意同一编号的行和列，所得子矩阵的行列式等于图的生成树数。
+\end{theorem}
+\begin{proof}
+    将要删的顶点编号为 $1$。记 $L_{-1}$ 为删掉第一行和第一列的矩阵，$E_{-1}$ 为删掉第一行的关联矩阵。因 $L_{-1}=E_{-1}E_{-1}^T$，由 Cauchy--Binet 公式得
+
+    $$
+        \det(L_{-1})=\sum\limits_{S\subseteq[m],\,|S|=n-1}\det(E_{-1,S})^2.
+    $$
+    若 $S$ 不构成生成树，则 $n$ 个顶点与 $n-1$ 条边组成的子图必含有环。沿环行走，各边对应的关联矩阵列向量按方向取符号后相加为零。删去第一行后这些列仍线性相关，故 $\det(E_{-1,S})=0$。
+
+    若 $S$ 构成生成树，以 $1$ 为根，将各边定向为从父节点指向子节点。将非根顶点按父节点先于子节点的顺序排列，各列按对应的子节点作同样排列。每列对角位置为 $-1$，其余非零元位于对角线上方，因此矩阵为上三角矩阵。换序与改变边的定向至多改变行列式的符号，故 $\det(E_{-1,S})^2=1$。
+
+    因此上式中每棵生成树贡献 $1$，其余边集贡献 $0$。
+\end{proof}
+
+\textbf{沿树从根向下消元。}\quad 看下面的七点树。删去根 $1$ 对应的行，仍保留从根出发的两条边对应的列。行按 $2,3,4,5,6,7$ 排列，每列用子节点编号。
+\medskip
+
+\noindent\begin{minipage}[c]{.42\linewidth}
+\centering
+\begin{tikzpicture}[x=1.20cm,y=1.20cm,
+  pt/.style={circle,draw=structurecolor,fill=structurecolor!6,minimum size=6mm,inner sep=0pt},
+  ed/.style={->,>=stealth,thick,draw=structurecolor}]
+  \node[pt,fill=structurecolor,text=white] (t1) at (0,2) {$1$};
+  \foreach \z/\x/\y in {2/-1/1,3/-1.5/0,4/-.5/0,5/1/1,6/.5/0,7/1.5/0}
+    \node[pt] (t\z) at (\x,\y) {$\z$};
+  \foreach \u/\v in {1/2,2/3,2/4,1/5,5/6,5/7} \draw[ed] (t\u)--(t\v);
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{.56\linewidth}
+\[
+ E_{-1,S}=\begin{pmatrix}
+ -1&1&1&0&0&0\\
+ 0&-1&0&0&0&0\\
+ 0&0&-1&0&0&0\\
+ 0&0&0&-1&1&1\\
+ 0&0&0&0&-1&0\\
+ 0&0&0&0&0&-1
+ \end{pmatrix}.
+\]
+\end{minipage}
+
+\medskip
+记 $c_v$ 是通向 $v$ 的那一列。$c_2$ 仅在第一个位置为 $-1$。分别把 $c_2$ 加到 $c_3,c_4$ 上，便消去了两列中的 $+1$。同理，把 $c_5$ 分别加到 $c_6,c_7$ 上，得到 $-I_6$。这些操作都不改变行列式。树更深时，只要先把父节点的列化为负单位向量，就能用它消去子节点列中的 $+1$。
+
+
+\textbf{三角形的生成树。}\quad 将三条边依次定向为 $1\to2,\ 1\to3,\ 2\to3$。删掉顶点 $1$ 对应的行后，
+\[
+    E_{-1}=\begin{pmatrix}-1&0&1\\0&-1&-1\end{pmatrix},
+    \qquad L_{-1}=\begin{pmatrix}2&-1\\-1&2\end{pmatrix}.
+\]
+三种选列方式得到的行列式都是 $\pm1$，平方和为 $3$，恰等于 $2\cdot2-(-1)^2$。从图上看，删去三角形的任一条边恰得到一棵生成树。
+
+\textbf{删行为什么不能理解成删点？}\quad 例如在三角形中真正删掉顶点 $1$，只剩下一条边，新图的两个度都变成 $1$。上式的对角元仍是 $2$，因为与根相接的边仍参与选树。删行只是在计算时不再记录根对应的坐标。
+
+\newpage
+\section{特殊图结构}
+
+\begin{definition}
+设 $S\subseteq V$：
+\begin{itemize}
+\item 若对任意不同的 $u,v\in S$ 都有 $\{u,v\}\in E$，则称 $S$ 为\textbf{团（Clique）}；
+\item 若对任意不同的 $u,v\in S$ 都有 $\{u,v\}\notin E$，则称 $S$ 为\textbf{独立集（Independent Set）}。
+\end{itemize}
+\end{definition}
+
+\begin{definition}
+\textbf{完全图（Complete Graph）} $K_n$ 是指含 $n$ 个顶点且任意两点之间都有边的图。
+\end{definition}
+
+\begin{definition}
+\textbf{二分图（Bipartite Graph）}是指顶点集可分为互不相交的两部 $V=L\cup R$，且每条边都恰有一个端点在 $L$ 中、另一个端点在 $R$ 中。
+\end{definition}
+
+\begin{definition}
+\textbf{完全二分图（Complete Bipartite Graph）} $K_{n_1,n_2}$ 是指 $|L|=n_1,|R|=n_2$，且 $L$ 与 $R$ 之间任意两点均有边相连。
+\end{definition}
+
+按先 $L$ 后 $R$ 的次序给顶点编号。因为同一部内没有边，邻接矩阵的两个对角块全为零，
+\[
+   A=\begin{pmatrix}0&B\\ B^T&0\end{pmatrix},
+   \qquad B\in\{0,1\}^{|L|\times |R|}.
+\]
+每条边唯一对应一对 $(u,v)\in L\times R$，所以只给出矩形矩阵 $B$ 就足够了。完全二分图对应全 $1$ 的 $B$，共有 $|L||R|$ 条边。用矩阵幂数游走时要用完整的方阵 $A$，例如 $A^2$ 的左上块是 $BB^T$。
+
+\section{有向图}
+
+\begin{definition}
+\textbf{有向图（Directed Graph）}满足 $E\subseteq V\times V$。
+\end{definition}
+
+\begin{definition}
+对于顶点 $v$：
+\begin{itemize}
+\item \textbf{入度（In-degree）}为 $|\{u:(u,v)\in E\}|$；
+\item \textbf{出度（Out-degree）}为 $|\{u:(v,u)\in E\}|$。
+\end{itemize}
+\end{definition}
+
+每条有向边在起点贡献一次出度，在终点贡献一次入度。两种度数分别求和，结果都为 $m$。
+\begin{definition}
+有向图中的\textbf{游走}定义为顶点序列 $u_0,u_1,\ldots,u_\ell$，满足 $(u_{i-1},u_i)\in E$。
+\end{definition}
+
+\begin{definition}
+若存在从 $u$ 到 $v$ 的有向游走，则称 $v$ \textbf{从 $u$ 可达}。
+\end{definition}
+
+\begin{definition}
+\textbf{有向环}是正长度的有向闭游走，除首尾重合外其余顶点不重复。自环算作长度 $1$ 的环，一对反向边组成长度 $2$ 的环。\textbf{有向无环图（DAG）}是指不含有向环的有向图。
+\end{definition}
+
+
+\begin{definition}
+有向图的\textbf{邻接矩阵} $A\in\{0,1\}^{n\times n}$ 满足 $A_{ij}=\mathbf{1}_{\{(i,j)\in E\}}$。
+\end{definition}
+
+$A$ 的行和是出度，列和是入度。可达关系允许走零步，具有自反性与传递性。在 DAG 中，两个不同的点若能互相到达，拼接两条路径就得到含有向环的闭游走，矛盾。因此可达关系还满足反对称性，构成偏序。
+\section{DAG 中的路径计数}
+
+有向无环图一定存在入度为零的顶点。否则从任一点逆着边不断找前驱，有限步内会重复一个顶点，从而产生有向环。每次删去一个入度为零的顶点，按删除顺序编号，便得到\textbf{拓扑序}，每条边都从小编号指向大编号。
+
+设 $V=[n]$ 且 $(u,v)\in E\Rightarrow u<v$，取源点 $s=1$ 和汇点 $t=n$。
+邻接矩阵幂的第 $(1,n)$ 项计数相应长度的有向游走。DAG 中的有向游走不会重复顶点，因此都是路径。
+
+\[
+ \text{$s$ 到 $t$ 的路径数}
+ =\sum_{\ell=0}^{n-1}(A^\ell)_{1,n}
+ =\left(I+A+\cdots+A^{n-1}\right)_{1,n}
+ =\left((I-A)^{-1}\right)_{1,n}.
+\]
+事实上，对于 $n$ 个顶点的有向图，$A^n=0$ 当且仅当它是 DAG。长为 $n$ 的游走经过 $n+1$ 个顶点，必有重复，从而包含环。反之，有环就能沿环走恰好 $n$ 步。因此在 DAG 中可将矩阵等比级数截断，得到
+$$
+(I-A)(I+A+A^2+\cdots+A^{n-1})=I,
+\qquad (I-A)^{-1}=I+A+A^2+\cdots+A^{n-1}.
+$$
+
+又因 $I-A$ 是对角元为 $1$ 的上三角矩阵，$\det(I-A)=1$，所以 $(I-A)^{-1}=\operatorname{adj}(I-A)$。
+记 $M_{\widehat n,\widehat 1}$ 为 $M$ 去掉最后一行和第一列后的子矩阵。由伴随矩阵定义，
+$$
+\left((I-A)^{-1}\right)_{1,n}
+=(-1)^{n+1}\det\bigl((I-A)_{\widehat n,\widehat 1}\bigr)
+=\det\bigl((A-I)_{\widehat n,\widehat 1}\bigr).
+$$
+这里有两次符号变化。逆矩阵第 $(1,n)$ 元取的是\textbf{转置前第 $n$ 行第 $1$ 列的代数余子式}，所以删的是第 $n$ 行、第 $1$ 列，符号为 $(-1)^{n+1}$。把剩余 $n-1$ 行各乘 $-1$ 又给出 $(-1)^{n-1}$，两者乘积为 $1$。
+
+\medskip
+\noindent\begin{minipage}[c]{.31\linewidth}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+    pt/.style={circle,inner sep=0pt,minimum size=5.8mm,draw=structurecolor,fill=structurecolor!6,font=\small},
+    arr/.style={->,>=stealth,thick,draw=structurecolor}]
+  \node[pt] (a) at (0,0) {$1$};
+  \node[pt] (b) at (1.48,1) {$2$};
+  \node[pt] (c) at (1.48,-1) {$3$};
+  \node[pt] (d) at (2.96,0) {$4$};
+  \draw[arr] (a)--(b); \draw[arr] (a)--(c);
+  \draw[arr] (b)--(c); \draw[arr] (b)--(d); \draw[arr] (c)--(d);
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{.67\linewidth}
+令 $M=I-A$。左图有两条长为 $2$ 的路径和一条长为 $3$ 的路径。直接算伴随矩阵的相应元素，
+\[
+    (M^{-1})_{14}=\frac{\operatorname{adj}(M)_{14}}{\det M}
+     =(-1)^5\begin{vmatrix}-1&-1&0\\1&-1&-1\\0&1&-1\end{vmatrix}
+     =-(-3)=3.
+\]
+若把行列删反，算出的就是从 $4$ 到 $1$ 的路径数 $0$。
+\end{minipage}
+
+\medskip
+\textbf{从行列式展开看路径。}\quad 在 $(A-I)_{\widehat n,\widehat 1}$ 中，每一非零项从每行、每列恰选一个元素。选中 $A_{ij}=1$ 表示走边 $i\to j$，选中 $-1$ 表示该点闲置。从 $1$ 出发只能往后走，直到没有出边的 $n$。其余点只能闲置，否则将另成有向环。反过来，一条路径也唯一决定一项。若路径长为 $\ell$，把缺失的 $n\to1$ 补上，所得置换是一个长 $\ell+1$ 的循环和若干不动点，符号为 $(-1)^\ell$。去掉补上的位置要乘 $(-1)^{n+1}$，闲置点又贡献 $(-1)^{n-1-\ell}$，三者相乘恰为 $1$。
+
+\newpage
+\section{平面图}
+\begin{definition}
+    若图能画在平面上，使得各边都是简单曲线，边的内部不经过任何顶点，不同边只在共同端点相交，就称为\textbf{平面图}（planar graph）。
+
+    点数记为$d$，边数记为$e$，面数记为$f$。
+\end{definition}
+\begin{theorem}
+    连通平面图满足$d-e+f=2$。
+\end{theorem}
+\begin{proof}
+    固定一种无交叉的画法。只要还有环，就从环上删一条边。它的两侧分属不同的面，删边后这两个面合并，图仍连通。因此 $e,f$ 都减一，$d-e+f$ 不变。剩下的树若有多于一个顶点，就删去一个叶子及其唯一的邻边。此时 $d,e$ 都减一，$f$ 不变。最终只剩一个孤立点和一个外部面，故 $d-e+f=1-0+1=2$。
+\end{proof}
+\begin{remark}
+    计算面数时要包含无界的外部面。证明中删边时必须保留连通性，例如两棵树之间唯一的连边就是桥。若删去这条桥，边数减少，面数却不变。
+\end{remark}
+\textbf{不连通时要改哪一项？}\quad 把三个三角形并排画出，$d=e=9$，除了三个内部面，还要算一个公共外部面，故 $f=4$。一般地，若有 $c$ 个连通分量，在面内添 $c-1$ 条桥将它们连起来。每次连接两个分量，面数不变，故
+\[
+    d-(e+c-1)+f=2,\qquad d-e+f=1+c .
+\]
+\begin{definition}
+    \textbf{点染色}是给每个顶点指定一种颜色，使得每条边的两个端点颜色不同。能完成染色的最少颜色数称为\textbf{染色数} $\chi(G)$。
+\end{definition}
+\begin{proposition}
+    记最大独立集大小为 $\alpha(G)$，则 $\chi(G)\alpha(G)\geq n$。
+\end{proposition}
+\begin{proof}
+    每个颜色类都是独立集，至多有 $\alpha(G)$ 个顶点。把 $\chi(G)$ 个颜色类的大小相加即得。
+\end{proof}
+\begin{definition}[平面图的对偶图]
+    给定原图的一个连通平面嵌入，将原图的面作为对偶图的顶点。原图的每条边对应一条对偶边，连接该边两侧的面。两侧为同一个面时得到自环，也可能出现重边。
+
+    对偶图边数不变，点数和面数互换。按上述嵌入构造，原图和对偶图互为对偶。
+\end{definition}
+地图中两个区域只有共用一段边界才要求颜色不同，仅相触于一个点不算。每个区域放一个顶点，跨过公共边界连边，就把区域染色化成了对偶图的点染色。原图的桥在两侧对应同一个区域，做染色题时忽略这样的对偶自环，重边只保留一条。
+
+\medskip
+\noindent\begin{minipage}[c]{.43\linewidth}
+\centering
+\begin{tikzpicture}[x=.92cm,y=.92cm,
+    dot/.style={circle,fill=black,inner sep=1.35pt},
+    dual/.style={circle,draw=structurecolor,fill=white,text=structurecolor,inner sep=1.3pt,font=\small}]
+    \draw[thick] (0,0)--(3.4,0)--(3.4,2.3)--(0,2.3)--cycle (1.7,0)--(1.7,2.3);
+    \foreach \x in {0,1.7,3.4} \foreach \y in {0,2.3} \node[dot] at (\x,\y) {};
+    \draw[structurecolor,thick,dashed] (.85,1.15)--(2.55,1.15)--(1.7,3.1)--cycle;
+    \node[dual] at (.85,1.15) {$a$}; \node[dual] at (2.55,1.15) {$b$};
+    \node[dual] at (1.7,3.1) {$c$};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{.55\linewidth}
+左图的黑实线围出两个内部面 $a,b$，还有一个外部面 $c$。原图有 $6$ 个点、$7$ 条边、$3$ 个面。
+
+完整的对偶图中，$a,b$ 之间有一条边，$a,c$ 和 $b,c$ 之间各有三条边。虚线只画出合并重边后留下的三条边。三个区域两两相邻，恰需三种颜色。
+\end{minipage}
+\newpage
+\subsection*{如何找到度数小的顶点？}
+\begin{proposition}
+    非空简单平面图一定有一个顶点的度数 $\le 5$。
+\end{proposition}
+\begin{proof}
+    任取一个连通分量。若该分量的顶点数 $d\le 2$，结论直接成立。否则每个面的边界至少包含三次边的出现，桥的两侧分别计数，因此 $3f\le 2e$。与欧拉公式 $d-e+f=2$ 合并得 $e\le 3d-6$。平均度 $2e/d<6$，故至少有一个顶点的度数 $\le 5$。
+\end{proof}
+例如 $K_5$ 有 $10>3\times5-6$ 条边，故不平面。$K_{3,3}$ 有 $9$ 条边，代入 $3d-6$ 无法排除平面性。但它是二分图，沿面边界行走必须在两部之间交替，回到起点需要偶数步，故每个面至少四步。于是 $4f\le 2e$，推出 $e\le 2d-4=8$，与 $e=9$ 矛盾。
+
+\textbf{放电法（discharging）。}\quad 给每个顶点和面各赋权 $1$，给每条边赋权 $-1$。由欧拉公式，总权重恰为 $2$。在点、边、面之间重新分配权重，不改变总和，因此最后至少有一处权重严格为正。分给谁，决定了能找到什么样的局部结构。
+
+先考虑至少三个点的简单平面三角剖分，即连通且每个面都是三角形，包括外部面。若目标只是给平面图的染色数找上界，可在不相交且不引入重边的条件下补边至极大，得到三角剖分。补边只增加染色约束，给新图的合法染色也适用于原图。
+
+\medskip
+\noindent\begin{minipage}[c]{.35\linewidth}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=stealth]
+  \foreach \i in {0,...,4} \coordinate (q\i) at ({90+72*\i}:1.68);
+  \foreach \i in {0,...,4} {
+    \pgfmathtruncatemacro{\j}{mod(\i+1,5)}
+    \fill[structurecolor!6] (q\i)--(q\j)--(0,0)--cycle;
+    \draw[gray] (q\i)--(q\j) (q\i)--(0,0);
+  }
+  \foreach \i in {0,...,4} {
+    \fill (q\i) circle(1.4pt);
+    \draw[->,thick,structurecolor] ({126+72*\i}:1.05)--({126+72*\i}:.37);
+    \draw[->,thick,orange!90!black] ({90+72*\i}:1.12)--({90+72*\i}:.37);
+  }
+  \node[circle,draw,fill=white,inner sep=1.4pt] at (0,0) {$v$};
+\end{tikzpicture}
+
+{\small\color{structurecolor}面给 $+1/3$}\quad{\small\color{orange!90!black}边给 $-1/2$}
+\end{minipage}\hfill
+\begin{minipage}[c]{.63\linewidth}
+\textbf{把权重集中到点。}\quad 每个面平分给三个顶点，每条边平分给两个端点。度为 $k$ 的点周围恰有 $k$ 个面角，最后的权重为
+\[
+   w(v)=1+\frac{k}{3}-\frac{k}{2}=1-\frac{k}{6}.
+\]
+因此正权重点的度至多为 $5$。左图中心点的权重为 $1/6$。对全图求和又得
+\[
+    \sum_v (6-\deg v)=12.
+\]
+\end{minipage}
+
+\medskip
+\textbf{把权重集中到边。}\quad 这次每个面把 $1$ 平分给三条边，每个顶点把 $1$ 平分给它的邻边。于是
+\[
+   w(uv)=-1+\frac23+\frac1{\deg u}+\frac1{\deg v}.
+\]
+选一条正权重边，设两端的度数为 $a\le b$，则 $1/a+1/b>1/3$。若 $a\ge6$，左边至多为 $1/3$，矛盾。因此要么有度至多为 $4$ 的点，要么 $a=5$，此时 $1/b>1/3-1/5=2/15$，所以 $b\le7$。特别地，最小度为 $5$ 的三角剖分中必有一条边的两端度数为 $(5,5),(5,6)$ 或 $(5,7)$。
+
+\newpage
+\subsection*{如何把小图的染色恢复到原图？}
+删去度数至多为 $5$ 的点，余图仍然平面。按删除的逆序恢复顶点，每次最多有五种颜色不能用，这直接给出六色上界。要少用一种颜色，只需处理恰有五个邻点的情况。
+
+\begin{proposition}
+    简单平面图可以 $5$ 染色。
+\end{proposition}
+\begin{proof}
+    对顶点数归纳，空图显然可染。取一个度数至多为 $5$ 的顶点 $u$。若 $\deg(u)\le 4$，先将 $G-u$ 染色，再给 $u$ 选一个未被其邻点使用的颜色。
+
+    若 $\deg(u)=5$，五个邻点中有两个不相邻的点 $x,y$，否则它们构成 $K_5$，与平面性矛盾。沿 $ux,uy$ 将 $x,u,y$ 缩为一点 $z$，去掉收缩用的两条边，重边只保留一条。所得图仍平面且顶点数更少。
+
+    对新图用归纳假设，再令 $x,y$ 都取 $z$ 的颜色。二者不相邻，与其他点之间的染色约束都保留在 $z$ 的邻边中。因此这给出了 $G-u$ 的合法染色，且 $u$ 的五个邻点只用了至多四种颜色。给 $u$ 用剩余的颜色即可。
+\end{proof}
+\medskip
+\begin{center}
+\begin{tikzpicture}[x=.90cm,y=.90cm,>=stealth,
+    pt/.style={circle,draw=black!70,fill=white,inner sep=1.8pt,font=\small},
+    same/.style={pt,draw=structurecolor,text=structurecolor,fill=structurecolor!10}]
+  \foreach \k in {0,1,2}{
+    \begin{scope}[xshift=\k*4.35cm]
+    \node[pt] (b) at (0,1.13) {$b$};
+    \node[pt] (c) at (-.85,-1.0) {$c$};
+    \node[pt] (d) at (.85,-1.0) {$d$};
+    \ifnum\k=1
+       \node[same] (z) at (0,0) {$z$};
+       \draw (b)--(z)--(c)--(d)--(z);
+       \node[font=\small] at (0,-1.72) {缩合后染色};
+    \else
+       \node[same] (x) at (-1.36,.2) {$x$};
+       \node[same] (y) at (1.36,.2) {$y$};
+       \ifnum\k=0 \node[pt] (u) at (0,0) {$u$};
+       \else \node[pt,fill=orange!15,draw=orange!90!black] (u) at (0,0) {$u$};
+       \fi
+       \draw (x)--(b)--(y)--(d)--(c)--(x) (b)--(u)--(c) (d)--(u);
+       \draw[structurecolor,very thick] (x)--(u)--(y);
+       \ifnum\k=0 \node[font=\small] at (0,-1.72) {选取不相邻的 $x,y$};
+       \else \node[font=\small] at (0,-1.72) {恢复时让 $x,y$ 同色};\fi
+    \fi
+    \end{scope}
+  }
+  \draw[->,thick] (1.8,0)--(3.19,0);
+  \draw[->,thick] (6.4,0)--(7.86,0);
+\end{tikzpicture}
+\end{center}
+
+\textbf{为什么不能任挑两个邻点？}\quad 若 $xy$ 原本就是边，合并后它会成为自环。即使删掉自环给小图染好，恢复时 $x,y$ 也会同色，违反原来这条边的要求。
+
+\textbf{四色问题中的局部换色。}\quad 若只准用四种颜色，先看度恰为 $4$ 的点 $v$。设四邻点沿平面中的环序为 $a,b,c,d$。在 $ac,bd$ 中至少有一对不相邻，否则这两条边要跨越彼此或穿过连接 $v$ 的边。可以合并不相邻的那一对。也可以先给 $G-v$ 四染色，再看怎样调整已有的染色。
+\begin{itemize}
+    \item 若四邻点颜色有重复，给 $v$ 用空出的颜色即可。否则设它们依次使用 $1,2,3,4$。
+    \item 只保留颜色 $1,3$。若 $a,c$ 不连通，就在 $a$ 所在的整个双色分量内交换 $1,3$。分量内部的边两端仍异色，分量外与它相邻的点只能用 $2,4$，所以跨边也合法。现在 $a,c$ 都用 $3$，颜色 $1$ 留给 $v$。
+    \item 若 $a,c$ 由一条 $1,3$ 双色简单路径相连，这条路径与 $av,vc$ 围成闭曲线。按环序，$b,d$ 分居两侧。仅用 $2,4$ 的路径无法穿过这条曲线，故可在 $b$ 所在的 $2,4$ 分量内换色，为 $v$ 腾出颜色 $2$。
+\end{itemize}
+\begin{remark}
+    这里仅说明度为 $4$ 的点可以处理。困难在于平面图可能没有度数至多为 $4$ 的点。四色定理的证明要找到一组每个候选反例至少含其一的构型，再逐一验证每种构型都可以规约到更小的图。
+\end{remark}
+\medskip
+\textbf{改变曲面会怎样？}\quad 将矩形上下两边同向对应粘合成圆柱，再把两端对应粘合，就得到环面。在环面上，若每个面都同胚于开圆盘，则欧拉公式变为 $d-e+f=0$。三角剖分的总权重也变为零，推不出必有正权重的点。利用环面的孔可以绕开原本相交的边，甚至 $K_5$ 也能无交叉地画出来。
+
+\begin{proposition}
+    可嵌入环面的图中存在恰需 $7$ 种颜色的图，例如 $K_7$。
+\end{proposition}
+\newpage
+\section{图的谱性质}
+
+\begin{proposition}
+    无孤立点的图上，随机游走的 Markov Kernel 为 $D^{-1}A$。
+\end{proposition}
+从顶点 $u$ 出发，等概率地选取它的一个邻点。若有孤立点，可令随机游走在该点原地停留。
+\begin{proposition}
+    考虑函数 $f:V\to\mathbb R$，则
+
+$$
+(Lf)(u)=\deg(u)f(u)-\sum_{v:\{u,v\}\in E}f(v)
+=\sum_{v:\{u,v\}\in E}\bigl(f(u)-f(v)\bigr).
+$$
+
+因此 $Lf$ 在顶点 $u$ 处汇总了它与各邻点的函数值之差。具体地，记 $\delta_a$ 为顶点 $a$ 的示性列向量。边 $\{a,b\}$ 对 $Lf$ 的贡献为
+\[
+    (\delta_a-\delta_b)(\delta_a-\delta_b)^Tf
+    =(f(a)-f(b))(\delta_a-\delta_b).
+\]
+取第 $u$ 个分量时，只有与 $u$ 相接的边留下来。
+
+由关联矩阵分解，$f^TLf=\|E^Tf\|_2^2$。向量 $E^Tf$ 的每一项都是一条边两端函数值的差，故
+$$
+f^{T}Lf=\sum_{\{u,v\}\in E}(f(u)-f(v))^2\ge 0.
+$$
+故 $L$ 半正定。
+\end{proposition}
+
+考虑 $L$ 的特征值 $\lambda_1\le\cdots\le\lambda_n$。
+\begin{proposition}
+
+非零常值函数 $f$ 是特征值 $\lambda_1=0$ 的特征向量。
+
+$0$ 的重数等于连通分量数。
+\end{proposition}
+\begin{proof}
+    若 $Lf=0$，则 $f^TLf=0$，故沿每条边都有 $f(u)=f(v)$。反过来，若 $f$ 在每个连通分量上为常数，则 $(Lf)(u)=0$ 对所有 $u$ 成立。因此各连通分量的示性向量构成 $\ker L$ 的一组基。$L$ 对称，$0$ 的重数等于这个零空间的维数。
+\end{proof}
+
+\begin{proposition}
+    当 $n\ge 2$ 时，图连通当且仅当 $\lambda_2>0$。第二小的特征值 $\lambda_2$ 称为代数连通度。
+\end{proposition}
+\begin{remark}
+    对于$n$个点的环，有特征向量 $\theta_k(u)=e^{2\pi i \frac{ku}{n}}$，以及对应的特征值 $2(1-\cos \frac{2\pi k}{n})$。
+
+    对于 $n+1$ 个点的星图$K_{1,n}$，特征值为 $\lambda_1=0$，$\lambda_2=\cdots=\lambda_n=1$，$\lambda_{n+1}=n+1$。
+
+    对于 $d$-正则图有 $D=dI$。此时 $L=dI-A$，故 $\lambda_i=d-\mu_i$，其中 $\mu_1\ge\cdots\ge\mu_n$ 为 $A$ 的特征值。
+\end{remark}
+
+
+\begin{proposition}
+    $\mu_1=\max_{v\ne 0}\frac{v^TAv}{v^Tv}$，于是 $d_{\mathrm{avg}}\le \mu_1\le d_{\max}$。
+\end{proposition}
+\begin{proof}
+    取 $v=\mathbf 1$，Rayleigh 商为 $2m/n=d_{\mathrm{avg}}$，得到下界。对任意 $v\ne 0$，
+    $$
+    v^TAv=2\sum_{\{i,j\}\in E}v_iv_j
+    \le \sum_{\{i,j\}\in E}(v_i^2+v_j^2)
+    =\sum_i\deg(i)v_i^2\le d_{\max}v^Tv,
+    $$
+    因而得到上界。
+\end{proof}
+\newpage
+\begin{proposition}
+    $\mu_1=\mu_2 \Rightarrow$ 图不连通。特别地，对于 $d$-正则图，条件是充要的。
+\end{proposition}
+
+\begin{proof}
+    反设图连通且 $\mu_1=\mu_2$。因 $A$ 实对称，$\mu_1$ 的特征空间至少二维，故可取非零特征向量 $x$ 使 $x_1=0$。令 $y_i=|x_i|$。因 $A$ 各项非负，由命题 16.9 得
+    $\mu_1 y^Ty=x^TAx\le y^TAy\le\mu_1 y^Ty$。
+    故 $y$ 的 Rayleigh 商取到最大值，即 $Ay=\mu_1 y$。若 $y_i=0$，则 $\sum_{j\sim i}y_j=0$，故所有邻点的分量也为零。从 $y_1=0$ 出发，由连通性得 $y=0$，矛盾。
+
+    若 $G$ 为 $d$-正则图，则 $\mu_1=d$。由命题 16.8，$G$ 不连通 $\iff \lambda_2=d-\mu_2=0\iff\mu_1=\mu_2$。
+\end{proof}
+
+\begin{proposition}
+    对于连通图，$\mu_1=-\mu_n$ 当且仅当图是二分图。
+\end{proposition}
+\begin{proof}
+    若为二分图，取特征值 $\mu$ 的特征向量 $\theta$，把左部顶点的坐标取反得到 $\theta'$。每条边都跨越两部，因此 $A\theta'=-\mu\theta'$。邻接谱关于 $0$ 对称，故 $\mu_1=-\mu_n$。
+
+    若 $\mu_1=-\mu_n$，令 $\theta$ 为 $\mu_n$ 的实特征向量，$\theta'$ 为逐项取绝对值得到的向量。则
+    $$
+    \mu_1=|\mu_n|
+    =\frac{|\theta^TA\theta|}{\theta^T\theta}
+    \le \frac{\theta'^TA\theta'}{\theta'^T\theta'}\le\mu_1.
+    $$
+    因此等号成立。结合 $\theta^TA\theta=2\sum_{\{u,v\}\in E}\theta(u)\theta(v)\le 0$，三角不等式取等要求每条边的乘积 $\theta(u)\theta(v)\le 0$。
+    
+    又因 $\theta'$ 使 Rayleigh 商最大，故 $A\theta'=\mu_1\theta'$。同上一个证明，零分量会沿边传遍全图，故 $\theta'$ 处处为正。这样每条边均有 $\theta(u)\theta(v)<0$，按符号将顶点分成两部即可。
+\end{proof}
+
+\begin{proposition}
+    若图至少有一条边，则 $\mu_n<0$，且 $\chi(G)\geq 1+\mu_1/(-\mu_n)$。
+\end{proposition}
+
+\begin{definition}[随机图（Random Graph）]
+    设 $V=[n]$。对每一对不同顶点组成的无序对 $\{u,v\}$，独立地以概率 $p$ 将其加入 $E$。所得简单无向图称为随机图 $G(n,p)$。
+\end{definition}
+
+\begin{proposition}
+    对$G(n,\frac{1}{2})$，有 \[\mu_1\approx \frac{n}{2},\qquad \theta_1\approx \frac{1}{\sqrt{n}}(1,\dots,1).\] 其他的特征值大概分布在 $[-\sqrt{n},+\sqrt{n}]$ 之间，并且统计数量会形成一个类似半圆的形状。
+\end{proposition}
+
+\begin{definition}[扩展图（Expander Graph）]
+    记 $N(S)=\{v\in V\mid \exists\,u\in S,\ \{u,v\}\in E\}$，外边界 $\partial S=N(S)\setminus S$，闭邻域 $N[S]=S\cup N(S)$。
+    若存在 $\varepsilon>0$，对所有 $0<|S|\le n/2$ 均有 $|\partial S|\ge\varepsilon|S|$，则称 $G$ 为外边界扩展图。等价地，$|N[S]|\ge(1+\varepsilon)|S|$。对图族，$\varepsilon$ 应与 $n$ 无关。
+\end{definition}
+
+\begin{proposition}
+    固定 $\varepsilon>0$，在上述扩展图中从任一点出发，$O(\log n)$ 步以内可达的顶点超过一半。
+\end{proposition}
+\begin{proof}
+    令 $B_t$ 为距起点至多 $t$ 条边的顶点集。由 $B_{t+1}=N[B_t]$，只要 $|B_t|\le n/2$，就有
+    $|B_{t+1}|\ge(1+\varepsilon)|B_t|$。从 $|B_0|=1$ 开始，至多 $\lfloor\log_{1+\varepsilon}(n/2)\rfloor+1$ 步便超过一半。
+
+    记上述步数为 $r$。从任意两点 $u,v$ 分别出发，两个半径为 $r$ 的球都含有超过 $n/2$ 个点，必有公共点 $w$。经 $w$ 从 $u$ 走到 $v$ 至多用 $2r$ 步，故图的直径（两点距离的最大值）为 $O(\log n)$。
+\end{proof}
+
+\newpage
+\subsection{正则图上的随机游走与谱隙}
+
+命题 16.14 关心哪些点可达。若每步等概率选一个邻点，$t$ 步后的分布离均匀分布还有多远？
+
+设 $G$ 为 $n$ 个顶点的无向 $d$-正则图，$d>0$。由命题 16.5，转移矩阵为
+\[
+    M=D^{-1}A=\frac{A}{d}=I-\frac{L}{d}.
+\]
+故 $A,L,M$ 共用一组标准正交特征向量 $b_1,\ldots,b_n$。下文用 $\lambda_i$ 表示 $M$ 的特征值，$L$ 的写作 $\lambda_i(L)$。
+\[
+    \lambda_i=\frac{\mu_i}{d}=1-\frac{\lambda_i(L)}{d},
+    \qquad 1=\lambda_1\ge\lambda_2\ge\cdots\ge\lambda_n\ge-1.
+\]
+每一行的和为 $1$，故 $M\mathbf 1=\mathbf 1$。若 $Mb=\lambda_i b$，取 $|b(u)|$ 最大的顶点 $u$，则
+\[
+    |\lambda_i|\,|b(u)|=\left|\frac1d\sum_{v\sim u}b(v)\right|\le |b(u)|.
+\]
+由于 $|b(u)|>0$，可知 $|\lambda_i|\le 1$。取 $b_1=\mathbf 1/\sqrt n$。由 $M$ 对称，均匀分布 $\pi=\mathbf 1^T/n$ 满足 $\pi M=\pi$。注意 $b_1$ 的长度为 $1$，$\pi$ 的分量之和为 $1$。
+
+\begin{definition}[绝对谱隙]
+    记 $\lambda=\max_{2\le i\le n}|\lambda_i|=\max\{\lambda_2,-\lambda_n\}$，称 $1-\lambda$ 为绝对谱隙。即 $1-\lambda=\min\{1-\lambda_2,1+\lambda_n\}$。
+\end{definition}
+
+\begin{proposition}[随机游走的谱分解]
+    记 $J=\mathbf 1\mathbf 1^T$ 为全 $1$ 矩阵。对任意初始分布（行向量） $\mu$ 和整数 $t\ge 1$，
+    \[
+       M^t=\frac{J}{n}+\sum_{i=2}^n\lambda_i^t b_i b_i^T,
+       \qquad
+       \|\mu M^t-\pi\|_2\le\lambda^t\|\mu-\pi\|_2.
+    \]
+    若 $\lambda<1$，则 $M^t\to J/n$，从任何起点出发都有 $\mu M^t\to\pi$。
+\end{proposition}
+\begin{proof}
+    由实对称矩阵的谱分解，$M=\sum_i\lambda_i b_i b_i^T$。每个 $b_i b_i^T$ 都是向 $b_i$ 方向的正交投影。于是
+    \[
+        (b_i b_i^T)(b_j b_j^T)=b_i(b_i^Tb_j)b_j^T
+        =\begin{cases} b_i b_i^T,&i=j,\\ 0,&i\ne j.\end{cases}
+    \]
+    故 $M^t=\sum_i\lambda_i^t b_i b_i^T$。第一项为 $b_1b_1^T=J/n$。由 $\mu J/n=\pi$ 和 $(\mu-\pi)b_1=0$ 得
+    \[
+        \mu M^t-\pi=\sum_{i=2}^n\lambda_i^t\bigl((\mu-\pi)b_i\bigr)b_i^T.
+    \]
+    沿每个方向的偏差每步乘以 $\lambda_i$，再利用正交性得
+    \[
+        \|\mu M^t-\pi\|_2^2=\sum_{i=2}^n\lambda_i^{2t}\bigl((\mu-\pi)b_i\bigr)^2
+        \le \lambda^{2t}\|\mu-\pi\|_2^2.
+    \]
+\end{proof}
+
+\textbf{混合需要多少步？}\quad 沿用第 15 章的总变差距离。由 Cauchy--Schwarz 不等式及
+$\|\mu-\pi\|_2^2=\sum_v\mu(v)^2-1/n\le 1$，
+\[
+    \Delta(\mu M^t,\pi)=\tfrac12\|\mu M^t-\pi\|_1
+    \le \tfrac{\sqrt n}{2}\lambda^t
+    \le \tfrac{\sqrt n}{2}\exp\bigl(-(1-\lambda)t\bigr).
+\]
+若 $\lambda\le 1-c$，其中 $c>0$ 与 $n$ 无关，则 $t\ge c^{-1}\ln(\sqrt n/(2\delta))$ 时误差至多为 $\delta$。这就是 $\lambda\le 1-\Omega(1)$ 时，固定精度 $0<\delta<1/2$ 下的混合时间为 $O(\log n)$ 的原因。
+
+\textbf{为什么还要看最小特征值？}\quad 由命题 16.10、16.11，不连通时 $\lambda_2=1$，连通二分图则有 $\lambda_n=-1$。因此 $\lambda<1$ 当且仅当图连通且非二分。比较下面两个 $2$-正则图。
+\begin{itemize}
+    \item 三角形 $K_3$ 上，$M=(J-I)/2$。对任意 $x\perp\mathbf 1$，有 $Jx=0$，故 $Mx=-x/2$。于是 $\mu M^t-\pi=(-1/2)^t(\mu-\pi)$，偏差每步反向并减半。
+    \item 四边形 $C_4$ 上，按环的顺序取 $b=(1,-1,1,-1)^T$，每个顶点的两个邻点都与它符号相反，故 $Mb=-b$。从一点出发，两步以内可达全图，但每个时刻只在某一部，和均匀分布的总变差距离至少为 $1/2$。
+\end{itemize}
+
+\newpage
+\subsection{扩展图的几种刻画}
+
+\textbf{邻点和边界如何计数？}\quad 沿用定义 16.30 的记号。集合 $N(S)$ 可以包含 $S$ 中的点，$\partial S$ 只保留外面的邻点。对任意 $S,T\subseteq V$，记
+\[
+ e(S,T)=\mathbf 1_S^T A\mathbf 1_T=\sum_{u\in S}\sum_{v\in T} A_{uv},
+\]
+其中 $\mathbf 1_S$ 为 $S$ 的示性向量。当 $S,T$ 不交时，每条跨边计一次。若两端均在 $S\cap T$，该边计两次。
+
+\medskip
+\noindent\begin{minipage}[c]{.39\linewidth}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+    pt/.style={circle,inner sep=0pt,minimum size=5.5mm,draw=structurecolor,fill=white,font=\small},
+    cut/.style={draw=structurecolor,very thick}]
+    \filldraw[fill=structurecolor!7,draw=structurecolor!60,dashed,rounded corners=9pt] (-.55,-1.09) rectangle (.55,1.09);
+    \node[text=structurecolor] at (-.85,0) {$S$};
+    \foreach \i/\x/\y in {1/0/.67,2/0/-.67,3/1.5/0,4/4/.67,5/4/-.67,6/2.5/0}
+        \coordinate (p\i) at (\x,\y);
+    \draw (p1)--(p2) (p4)--(p5)--(p6)--cycle (p3)--(p6);
+    \draw[cut] (p1)--(p3)--(p2) (p1)--(p4) (p2)--(p5);
+    \foreach \i in {1,2} \node[pt,fill=structurecolor,text=white] at (p\i) {$\i$};
+    \foreach \i in {3,4,5,6} \node[pt] at (p\i) {$\i$};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{.59\linewidth}
+取 $S=\{1,2\}$。由于 $1,2$ 彼此相邻，二者也在 $N(S)$ 中。于是
+\[
+    N(S)=\{1,2,3,4,5\},\qquad \partial S=\{3,4,5\}.
+\]
+图中加粗的 $4$ 条边跨出 $S$，却只有 $3$ 个外邻点，因为两条跨边共用端点 $3$。若改取 $S=\{1\}$，则 $1\notin N(S)$，但 $1\in N[S]$。
+\end{minipage}
+
+\medskip
+\textbf{六种扩张条件}\quad 仍设 $G$ 为 $d$-正则图，$d>0$。前两项要求不等式对所有 $0<|S|\le k$ 成立，通常取 $k=\lfloor n/2\rfloor$。对图族，下列扩张常数应与 $n$ 无关。
+\begin{enumerate}
+    \item \textbf{点扩张（Vertex expansion）}\quad $|N(S)|\ge\alpha|S|$，要求 $\alpha>1$。事实上，从 $S$ 发出的 $d|S|$ 条有向边都落在 $N(S)$ 中，每个点至多接收 $d$ 条，故任何这样的正则图都满足 $|N(S)|\ge |S|$。
+    \item \textbf{外边界扩张（Boundary expansion）}\quad $|\partial S|\ge\beta|S|$，只数新增顶点。由 $|\partial S|=|N(S)|-|N(S)\cap S|\ge |N(S)|-|S|$，点扩张给出 $\beta=\alpha-1>0$。迭代 $N$ 得到恰走若干步可达的点，迭代闭邻域则允许提前停下。
+    \item \textbf{边扩张（Edge expansion）}\quad 记 $\bar S=V\setminus S$，要求对所有非空真子集 $S$ 有
+    \[
+       \frac{e(S,\bar S)}{d}\ge h\,\frac{|S|(n-|S|)}{n},\qquad h>0.
+    \]
+    左边按度数归一化。若 $|S|\le n/2$，则 $e(S,\bar S)\ge hd|S|/2$。每个外邻点至多接收 $d$ 条跨边，因此 $d|\partial S|\ge e(S,\bar S)$，推出 $|\partial S|\ge h|S|/2$。
+    \item \textbf{随机游走扩张（Rapid mixing）}\quad 从任一顶点出发，$O(\log n)$ 步后与均匀分布的总变差距离至多为固定常数，如 $1/4$。
+    \item \textbf{拟随机性（Quasirandomness）}\quad 希望任意两组顶点之间的边数满足 $e(S,T)\approx d|S||T|/n$。用全图均匀抽样作比较，从 $S$ 发出的 $d|S|$ 次选择中，平均有 $|T|/n$ 的比例落入 $T$。下方的引理给出精确误差界。
+    \item \textbf{谱扩张（Spectral expansion）}\quad 在这里要求绝对谱隙 $1-\lambda\ge c>0$。上一节已证明该条件推出快速混合。
+\end{enumerate}
+
+\begin{proposition}[扩展图混合引理（Expander Mixing Lemma）]
+    对任意 $S,T\subseteq V$，有
+    \[
+       \left|e(S,T)-\frac{d|S||T|}{n}\right|
+       \le d\lambda\sqrt{|S|(1-|S|/n)\,|T|(1-|T|/n)}
+       \le d\lambda\sqrt{|S||T|}.
+    \]
+\end{proposition}
+\begin{proof}
+    写 $x_S=\mathbf 1_S-(|S|/n)\mathbf 1$，同理定义 $x_T$。两者均垂直于 $\mathbf 1$，故 $\|Mx_T\|_2\le\lambda\|x_T\|_2$。将常数部分分离，交叉项为零，得到
+    \[
+       e(S,T)-d|S||T|/n=d\,x_S^TMx_T,\qquad
+       |x_S^TMx_T|\le\lambda\|x_S\|_2\|x_T\|_2.
+    \]
+    代入 $\|x_S\|_2^2=|S|-|S|^2/n$ 及 $T$ 的对应等式即得。取 $T=\bar S$，根号内的两个因子均为 $|S|(n-|S|)/n$，因此
+    \[
+       e(S,\bar S)\ge d(1-\lambda)\frac{|S|(n-|S|)}{n}.
+    \]
+    若 $\lambda<1$，边扩张条件中可取 $h=1-\lambda$。对一般 $S,T$，引理给出加性误差，小集合的相对误差仍可能很大。
+\end{proof}
+
+\begin{remark}
+    把两条推论放在一起看。若 $1-\lambda\ge c>0$，则随机游走快速混合，同时每个 $0<|S|\le n/2$ 的集合都有至少 $c|S|/2$ 个外邻点。单凭外边界扩张却不能保证普通随机游走混合。例如完全二分图 $K_{r,r}$ 中，若 $0<|S|\le r$，当 $S$ 仅在一部时 $|\partial S|=r$，同时接触两部时 $|\partial S|=2r-|S|$，都至少为 $|S|$。但游走每步都要换到另一部。
+\end{remark}
+
+\newpage
+\subsection{从谱隙到点扩张}
+
+从 $S$ 中均匀选一个点，再随机走一步，所有可能的落点组成 $N(S)$。若两个独立的落点很少重合，就说明可供选择的邻点很多。如何把这个想法写成一个下界？
+
+\begin{definition}[碰撞概率（Collision probability）]
+    设 $X,Y$ 独立且都服从分布 $p$。称
+    \[
+        \operatorname{CP}(p)=\Pr[X=Y]=\sum_v p(v)^2=\|p\|_2^2
+    \]
+    为 $p$ 的碰撞概率。若 $p$ 恰有 $m$ 个正分量，由 Cauchy--Schwarz 不等式得
+    $1=(\sum_{v:p(v)>0}p(v))^2\le m\operatorname{CP}(p)$。等号成立当且仅当 $p$ 在这 $m$ 个点上均匀。
+\end{definition}
+
+例如，在上一节的六点图中取 $S=\{1,2\}$。起点有两种选法，每个起点有三个邻点。六种等可能的走法中，到达 $3$ 的有两种，因而落点分布为
+\[
+    p=\tfrac16(1,1,2,1,1,0),\qquad
+    \operatorname{CP}(p)=\frac{1+1+4+1+1}{36}=\frac29.
+\]
+仅由碰撞概率就能断定 $|N(S)|\ge 9/2$，即至少有 $5$ 个邻点。这里落点在邻点集上的分布并不均匀。
+
+\begin{proposition}[谱扩张推出点扩张]
+    设 $G$ 是 $n$ 个顶点的 $d$-正则图，$d>0$。对任意非空点集 $S$，记 $s=|S|$，则
+    \[
+        |N(S)|\ge \frac{s}{\lambda^2+(1-\lambda^2)s/n}.
+    \]
+    若 $\lambda<1$ 且 $s\le\rho n$，其中 $0<\rho<1$，则可取点扩张系数
+    $\alpha=1/(\lambda^2+(1-\lambda^2)\rho)>1$。
+\end{proposition}
+\begin{proof}
+    记 $u_S=\mathbf 1_S^T/s$ 为 $S$ 上的均匀分布。走一步后，$(u_SM)(v)$ 等于 $v$ 在 $S$ 中的邻点数除以 $ds$，故它恰在 $N(S)$ 上取正值。由碰撞概率的下界，
+    \[
+         \frac{1}{|N(S)|}\le \operatorname{CP}(u_SM)=\|u_SM\|_2^2.
+    \]
+    将 $u_S$ 沿常数方向和它的正交补分解。因 $(u_S-\pi)\mathbf 1=0$，有
+    \[
+        u_S=\pi+(u_S-\pi),\qquad
+        \|u_S-\pi\|_2^2=\|u_S\|_2^2-\|\pi\|_2^2=\frac1s-\frac1n.
+    \]
+    乘以 $M$ 后，$\pi$ 不变，另一项仍与 $\pi$ 正交，且由命题 16.15，其长度至多变为原来的 $\lambda$ 倍。因此
+    \[
+        \|u_SM\|_2^2=\frac1n+\|(u_S-\pi)M\|_2^2
+        \le\frac1n+\lambda^2\left(\frac1s-\frac1n\right)
+        =\frac{\lambda^2+(1-\lambda^2)s/n}{s}.
+    \]
+    合并两式并取倒数即得。特别地，$s\le n/2$ 时有 $|N(S)|\ge 2s/(1+\lambda^2)$。
+\end{proof}
+
+若一列图均满足 $\lambda\le\lambda_0<1$，对 $s\le n/2$ 可统一取 $\alpha=2/(1+\lambda_0^2)>1$。再由 $|\partial S|\ge |N(S)|-|S|$ 得
+\[
+    |\partial S|\ge\frac{1-\lambda_0^2}{1+\lambda_0^2}|S|.
+\]
+这就给出了与图的大小无关的外边界扩张常数。
+
+\textbf{用同一分解估计边数}\quad 设 $t=|T|>0$。从分布 $u_S$ 出发走一步，落在 $T$ 内的概率为 $e(S,T)/(ds)$。由于 $\mathbf 1_T=t u_T^T$，
+\[
+    \frac{e(S,T)}{dst}=u_S M u_T^T
+    =\frac1n+(u_S-\pi)M(u_T-\pi)^T.
+\]
+后一项的绝对值至多为 $\lambda\sqrt{(1/s-1/n)(1/t-1/n)}$。两边乘回 $dst$ 就是命题 16.16。若 $s=an$、$t=bn$，则
+\[
+    \left|e(S,T)-abdn\right|\le \lambda dn\sqrt{a(1-a)b(1-b)}.
+\]
+例如 $a=b=1/2$ 时，比较的基准为 $dn/4$，误差至多为它的 $\lambda$ 倍。
+
+\newpage
+\subsection{完全图、星图与随机正则图}
+
+完全图上，从任何点出发走一步，就能等概率地到达其余所有点。扩展图希望用很少的边保留这种迅速分散的性质。先比较两个容易直接算出谱的例子。
+
+\textbf{完全图 $K_n$}\quad 设 $n\ge 2$。每个顶点的度为 $n-1$，故
+\[
+    A=J-I,\qquad M=\frac{J-I}{n-1}.
+\]
+因为 $J\mathbf 1=n\mathbf 1$，而对任何 $x\perp\mathbf 1$ 都有 $Jx=0$，所以 $M$ 的特征值为
+\[
+    1,\quad \underbrace{-\frac{1}{n-1},\ldots,-\frac{1}{n-1}}_{n-1\text{ 个}}.
+\]
+对于无自环的正则图，$M$ 的对角元全为零，故 $0=\operatorname{tr}M=1+\sum_{i=2}^n\lambda_i$。于是
+\[
+    1=\left|\sum_{i=2}^n\lambda_i\right|
+    \le \sum_{i=2}^n|\lambda_i|\le (n-1)\lambda.
+\]
+可见完全图恰好达到下界 $\lambda=1/(n-1)$。若允许每一步从包括自己在内的 $n$ 个点中等概率选择，则转移矩阵变为 $J/n$，其余特征值全为 $0$，一步后就得到均匀分布。
+
+\textbf{星图 $K_{1,d}$}\quad 设 $d\ge 1$，中心编号为 $0$，叶子编号为 $1,\ldots,d$。按邻接关系求和得
+\[
+    A(x_0,x_1,\ldots,x_d)^T
+    =\left(\sum_{i=1}^d x_i,\ x_0,\ldots,x_0\right)^T.
+\]
+先让所有叶子的坐标相等，记为 $y$。特征方程成为 $dy=\mu x_0$ 和 $x_0=\mu y$。对非零解，$y\ne0$，消去 $x_0$ 得 $\mu^2=d$。取 $y=1$，得到
+\[
+    A(\pm\sqrt d,1,\ldots,1)^T
+    =\pm\sqrt d\,(\pm\sqrt d,1,\ldots,1)^T.
+\]
+其余的方向由 $x_0=0$、$\sum_{i=1}^d x_i=0$ 给出。这个空间维数为 $d-1$，且其上 $Ax=0$。故邻接矩阵的谱为 $\sqrt d,-\sqrt d$ 和 $d-1$ 个 $0$。
+
+\begin{remark}
+    星图在 $d>1$ 时不正则，不能把 $A$ 的所有特征值统一除以 $d$ 来求随机游走的谱。例如 $K_{1,4}$ 上，$A$ 的最大特征值为 $2$，而从中心出发，走一步必在叶子上，两步必回到中心。
+\end{remark}
+
+\textbf{随机选邻点能得到扩张吗？}\quad 固定一个大小为 $s$ 的点集 $S$。先作一个简化的估计，令 $S$ 中每个点独立地从 $n$ 个点中均匀选取一个 $d$ 元子集，记这些子集的并为 $U$。对任一给定的点，每次未被选中的概率为 $1-d/n$。由期望的线性性，
+\[
+    \mathbb E|U|=n\left[1-\left(1-\frac dn\right)^s\right]
+    \ge n(1-e^{-ds/n}).
+\]
+当 $s\le n/d$ 时，令 $x=ds/n\in[0,1]$。由 $1-e^{-x}$ 的凹性，函数图像位于两端点的连线上方，故 $1-e^{-x}\ge(1-e^{-1})x$。于是 $\mathbb E|U|\ge (1-e^{-1})ds$。
+
+真正的无向正则图要求邻接关系对称，每个点的度也都固定，各点的邻集相互制约。上述估计只解释了为何可以期待小集合有许多邻点。现在在所有 $n$ 个标号点上的简单 $d$-正则图中等概率地选一张（假设这样的图存在）。要同时控制所有小集合，还须估计失败概率。若对每个大小为 $s$ 的固定集合都有 $\Pr[|N(S)|<\alpha s]\le p_s$，则由并合界，
+\[
+    \Pr\bigl[\exists\, S,\ 1\le |S|\le k,\ |N(S)|<\alpha|S|\bigr]
+    \le \sum_{s=1}^k\binom ns p_s.
+\]
+若右端小于 $1$，就得到满足要求的图。只知道一个固定集合的邻点数的期望，还不足以作出这个推断。
+
+\newpage
+\subsection{由闭游走得到谱下界}
+
+完全图的度数随 $n$ 一起增长。若把每个点的度数固定为 $d$，还能让 $\lambda$ 趋于零吗？考虑走 $2k$ 步回到出发点的概率。即使图上没有短环，沿边走出去再折返也能回到原点。这些无法避免的闭游走给出了 $\lambda$ 的下界。
+
+\begin{proposition}
+    固定整数 $d\ge 2$。对任意一列顶点数 $n$ 趋于无穷的 $d$-正则图，随机游走矩阵满足
+    \[
+        \lambda=\max_{i\ge 2}|\lambda_i(M)|\ge \frac{2\sqrt{d-1}}{d}-o(1).
+    \]
+\end{proposition}
+\begin{proof}
+    记 $\Pr_v$ 表示随机游走从 $X_0=v$ 出发时的概率。对正整数 $k$，把所有起点的返回概率相加，得到
+    \[
+        \sum_{v\in V}\Pr_v[X_{2k}=v]=\sum_{v\in V}(M^{2k})_{vv}
+        =\operatorname{tr}(M^{2k})
+        =1+\sum_{i=2}^n\lambda_i^{2k}
+        \le 1+(n-1)\lambda^{2k}.
+    \]
+
+    为给出另一方向的估计，固定起点 $v$，将图从这里展开成一棵树。根标为 $v$，把它的 $d$ 个邻点作为孩子。此后每到一个标为 $u$ 的结点，就把 $u$ 的邻点中除父结点标号外的 $d-1$ 个点作为新的孩子。相同标号在树中可以出现多次。
+
+    每个树结点的相邻结点与原图中相应顶点的邻点一一对应。因此，从根出发，只要给定原图上的游走，就能逐步唯一确定树上的走法。树上回到根的游走投影到原图后都回到 $v$，且不同走法不会重复计数。原图中绕环返回的游走却可能在树中到达另一个标为 $v$ 的结点。故只数树上的闭游走就得到下界。
+
+    现在只记录到根的距离。树上每走一步，距离恰好增加或减少 $1$。长为 $2k$ 的闭游走有 $k$ 次上升、$k$ 次下降，距离从 $0$ 出发，始终非负，最终回到 $0$。
+
+    \begin{center}
+    \begin{tikzpicture}[x=.8cm,y=.57cm]
+        \foreach \x/\seq/\ways in {0/{(0,0)--(1,1)--(2,2)--(3,1)--(4,0)}/{d(d-1)},7/{(0,0)--(1,1)--(2,0)--(3,1)--(4,0)}/{d^2}}{
+            \begin{scope}[shift={(\x,0)}]
+            \draw[gray!60,->] (-.3,0)--(4.6,0);
+            \draw[gray!60,->] (0,-.15)--(0,2.46);
+            \foreach \h in {0,1,2} \node[left,font=\footnotesize] at (0,\h) {$\h$};
+            \draw[structurecolor,thick] \seq;
+            \fill[structurecolor] (0,0) circle(1.25pt) (1,1) circle(1.25pt) (3,1) circle(1.25pt) (4,0) circle(1.25pt);
+            \ifnum\x=0 \fill[structurecolor] (2,2) circle(1.25pt);
+            \else \fill[structurecolor] (2,0) circle(1.25pt);\fi
+            \node at (2,-.61) {$\ways$ 种};
+            \end{scope}
+        }
+    \end{tikzpicture}
+    \end{center}
+    例如 $k=2$ 时，左图第二步继续远离根，有 $d-1$ 种选择。右图第二步已回到根，第三步又有 $d$ 种选择。每次下降都只能走向父结点。
+
+    一般地，把上升看作向右一步，下降看作向上一步，就得到从 $(0,0)$ 到 $(k,k)$ 且始终满足 $y\le x$ 的格路。由第 9 章的卡特兰数，距离序列共 $C_k=\frac1{k+1}\binom{2k}{k}$ 种。每次上升至少有 $d-1$ 种选择，故每个起点至少有 $C_k(d-1)^k$ 条闭游走。每条游走的概率为 $d^{-2k}$，于是
+    \[
+        1+(n-1)\lambda^{2k}\ge n\, C_k\frac{(d-1)^k}{d^{2k}}.
+    \]
+    两边除以 $n$ 并移项，得
+    \[
+        \lambda^{2k}\ge\frac{n}{n-1}\left(C_k\frac{(d-1)^k}{d^{2k}}-\frac1n\right).
+    \]
+    固定 $k$ 令 $n\to\infty$，右端的 $1/n$ 项消失。再取 $2k$ 次方根，得
+    \[
+        \liminf_{n\to\infty}\lambda\ge C_k^{1/(2k)}\frac{\sqrt{d-1}}d.
+    \]
+    因 $\binom{2k}{k}$ 是二项式系数中最大的一项，有 $4^k/(2k+1)\le\binom{2k}{k}\le 4^k$。于是 $C_k^{1/(2k)}\to 2$。再令 $k\to\infty$ 即得结论。
+\end{proof}
+
+\begin{remark}
+    若同时有 $\lambda\le 2\sqrt{d-1}/d+o(1)$，这列图便渐近达到上述下界。通常，若连通 $d$-正则图的邻接矩阵除 $\pm d$ 外的特征值均满足 $|\mu|\le 2\sqrt{d-1}$，则称它为 \textbf{Ramanujan 图}。二分图的 $-d$ 在这一定义中被排除，但在普通随机游走的绝对谱隙中仍须计入。
+\end{remark}
+
+\newpage
+\subsection{Cayley 图与特征标}
+
+如何选取一个正则图，使得它的特征向量可以直接写出来？在环上，每个点的邻点都是把自己平移 $1$ 或 $-1$ 得到的。把同一套平移规则用在有限群的每个元素上，就得到 Cayley 图。
+
+\begin{definition}[Cayley 图]
+    设 $G$ 为有限 Abel 群，用加法记群运算。取非空子集 $S\subseteq G$，满足 $0\notin S$ 且 $S=-S$。定义 $\operatorname{Cay}(G,S)$ 的顶点集为 $G$，邻接关系为
+    \[
+        u\sim v\quad\Longleftrightarrow\quad v-u\in S.
+    \]
+    这里 $0\notin S$ 排除了自环，$S=-S$ 保证邻接关系对称。每个顶点 $u$ 的邻点集为 $u+S$，故图是 $d$-正则的，其中 $d=|S|$。
+\end{definition}
+
+\begin{proposition}
+    第 13 章中的 $n=|G|$ 个特征标 $\chi\in\widehat G$ 构成 $A,M,L$ 的一组公共正交特征向量基，特征值分别为
+    \[
+        \mu_\chi=\sum_{a\in S}\chi(a),\qquad
+        \lambda_\chi(M)=\frac{\mu_\chi}{d},\qquad
+        \lambda_\chi(L)=d-\mu_\chi.
+    \]
+\end{proposition}
+\begin{proof}
+    将 $\chi$ 看成顶点上的函数。由于 $\chi(u+a)=\chi(u)\chi(a)$，把所有邻点的函数值相加，得
+    \[
+        (A\chi)(u)=\sum_{v:\,v-u\in S}\chi(v)
+        =\sum_{a\in S}\chi(u+a)=\chi(u)\sum_{a\in S}\chi(a).
+    \]
+    最后一个和与 $u$ 无关，故它就是特征值。由 $\overline{\chi(a)}=\chi(-a)$ 及 $S=-S$ 知这个和为实数。特征标两两正交且共有 $n$ 个，故已得到全部特征值。再用 $M=A/d$ 和 $L=dI-A$ 即可。
+\end{proof}
+
+\textbf{环上的 Fourier 基}\quad 对 $G=\mathbb Z_n$、$S=\{1,-1\}$（$n\ge 3$），取 $\chi_j(u)=e^{2\pi iju/n}$，其中 $0\le j<n$。于是
+\[
+    \mu_{\chi_j}=e^{2\pi ij/n}+e^{-2\pi ij/n}=2\cos\frac{2\pi j}{n}.
+\]
+故 $M$ 的特征值为 $\cos(2\pi j/n)$，$L$ 的特征值为 $2(1-\cos(2\pi j/n))$。这就得到了命题 16.8 之后给出的环的谱。
+
+\textbf{再看六点图}\quad 把第 16.8.2 节图中的顶点 $1,2,3,4,5,6$ 依次标为 $\mathbb Z_6$ 中的 $0,2,4,3,5,1$。两个三角形内的边对应加 $\pm2$，连接两个三角形的边对应加 $3$。
+
+\medskip
+\noindent\begin{minipage}[c]{.37\linewidth}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+    pt/.style={circle,inner sep=0pt,minimum size=5.5mm,draw=structurecolor,fill=white,font=\small}]
+    \foreach \i/\x/\y in {0/0/.67,2/0/-.67,4/1.35/0,3/4/.67,5/4/-.67,1/2.65/0}
+        \coordinate (p\i) at (\x,\y);
+    \draw (p0)--(p2)--(p4)--cycle (p3)--(p5)--(p1)--cycle;
+    \draw[structurecolor,very thick] (p0)--(p3) (p2)--(p5) (p4)--(p1);
+    \foreach \i in {0,1,2,3,4,5} \node[pt] at (p\i) {$\i$};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{.61\linewidth}
+取 $S=\{2,-2,3\}$。因 $3=-3$ 在 $\mathbb Z_6$ 中成立，$3$ 只计一次。于是
+\[
+    \mu_{\chi_j}=2\cos(2\pi j/3)+(-1)^j.
+\]
+代入 $j=0,1,\ldots,5$，依次得到 $3,-2,0,1,0,-2$。除以度数 $3$，去掉常数方向后，最大绝对值为 $2/3$。
+\end{minipage}
+
+\medskip
+例如，取左侧三角形的点集 $B=\{0,2,4\}$。将 $\lambda=2/3$、$|B|=3$ 代入命题 16.17，得
+\[
+    |N(B)|\ge\frac{3}{4/9+(1-4/9)/2}=\frac{54}{13}>4.
+\]
+因此只看谱就知道至少有 $5$ 个邻点。图上还可以看出，左侧三个点互为邻点，各自再连向右侧的一个点，实际有 $|N(B)|=6$。
+
+\textbf{要控制多少个量？}\quad 平凡特征标 $\chi_0\equiv 1$ 给出 $\mu_{\chi_0}=d$，其余方向满足
+\[
+    \lambda=\max_{\chi\ne\chi_0}\left|\frac{1}{d}\sum_{a\in S}\chi(a)\right|.
+\]
+因此，若随机选取满足条件的 $S$，为了证明 $\lambda$ 小，只需对 $n-1$ 个非平凡特征标分别估计上式中相应的和，再用并合界。直接验证点扩张时，大小不超过 $n/2$ 的点集却有指数多个。这正是已知特征向量基带来的便利。
+\end{document}
