@@ -18,7 +18,7 @@
 \algrenewcommand\algorithmicreturn{\textbf{返回}}
 \algrenewcommand\textproc{\textsf}
 \AtBeginEnvironment{algorithmic}{\setstretch{1.12}}
-\hypersetup{pdftitle={离散数学与结构},pdfauthor={},pdfsubject={集合、逻辑、可计算性、集合论、初等数论、抽象代数、组合数学、Galois 理论、概率、熵、集中不等式、数据压缩、假设检验、信道编码、Markov 链、离散 Fourier 变换与图论}}
+\hypersetup{pdftitle={离散数学与结构},pdfauthor={},pdfsubject={集合、逻辑、可计算性、集合论、初等数论、抽象代数、组合数学、Galois 理论、概率、熵、集中不等式、数据压缩、假设检验、信道编码、Markov 链、离散 Fourier 变换、图论与概率方法}}
 \newcommand{\N}{\mathbb N}
 \newcommand{\Q}{\mathbb Q}
 \newcommand{\R}{\mathbb R}
@@ -49,8 +49,8 @@
 }
 
 \begin{document}
-\makecoursecover{2026 年 9 月 8 日至 12 月 17 日}
-\setstretch{1.06}
+\makecoursecover{2026 年 9 月 8 日至 12 月 22 日}
+\setstretch{1.00}
 \frontmatter
 \tableofcontents
 \setstretch{1.5}
@@ -18881,6 +18881,665 @@ $U+S=\{u+s:u\in U,\ s\in S\}$，由定理~\ref{thm:graph-tanner}，对每个非�
 最短路径只取决于最快的走法，混合时间则取决于所有走法在各个终点上分配了多少概率。例如 $K_{d,d}$（$d\ge2$）中，异部两点相邻，同部两点只需经另一部的一个点中转，故直径只有 $2$。然而从一个点出发，每个时刻的分布都集中在某一部，均匀分布却给这一部恰好一半的概率。因此全变差距离始终至少为 $\frac12$，任意两点间都有短路径也不能保证简单随机游走混合。
 
 \FloatBarrier
+
+\chapter{概率方法}\label{chap:probabilistic-method}
+\index{zh-gailvfangfa@概率方法|hyperpage}\index{en-probabilistic-method@Probabilistic method|hyperpage}
+\begin{wenxintishi}
+固定 $k\ge3$，能否画一张尽可能大的图，使任意 $k$ 个顶点中既有一对相邻，又有一对不相邻？逐条决定边很难兼顾所有的 $k$ 元集。若把每条边的去留交给一次抛硬币，能否证明至少有一种结果恰好满足全部要求？
+\end{wenxintishi}
+
+Erdős 用概率方法研究了许多这样的存在性问题。先给所有候选对象分配概率。只要满足要求的对象出现的概率大于零，我们就知道其中至少有一个合用，哪怕还没有把它画出来。
+
+数一数想要避开的构型。平均不到一个，就有机会全部避开。平均数稍大时，可以再估计逐个消去它们要付出多少代价。反过来，若希望某个构型出现，平均数很大就够了吗？
+\begin{center}
+\begin{tikzpicture}[>=Stealth,every node/.style={align=center,font=\small}]
+\node (a) at (0,0) {把构型数写成指示变量之和};
+\node (b) at (0,-1.05) {一阶矩方法\quad\S\ref{sec:pm-first}\\计算平均有多少个};
+\node (c) at (-5,-2.65) {平均不到一个\\直接避开所有坏构型};
+\node (d) at (0,-2.65) {改动法\quad\S\ref{sec:pm-alteration}\\允许出现，再估计删除代价};
+\node (e) at (5,-2.65) {二阶矩方法\quad\S\ref{sec:pm-second}\\估计一个也没有的概率};
+\draw[->] (a.south)--(b.north);
+\draw[->] (b.west) to[out=180,in=90] (c.north);
+\draw[->] (b.south)--(d.north);
+\draw[->] (b.east) to[out=0,in=90] (e.north);
+\end{tikzpicture}
+\end{center}
+本章参见 Jukna~\ref{bib:jukna-graphs} 第 7、8、18、20、21 章及 Mitzenmacher 与 Upfal~\ref{bib:pm-computing} 第 6.5 节。
+
+\section{从 Ramsey 数到一阶矩方法}\label{sec:pm-first}
+
+\begin{definition}[Ramsey 数]\label{def:pm-ramsey}
+\index{en-ramsey-number@Ramsey 数|hyperpage}
+设 $k,\ell$ 是正整数。使得每一张 $n$ 个顶点的简单图都含有一个 $k$ 元团或一个 $\ell$ 元独立集的最小正整数 $n$，称为 \emph{Ramsey 数} $R(k,\ell)$。
+\end{definition}
+回忆定义~\ref{def:graph-clique-independent}，团中的点两两相邻，独立集中的点两两不相邻。若上述性质对 $n$ 成立，在更大的图中任取 $n$ 个点考察诱导子图，便知性质仍然成立。因此，证明上界要对付给定大小的\emph{每一张}图，证明下界只须找到\emph{一张}同时避开两种集合的图。先来看这样的最小整数为什么一定存在。
+
+\begin{proposition}[Ramsey 数的递推上界]\label{prop:pm-ramsey-upper}
+有 $R(k,1)=R(1,\ell)=1$。当 $k,\ell\ge2$ 时，
+\[
+ R(k,\ell)\le R(k-1,\ell)+R(k,\ell-1).
+\]
+因而对一切正整数 $k,\ell$，都有 $R(k,\ell)\le\binom{k+\ell-2}{k-1}$。
+\end{proposition}
+\begin{proof}
+单个顶点既是团又是独立集，故边界情形成立。对 $k+\ell$ 作归纳，记 $a=R(k-1,\ell)$，$b=R(k,\ell-1)$。在任一张 $a+b$ 个顶点的图中固定一点 $v$，把其余点分成邻点集 $N(v)$ 与非邻点集 $W=V\setminus(N(v)\cup\{v\})$。
+\begin{center}
+\begin{tikzpicture}[font=\small]
+\filldraw[draw=teal!80!black,fill=teal!6] (-3.35,0) ellipse (1.65 and .73);
+\filldraw[draw=orange!75!black,fill=orange!6] (3.35,0) ellipse (1.65 and .73);
+\foreach \x/\y in {2.52/.41,2.66/-.42,3.85/.21,4.29/-.15}{
+ \draw[teal!85!black] (0,0)--(-\x,\y);
+ \fill[teal!70!black] (-\x,\y) circle (2pt);
+ \fill[orange!75!black] (\x,\y) circle (2pt);}
+\fill (0,0) circle (2pt) node[below=2pt] {$v$};
+\node at (-3.35,1.05) {$N(v)$ 中每一点都与 $v$ 相邻};
+\node at (3.35,1.05) {$W$ 中没有点与 $v$ 相邻};
+\node at (-3.35,-1.1) {当 $|N(v)|\ge a$ 时考察 $G[N(v)]$};
+\node at (3.35,-1.1) {当 $|W|\ge b$ 时考察 $G[W]$};
+\end{tikzpicture}
+\end{center}
+图中只画出了与 $v$ 关联的边，两个集合内部的边可以任意连接。两部分共 $a+b-1$ 个点。若左边不足 $a$ 个、右边不足 $b$ 个，总数至多为 $(a-1)+(b-1)=a+b-2$，矛盾。故至少有下列一种情形发生。
+\begin{enumerate}[(a)]
+\item $|N(v)|\ge a$。若其中有 $\ell$ 元独立集，已经达到目的。否则其中有一个 $(k-1)$ 元团，添上 $v$ 得到 $k$ 元团。
+\item $|W|\ge b$。若其中有 $k$ 元团，已经达到目的。否则其中有一个 $(\ell-1)$ 元独立集，添上 $v$ 得到 $\ell$ 元独立集。
+\end{enumerate}
+这同时证明了存在性与递推式。边界上的组合数恰为 $1$，再由归纳假设及命题~\ref{prop:binomial-identities} 的 Pascal 恒等式，
+\[
+ R(k,\ell)\le\binom{k+\ell-3}{k-2}+\binom{k+\ell-3}{k-1}
+ =\binom{k+\ell-2}{k-1}.\qedhere
+\]
+\end{proof}
+
+这也给出稍宽的上界 $\binom{k+\ell+2}{k+1}$。在原来的 $k+\ell-2$ 个元素外再添四个新元素，给每个 $(k-1)$ 元子集添上其中固定的两个，就得到互不相同的 $(k+1)$ 元子集。
+
+取 $k=\ell$，由 Stirling 公式 $m!\sim\sqrt{2\pi m}\left(\frac m{\mathrm e}\right)^m$ 得
+\[
+ R(k,k)\le\binom{2k-2}{k-1}\sim\frac{4^{k-1}}{\sqrt{\pi(k-1)}}.
+\]
+这里的渐近等价只描述右边的组合数。$R(k,k)$ 本身也有指数级那么大吗？若想推迟团的出现，可以少连几条边，可这又容易产生大的独立集。我们让每条边都以同一个概率 $p$ 出现，看看怎样兼顾两端。
+
+\begin{definition}[Erdős--Rényi 随机图]\label{def:pm-gnp}
+\index{en-erdos-renyi@Erdős--Rényi 随机图|hyperpage}\index{zh-suijitu@随机图|hyperpage}
+取 $V=[n]$ 与 $0\le p\le1$。对每一对 $1\le i<j\le n$，独立地取 $X_{ij}\sim\operatorname{Bern}(p)$，令
+\[
+ E=\{\{i,j\}:1\le i<j\le n,\ X_{ij}=1\}.
+\]
+所得随机简单图记为 $G=(V,E)\sim G(n,p)$。特别地，$p=\frac12$ 时，每一张顶点集为 $[n]$ 的简单图出现的概率都是 $2^{-\binom n2}$。
+\end{definition}
+
+\begin{theorem}[Erdős 给出的 Ramsey 数下界]\label{thm:pm-ramsey-lower}
+若 $k\ge3$，则 $R(k,k)>2^{\frac k2}$。结合命题~\ref{prop:pm-ramsey-upper}，有 $R(k,k)=2^{\Theta(k)}$。
+\end{theorem}
+\begin{proof}
+取 $G\sim G(n,p)$，先固定 $S\in\binom Vk$。记 $A_S$ 为 $S$ 是团的事件，$B_S$ 为 $S$ 是独立集的事件。$S$ 内共有 $\binom k2$ 条可能的边，前一事件要求它们全出现，后一事件要求它们全不出现。由边的独立性，
+\[
+ \Pr[A_S]=p^{\binom k2},\qquad \Pr[B_S]=(1-p)^{\binom k2}.
+\]
+分别用 $U,W$ 数图中的 $k$ 元团与 $k$ 元独立集。回忆命题~\ref{prop:expectation-linearity}，指示变量的期望等于相应事件的概率，有限和的期望可以逐项计算。于是
+\[
+ \begin{aligned}
+ U&=\sum_{S\in\binom Vk}\mathbbm{1}_{A_S},
+ &\mathbb E[U]&=\sum_{S\in\binom Vk}p^{\binom k2}=\binom nk p^{\binom k2},\\
+ W&=\sum_{S\in\binom Vk}\mathbbm{1}_{B_S},
+ &\mathbb E[W]&=\sum_{S\in\binom Vk}(1-p)^{\binom k2}=\binom nk(1-p)^{\binom k2}.
+ \end{aligned}
+\]
+两类集合都要避开，故要使 $X=U+W$ 为零。选 $p=\frac12$ 使两项相等，得
+\[
+ \mathbb E[X]=\binom nk 2^{1-\binom k2}
+ \le\frac{n^k}{k!}\,2^{1-\frac{k(k-1)}2}.
+\]
+右边的 $2^{-\frac{k^2}{2}}$ 可以抵消 $n^k$ 中同样大小的因子。这提示我们取 $n=\left\lfloor 2^{\frac k2}\right\rfloor$，于是
+\[
+ \mathbb E[X]\le \frac{2^{\frac{k^2}2+1-\frac{k(k-1)}2}}{k!}
+ =\frac{2^{1+\frac k2}}{k!}<1.
+\]
+最后一个分式在 $k=3$ 时为 $\frac{4\sqrt2}{6}<1$，以后 $k$ 每增加 $1$，这个分式就乘上 $\frac{\sqrt2}{k+1}<1$。
+
+若每张图至少有一个这样的集合，便处处有 $X\ge1$，从而 $\mathbb E[X]\ge1$。故存在一张 $X=0$ 的图。由 Ramsey 数的定义，
+\[
+ R(k,k)\ge\left\lfloor 2^{\frac k2}\right\rfloor+1>2^{\frac k2}.
+\]
+另一方面，上界中的组合数至多是该行所有组合数之和 $2^{2k-2}$，故 $\log_2 R(k,k)$ 与 $k$ 同阶。
+\end{proof}
+
+\begin{proposition}[一阶矩方法]\label{prop:pm-first}
+\index{zh-yijiejufangfa@一阶矩方法|hyperpage}\index{en-first-moment@First moment method|hyperpage}
+设 $X$ 是有限概率空间上的实值随机变量，$\mathbb E[X]=C$。在概率为正的样本点中，既能找到使 $X\le C$ 的，也能找到使 $X\ge C$ 的。特别地，若 $X$ 取非负整数值，则
+\[
+ \Pr[X\ge1]\le\mathbb E[X],\qquad \Pr[X=0]\ge1-\mathbb E[X].
+\]
+因此 $\mathbb E[X]<1$ 足以保证存在使 $X=0$ 的样本点。
+\end{proposition}
+\begin{proof}
+期望是所有可能取值按其概率加权所得的平均数，介于最小值与最大值之间。若 $X$ 是非负整数，则 $\mathbbm{1}_{\{X\ge1\}}\le X$。取期望给出第一条不等式，再取补事件即得第二条。
+\end{proof}
+
+在 Ramsey 数的证明中，计算一个 $S$ 成团的概率用到了边的独立性，但把不同 $S$ 对应的概率相加时只用了期望的线性性。例如两个 $k$ 元集共用一条边时，这条边的去留同时影响两个集合，照样可以把两个指示变量的期望相加。下面甚至可以把研究对象完全固定，只把\emph{观察它的次序}随机化。
+
+\paragraph{用随机排列限制集合族的大小}
+给定一族集合，把底集中的元素随机排成一圈。对每个集合，只在它的元素恰好连成一段时数它一次。若每一种排法下至多能数到 $k$ 个，而每个集合又都有相同的机会被数到，就能反推出整族集合的大小。
+
+\Needspace{7\baselineskip}
+\begin{example}[Erdős--Ko--Rado 定理]\label{ex:pm-ekr}
+\index{en-erdos-ko-rado@Erdős--Ko--Rado 定理|hyperpage}\index{zh-xiangjiaojizu@相交集族|hyperpage}
+设 $1\le k$，$n\ge2k$，$S_1,\dots,S_m$ 是 $[n]$ 的互不相同的 $k$ 元子集，且 $i\ne j$ 时 $S_i\cap S_j\ne\varnothing$。证明
+\[
+ m\le\binom{n-1}{k-1},
+\]
+并给出达到上界的例子。
+\end{example}
+\begin{proof}
+取所有含有元素 $1$ 的 $k$ 元子集，只需从其余 $n-1$ 个元素中再选 $k-1$ 个，故等号确实可以达到。
+
+为证上界，把圆周上的 $n$ 个位置依次标成 $\mathbb Z_n$ 的元素。以 $i$ 为起点的连续 $k$ 个位置记作
+\[
+ B_i=\{i,i+1,\dots,i+k-1\}\subseteq\mathbb Z_n,
+\]
+下标和位置都按模 $n$ 计算。等概率选取双射 $\pi:[n]\to\mathbb Z_n$，记
+\[
+ T=|\{\pi(S_1),\ldots,\pi(S_m)\}\cap\{B_0,\ldots,B_{n-1}\}|.
+\]
+
+\emph{先固定一种排法，证明 $T\le k$。} 若没有一个集合连成一段，结论显然。否则旋转标号，使被数到的一段为 $B_0$。其余被数到的段都要和 $B_0$ 相交，起点只能落在 $-(k-1),\ldots,-1$ 或 $1,\ldots,k-1$ 中。把这 $2(k-1)$ 个候选段配成 $k-1$ 对，
+\[
+ (B_{-j},B_{k-j}),\qquad 1\le j\le k-1.
+\]
+每一对的前一段从 $-j$ 走到 $k-j-1$，后一段紧接着从 $k-j$ 走到 $2k-j-1$。两段共占连续的 $2k$ 个位置，由 $2k\le n$，绕圆一周也不会重叠。因此每对至多选一段，加上 $B_0$ 共至多 $k$ 段。
+\begin{center}
+\begin{tikzpicture}[font=\small]
+\draw[black!35] (0,0) circle (1.12);
+\draw[very thick,teal!80!black] (90:1.3) arc (90:-18:1.3);
+\draw[very thick,orange!85!black] (162:.94) arc (162:54:.94);
+\draw[very thick,blue!70!black] (18:.94) arc (18:-90:.94);
+\foreach \i in {0,...,9}{
+ \fill ({90-36*\i}:1.12) circle (1.7pt);
+ \node at ({90-36*\i}:1.59) {$\i$};}
+\node[anchor=west,teal!80!black] at (2.2,1) {$B_0=\{0,1,2,3\}$};
+\node[anchor=west,orange!85!black] at (2.2,.22) {$B_{-2}=\{8,9,0,1\}$};
+\node[anchor=west,blue!70!black] at (2.2,-.56) {$B_2=\{2,3,4,5\}$};
+\node[anchor=west] at (2.2,-1.35) {$n=10,\ k=4$ 时，后两段均交 $B_0$，彼此却不交。};
+\end{tikzpicture}
+\end{center}
+
+\emph{再固定一个集合，计算它被数到的概率。} 对给定的 $S_j$，每个 $k$ 元位置集都有 $k!(n-k)!$ 种排法使它恰为 $\pi(S_j)$，故像集在 $\binom nk$ 种可能中均匀分布。连续段有 $n$ 个，且起点不同的段互不相同。因此
+\[
+ \mathbb E[T]=\sum_{j=1}^m\Pr[\pi(S_j)\text{ 是连续段}]
+ =m\frac{n}{\binom nk}\le k.
+\]
+移项即得 $m\le\frac kn\binom nk=\binom{n-1}{k-1}$。
+\end{proof}
+\begin{remark}
+这里 $n\ge2k$ 恰好保证配成一对的两段不相交。若 $k<n<2k$，两个 $k$ 元集不相交就需要至少 $2k$ 个元素，于是所有 $\binom nk$ 个集合都能选取，超过上面的界。
+\end{remark}
+
+上例用“连成一段”识别一个集合。若每个对象由两个不交的集合组成，就可以把圆周展开成直线，看第一个集合的所有元素能否排在第二个集合之前。
+
+\Needspace{7\baselineskip}
+\begin{example}[Bollobás 集合对不等式]\label{ex:pm-bollobas}
+\index{en-bollobas-pairs@Bollobás 集合对不等式|hyperpage}
+给定 $n$ 对集合 $(S_i,T_i)$，其中 $|S_i|=k$，$|T_i|=\ell$，$k,\ell\ge1$。若对任意 $i,j$ 都有
+\[
+ S_i\cap T_j=\varnothing\quad\Longleftrightarrow\quad i=j,
+\]
+证明 $n\le\binom{k+\ell}k$，并说明上界可以达到。
+\end{example}
+\begin{proof}
+取遍 $[k+\ell]$ 的所有 $k$ 元子集 $S_i$，并令 $T_i=[k+\ell]\setminus S_i$。若 $S_i\cap T_j=\varnothing$，则 $S_i\subseteq S_j$，大小相同迫使二者相等，故 $i=j$。这给出了取等的例子。
+
+记 $\Omega=\bigcup_{i=1}^n(S_i\cup T_i)$，对 $\Omega$ 作均匀随机排列，以 $\pi(x)$ 表示 $x$ 的位置。令
+\[
+ A_i=\left\{\max_{x\in S_i}\pi(x)<\min_{y\in T_i}\pi(y)\right\}.
+\]
+若 $i\ne j$，取 $x\in S_i\cap T_j$ 和 $y\in S_j\cap T_i$。因 $S_i\cap T_i=\varnothing$，这两个元素必定不同。沿着排列从左向右读，两个事件对同一对元素的要求恰好相反。
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\small]
+\foreach \row/\id/\a/\b in {0/i/x/y,-1.02/j/y/x}{
+ \node at (-4,\row) {$A_{\id}$};
+ \draw[draw=teal!75!black,fill=teal!5] (-1.9,\row) ellipse (1.35 and .39);
+ \draw[draw=orange!75!black,fill=orange!6] (1.9,\row) ellipse (1.35 and .39);
+ \node at (-1.9,\row) {$\a\in S_{\id}$};
+ \node at (1.9,\row) {$\b\in T_{\id}$};
+ \draw[->] (-.42,\row)--(.42,\row);
+ \node[anchor=west] at (3.62,\row) {$\pi(\a)<\pi(\b)$};}
+\end{tikzpicture}
+\end{center}
+因而 $A_i,A_j$ 不能同时发生。记 $X=\sum_{i=1}^n\mathbbm{1}_{A_i}$，则对每种排列都有 $X\le1$。
+
+只看 $S_i\cup T_i$ 中 $k+\ell$ 个元素的相对顺序，所有 $(k+\ell)!$ 种次序等可能。若 $A_i$ 发生，前 $k$ 个位置由 $S_i$ 占据，后 $\ell$ 个位置由 $T_i$ 占据，各自内部可任意排列，故
+\[
+ 1\ge\mathbb E[X]=\sum_{i=1}^n\Pr[A_i]
+ =n\frac{k!\,\ell!}{(k+\ell)!}=\frac{n}{\binom{k+\ell}k}.
+\]
+这就得到了所求上界。
+\end{proof}
+
+\paragraph{用随机乘子选出无和子集}
+若要在整数中保留加法关系，任意打乱元素的次序就不合适了。可以先在一个有限的剩余类群中找出合用的集合，再用一个保持加法的随机映射把它拉回来。
+
+\begin{definition}[无和集]\label{def:pm-sum-free}
+\index{zh-wuheji@无和集|hyperpage}\index{en-sum-free@Sum-free set|hyperpage}
+若加法群中的子集 $A$ 满足对任意 $a,b\in A$ 都有 $a+b\notin A$，称 $A$ 为\emph{无和集}。这里允许 $a=b$，因而 $a\in A$ 时还要求 $2a\notin A$。
+\end{definition}
+
+\begin{example}[整数集中的无和子集]\label{ex:pm-sum-free}
+给定有限非空集合 $S\subseteq\mathbb Z\setminus\{0\}$。证明 $S$ 中有一个无和子集，其大小严格大于 $\frac{|S|}3$。
+\end{example}
+\begin{proof}
+\emph{在模 $p$ 的圆周上截取中间一段。} 选素数 $p=3k+2>2\max_{a\in S}|a|$。这样的素数可以任意大。事实上，假设所有模 $3$ 余 $2$ 的素数只有 $p_1,\ldots,p_r$，则 $3p_1\cdots p_r-1$ 不被其中任何一个整除，也不被 $3$ 整除。它模 $3$ 余 $2$，故素因子不可能全都模 $3$ 余 $1$，矛盾。
+
+在 $\mathbb Z_p$ 中取 $I=\{k+1,k+2,\ldots,2k+1\}$。两个属于 $I$ 的代表元之和介于 $2k+2$ 与 $4k+2$ 之间。若和小于 $p$，它就在 $I$ 的右边。若和达到 $p$，减去 $p$ 后至多为 $k$，又回到了 $I$ 的左边。故 $I$ 在模 $p$ 意义下无和。
+\begin{center}
+\begin{tikzpicture}[font=\small]
+\draw[black!45] (0,0) circle (1.17);
+\draw[line width=2.5pt,teal!70!black] ({3.65*360/11}:1.17) arc ({3.65*360/11}:{7.35*360/11}:1.17);
+\foreach \i in {0,...,10}{
+ \fill ({\i*360/11}:1.17) circle (1.6pt);
+ \node at ({\i*360/11}:1.55) {$\i$};}
+\node at (0,0) {$\mathbb Z_{11}$};
+\node[anchor=west,teal!75!black] at (2.3,.94) {$I=\{4,5,6,7\}$};
+\node[anchor=west] at (2.3,.16) {两个代表元之和在 $8$ 与 $14$ 之间。};
+\node[anchor=west] at (2.3,-.62) {模 $11$ 后落在 $\{8,9,10\}$ 或 $\{0,1,2,3\}$ 中。};
+\end{tikzpicture}
+\end{center}
+
+\emph{让每个整数都有相同的机会落入这一段。} 由于 $p$ 足够大，$S$ 的元素模 $p$ 后两两不同且非零。从 $\mathbb Z_p^\times$ 中均匀选取 $\alpha$，令
+\[
+ T_\alpha=\{a\in S:\alpha a\bmod p\in I\}.
+\]
+若 $a,b,a+b$ 都属于 $T_\alpha$，则 $\alpha a,\alpha b$ 及二者之和 $\alpha(a+b)$ 模 $p$ 后都属于 $I$，与 $I$ 无和矛盾。因此\emph{每一个} $T_\alpha$ 都是整数中的无和集。剩下的任务只有估计大小。
+
+固定 $a\in S$。因 $a$ 模 $p$ 可逆，乘以 $a$ 是 $\mathbb Z_p^\times$ 的置换，故 $\alpha a$ 在 $p-1$ 个非零剩余类上均匀分布。由此
+\[
+ \mathbb E[|T_\alpha|]
+ =\sum_{a\in S}\Pr[\alpha a\bmod p\in I]
+ =|S|\frac{k+1}{3k+1}>\frac{|S|}3.
+\]
+由命题~\ref{prop:pm-first}，至少有一个 $\alpha$ 使 $|T_\alpha|$ 不小于这个平均数。
+\end{proof}
+这也解释了题设为何排除 $0$。随机乘子总把 $0$ 送到 $0$，它永远进不了 $I$。若 $S=\{0\}$，由 $0+0=0$ 可知结论确实不成立。
+
+\paragraph{竞赛图中的两种计数}
+把一场没有平局的单循环比赛画成有向图，每两个选手恰好交手一次，箭头从胜者指向负者。希望某种结构尽可能多时，可以直接数它出现的次数。希望每组人都满足一个条件时，则可以数有多少组例外。
+
+\begin{definition}[竞赛图]\label{def:pm-tournament}
+\index{zh-jingsaitu@竞赛图|hyperpage}\index{en-tournament@Tournament|hyperpage}
+将完全图 $K_n$ 的每条边任选一个方向，得到的有向图称为\emph{竞赛图}。即对任意两个不同的顶点 $u,v$，$u\to v$ 与 $v\to u$ 恰有其一。若各条边独立地以相同概率选择两个方向，就得到一张均匀随机竞赛图。
+\end{definition}
+
+\begin{theorem}[竞赛图中的有向 Hamilton 圈]\label{thm:pm-hamilton}
+\index{en-Hamilton cycle@Hamilton 圈|hyperpage}
+沿箭头恰经过每个顶点一次再回到起点的圈叫作\emph{有向 Hamilton 圈}。对每个 $n\ge3$，存在一张 $n$ 个顶点的竞赛图，至少含有 $\frac{(n-1)!}{2^n}$ 个不同的有向 Hamilton 圈。
+\end{theorem}
+\begin{proof}
+先列出所有可能的有向圈序。把顶点 $1$ 固定为起点，其余 $n-1$ 个顶点有 $(n-1)!$ 种排列。固定起点只消去了循环移位造成的重复。反向绕行要求每条边的方向都反过来，给出另一个候选圈序，故不再除以 $2$。
+
+对一个固定的圈序 $(1,v_2,\ldots,v_n)$，要求
+\[
+ 1\to v_2,\quad v_2\to v_3,\quad\ldots,\quad v_{n-1}\to v_n,\quad v_n\to1.
+\]
+最后一条边也要检查。这 $n$ 条无向边互不相同，方向独立，故同时满足要求的概率为 $2^{-n}$。记有向 Hamilton 圈数为 $X$。由命题~\ref{prop:pm-first}，至少有一张竞赛图的圈数不小于平均数。这个平均数为
+\[
+ \mathbb E[X]=(n-1)!\,2^{-n}
+ =\frac{n!}{n\,2^n}
+ \sim\frac{\sqrt{2\pi n}}{n}\left(\frac{n}{2\mathrm e}\right)^n.\qedhere
+\]
+\end{proof}
+
+\begin{theorem}[任意 $k$ 人都有共同的胜者]\label{thm:pm-tournament-k}
+对每个正整数 $k$，存在一张至少有 $k+1$ 个顶点的竞赛图，满足
+\[
+ \forall S\in\binom Vk,\quad\exists v\in V\setminus S,\quad
+ \forall u\in S,\quad v\to u.
+\]
+当 $k$ 充分大时，可取 $n=k^2 2^k$ 个顶点。
+\end{theorem}
+\begin{proof}
+先固定一组 $S$。一个组外选手 $v$ 要战胜组内所有人，须赢下指定的 $k$ 场比赛，概率为 $2^{-k}$。不同组外选手所需的比赛没有重合，所以这些选手能否全胜相互独立。记 $A_S$ 为\emph{没有}组外选手战胜 $S$ 中所有人的事件，则
+\[
+ \Pr[A_S]=(1-2^{-k})^{n-k},\qquad
+ \Pr[\bar A_S]=1-(1-2^{-k})^{n-k}.
+\]
+这里胜者可以随 $S$ 改变。整张图不合要求，恰好是\emph{存在}一组 $S$ 使 $A_S$ 发生。不同组可能涉及同一场比赛，回忆命题~\ref{prop:probability-set-operations} 的并集界，直接相加便能控制出现例外的概率，
+\[
+ \Pr\left[\bigcup_{S\in\binom Vk}A_S\right]
+ \le\binom nk(1-2^{-k})^{n-k}
+ \le n^k\exp\left(-\frac{n-k}{2^k}\right).
+\]
+对固定的 $k$，右端的自然对数 $k\ln n-\frac{n-k}{2^k}$ 随 $n\to\infty$ 趋于 $-\infty$。故可选 $n>k$ 使上界小于 $1$，从而存在没有例外的竞赛图。
+
+再看 $k$ 增大时要取多大的 $n$。若 $n$ 约为 $2^k$ 乘上一个多项式，则 $k\ln n$ 的首项是 $k^2\ln 2$。要让负项压过它，可以让 $\frac{n}{2^k}$ 达到 $k^2$。代入 $n=k^2 2^k$ 得
+\[
+ k\ln n-\frac{n-k}{2^k}
+ =-(1-\ln 2)k^2+2k\ln k+\frac{k}{2^k}\to-\infty.
+\]
+这是因为 $1-\ln2>0$，而 $k\ln k=o(k^2)$。
+\end{proof}
+
+\section{改动法与随机图的着色}\label{sec:pm-alteration}
+\index{zh-gaidongfa@改动法|hyperpage}\index{en-alteration@Alteration|hyperpage}
+
+在 Ramsey 数的下界中，一旦出现团或独立集，整张图就不合要求。若抽到的矩阵中只有少数几个全 $1$ 子矩阵，我们可以把其中的某些 $1$ 改成 $0$。这样或许比一开始就把每个位置取 $1$ 的概率压得很低更能保留矩阵中的 $1$。先随机选取，再消去妨碍条件成立的构型，这种做法称为\emph{改动法}。
+
+\begin{example}[避开全 $1$ 子矩阵]\label{ex:pm-matrix}
+\index{en-zarankiewicz@Zarankiewicz 问题|hyperpage}
+给定 $n\ge k\ge2$，取元素为 $0$ 或 $1$ 的矩阵 $M\in\operatorname{Mat}_{n\times n}(\mathbb F_2)$。用 $M_{S,T}$ 表示由行集 $S\subseteq[n]$ 和列集 $T\subseteq[n]$ 取出的子矩阵，所选的行、列都不必连续。若要求任意 $k\times k$ 子矩阵都不全为 $1$，能够保证放入多少个 $1$？
+
+证明存在满足要求的矩阵，使得
+\[
+ \sum_{i,j=1}^n M_{ij}\ge c_k n^{2-\frac{2}{k+1}},
+\]
+其中 $c_k>0$ 只依赖于 $k$，左边在整数中求和。
+\end{example}
+\begin{proof}
+让各位置独立地以概率 $p$ 取 $1$，其余取 $0$。用 $X$ 数矩阵中 $1$ 的个数，用 $Y$ 数全 $1$ 的 $k\times k$ 子矩阵。每个位置贡献的期望为 $p$。行集、列集各有 $\binom nk$ 种选法，选定后要求 $k^2$ 个位置全取 $1$，所以
+\[
+ \mathbb E[X]=n^2p,\qquad
+ \mathbb E[Y]=\binom nk^2p^{k^2}\le n^{2k}p^{k^2}.
+\]
+若直接要求最右端小于 $1$，就要取 $p<n^{-\frac2k}$。此时 $1$ 的平均个数不到 $n^{2-\frac2k}$，而且即使知道有一张矩阵使 $Y=0$，也还不知道那张矩阵里有多少个 $1$。
+
+\emph{先允许全 $1$ 子矩阵出现。} 把它们逐一列出，按顺序检查。若当前子矩阵仍全为 $1$，就把其中一个 $1$ 改成 $0$。若它已含有 $0$，就跳过。整个过程只会把 $1$ 改成 $0$，所以不会产生新的全 $1$ 子矩阵。比如 $k=2$ 时，
+\[
+ \begin{bmatrix}
+  1&1&0\\
+  1&\color{teal!75!black}{\mathbf 1}&1\\
+  0&1&1
+ \end{bmatrix}
+ \quad\xrightarrow{\text{只改正中央一项}}\quad
+ \begin{bmatrix}
+  1&1&0\\
+  1&\color{teal!75!black}{\mathbf 0}&1\\
+  0&1&1
+ \end{bmatrix}.
+\]
+左上角和右下角各有一个全 $1$ 的 $2\times2$ 子矩阵，一次改动便同时消去了两个。一般地，至多改动 $Y$ 次。记改动后剩下的 $1$ 的个数为 $Z$，则对每个样本都有 $Z\ge X-Y$。因此
+\[
+ \mathbb E[Z]\ge n^2p-\binom nk^2p^{k^2}
+ \ge n^2p-n^{2k}p^{k^2}=:f(p).
+\]
+这时每一张改完的矩阵都合格。由命题~\ref{prop:pm-first}，至少有一张保留了 $f(p)$ 个或更多的 $1$。
+
+\emph{最后选择 $p$。} 随着 $p$ 增加，初始的 $1$ 的个数按一次方增长，改动代价的估计却按 $k^2$ 次方增长。求导得
+\[
+ \dv{f}{p}=n^2-k^2 n^{2k}p^{k^2-1}.
+\]
+导数在 $(0,1)$ 上从正变负，唯一的零点为
+\[
+ p_*=\left(\frac{n^2}{k^2n^{2k}}\right)^{\frac{1}{k^2-1}}
+ =k^{-\frac{2}{k^2-1}}n^{-\frac{2}{k+1}}.
+\]
+由导数为零的等式两边同乘 $\frac{p_*}{k^2}$，得到 $n^{2k}p_*^{k^2}=\frac1{k^2}n^2p_*$。代回即得
+\[
+ f(p_*)=\left(1-\frac1{k^2}\right)n^2p_*
+ =\underbrace{\left(1-\frac1{k^2}\right)k^{-\frac{2}{k^2-1}}}_{c_k}
+ n^{2-\frac{2}{k+1}}.
+\]
+故有一张改动后的矩阵使 $Z\ge c_k n^{2-\frac{2}{k+1}}$。
+\end{proof}
+
+以 $k=2$ 为例，直接把坏子矩阵的期望压到 $1$ 以下时，上面的估计只让我们从平均约 $n$ 个 $1$ 出发。允许改动后，取 $p_*=2^{-\frac23}n^{-\frac23}$，初始平均个数达到 $n^{\frac43}$ 量级，改动的平均代价至多占其中四分之一。这就解释了指数中 $k$ 换成 $k+1$ 的原因。
+
+\paragraph{每一小块都容易着色，整张图呢？}
+一个大团会迫使许多顶点使用不同的颜色。若连三角形都没有，甚至任意少量顶点诱导出的子图都是森林，还可能需要很多种颜色吗？
+
+\begin{definition}[围长]\label{def:pm-girth}
+\index{zh-weichang@围长|hyperpage}\index{en-girth@Girth|hyperpage}
+简单图 $G$ 中最短的圈的长度称为 $G$ 的\emph{围长}，记为 $g(G)$。若 $G$ 无圈，约定 $g(G)=\infty$。
+\end{definition}
+若 $g(G)>\ell$，任取至多 $\ell$ 个顶点，它们诱导的子图中一旦有圈，圈长便至多为 $\ell$，矛盾。因此这样的子图都是森林。在每个分支中取根，按到根的距离的奇偶性着色，至多用两种颜色。接下来的定理说明，分别给各个小子图着色，与给出一张彼此相容的全图着色，难度可以相差很大。
+
+\begin{theorem}[Erdős 的大围长、高色数定理]\label{thm:pm-girth}
+\index{zh-daweichanggaoseshu@大围长、高色数图|hyperpage}
+对任意整数 $\ell\ge3$ 和 $k\ge1$，存在有限简单图 $G'$ 使得
+\[
+ g(G')>\ell,\qquad \chi(G')\ge k.
+\]
+\end{theorem}
+\begin{proof}
+回忆命题~\ref{prop:graph-color-bound}，每个颜色类都是独立集，所以 $\chi(G)\alpha(G)\ge |V(G)|$。想让色数大，可以让独立数远小于顶点数。另一方面，若短圈不多，从每个短圈中删去一个点即可。删点取诱导子图时，留下的点之间原有的边全都保留，故任何新的独立集在原图中已经独立。这正是两个要求能够同时做到的原因。
+
+取 $G\sim G(n,p)$，其中
+\[
+ \varepsilon=\frac1{2\ell},\qquad p=n^{\varepsilon-1}.
+\]
+这个选择使 $np=n^\varepsilon$ 随 $n$ 增大而趋于无穷，同时 $(np)^\ell=\sqrt n$ 又远小于 $n$。前者用来限制独立集的大小，后者用来控制短圈的数目。
+
+\emph{第一步，估计短圈数。} 令 $X$ 为长度不超过 $\ell$ 的圈的个数。数长为 $i$ 的圈时，先选 $i$ 个顶点，再固定其中最小的点为起点，将其余 $i-1$ 个点排成一列。这里的边没有方向，顺走和逆走给出同一个圈，故有 $\frac{(i-1)!}{2}$ 种圈。指定的 $i$ 条边同时出现的概率为 $p^i$，圈内有无其他边都无妨。于是
+\[
+ \begin{aligned}
+ \mathbb E[X]
+ &=\sum_{i=3}^{\ell}\binom ni\frac{(i-1)!}{2}p^i
+ =\sum_{i=3}^{\ell}\frac{n(n-1)\cdots(n-i+1)}{2i}p^i\\
+ &\le\sum_{i=3}^{\ell}(np)^i
+ \le\ell n^{\varepsilon\ell}=\ell\sqrt n=o(n).
+ \end{aligned}
+\]
+当 $n$ 充分大时，$\mathbb E[X]\le\frac n4$。回忆命题~\ref{prop:markov-chebyshev} 的 Markov 不等式，用非负计数的均值除以阈值，得到
+\[
+ \Pr\left[X\ge\frac n2\right]\le\frac{2\mathbb E[X]}n\le\frac12.
+\]
+只要 $X<\frac n2$，便可以从每个短圈中各选一个点，再一次删去所选各点。不同圈可能选中同一点，删去的点数至多为 $X$，故余下的诱导子图 $G'$ 满足
+\[
+ |V(G')|>\frac n2,\qquad g(G')>\ell,\qquad \alpha(G')\le\alpha(G).
+\]
+
+\emph{第二步，控制原图的独立数。} 若 $\alpha(G)\ge a$，就能从一个最大独立集中选出恰好 $a$ 个点。对固定的 $a$ 元集，内部 $\binom a2$ 条可能的边都不出现的概率为 $(1-p)^{\binom a2}$。对所有候选集合用并集界，再用 $1-p\le\mathrm e^{-p}$，有
+\[
+ \Pr[\alpha(G)\ge a]\le\binom na(1-p)^{\binom a2}
+ \le n^a\mathrm e^{-\frac{pa(a-1)}2}
+ =\exp\left[a\left(\ln n-\frac{p(a-1)}2\right)\right].
+\]
+要使小括号里的量为负，需要 $a-1>\frac{2\ln n}{p}$。为给取整留出余量，取
+\[
+ a=\left\lfloor\frac3p\ln n\right\rfloor.
+\]
+由于 $\frac{3\ln n}{np}=\frac{3\ln n}{n^\varepsilon}\to0$，当 $n$ 充分大时 $2\le a\le n$。又由 $a\ge\frac3p\ln n-1$，
+\[
+ \ln n-\frac{p(a-1)}2
+ \le-\frac12\ln n+p\le-\frac14\ln n.
+\]
+从而 $\Pr[\alpha(G)\ge a]\le\exp\left(-\frac a4\ln n\right)\to0$。
+
+\emph{第三步，在同一张图上实施改动。} 取 $n$ 足够大，使第二步的概率小于 $\frac12$。由并集界，
+\[
+ \Pr\left[X\ge\frac n2\ \text{或}\ \alpha(G)\ge a\right]
+ \le\Pr\left[X\ge\frac n2\right]+\Pr[\alpha(G)\ge a]<1.
+\]
+因此存在同一张图 $G$，既有 $X<\frac n2$，又有 $\alpha(G)<a$。在它上面按第一步删点，便有
+\[
+ \chi(G')\ge\frac{|V(G')|}{\alpha(G')}
+ >\frac{\frac n2}{\frac3p\ln n}
+ =\frac{np}{6\ln n}=\frac{n^\varepsilon}{6\ln n}\to\infty.
+\]
+固定 $\ell$ 后 $\varepsilon>0$，故一开始就可取 $n$ 充分大，使最后的下界达到指定的 $k$。
+\end{proof}
+
+\begin{remark}
+为什么这里从短圈中删去一个顶点？只删一条边可能让它的两个端点同时进入一个独立集。删去顶点并保留余下的全部边，既消去了短圈，又保住了独立数的上界。
+\end{remark}
+
+\section{二阶矩方法与三角形的出现阈值}\label{sec:pm-second}
+
+设 $X$ 是某种构型的个数。由一阶矩方法，$\mathbb E[X]\to0$ 蕴含 $\Pr[X>0]\to0$。反过来，若 $\mathbb E[X]\to\infty$，是否就有 $\Pr[X>0]\to1$？
+
+取 $X$ 以概率 $\frac1n$ 等于 $n^2$，其余时候等于 $0$。此时 $\mathbb E[X]=n$，但 $\Pr[X>0]=\frac1n\to0$。极少数样本上的大数值就能把平均数抬得很高。要排除这种情形，可以看 $X$ 的波动和均值相比有多大。
+
+\Needspace{6\baselineskip}
+\begin{proposition}[二阶矩方法]\label{prop:pm-second}
+\index{zh-erjiejufangfa@二阶矩方法|hyperpage}\index{en-second-moment@Second moment method|hyperpage}
+设 $X\ge0$，$\mu=\mathbb E[X]>0$，且 $\mathbb E[X^2]<\infty$。则
+\[
+ \Pr[X=0]\le\frac{\operatorname{Var}(X)}{\mu^2},\qquad
+ \Pr[X>0]\ge\frac{\mu^2}{\mathbb E[X^2]}
+ =\frac{1}{1+\frac{\operatorname{Var}(X)}{\mu^2}}.
+\]
+特别地，若一列这样的随机变量满足 $\operatorname{Var}(X)=o(\mu^2)$，则 $\Pr[X>0]\to1$。
+\end{proposition}
+\begin{proof}
+\emph{从偏差估计。} 回忆命题~\ref{prop:markov-chebyshev} 的 Chebyshev 不等式，偏离均值至少 $t$ 的概率在 $t>0$ 时至多是 $\frac{\operatorname{Var}(X)}{t^2}$。例如标准差 $\sigma=\sqrt{\operatorname{Var}(X)}>0$ 时，取 $t=2\sigma$ 得
+\[
+ \Pr[|X-\mu|\ge2\sigma]\le\frac14.
+\]
+现在关心的是 $X=0$。从均值 $\mu$ 降到 $0$ 的距离恰为 $\mu$，所以应取 $t=\mu$，得到
+\[
+ \Pr[X=0]\le\Pr[|X-\mu|\ge\mu]\le\frac{\operatorname{Var}(X)}{\mu^2}.
+\]
+
+\emph{从出现概率直接估计。} 因为 $X\ge0$，在 $X>0$ 时有 $\mathbbm{1}_{\{X>0\}}=1$，在其余样本点上 $X$ 本来就为零，故 $X=X\mathbbm{1}_{\{X>0\}}$。对 $X$ 与 $\mathbbm{1}_{\{X>0\}}$ 用 Cauchy--Schwarz 不等式，得到
+\[
+ \mu^2=\mathbb E[X\mathbbm{1}_{\{X>0\}}]^2
+ \le\mathbb E[X^2]\,\mathbb E[\mathbbm{1}_{\{X>0\}}^2]
+ =\mathbb E[X^2]\Pr[X>0].
+\]
+除以 $\mathbb E[X^2]$ 就给出了出现概率的下界。再由命题~\ref{prop:covariance-rules} 中的恒等式 $\mathbb E[X^2]=\mu^2+\operatorname{Var}(X)$，即得另一种写法。
+\end{proof}
+
+\begin{definition}[出现阈值]\label{def:pm-threshold}
+\index{zh-chuxianyuzhi@出现阈值|hyperpage}\index{en-threshold-function@Threshold function|hyperpage}
+设 $G\sim G(n,p)$，允许 $p=p(n)$ 随 $n$ 变化。对一个添加边后仍然成立的图性质 $\mathcal A$，若正函数 $q(n)$ 满足
+\[
+ \begin{aligned}
+ p=o(q(n))&\quad\Longrightarrow\quad\Pr[G\text{ 具有性质 }\mathcal A]\to0,\\
+ p=\omega(q(n))&\quad\Longrightarrow\quad\Pr[G\text{ 具有性质 }\mathcal A]\to1,
+ \end{aligned}
+\]
+则称 $q(n)$ 为性质 $\mathcal A$ 的一个\emph{阈值函数}。两行的假设分别是 $\frac{p}{q(n)}\to0$ 和 $\frac{p}{q(n)}\to\infty$。
+\end{definition}
+
+\begin{theorem}[随机图中三角形的出现阈值]\label{thm:pm-triangle}
+\index{zh-sanjiaoxingyuzhi@三角形的出现阈值|hyperpage}
+设 $G\sim G(n,p)$。含有三角形这一性质的阈值函数为 $\frac1n$。具体地，
+\[
+ \Pr[G\text{ 含有三角形}]\to
+ \begin{cases}
+ 0,& np\to0,\\
+ 1,& np\to\infty.
+ \end{cases}
+\]
+\end{theorem}
+\begin{proof}
+\emph{先用一阶矩找出尺度。} 对每个无序三元集 $S=\{u,v,w\}\subseteq[n]$，用 $X_S=X_{u,v,w}$ 表示三条边 $uv,vw,wu$ 同时出现的指示变量。记 $N=\binom n3$，$X$ 为三角形总数，则
+\[
+ X=\sum_{S\in\binom{[n]}3}X_S,\qquad
+ \mu=\mathbb E[X]=Np^3
+ =\frac{(np)^3}{6}\left(1-\frac1n\right)\left(1-\frac2n\right).
+\]
+因此 $p$ 在 $\frac1n$ 量级时，三角形的平均数在常数量级。若 $np\to0$，则由命题~\ref{prop:pm-first}，$\Pr[X>0]\le\mu\to0$。若 $np\to\infty$，目前只得到 $\mu\to\infty$。由命题~\ref{prop:pm-second}，接下来要比较 $\operatorname{Var}(X)$ 和 $\mu^2$。
+
+\emph{展开平方，按两个三元集的交集计数。} 写成
+\[
+ \mathbb E[X^2]=\sum_S\sum_T\mathbb E[X_S X_T],\qquad
+ \mu^2=\sum_S\sum_T\mathbb E[X_S]\mathbb E[X_T]=\sum_S\sum_T p^6.
+\]
+两式都对\emph{有序对} $(S,T)$ 求和。先取 $S$ 有 $N$ 种选法，再固定这个 $S$ 选 $T$。当 $S\ne T$ 时，$(S,T)$ 与 $(T,S)$ 在平方中各贡献一项，因而下面不用除以 $2$。
+
+乘积 $X_S X_T$ 等于 $1$，恰好要求两个三角形用到的边全部出现。图中青色和橙色边各属于一个三角形，黑色粗边为二者共用，只须出现一次。
+\begin{center}
+\begin{tikzpicture}[font=\small,line join=round,
+ firsttri/.style={draw=teal!85!black,line width=1pt},
+ secondtri/.style={draw=orange!85!black,line width=1pt},
+ bothtri/.style={draw=black,line width=1.5pt}]
+\begin{scope}[xshift=0cm]
+ \draw[bothtri] (-.75,0)--(0,1.25)--(.75,0)--cycle;
+ \foreach \x/\y in {-.75/0,0/1.25,.75/0}{\fill (\x,\y) circle (2pt);}
+ \node at (0,-.5) {完全重合};
+\end{scope}
+\begin{scope}[xshift=3.55cm]
+ \draw[firsttri] (0,0)--(-1,.625)--(0,1.25);
+ \draw[secondtri] (0,0)--(1,.625)--(0,1.25);
+ \draw[bothtri] (0,0)--(0,1.25);
+ \foreach \x/\y in {0/0,-1/.625,1/.625,0/1.25}{\fill (\x,\y) circle (2pt);}
+ \node at (0,-.5) {共用一条边};
+\end{scope}
+\begin{scope}[xshift=7.1cm]
+ \draw[firsttri] (-1.1,0)--(-1.1,1.25)--(0,.625)--cycle;
+ \draw[secondtri] (1.1,0)--(1.1,1.25)--(0,.625)--cycle;
+ \foreach \x/\y in {-1.1/0,-1.1/1.25,0/.625,1.1/0,1.1/1.25}{\fill (\x,\y) circle (2pt);}
+ \node at (0,-.5) {只共用一个点};
+\end{scope}
+\begin{scope}[xshift=10.65cm]
+ \draw[firsttri] (-1.29,0)--(-1.29,1.25)--(-.24,.625)--cycle;
+ \draw[secondtri] (1.29,0)--(1.29,1.25)--(.24,.625)--cycle;
+ \foreach \x/\y in {-1.29/0,-1.29/1.25,-.24/.625,1.29/0,1.29/1.25,.24/.625}{\fill (\x,\y) circle (2pt);}
+ \node at (0,-.5) {顶点互不相交};
+\end{scope}
+\end{tikzpicture}
+
+\smallskip
+\begingroup
+\renewcommand{\arraystretch}{1.48}
+\begin{tabular}{ccccc}
+\toprule
+$|S\cap T|$ & 固定 $S$ 后 $T$ 的选法数 & 不同边数 & $\mathbb E[X_S X_T]$ & 减去 $p^6$ 后\\
+\midrule
+$3$ & $1$ & $3$ & $p^3$ & $p^3-p^6$\\
+$2$ & $3(n-3)$ & $5$ & $p^5$ & $p^5-p^6$\\
+$1$ & $3\binom{n-3}2$ & $6$ & $p^6$ & $0$\\
+$0$ & $\binom{n-3}3$ & $6$ & $p^6$ & $0$\\
+\bottomrule
+\end{tabular}
+\endgroup
+\end{center}
+表中第二列可以统一写成 $\binom3j\binom{n-3}{3-j}$，其中 $j=|S\cap T|$。从 $S$ 中保留 $j$ 个点，再从外面补进 $3-j$ 个点。例如共边时先选 $S$ 的三条边之一，再从其余 $n-3$ 个点中选新顶点。两组三条边有一条重复，共需 $3+3-1=5$ 条不同的边，联合概率就为 $p^5$。
+
+只共用一个顶点时，两个三角形虽然相接，却没有共用任何一条边。决定 $X_S$ 与 $X_T$ 的是两组互不相交的独立抛币结果，故联合概率仍是 $p^6$。这正是最后两行能在方差中完全抵消的原因。
+
+用 $n=4$ 检查一下这个计数。若 $S=\{1,2,3\}$，除了 $S$ 本身，$T$ 还可以是
+\[
+ \{1,2,4\},\quad \{1,3,4\},\quad \{2,3,4\}.
+\]
+这三种选法分别保留了 $S$ 的三条边之一。让 $S$ 也取遍四个三元集，平方中的 $16$ 项就分成 $4$ 个完全重合项和 $12$ 个共边项，故 $\mathbb E[X^2]=4p^3+12p^5$。取 $p=1$ 时图一定是 $K_4$，此式正好给出 $4^2$。
+
+\emph{从二阶矩中减去均值的平方。} 先将表中各行按选法数相加，
+\[
+ \mathbb E[X^2]=N\left[p^3+3(n-3)p^5+
+ 3\binom{n-3}2p^6+\binom{n-3}3p^6\right].
+\]
+每个固定的 $S$ 共对应 $N$ 个 $T$，故逐对减去 $p^6$ 恰好减去了 $N^2p^6=\mu^2$。只剩完全重合和共边两类，
+\[
+ \begin{aligned}
+ \operatorname{Var}(X)
+ &=N(p^3-p^6)+3N(n-3)(p^5-p^6)\\
+ &\le Np^3+3N(n-3)p^5.
+ \end{aligned}
+\]
+
+\Needspace{13\baselineskip}
+\emph{比较标准差与均值。} 当 $np\to\infty$ 时，$p$ 最终为正。用 $\mu^2=N^2p^6$ 逐项相除，
+\[
+ \frac{\operatorname{Var}(X)}{\mu^2}
+ \le\frac{1}{Np^3}+\frac{3(n-3)}{Np}
+ =\frac{6}{n(n-1)(n-2)p^3}
+ +\frac{18(n-3)}{n(n-1)(n-2)p}.
+\]
+第一项为 $O\left(\frac{1}{(np)^3}\right)$，第二项为 $O\left(\frac{1}{n^2p}\right)$。由 $np\to\infty$ 和 $n^2p=n(np)\to\infty$，二者都趋于 $0$。因此标准差 $\sqrt{\operatorname{Var}(X)}=o(\mu)$，再用 Chebyshev 不等式，
+\[
+ \Pr[G\text{ 中没有三角形}]=\Pr[X=0]
+ \le\Pr[|X-\mu|\ge\mu]\le\frac{\operatorname{Var}(X)}{\mu^2}\to0.
+\]
+取补事件就得到 $\Pr[X>0]\to1$。
+\end{proof}
+
+\Needspace{6\baselineskip}
+\begin{remark}
+上面的两个方差项都值得保留。共边项的上界与完全重合项的上界之比是 $3(n-3)p^2$。例如 $p=n^{-\frac34}$ 时，虽然 $np=n^{\frac14}\to\infty$，这个比值却趋于 $0$。若一开始只留下 $n^4p^5$ 量级的共边项，就会漏掉更大的那一项。分别除以 $\mu^2$ 后，整个 $np\to\infty$ 的范围便可用同一个证明处理。
+\end{remark}
+
+还可以从命题~\ref{prop:pm-second} 的第二个不等式直接看出同一结论。完全重合项和共边项给出的额外贡献相对于 $\mu^2$ 都趋于零，因而
+\[
+ \frac{\mathbb E[X^2]}{\mathbb E[X]^2}
+ =1+\frac{\operatorname{Var}(X)}{\mu^2}\to1,\qquad
+ \frac{\mathbb E[X]^2}{\mathbb E[X^2]}\le\Pr[X>0]\le1.
+\]
+左端趋于 $1$，中间的出现概率也只能趋于 $1$。
+
+阈值 $\frac1n$ 描述的是这两侧的尺度。若 $p=\frac cn$，其中 $c>0$ 固定，则 $\mathbb E[X]\to\frac{c^3}6$，定理的两个假设都不成立。即使 $c$ 很大，$np$ 也始终等于常数 $c$。此时的极限概率还需要另作分析。
+
+回顾这三种做法，先问清楚想要什么。要找一张避开坏构型的图，只需证明有一次抽样能把它们全部避开。允许改动时，还要把修正每个坏构型的代价计入总数。要证明一个构型几乎必然出现，还得排除少数样本抬高均值的可能。对三角形而言，这一步归结为数清两组三个顶点共用了多少条边。
+
+
+\FloatBarrier
 \backmatter
 \chapter{参考文献}
 \markboth{参考文献}{参考文献}
@@ -18941,6 +19600,8 @@ $U+S=\{u+s:u\in U,\ s\in S\}$，由定理~\ref{thm:graph-tanner}，对每个非�
 \item\label{bib:jukna-graphs} Stasys Jukna. \emph{Extremal Combinatorics: With Applications in Computer Science}. 第二版，Texts in Theoretical Computer Science, An EATCS Series，Springer，2011。\href{https://doi.org/10.1007/978-3-642-17364-6}{DOI: 10.1007/978-3-642-17364-6}。
 
 第 1.1--1.4 节（印刷页 3--9）用于组合数、隔板计数、集合分拆和双重计数；习题 1.9--1.10（第 16--17 页）用于 Vandermonde 恒等式及组合数平方和；第 1.6 节命题 1.13--1.14（第 14 页）用于容斥的逐点贡献解释及并集、补集两种形式；第 4.2 节定理 4.5（第 55--56 页）用于单调子序列定理。正文保留课堂中上升、下降子序列均以当前项为终点的记号。第 10.6 节定理 10.20--10.21（印刷页 149--151）用于二次剩余字符和与符号模式的乘积计数；Weil 估计只陈述互异一次因子乘积的特例，不加证明。第 13.7 节（印刷页 192）使用的素数区间结论用于控制覆盖全部符号模式所需的素数规模。图论术语见第 xiv--xv 页，扩张图上的短路径见第 15.1 节。
+
+概率方法中，Ramsey 数与竞赛图见第 4.9、3.2 节，圆排列与集合对见第 7.2、8.4 节，无和集见第 18.2 节。大围长与高色数见定理 20.3，全 $1$ 子矩阵见习题 20.5。二阶矩方法与子图的出现阈值见第 21.1、21.5 节。
 
 \Needspace{4\baselineskip}
 \item\label{bib:brualdi-graphs} Richard A. Brualdi. \emph{Introductory Combinatorics}. 第五版，Pearson Prentice Hall，2010。
@@ -19008,13 +19669,18 @@ $U+S=\{u+s:u\in U,\ s\in S\}$，由定理~\ref{thm:graph-tanner}，对每个非�
 \item\label{bib:spielman-sagt} Daniel A. Spielman. \emph{Spectral and Algebraic Graph Theory}. 2025 年 4 月 2 日未定稿。
 
 第 2.2、3.1 节用于谱定理与 Laplace 二次型。第 7.1、7.8 节讨论 Cayley 图，第 10.1--10.4 节讨论随机游走，第 21.1 节给出 Cheeger 不等式。第 27.2--27.5 节用于扩张图混合引理、Tanner 定理及正则图谱的极限界，二分 Ramanujan 图的约定见第 44.1 节。
+
+\Needspace{4\baselineskip}
+\item\label{bib:pm-computing} Michael Mitzenmacher and Eli Upfal. \emph{Probability and Computing: Randomization and Probabilistic Techniques in Algorithms and Data Analysis}. 第二版，Cambridge University Press，2017。
+
+第 6.5 节（印刷页 143--145）从方差估计引出二阶矩方法，以四元团为例讨论阈值。第十八章对三角形按公共顶点数逐项计算。
 \end{enumerate}
 
 \clearpage
 \phantomsection
 \addcontentsline{toc}{chapter}{概念索引}
 \begingroup
-\setstretch{1.3}
+\setstretch{1.28}
 \renewcommand{\indexname}{概念索引}
 \renewcommand{\indexspace}{\par\vskip 3pt plus 1pt minus 1pt\relax}
 % Use penalty-based reservations inside the index's multicolumn output.
