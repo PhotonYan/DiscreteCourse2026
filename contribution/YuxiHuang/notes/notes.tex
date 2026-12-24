@@ -49,8 +49,8 @@
 }
 
 \begin{document}
-\makecoursecover{2026 年 9 月 8 日至 12 月 22 日}
-\setstretch{1.00}
+\makecoursecover{2026 年 9 月 8 日至 12 月 24 日}
+\setstretch{0.97}
 \frontmatter
 \tableofcontents
 \setstretch{1.5}
@@ -18890,21 +18890,23 @@ $U+S=\{u+s:u\in U,\ s\in S\}$，由定理~\ref{thm:graph-tanner}，对每个非�
 
 Erdős 用概率方法研究了许多这样的存在性问题。先给所有候选对象分配概率。只要满足要求的对象出现的概率大于零，我们就知道其中至少有一个合用，哪怕还没有把它画出来。
 
-数一数想要避开的构型。平均不到一个，就有机会全部避开。平均数稍大时，可以再估计逐个消去它们要付出多少代价。反过来，若希望某个构型出现，平均数很大就够了吗？
+数一数想要避开的构型。平均不到一个，就有机会全部避开。数量稍多时，可以估计逐个消去它们的代价，也可以利用它们之间的独立性。反过来，若希望某个构型出现，平均数很大就够了吗？
 \begin{center}
 \begin{tikzpicture}[>=Stealth,every node/.style={align=center,font=\small}]
-\node (a) at (0,0) {把构型数写成指示变量之和};
-\node (b) at (0,-1.05) {一阶矩方法\quad\S\ref{sec:pm-first}\\计算平均有多少个};
-\node (c) at (-5,-2.65) {平均不到一个\\直接避开所有坏构型};
-\node (d) at (0,-2.65) {改动法\quad\S\ref{sec:pm-alteration}\\允许出现，再估计删除代价};
-\node (e) at (5,-2.65) {二阶矩方法\quad\S\ref{sec:pm-second}\\估计一个也没有的概率};
-\draw[->] (a.south)--(b.north);
-\draw[->] (b.west) to[out=180,in=90] (c.north);
-\draw[->] (b.south)--(d.north);
-\draw[->] (b.east) to[out=0,in=90] (e.north);
+\node (a) at (0,0) {一阶矩方法\quad\S\ref{sec:pm-first}\\数坏构型};
+\node (b) at (-5,0) {改动法\quad\S\ref{sec:pm-alteration}\\估计消去构型的代价};
+\node (c) at (0,-1.6) {二阶矩方法\quad\S\ref{sec:pm-second}\\用重叠计算波动};
+\node (d) at (-5,-1.6) {尖锐阈值\quad\S\ref{sec:pm-sharp}\\从孤立点到连通性};
+\node (e) at (5,-1.6) {素因子个数\quad\S\ref{sec:pm-prime-divisors}\\截断后估计协方差};
+\node (f) at (5,0) {Lovász 局部引理\quad\S\ref{sec:pm-lll}\\同时避开坏事件};
+\draw[->] (a.west)--(b.east);
+\draw[->] (a.south)--(c.north);
+\draw[->] (a.east)--(f.west);
+\draw[->] (c.west)--(d.east);
+\draw[->] (c.east)--(e.west);
 \end{tikzpicture}
 \end{center}
-本章参见 Jukna~\ref{bib:jukna-graphs} 第 7、8、18、20、21 章及 Mitzenmacher 与 Upfal~\ref{bib:pm-computing} 第 6.5 节。
+本章参见 Jukna~\ref{bib:jukna-graphs} 第 7、8、18--21 章及 Mitzenmacher 与 Upfal~\ref{bib:pm-computing} 第 6 章。
 
 \section{从 Ramsey 数到一阶矩方法}\label{sec:pm-first}
 
@@ -19359,7 +19361,7 @@ Erdős 用概率方法研究了许多这样的存在性问题。先给所有候�
 为什么这里从短圈中删去一个顶点？只删一条边可能让它的两个端点同时进入一个独立集。删去顶点并保留余下的全部边，既消去了短圈，又保住了独立数的上界。
 \end{remark}
 
-\section{二阶矩方法与三角形的出现阈值}\label{sec:pm-second}
+\section{二阶矩方法与团的出现阈值}\label{sec:pm-second}
 
 设 $X$ 是某种构型的个数。由一阶矩方法，$\mathbb E[X]\to0$ 蕴含 $\Pr[X>0]\to0$。反过来，若 $\mathbb E[X]\to\infty$，是否就有 $\Pr[X>0]\to1$？
 
@@ -19397,14 +19399,14 @@ Erdős 用概率方法研究了许多这样的存在性问题。先给所有候�
 
 \begin{definition}[出现阈值]\label{def:pm-threshold}
 \index{zh-chuxianyuzhi@出现阈值|hyperpage}\index{en-threshold-function@Threshold function|hyperpage}
-设 $G\sim G(n,p)$，允许 $p=p(n)$ 随 $n$ 变化。对一个添加边后仍然成立的图性质 $\mathcal A$，若正函数 $q(n)$ 满足
+设 $G\sim G(n,p)$，允许 $p=p(n)$ 随 $n$ 变化。对一个添加边后仍然成立的图性质 $\mathcal P$，若正函数 $f(n)$ 满足
 \[
  \begin{aligned}
- p=o(q(n))&\quad\Longrightarrow\quad\Pr[G\text{ 具有性质 }\mathcal A]\to0,\\
- p=\omega(q(n))&\quad\Longrightarrow\quad\Pr[G\text{ 具有性质 }\mathcal A]\to1,
+ p=o(f(n))&\quad\Longrightarrow\quad\Pr[G\text{ 具有性质 }\mathcal P]\to0,\\
+ p=\omega(f(n))&\quad\Longrightarrow\quad\Pr[G\text{ 具有性质 }\mathcal P]\to1,
  \end{aligned}
 \]
-则称 $q(n)$ 为性质 $\mathcal A$ 的一个\emph{阈值函数}。两行的假设分别是 $\frac{p}{q(n)}\to0$ 和 $\frac{p}{q(n)}\to\infty$。
+则称 $f(n)$ 为性质 $\mathcal P$ 的一个\emph{阈值函数}。两行的假设分别是 $\frac{p}{f(n)}\to0$ 和 $\frac{p}{f(n)}\to\infty$。
 \end{definition}
 
 \begin{theorem}[随机图中三角形的出现阈值]\label{thm:pm-triangle}
@@ -19536,8 +19538,773 @@ $0$ & $\binom{n-3}3$ & $6$ & $p^6$ & $0$\\
 
 阈值 $\frac1n$ 描述的是这两侧的尺度。若 $p=\frac cn$，其中 $c>0$ 固定，则 $\mathbb E[X]\to\frac{c^3}6$，定理的两个假设都不成立。即使 $c$ 很大，$np$ 也始终等于常数 $c$。此时的极限概率还需要另作分析。
 
-回顾这三种做法，先问清楚想要什么。要找一张避开坏构型的图，只需证明有一次抽样能把它们全部避开。允许改动时，还要把修正每个坏构型的代价计入总数。要证明一个构型几乎必然出现，还得排除少数样本抬高均值的可能。对三角形而言，这一步归结为数清两组三个顶点共用了多少条边。
+在这个证明中，真正影响方差的是两份三角形共用了多少条边。这个观察也适用于更大的团。
 
+
+\paragraph{把三角形换成四元团}
+三角形的三条边若有两条与另一个三角形重合，三个顶点也就全相同了。换成 $K_4$ 以后，两个不同的四元团还可能共用一整个三角形。这会给方差带来多大影响？
+
+\begin{theorem}[四元团的出现阈值]\label{thm:pm-k4}
+\index{zh-siyuantuanyuzhi@四元团的出现阈值|hyperpage}
+设 $G\sim G(n,p)$，则
+\[
+ \Pr[G\supseteq K_4]\to
+ \begin{cases}
+ 0,&p=o(n^{-\frac23}),\\
+ 1,&p=\omega(n^{-\frac23}).
+ \end{cases}
+\]
+这里 $G\supseteq K_4$ 表示 $G$ 含有一个与 $K_4$ 同构的子图。
+\end{theorem}
+\begin{proof}
+对每个四元集 $S\subseteq[n]$，记 $X_S=\mathbbm{1}_{\{G[S]\cong K_4\}}$，令 $X$ 为四元团总数。四个点之间有 $\binom42=6$ 条可能的边，必须同时出现，故
+\[
+ X=\sum_{S\in\binom{[n]}4}X_S,\qquad
+ \mathbb E[X]=\binom n4p^6=\Theta(n^4p^6).
+\]
+把 $n^4p^6$ 写成 $(n^{\frac23}p)^6$ 就能读出候选阈值。若 $p=o(n^{-\frac23})$，则 $\Pr[X>0]=\Pr[X\ge1]\le\mathbb E[X]\to0$。
+
+以下设 $p=\omega(n^{-\frac23})$。证明定理~\ref{thm:pm-triangle} 时，先列出 $\mathbb E[X^2]$ 再逐项减去 $\mathbb E[X]^2$。这次把每一对的差直接写成协方差。回忆命题~\ref{prop:covariance-rules}，协方差对两个位置分别线性，故
+\[
+ \operatorname{Var}(X)
+ =\operatorname{Cov}\left(\sum_S X_S,\sum_T X_T\right)
+ =\sum_S\operatorname{Var}(X_S)+\sum_{S\ne T}\operatorname{Cov}(X_S,X_T).
+\]
+第一项有 $\binom n4$ 个加数，每个都是 $p^6-p^{12}\le p^6$，合计为 $O(n^4p^6)$。第二项仍然数有序对 $(S,T)$。若 $|S\cap T|\le1$，两个事件涉及的边集互不相交，协方差为零。余下的两种情形如下图所示，粗黑边只需出现一次。
+
+\begin{center}
+\begin{tikzpicture}[font=\small,line join=round,line cap=round,
+ pmleft/.style={draw=teal!80!black,thick},pmright/.style={draw=orange!90!black,thick}]
+\begin{scope}[xshift=-3.25cm]
+ \coordinate (a) at (0,1.1); \coordinate (b) at (0,-1.1);
+ \coordinate (c) at (-1.95,0); \coordinate (d) at (-.75,0);
+ \coordinate (e) at (1.95,0); \coordinate (f) at (.75,0);
+ \draw[pmleft] (a)--(c)--(b)--(d)--(a) (c)--(d);
+ \draw[pmright] (a)--(e)--(b)--(f)--(a) (e)--(f);
+ \draw[line width=1.4pt] (a)--(b);
+ \foreach \p in {a,b,c,d,e,f}{\fill (\p) circle (2pt);}
+ \node at (0,-1.6) {共用一条边，共 $6+6-1=11$ 条边};
+\end{scope}
+\begin{scope}[xshift=3.25cm]
+ \coordinate (a) at (0,1.1); \coordinate (b) at (-1.38,-.84);
+ \coordinate (c) at (1.38,-.84); \coordinate (d) at (0,-.19);
+ \coordinate (e) at (2.14,.68);
+ \draw[pmleft] (a)--(d)--(b) (d)--(c);
+ \draw[pmright] (a)--(e)--(c) (b) .. controls (0,-1.55) and (3.35,-1.39) .. (e);
+ \draw[line width=1.4pt] (a)--(b)--(c)--cycle;
+ \foreach \p in {a,b,c,d,e}{\fill (\p) circle (2pt);}
+ \node at (0,-1.6) {共用一个三角形，共 $6+6-3=9$ 条边};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+
+\emph{若 $|S\cap T|=2$，} 先选 $S$，再从 $S$ 中保留两个点，从外面选两个新点组成 $T$。共有
+\[
+ \binom n4\binom42\binom{n-4}2=\Theta(n^6)
+\]
+对。两团一共要求 $11$ 条边出现，故每对的协方差为 $p^{11}-p^{12}$，总贡献为 $O(n^6p^{11})$。
+
+\emph{若 $|S\cap T|=3$，} 从 $S$ 中保留三个点，只需再选一个新点。共有
+\[
+ \binom n4\binom43\binom{n-4}1=\Theta(n^5)
+\]
+对。此时重合的三条边组成一个三角形，每对的协方差为 $p^9-p^{12}$，总贡献为 $O(n^5p^9)$。
+
+把完全重合、共三个点、共两个点的贡献相加，得到
+\[
+ \operatorname{Var}(X)=O(n^4p^6+n^5p^9+n^6p^{11}).
+\]
+回忆命题~\ref{prop:pm-second}，要排除 $X=0$，应把这三项分别与均值的平方比较。由 $\mathbb E[X]^2=\Theta(n^8p^{12})$，
+\[
+ \Pr[X=0]\le\frac{\operatorname{Var}(X)}{\mathbb E[X]^2}
+ =O\left(\frac1{n^4p^6}+\frac1{n^3p^3}+\frac1{n^2p}\right).
+\]
+写 $p=n^{-\frac23}f(n)$，其中 $f(n)\to\infty$。三个分母依次为
+\[
+ f(n)^6,\qquad nf(n)^3,\qquad n^{\frac43}f(n),
+\]
+都趋于无穷。因此 $\Pr[X=0]\to0$，即 $\Pr[G\supseteq K_4]\to1$。
+\end{proof}
+这里三个分母恰好分别对应一个四元团、一个三角形和一条边的期望个数的量级。两份构型重叠得越多，联合概率中就少乘越多次 $p$。判断这一项是否可以忽略，还要同时数清重叠以后少选了多少个顶点。
+
+\section{单调图性质与连通性的尖锐阈值}\label{sec:pm-sharp}
+
+对于三角形和四元团，我们都先从期望猜出一个尺度，再用方差验证。要是只知道一项性质在添加边后仍然成立，还能保证它有阈值吗？先把“有一个阈值”和“知道阈值在哪里”分开考虑。
+
+\begin{theorem}[单调图性质的阈值]\label{thm:pm-monotone}
+\index{zh-dandiaotuxingzhi@单调图性质|hyperpage}
+设 $\mathcal P$ 为单调递增的图性质，即在同一顶点集上，
+\[
+ G\subseteq H,\quad G\in\mathcal P\quad\Longrightarrow\quad H\in\mathcal P.
+\]
+假设对所有充分大的 $n$，无边图不具有 $\mathcal P$，而 $K_n$ 具有 $\mathcal P$。令
+\[
+ F_n(p)=\Pr[G(n,p)\in\mathcal P].
+\]
+则存在 $p_0=p_0(n)\in(0,1)$ 使 $F_n(p_0)=\frac12$，且这样的 $p_0(n)$ 就是 $\mathcal P$ 的阈值函数。
+\end{theorem}
+
+\begin{remark}
+取概率恰为 $\frac12$ 的位置只是定下了一个参照点。要从这里推到概率趋于 $1$，可以独立抽很多张图，取它们的边集之并。只要其中有一张成功，并图就成功。反过来，若把很多张稀疏图叠起来，成功概率仍然至多为 $\frac12$，那么单张图成功的概率必定很小。
+\end{remark}
+\begin{proof}
+\emph{先找参照点。} 对顶点集为 $[n]$ 的每一张图 $G$，指定的边都出现、其余边都不出现的概率是 $p^{|E(G)|}(1-p)^{\binom n2-|E(G)|}$。因此
+\[
+ F_n(p)=\sum_{\substack{V(G)=[n]\\G\in\mathcal P}}
+ p^{|E(G)|}(1-p)^{\binom n2-|E(G)|}
+\]
+是 $p$ 的多项式。由 $F_n(0)=0$、$F_n(1)=1$ 及连续性，介值定理给出所需的 $p_0$。
+
+还需说明 $p$ 增大时 $F_n(p)$ 不减。回忆定义~\ref{def:total-variation}，把两个分布放到同一个概率空间中，只要各自的边缘分布正确，就给出了一个耦合。给定 $0\le p\le q$ 且 $q>0$，先抽 $G(n,q)$，再对已经出现的边各自独立地以概率 $\frac pq$ 保留。每条边最终出现的概率是 $q\cdot\frac pq=p$，不同边的操作相互独立，所以留下的图服从 $G(n,p)$。它总是原图的子图，由单调性得 $F_n(p)\le F_n(q)$。
+
+\emph{取独立样本的并图。} 令 $G_1,\ldots,G_k$ 独立同分布于 $G(n,p)$，每一张图的顶点集都是 $[n]$。令 $H$ 的边集为 $E(G_1)\cup\cdots\cup E(G_k)$。对固定的一条可能的边 $e$，
+\[
+ \Pr[e\in E(H)]=1-\Pr[e\notin E(G_i)\text{ 对所有 }i\text{ 成立}]
+ =1-(1-p)^k.
+\]
+不同边分别使用各自的 $k$ 次独立试验，故 $H\sim G(n,1-(1-p)^k)$。由并集界，$1-(1-p)^k\le kp$。只要 $kp\le1$，就有
+\[
+ \begin{aligned}
+ F_n(kp)&\ge F_n(1-(1-p)^k)=\Pr[H\in\mathcal P]\\
+ &\ge\Pr[\text{至少有一个 }G_i\in\mathcal P]
+ =1-(1-F_n(p))^k.
+ \end{aligned}
+\]
+第一行用的是边概率的大小关系，第二行用的是每张 $G_i$ 都包含在 $H$ 中。即使每张图单独都没有三角形，它们的并图也可能凑出一个三角形，所以第二行只取下界。
+
+\emph{分别考察参照点的两侧。} 若 $p=\omega(p_0)$，取
+$k=\left\lfloor\frac{p}{p_0}\right\rfloor\to\infty$。从边概率为 $p_0$ 的图开始叠加，由 $kp_0\le p\le1$，
+\[
+ F_n(p)\ge F_n(kp_0)\ge1-(1-F_n(p_0))^k=1-2^{-k}\to1.
+\]
+若 $p=o(p_0)$，在 $p=0$ 时结论显然。对 $p>0$ 取
+$k=\left\lfloor\frac{p_0}{p}\right\rfloor$。这次从边概率为 $p$ 的图开始叠加，$kp\le p_0$，故
+\[
+ \frac12=F_n(p_0)\ge F_n(kp)\ge1-(1-F_n(p))^k.
+\]
+移项得 $(1-F_n(p))^k\ge\frac12$，即 $0\le F_n(p)\le1-2^{-\frac1k}$。由于 $k\to\infty$，右端趋于 $0$。两侧恰好满足定义~\ref{def:pm-threshold}。
+\end{proof}
+
+\begin{definition}[尖锐阈值]\label{def:pm-sharp}
+\index{zh-jianruiyuzhi@尖锐阈值|hyperpage}\index{en-sharp-threshold@Sharp threshold|hyperpage}
+若存在函数 $0<f(n)\le1$，使得对\emph{每个固定的} $\varepsilon\in(0,1)$，对满足下列相应条件的 $p=p(n)\in[0,1]$ 都有
+\[
+ \begin{aligned}
+ p\le(1-\varepsilon)f(n)&\quad\Longrightarrow\quad F_n(p)\to0,\\
+ p\ge(1+\varepsilon)f(n)&\quad\Longrightarrow\quad F_n(p)\to1,
+ \end{aligned}
+\]
+则称 $f(n)$ 为 $\mathcal P$ 的\emph{尖锐阈值}（sharp threshold）。
+\end{definition}
+关于过渡区间的宽度，参见 O’Donnell~\ref{bib:odonnell-boolean} 第 8.4 节。普通阈值只要求 $\frac{p}{f(n)}$ 趋于 $0$ 或无穷时能区分两侧，所以把阈值乘上任意正常数仍是阈值。尖锐阈值要求更高。哪怕只把 $f(n)$ 减少或增加固定的百分之一，只要 $n$ 足够大，两侧的概率就已经分别接近 $0$ 和 $1$。
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\small,x=3.95cm,y=2.65cm]
+ \fill[teal!8] (.77,0) rectangle (1.23,1);
+ \draw[->] (0,0)--(2.03,0) node[right] {$\frac{p}{f(n)}$};
+ \draw[->] (0,0)--(0,1.2) node[above] {$F_n(p)$};
+ \draw[black!45,densely dotted] (0,1)--(1.91,1);
+ \draw[black!60,dashed] (.77,0)--(.77,1) (1.23,0)--(1.23,1);
+ \draw[teal!85!black,very thick] (0,.008)--(.73,.008)
+  .. controls (.95,.008) and (.975,.09) .. (1,.5)
+  .. controls (1.025,.91) and (1.05,.992) .. (1.27,.992)--(1.91,.992);
+ \node[below left] at (0,0) {$0$};
+ \node[left] at (0,1) {$1$};
+ \node[below] at (.74,0) {$1-\varepsilon$};
+ \node[below] at (1,0) {$1$};
+ \node[below] at (1.26,0) {$1+\varepsilon$};
+ \draw[<->] (.77,1.1)--(1.23,1.1) node[midway,above] {$2\varepsilon$};
+\end{tikzpicture}
+\end{center}
+图中横轴已经除以 $f(n)$。固定任意小的 $\varepsilon$，再让 $n$ 增大，概率从接近 $0$ 到接近 $1$ 的过渡就会落在两条虚线之间。这里要求趋于零的是过渡区间相对于 $f(n)$ 的宽度。若只看原来 $p$ 轴上的绝对宽度，那么 $f(n)\to0$ 时，即使从 $\frac12 f(n)$ 到 $2f(n)$ 的距离也会趋于零。
+
+\begin{proposition}[固定子图的出现没有尖锐阈值]\label{prop:pm-no-sharp}
+设 $H$ 是一张固定的、至少有一条边的有限简单图。性质 $G\supseteq H$ 没有尖锐阈值。特别地，定理~\ref{thm:pm-triangle} 和定理~\ref{thm:pm-k4} 给出的都是普通阈值。
+\end{proposition}
+\begin{proof}
+先看 $H=K_3$。设有尖锐阈值 $p_*(n)$。取 $\varepsilon=\frac12$，在边概率 $\frac12p_*$ 下出现三角形的概率应趋于 $0$。仅看顶点 $1,2,3$ 就给出下界 $\left(\frac12p_*\right)^3$，故 $p_*\to0$。于是对充分大的 $n$，$2p_*\le1$，可以同时考察
+\[
+ G\sim G(n,2p_*),\qquad G'\sim G\left(n,\frac12p_*\right).
+\]
+按尖锐阈值的定义，$\Pr[G\supseteq K_3]\to1$，而 $\Pr[G'\supseteq K_3]\to0$。
+
+现在从 $G$ 生成 $G'$。每条已经出现的边独立地以概率 $\frac14$ 保留、以概率 $\frac34$ 删去。由于 $2p_*\cdot\frac14=\frac12p_*$，所得 $G'$ 正好具有上式中的分布。
+\begin{center}
+\begin{tikzpicture}[font=\small,>=Stealth]
+\foreach \x/\lab in {0/G,7/{G'}}{
+ \begin{scope}[xshift=\x cm]
+  \coordinate (a) at (-1.65,.35);
+  \coordinate (b) at (-.65,-.6);
+  \coordinate (c) at (.68,-.6);
+  \coordinate (d) at (0,.6);
+  \coordinate (e) at (1.65,.24);
+  \ifnum\x=0
+    \draw[black!60] (a)--(b) (a)--(d)--(e)--(c) (b)--(e);
+  \else
+    \draw[black!60] (a)--(b) (c)--(e);
+  \fi
+  \draw[teal!85!black,line width=1.4pt] (b)--(d)--(c)--cycle;
+  \foreach \pt in {a,b,c,d,e}{\fill (\pt) circle (2pt);}
+  \node at (0,-1.04) {$\lab$};
+ \end{scope}}
+ \draw[->] (1.9,0)--(5.12,0) node[midway,above] {各边独立保留} node[midway,below] {概率 $\frac14$};
+\end{tikzpicture}
+\end{center}
+先看清 $G$，再决定留哪些边。若 $G$ 中有三角形，按顶点标号的字典序固定其中第一个。这样选出的三条边在下一步都被保留的概率恰为 $\left(\frac14\right)^3=\frac1{64}$。即使它消失，别的三角形仍可能留下来，故
+\[
+ \Pr[G'\supseteq K_3\mid G\supseteq K_3]\ge\frac1{64},
+ \qquad
+ \Pr[G'\supseteq K_3]\ge\frac1{64}\Pr[G\supseteq K_3].
+\]
+右端趋于 $\frac1{64}$，与左端趋于 $0$ 矛盾。
+
+对一般的 $H$，记 $m=|E(H)|\ge1$。固定一份可能的 $H$，其 $m$ 条边同时出现的概率为 $\left(\frac12p_*\right)^m$，由此仍得 $p_*\to0$。再从 $G$ 中选定一份已经出现的 $H$，只需它的 $m$ 条边全被保留，就有 $G'\supseteq H$。条件概率下界换成 $4^{-m}$，仍是与 $n$ 无关的正常数，矛盾同样成立。
+\end{proof}
+
+\paragraph{从孤立点到整张图连通}
+一份固定的子图只需有限条边就能保证出现。连通性则涉及所有顶点。随着边逐条增加，一些小分支先合并成较大的分支。即使已有一个分支覆盖了很大一部分顶点，外面只要还剩一个孤立点，整张图就没有连通。
+
+\begin{center}
+\begin{tikzpicture}[font=\small,scale=.96]
+\foreach \k in {0,1,2,3}{
+\begin{scope}[xshift={\k*3.85cm}]
+ \coordinate (a) at (-1.28,.86); \coordinate (b) at (-.47,1.05);
+ \coordinate (c) at (.53,.91); \coordinate (d) at (1.3,.76);
+ \coordinate (e) at (-1.25,-.05); \coordinate (f) at (-.48,.21);
+ \coordinate (g) at (.36,-.13); \coordinate (h) at (1.22,.05);
+ \coordinate (i) at (-1.36,-1); \coordinate (j) at (-.46,-.85);
+ \coordinate (k) at (.45,-1.01); \coordinate (l) at (1.28,-.76);
+ \ifnum\k>0
+  \draw[teal!80!black,thick] (a)--(b) (f)--(g) (j)--(k);
+ \fi
+ \ifnum\k>1
+  \draw[teal!80!black,thick] (e)--(f)--(b)--(c)--(g)--(h) (f)--(j);
+ \fi
+ \ifnum\k>2
+  \draw[teal!80!black,thick] (e)--(a) (e)--(i)--(j)--(g)--(k)--(l)--(h)--(d)--(c)--(h) (c)--(f);
+ \fi
+ \foreach \pt in {a,b,c,d,e,f,g,h,i,j,k,l}{\fill (\pt) circle (2pt);}
+ \ifnum\k=2
+   \foreach \pt in {d,i,l}{\draw[orange!90!black,thick] (\pt) circle (4.4pt);}
+ \fi
+ \ifcase\k\node at (0,-1.58) {无边图};
+ \or\node at (0,-1.58) {少量边};
+ \or\node at (0,-1.58) {大分支与孤立点};
+ \or\node at (0,-1.58) {全图连通};
+ \fi
+\end{scope}}
+\end{tikzpicture}
+\end{center}
+这四幅图示意一条可能的加边过程。若只有 $o(n)$ 条边，最多能碰到 $o(n)$ 个顶点。出现占总顶点数正比例的分支，至少要有线性数量的边，这样的分支称为\emph{巨型分支}。而在随机图中，要使最后几个孤立点也消失，通常还需要更多的边。
+\index{zh-juxingfenzhi@巨型分支|hyperpage}\index{en-giant-component@Giant component|hyperpage}
+
+\begin{theorem}[连通性的尖锐阈值]\label{thm:pm-connected}
+\index{zh-liantongxingyuzhi@连通性的尖锐阈值|hyperpage}
+设 $G\sim G(n,p)$。连通性的尖锐阈值为 $\frac{\ln n}{n}$。也就是说，对任意固定的 $\varepsilon\in(0,1)$，
+\[
+ \Pr[G\text{ 连通}]\to
+ \begin{cases}
+ 0,&p\le(1-\varepsilon)\frac{\ln n}{n},\\[3pt]
+ 1,&p\ge(1+\varepsilon)\frac{\ln n}{n}.
+ \end{cases}
+\]
+\end{theorem}
+
+\begin{remark}
+回忆定义~\ref{def:graph-components}，孤立点自己构成一个连通分支。设 $n\ge2$，一个孤立点就足以反驳连通性。反过来，两条互不相交的边组成的图没有孤立点，却有两个分支。因此阈值下方只要找到一个孤立点，阈值上方则要排除\emph{所有}可能的小分支。
+\end{remark}
+
+\begin{proof}
+加边不会破坏连通性，由定理~\ref{thm:pm-monotone} 证明中的耦合，只须分别考察
+\[
+ p_-=(1-\varepsilon)\frac{\ln n}{n},\qquad
+ p_+=(1+\varepsilon)\frac{\ln n}{n}.
+\]
+
+\emph{为什么猜测这个阈值？} 设 $X_u=\mathbbm{1}_{\{u\text{ 为孤立点}\}}$，$X=\sum_{u\in V}X_u$。与 $u$ 关联的 $n-1$ 条可能的边必须全部缺席，故
+\[
+ \mathbb E[X_u]=(1-p)^{n-1},\qquad
+ \mathbb E[X]=n(1-p)^{n-1}.
+\]
+在我们关心的范围 $p=O\left(\frac{\ln n}{n}\right)$ 内，$np^2\to0$。由 $\ln(1-p)=-p+O(p^2)$，
+\[
+ \ln\mathbb E[X]=\ln n+(n-1)\ln(1-p)
+ =\ln n-np+O(p+np^2)=\ln n-np+o(1).
+\]
+两项抵消处恰是 $np=\ln n$。代入 $p_-$ 和 $p_+$ 得
+\[
+ \mathbb E[X]=
+ \begin{cases}
+ (1+o(1))n^\varepsilon,&p=p_-,\\
+ (1+o(1))n^{-\varepsilon},&p=p_+.
+ \end{cases}
+\]
+
+这里关于孤立点与小分支的估计可参见 Spencer~\ref{bib:pm-spencer} 第 12.4 节。
+
+\emph{阈值下方，证明孤立点确实存在。} 取 $p=p_-$。仅知 $\mathbb E[X]\to\infty$ 还不够。因为 $X_u^2=X_u$，有
+\[
+ \operatorname{Var}(X_u)=(1-p)^{n-1}-(1-p)^{2n-2}.
+\]
+对 $u\ne v$，分别列出与 $u$、$v$ 关联的边，边 $uv$ 在两张表里各出现一次。要让两点同时孤立，总共须有 $2(n-1)-1=2n-3$ 条不同的边缺席。因此
+\[
+ \operatorname{Cov}(X_u,X_v)
+ =(1-p)^{2n-3}-(1-p)^{2n-2}=p(1-p)^{2n-3}.
+\]
+对 $n$ 个顶点和 $n(n-1)$ 个有序点对求和，再除以均值的平方，
+\[
+ \begin{aligned}
+ \operatorname{Var}(X)&\le n(1-p)^{n-1}+n^2p(1-p)^{2n-3},\\
+ \frac{\operatorname{Var}(X)}{\mathbb E[X]^2}
+ &\le\frac1{n(1-p)^{n-1}}+\frac p{1-p}\to0.
+ \end{aligned}
+\]
+第一项是 $\frac1{\mathbb E[X]}$，第二项由 $p\to0$ 趋于 $0$。命题~\ref{prop:pm-second} 给出
+\[
+ \Pr[G\text{ 连通}]\le\Pr[X=0]\le\frac{\operatorname{Var}(X)}{\mathbb E[X]^2}\to0.
+\]
+
+\emph{阈值上方，排除一切小分支。} 取 $p=p_+$。由一阶矩方法，$\Pr[X\ge1]\le\mathbb E[X]\to0$，因而单点分支已经处理完。若图不连通，至少有两个分支，最小的一个至多占一半顶点。于是只需再排除大小 $2\le k\le\left\lfloor\frac n2\right\rfloor$ 的分支。
+
+固定一个 $k$ 元集 $S$。它恰好构成一个分支，要求下面两件事同时成立。
+\begin{enumerate}[(a)]
+ \item $S$ 与 $V\setminus S$ 之间的 $k(n-k)$ 条可能的边都不存在。概率为 $(1-p)^{k(n-k)}$。
+ \item 诱导子图 $G[S]$ 连通。回忆第~\ref{sec:graph-matrix-tree} 节，连通图中可以选出一棵生成树。由例~\ref{ex:graph-tree-counts} 的第 (b) 问，$k$ 个给定标号上的树有 $k^{k-2}$ 棵。每棵树都要求它的 $k-1$ 条边出现，概率为 $p^{k-1}$，树外的边任意。对候选树用并集界，得到上界 $k^{k-2}p^{k-1}$。
+\end{enumerate}
+条件 (a) 只看跨出 $S$ 的边，条件 (b) 只看 $S$ 内的边，所以两者独立。若 $G[S]$ 含有多棵生成树，在 (b) 中会被多次计入，这正好解释了为什么所得的是上界。再对 $S$ 的选法和大小求和，
+\[
+ \Pr[G\text{ 不连通}]\le
+ \underbrace{n(1-p)^{n-1}}_{k=1}
+ +\sum_{k=2}^{\left\lfloor\frac n2\right\rfloor}
+ \binom nk (1-p)^{k(n-k)}k^{k-2}p^{k-1}.
+\]
+这里单独保留 $k=1$ 的精确估计很重要。若把它也和后面各项一起用 $n-k\ge\frac n2$ 放缩，第一项就会变成 $n\mathrm e^{-\frac{pn}2}=n^{\frac{1-\varepsilon}2}$，无法据此证明它趋于零。
+
+对 $k\ge2$，由 $\mathrm e^k=\sum_{j\ge0}\frac{k^j}{j!}\ge\frac{k^k}{k!}$ 得
+$\binom nk\le\frac{n^k}{k!}\le\left(\frac{\mathrm e n}{k}\right)^k$。再用 $1-p\le\mathrm e^{-p}$ 和 $n-k\ge\frac n2$，每一项都满足
+\[
+ \begin{aligned}
+ \binom nk (1-p)^{k(n-k)}k^{k-2}p^{k-1}
+ &\le\left(\frac{\mathrm e n}{k}\right)^k
+ \mathrm e^{-\frac{pnk}2}k^{k-2}p^{k-1}\\
+ &=\frac1{pk^2}\left(\mathrm e np\,\mathrm e^{-\frac{pn}2}\right)^k.
+ \end{aligned}
+\]
+记 $r_n=\mathrm e np\,\mathrm e^{-\frac{pn}2}
+ =\mathrm e(1+\varepsilon)(\ln n)n^{-\frac{1+\varepsilon}{2}}\to0$。去掉分母中的 $k^2$，延长为无穷等比级数。由于起点是 $k=2$，当 $n$ 充分大时有
+\[
+ \frac1p\sum_{k=2}^{\infty}r_n^k
+ =\frac{r_n^2}{p(1-r_n)}
+ =\frac{\mathrm e^2(1+\varepsilon)}{1-r_n}\frac{\ln n}{n^\varepsilon}\to0.
+\]
+连同 $k=1$ 的估计，得到 $\Pr[G\text{ 不连通}]\to0$，即所需的另一侧。
+\end{proof}
+
+在 $p=\frac{\ln n}{n}$ 附近，边数的期望 $\binom n2p$ 约为 $\frac12n\ln n$。前面从边数看出线性数量的边已经有可能把很多点连在一起。这里多出的对数因子，可以从孤立点看出缘由。要让 $n$ 个顶点中连一个孤立点也不剩，单个顶点孤立的概率就需要小到足以抵消这 $n$ 种选择。
+
+\section{二阶矩方法与整数的素因子个数}\label{sec:pm-prime-divisors}
+
+在随机图中，一个顶点是否孤立由若干条边共同决定。现在换一个样本空间，从 $[n]$ 中均匀抽一个整数 $x$。每个素数 $p$ 都给出一个事件 $p\mid x$。把这些事件的指示变量相加，就可以研究一个典型的整数有多少个不同的素因子。
+
+\begin{definition}[不同素因子个数]\label{def:pm-prime-count}
+\index{zh-suyinzigeshu@素因子个数|hyperpage}
+回忆第~\ref{sec:integer-factorization} 节的算术基本定理，每个 $x>1$ 唯一地写成 $x=p_1^{a_1}\cdots p_r^{a_r}$，其中 $p_1<\cdots<p_r$ 为素数，$a_i\ge1$。记 $\nu(x)=r$，并约定 $\nu(1)=0$。例如 $72=2^3\cdot3^2$，所以 $\nu(72)=2$。
+\end{definition}
+
+若 $p$ 不太大，$[n]$ 中约有 $\frac np$ 个 $p$ 的倍数。于是每个素数对均值的贡献约为 $\frac1p$。下面先说明这些倒数加起来为什么会给出 $\ln\ln n$。
+
+\begin{lemma}[Mertens 素数倒数和估计]\label{lem:pm-mertens}
+\index{en-mertens@Mertens 素数倒数和估计|hyperpage}
+当 $y\to\infty$ 时，只对素数 $p$ 求和，有
+\[
+ \sum_{p\le y}\frac1p=\ln\ln y+O(1).
+\]
+\end{lemma}
+\begin{proof}
+只需证明整数 $m=\lfloor y\rfloor\ge3$ 的情形。把有限乘积中的每一项展开成等比级数，
+\[
+ \prod_{p\le m}\left(1-\frac1p\right)^{-1}
+ =\prod_{p\le m}\left(1+\frac1p+\frac1{p^2}+\cdots\right)
+ \ge\sum_{j=1}^m\frac1j\ge\ln m.
+\]
+第一个不等式来自唯一分解。每个 $j\le m$ 的素因子都不超过 $m$，在各因子中选出对应的幂就能得到 $\frac1j$。取自然对数，并用
+$-\ln(1-t)=t+O(t^2)$ 在 $0\le t\le\frac12$ 上的一致估计，得
+\[
+ \ln\ln m\le\sum_{p\le m}-\ln\left(1-\frac1p\right)
+ =\sum_{p\le m}\frac1p+O(1).
+\]
+这里余项的和有界，因为 $\sum_{p\le m}\frac1{p^2}\le\sum_{j\ge2}\frac1{j^2}<\infty$。
+
+为证上界，若把乘积展开后求和的范围放宽到所有正整数，便会得到发散的调和级数。把幂次从 $1$ 稍微增大到 $1+s$，其中 $s>0$。由 $t\le-\ln(1-t)$，再将乘积展开并放宽到全体正整数，
+\[
+ \begin{aligned}
+ \sum_{p\le m}\frac1{p^{1+s}}
+ &\le\ln\prod_{p\le m}\left(1-\frac1{p^{1+s}}\right)^{-1}
+ \le\ln\sum_{j=1}^{\infty}\frac1{j^{1+s}}
+ \le\ln\left(1+\frac1s\right).
+ \end{aligned}
+\]
+最后一步使用积分比较，$\int_1^\infty t^{-1-s}\dd{t}=\frac1s$。取 $s=\frac1{\ln m}$，右边就是 $\ln\ln m+O(1)$。
+
+还需估计改变幂次造成的损失。由 $1-\mathrm e^{-u}\le u$ 对 $u\ge0$ 成立，
+\[
+ 0\le\sum_{p\le m}\left(\frac1p-\frac1{p^{1+s}}\right)
+ =\sum_{p\le m}\frac{1-\mathrm e^{-s\ln p}}p
+ \le s\sum_{p\le m}\frac{\ln p}{p}.
+\]
+在 $m!$ 中，光是 $p$ 的倍数就至少贡献 $\left\lfloor\frac mp\right\rfloor$ 个因子 $p$。由 $\lfloor t\rfloor\ge\frac t2$ 对 $t\ge1$ 成立，
+\[
+ \frac m2\sum_{p\le m}\frac{\ln p}p
+ \le\sum_{p\le m}\left\lfloor\frac mp\right\rfloor\ln p
+ \le\ln(m!)\le m\ln m.
+\]
+所以损失至多为 $2s\ln m=2$。与下界合并即得结论。
+\end{proof}
+
+\begin{theorem}[Hardy--Ramanujan 定理]\label{thm:pm-hardy-ramanujan}
+\index{en-hardy-ramanujan@Hardy--Ramanujan 定理|hyperpage}
+从 $[n]$ 中均匀抽取 $x$。对任意满足 $a_n\to\infty$ 的正数列，都有
+\[
+ \Pr\left[|\nu(x)-\ln\ln n|\ge a_n\sqrt{\ln\ln n}\right]\to0.
+\]
+换言之，对任意 $t_n=\omega(\sqrt{\ln\ln n})$，偏差至少为 $t_n$ 的整数只有 $o(n)$ 个。
+\end{theorem}
+
+\begin{remark}
+若 $p\ne q$ 均为素数，则 $p\mid x$ 与 $q\mid x$ 同时发生，恰好意味着 $pq\mid x$。在完整的 $pq$ 个连续整数中，前两个事件的频率分别为 $\frac1p$ 和 $\frac1q$，交集的频率为 $\frac1{pq}$。然而 $[n]$ 的末尾可能剩下不完整的一段。每对素数只造成很小的取整误差，可是素数对很多。下面先截去大素数，让参与求和的素数对足够少，同时控制截去的部分对每个 $x$ 的影响。
+\end{remark}
+
+\begin{proof}
+\emph{第一步，截断。} 令 $R_p=\mathbbm{1}_{\{p\mid x\}}$，其中 $p$ 只取素数。令 $y=n^{\frac1{10}}$，记
+\[
+ \nu(x)=\sum_{p\le n}R_p,\qquad Y=\sum_{p\le y}R_p.
+\]
+若 $x$ 有十个不同的素因子严格大于 $y$，它们的乘积便大于 $y^{10}=n$，却又必须整除 $x\le n$，矛盾。因而对每个 $x$ 都有
+\[
+ \nu(x)-10\le Y\le\nu(x).
+\]
+用这个稍宽的常数界已经足够。这样一来，截去的素因子无论怎样分布，都只会造成有界的偏差。
+
+\emph{第二步，计算均值。} 恰有 $\left\lfloor\frac np\right\rfloor$ 个整数是 $p$ 的倍数，故
+\[
+ \mathbb E[R_p]=\frac1n\left\lfloor\frac np\right\rfloor
+ =\frac1p+O\left(\frac1n\right).
+\]
+每一项的误差绝对值小于 $\frac1n$，求和时最多有 $y$ 项。由引理~\ref{lem:pm-mertens}，
+\[
+ \begin{aligned}
+ \mathbb E[Y]
+ &=\sum_{p\le y}\frac1p+O\left(\frac yn\right)
+ =\ln\ln y+O(1)\\
+ &=\ln\left(\frac{\ln n}{10}\right)+O(1)
+ =\ln\ln n+O(1).
+ \end{aligned}
+\]
+截断以后，主项只相差常数 $\ln 10$。
+
+\emph{第三步，计算方差。} 由 $R_p^2=R_p$，
+\[
+ \operatorname{Var}(R_p)
+ =\mathbb E[R_p]-\mathbb E[R_p]^2
+ =\frac1p-\frac1{p^2}+O\left(\frac1n\right).
+\]
+若 $p\ne q$，则
+\[
+ \begin{aligned}
+ \mathbb E[R_pR_q]
+ &=\frac1n\left\lfloor\frac n{pq}\right\rfloor
+ =\frac1{pq}+O\left(\frac1n\right),\\
+ \mathbb E[R_p]\mathbb E[R_q]
+ &=\left(\frac1p+O\left(\frac1n\right)\right)
+   \left(\frac1q+O\left(\frac1n\right)\right)
+ =\frac1{pq}+O\left(\frac1n\right).
+ \end{aligned}
+\]
+相减后主项抵消，$\operatorname{Cov}(R_p,R_q)=O\left(\frac1n\right)$，其中常数与 $p,q$ 无关。例如 $[10]$ 中有 $5$ 个偶数、$3$ 个 $3$ 的倍数，只有 $1$ 个 $6$ 的倍数，故 $\operatorname{Cov}(R_2,R_3)=\frac1{10}-\frac5{10}\cdot\frac3{10}=-\frac1{20}$。
+
+有序素数对不足 $y^2$ 个。将所有单项与交叉项相加，得到
+\[
+ \begin{aligned}
+ \operatorname{Var}(Y)
+ &=\sum_{p\le y}\operatorname{Var}(R_p)
+   +\sum_{\substack{p,q\le y\\p\ne q}}\operatorname{Cov}(R_p,R_q)\\
+ &=\sum_{p\le y}\frac1p-\sum_{p\le y}\frac1{p^2}
+   +O\left(\frac yn\right)+O\left(\frac{y^2}n\right)\\
+ &=\ln\ln n+O(1).
+ \end{aligned}
+\]
+这里 $\sum_{p\le y}\frac1{p^2}$ 有界，且 $\frac{y^2}n=n^{-\frac45}\to0$。这也说明截断点为何可以改成 $n^\alpha$，其中 $0<\alpha<\frac12$ 固定。大素因子的个数仍小于 $\frac1\alpha$，而全部协方差的误差至多为 $O(n^{2\alpha-1})=o(1)$。
+
+\emph{第四步，把结论从 $Y$ 移回 $\nu(x)$。} 由前三步，存在常数 $C$，使充分大的 $n$ 满足
+\[
+ |\nu(x)-\ln\ln n|
+ \le|\nu(x)-Y|+|Y-\mathbb E[Y]|+|\mathbb E[Y]-\ln\ln n|
+ \le |Y-\mathbb E[Y]|+C.
+\]
+记 $t_n=a_n\sqrt{\ln\ln n}$。当 $t_n\ge2C$ 时，左边若至少为 $t_n$，则 $|Y-\mathbb E[Y]|$ 至少为 $\frac{t_n}2$。回忆命题~\ref{prop:markov-chebyshev} 的 Chebyshev 不等式，
+\[
+ \Pr[|\nu(x)-\ln\ln n|\ge t_n]
+ \le\Pr\left[|Y-\mathbb E[Y]|\ge\frac{t_n}2\right]
+ \le\frac{4\operatorname{Var}(Y)}{t_n^2}
+ =O\left(\frac1{a_n^2}\right)\to0.
+\]
+又因抽样均匀，这一概率正好是例外整数的个数除以 $n$。
+\end{proof}
+
+\begin{remark}
+若把偏差界中的 $n$ 换成抽到的整数 $x$，结论仍然成立。具体地，给定任意正函数 $a(x)\to\infty$，在 $3\le x\le n$ 中，满足
+\[
+ |\nu(x)-\ln\ln x|\ge a(x)\sqrt{\ln\ln x}
+\]
+的整数只有 $o(n)$ 个。
+
+先去掉 $x<\sqrt n$ 的至多 $\sqrt n$ 个整数。对其余的 $x$，有 $\ln\ln n-\ln2\le\ln\ln x\le\ln\ln n$。记 $b_n=\min_{\sqrt n\le x\le n}a(x)$，则 $b_n\to\infty$。若上式成立，对充分大的 $n$ 就有
+\[
+ |\nu(x)-\ln\ln n|
+ \ge b_n\sqrt{\ln\ln n-\ln 2}-\ln 2
+ \ge\frac{b_n}2\sqrt{\ln\ln n}.
+\]
+最后一步是因为两种平方根之比趋于 $1$。由定理~\ref{thm:pm-hardy-ramanujan}，这样的 $x$ 只有 $o(n)$ 个，加回先去掉的整数仍是 $o(n)$ 个。特别取 $a(x)=(\ln\ln x)^{\frac14}$，偏差界就成了 $(\ln\ln x)^{\frac34}$。这说明几乎每个整数 $x$ 的不同素因子个数都与 $\ln\ln x$ 渐近相等。
+\end{remark}
+
+\paragraph{从矩估计回看尾概率}
+一阶矩方法对非负计数 $X$ 用 Markov 不等式。二阶矩方法把它用在 $(X-\mathbb E[X])^2$ 上，就得到了 Chebyshev 不等式。还可以先取指数。回忆命题~\ref{prop:chernoff}，对 $s>0$，
+\[
+ \Pr[X\ge a]=\Pr[\mathrm e^{sX}\ge\mathrm e^{sa}]
+ \le \mathrm e^{-sa}\mathbb E[\mathrm e^{sX}].
+\]
+例如第~\ref{sec:testing-exponents} 节讨论独立样本的检验时，设 $P_X,Q_X$ 在同一有限字母表上处处为正，记 $Y_i=\ln\frac{P_X(X_i)}{Q_X(X_i)}$。若平均值至少为 $\tau$ 就判为 $P$，这一事件在 $Q$ 下便是误判。取 $X=\sum_iY_i$、$a=n\tau$，用独立性将指数矩拆成乘积，在 $Q$ 下得到
+\[
+ \Pr_{Q^n}\left[\frac1n\sum_{i=1}^n Y_i\ge\tau\right]
+ \le\exp\left[-n\left(s\tau-\ln\mathbb E_Q[\mathrm e^{sY_1}]\right)\right].
+\]
+这正是命题~\ref{prop:mean-tilting} 后面优化的指数。至此，三种估计都可以从一个问题出发理解。要控制某个事件的概率，选什么非负随机变量，才能在该事件上给它一个有用的下界？
+
+\section{同时避开坏事件与 Lovász 局部引理}\label{sec:pm-lll}
+
+回忆定理~\ref{thm:pm-ramsey-lower} 的证明。把每个坏构型出现的事件记作 $E_i$。若 $\sum_i\Pr[E_i]<1$，就有正概率同时避开它们。坏事件一多，这个和很容易超过 $1$。若这些事件相互独立，只要各个 $\Pr[E_i]<1$，就有
+\[
+ \Pr\left[\bigcap_{i=1}^n\bar E_i\right]=\prod_{i=1}^n(1-\Pr[E_i])>0.
+\]
+两个估计之间还有很大的余地。例如在一张大图上随机染色，远处发生的事情往往与眼前的三角形无关。能否只考虑一个坏事件附近有多少个别的坏事件？
+
+\begin{definition}[依赖图]\label{def:pm-dependency}
+\index{zh-yilaitu@依赖图|hyperpage}\index{en-dependency-graph@Dependency graph|hyperpage}
+给定事件 $E_1,\ldots,E_n$。设简单图 $D$ 的顶点集为 $[n]$，以 $N(i)$ 表示顶点 $i$ 的邻点集。若对每个 $i$，事件 $E_i$ 与所有非邻点对应的事件
+\[
+ \{E_j:j\notin N(i)\cup\{i\}\}
+\]
+作为一个整体独立，就称 $D$ 为这族事件的一张\emph{依赖图}。具体地，对只由这些非邻点事件通过交、并、取补组成的任意事件 $B$，都要求
+$\Pr[E_i\cap B]=\Pr[E_i]\Pr[B]$。
+\end{definition}
+
+回忆定义~\ref{def:event-independence}，两两独立只能说明单独知道某一件事不会改变另一件事的概率。这里还要允许同时知道许多件事。另一方面，画上一条边只表示在使用独立性时把这一对排除在外。给已有的依赖图再加边，需检验的独立性条件变少，得到的图依然合用。
+
+\begin{example}[两两独立的三个事件]\label{ex:pm-xor}
+独立地抛两枚公平硬币，记 $A,B$ 分别为第一枚、第二枚出现正面的事件，令 $C=A\mathbin{\oplus}B$，即恰有一枚出现正面。三者的依赖图可以怎样画？
+\end{example}
+\begin{proof}
+四种等可能结果给出的指示变量为
+\[
+ (\mathbbm{1}_A,\mathbbm{1}_B,\mathbbm{1}_C)
+ \in\{(0,0,0),(0,1,1),(1,0,1),(1,1,0)\}.
+\]
+任意两列都把四个二元组各取一次，所以三个事件两两独立。然而知道其中任意两列就能确定第三列，例如
+\[
+ \Pr[C\mid\bar A\cap\bar B]=0,\qquad \Pr[C]=\frac12.
+\]
+若 $C$ 在依赖图中是孤立点，就必须与 $A,B$ 的所有组合独立，矛盾。同理 $A,B$ 也不能孤立。反过来，只要没有孤立点，每个点至多只有一个非邻点，刚才验证的两两独立就够用了。
+\begin{center}
+\begin{tikzpicture}[font=\small]
+\foreach \i in {0,1,2,3}{
+\begin{scope}[xshift={3.22*\i cm}]
+ \coordinate (A) at (-.8,.55); \coordinate (B) at (.8,.55); \coordinate (C) at (0,-.67);
+ \ifnum\i=0 \draw[teal!80!black,thick] (B)--(A)--(C); \fi
+ \ifnum\i=1 \draw[teal!80!black,thick] (A)--(B)--(C); \fi
+ \ifnum\i=2 \draw[teal!80!black,thick] (A)--(C)--(B); \fi
+ \ifnum\i=3 \draw[teal!80!black,thick] (A)--(B)--(C)--cycle; \fi
+ \foreach \pt in {A,B,C}{\node[circle,draw=teal!80!black,fill=white,inner sep=2pt] at (\pt) {$\pt$};}
+\end{scope}}
+\end{tikzpicture}
+\end{center}
+所以三种以不同顶点为中心的路径和完全图都可以作依赖图。
+\end{proof}
+
+\begin{theorem}[Lovász 局部引理（LLL）]\label{thm:pm-lll}
+\index{en-lovasz-local-lemma@Lovász 局部引理|hyperpage}\index{zh-jubuyinli@局部引理|hyperpage}
+设 $D$ 为坏事件 $E_1,\ldots,E_n$ 的一张依赖图。若存在 $x_1,\ldots,x_n\in[0,1)$，使得对每个 $i$ 都有
+\[
+ \Pr[E_i]\le x_i\prod_{j\in N(i)}(1-x_j),
+\]
+则
+\[
+ \Pr\left[\bigcap_{i=1}^n\bar E_i\right]\ge\prod_{i=1}^n(1-x_i)>0.
+\]
+空乘积按 $1$ 计算。
+\end{theorem}
+参数 $x_i$ 的作用，可以从最后要证的乘积看出。若已经避开了一些坏事件，再去检查 $E_i$，希望此时 $E_i$ 发生的条件概率仍不超过 $x_i$。这样每多避开一个坏事件，就至少保留原来概率的 $1-x_i$ 倍。定理的假设在 $x_i$ 之外再乘一串因子，正是为处理条件中涉及的邻点留出余量。先看最常用的统一取值，再回头证明这个条件概率估计。
+
+\begin{corollary}[Lovász 局部引理的对称形式]\label{cor:pm-lll-sym}
+设依赖图的最大度至多为 $d$，每个坏事件的概率至多为 $p$。若
+\[
+ \mathrm e\,p(d+1)\le1,
+\]
+则以正概率没有坏事件发生。当 $d\ge1$ 时还有
+$\Pr\left[\bigcap_{i=1}^n\bar E_i\right]\ge\left(1-\frac1{d+1}\right)^n$。
+\end{corollary}
+\begin{proof}
+对 $d\ge1$，统一取 $x_i=x$。由 $|N(i)|\le d$，有
+$x\prod_{j\in N(i)}(1-x)=x(1-x)^{|N(i)|}\ge x(1-x)^d$。所以只须让 $p\le x(1-x)^d$。怎样选 $x$ 能允许尽可能大的 $p$？求导得
+\[
+ \dv{x}\bigl[x(1-x)^d\bigr]=(1-x)^{d-1}(1-(d+1)x),
+\]
+故 $x(1-x)^d$ 在 $x=\frac1{d+1}$ 处达到最大值。代入并用 $\left(1+\frac1d\right)^d\le\mathrm e$，
+\[
+ x(1-x)^d=\frac1{d+1}\left(1+\frac1d\right)^{-d}
+ \ge\frac1{\mathrm e(d+1)}\ge p.
+\]
+定理~\ref{thm:pm-lll} 便给出所需下界。若 $d=0$，所有邻点集都空，直接取 $x_i=p\le\frac1{\mathrm e}<1$，得到下界 $(1-p)^n>0$。
+\end{proof}
+
+\Needspace{5\baselineskip}
+\begin{example}[避开单色三角形]\label{ex:pm-mono-triangle}
+\index{zh-dansesanjiaoxing@单色三角形|hyperpage}\index{zh-bianranse@边染色|hyperpage}
+给定一张有限 $d$ 正则简单图 $G$，用 $C$ 种颜色给它的每条边涂一种颜色，允许相邻的边同色。怎样只根据 $d$ 选择 $C$，就能保证存在一种染法，使任一三角形的三条边不全同色？
+\end{example}
+\begin{proof}
+若 $d<2$ 或图中没有三角形，任意染色都满足条件。以下设图中有三角形。每条边独立地从 $C$ 种颜色中均匀取一色。对每个三角形 $abc$，令 $E_{abc}$ 表示三边同色。第一条边的颜色任意，另外两条边各有 $\frac1C$ 的概率与之相同，故
+\[
+ \Pr[E_{abc}]=\frac{C}{C^3}=\frac1{C^2}.
+\]
+
+\emph{究竟应该把哪些三角形连起来？} 若两个不同三角形有一条公共边，例如 $abc$ 与 $abd$，要让它们同时单色，五条边都得与公共边 $ab$ 同色。于是
+\[
+ \Pr[E_{abc}\cap E_{abd}]=\frac C{C^5}=\frac1{C^4}
+ =\Pr[E_{abc}]\Pr[E_{abd}].
+\]
+这两个事件确实独立。可是把第三个三角形也放进来，情形就变了。
+\begin{center}
+\begin{tikzpicture}[font=\small,>=Stealth]
+\begin{scope}[xshift=-3.4cm]
+ \coordinate (a) at (0,1.12); \coordinate (b) at (-1.5,-.82);
+ \coordinate (c) at (1.5,-.82); \coordinate (d) at (0,-.19);
+ \draw[line width=1.1pt,teal!80!black] (b)--(a)--(c)--(d)--(b) (a)--(d);
+ \draw[orange!85!black,line width=1.1pt,dashed] (b)--(c);
+ \foreach \v/\pos in {a/above,b/left,c/right,d/below}{\fill (\v) circle (1.8pt) node[\pos] {$\v$};}
+ \node at (0,-1.44) {已知 $abd,acd$ 单色，只有 $bc$ 待定};
+\end{scope}
+\begin{scope}[xshift=3.4cm]
+ \node[draw=teal!80!black,rounded corners=2pt] (a) at (-1.36,.83) {$E_{abc}$};
+ \node[draw=teal!80!black,rounded corners=2pt] (b) at (1.36,.83) {$E_{abd}$};
+ \node[draw=teal!80!black,rounded corners=2pt] (c) at (-1.36,-.6) {$E_{acd}$};
+ \node[draw=teal!80!black,rounded corners=2pt] (d) at (1.36,-.6) {$E_{bcd}$};
+ \draw[teal!80!black] (a)--(b)--(d)--(c)--(a) (a)--(d) (b)--(c);
+ \node at (0,-1.44) {$K_4$ 的四个三角形两两共边};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+在左图中，$abd$ 和 $acd$ 都是单色三角形，它们共用 $ad$，故图中五条实线边同色。此时 $abc$ 单色只要求 $bc$ 也取这个颜色。所以当 $C>1$ 时，
+\[
+ \Pr[E_{abc}\mid E_{abd}\cap E_{acd}]=\frac1C\ne\frac1{C^2}.
+\]
+两两独立不足以允许我们把所有共边关系都删去。
+
+\emph{构造依赖图 $G'$。} 每个三角形对应一个顶点，两个不同三角形共用一条边时就把它们连起来。对于 $abc$，所有非邻点事件合在一起也只涉及 $ab,bc,ca$ 以外的边。各边独立染色，故 $E_{abc}$ 与这些事件的任意组合都独立，符合定义~\ref{def:pm-dependency}。
+
+\emph{数 $G'$ 中一个顶点的邻点。} 固定边 $ab$，与 $abc$ 共用这条边的另一个三角形形如 $abu$。从 $a$ 的 $d$ 个邻点中排除 $b,c$，至多还剩 $d-2$ 个 $u$，其中只有与 $b$ 也相邻的才合用。对 $bc,ca$ 同样计数。两条边已经决定一个三角形，所以另一个三角形不可能在这三次计数中出现两次。于是
+\[
+ d'=\max_{T\in V(G')}\deg_{G'}(T)\le3(d-2).
+\]
+这个计数在 $G=K_{d+1}$ 时取等。例如右图中 $d=3$，每个三角形恰有三个邻点。
+
+由推论~\ref{cor:pm-lll-sym}，只要
+\[
+ \mathrm e\,\frac{3(d-2)+1}{C^2}\le1,
+ \qquad\text{即}\qquad C\ge\sqrt{\mathrm e[3(d-2)+1]},
+\]
+就有正概率同时避开所有单色三角形。取右端的上取整可知，$O(\sqrt d)$ 种颜色已经足够，与图的顶点数无关。
+\end{proof}
+若只用并集界，图中共有 $M$ 个三角形时会要求 $\frac M{C^2}<1$。把同一张图复制许多份，彼此之间不连边，$M$ 可以任意大，而每个三角形与多少个别的三角形共边始终不变。局部引理恰好利用了这一点。
+
+
+\Needspace{7\baselineskip}
+\paragraph{逐个避开坏事件}
+现在回到定理~\ref{thm:pm-lll}。回忆定义~\ref{def:conditional-probability}，在 $\Pr[A\cap B]=\Pr[B]\Pr[A\mid B]$ 中，用作条件的 $B$ 要有正概率。下面每多附加一个“坏事件没有发生”的条件，都要先保证这一点。
+
+\begin{proof}[定理~\ref{thm:pm-lll} 的证明]
+对指标集 $S\subseteq[n]$，暂记
+\[
+ B_S=\bigcap_{j\in S}\bar E_j,\qquad B_\varnothing=\Omega.
+\]
+我们对 $|S|$ 作归纳，同时证明
+\[
+ \Pr[B_S]>0,\qquad \Pr[E_i\mid B_S]\le x_i\quad(i\notin S).
+\]
+若 $S=\varnothing$，则 $\Pr[B_S]=1$，而 $\Pr[E_i]\le x_i\prod_{j\in N(i)}(1-x_j)\le x_i$，结论成立。
+
+设对所有大小小于 $m$ 的指标集结论成立，现取 $|S|=m$。任取 $j\in S$，由归纳假设，
+\[
+ \Pr[B_S]=\Pr[B_{S\setminus\{j\}}]\Pr[\bar E_j\mid B_{S\setminus\{j\}}]
+ \ge\Pr[B_{S\setminus\{j\}}](1-x_j)>0.
+\]
+这一步用到了 $x_j<1$。因此可以在 $B_S$ 下讨论条件概率。
+
+固定 $i\notin S$，把已经避开的事件分成邻点和非邻点两组，
+\[
+ S_1=S\cap N(i),\qquad S_2=S\setminus N(i).
+\]
+先给定非邻点都没有发生，再附加邻点都没有发生的条件。因为 $B_S=B_{S_1}\cap B_{S_2}$，有
+\[
+ \Pr[E_i\mid B_S]
+ =\frac{\Pr[E_i\cap B_{S_1}\mid B_{S_2}]}
+        {\Pr[B_{S_1}\mid B_{S_2}]}.
+\]
+这里分子、分母同时乘上 $\Pr[B_{S_2}]$，就得到了普通条件概率的定义式。
+
+\emph{分子用非邻点的独立性。} 略去分子中 $B_{S_1}$ 的限制，概率不会减小。因 $B_{S_2}$ 完全由非邻点的事件决定，依赖图的定义给出
+\[
+ \Pr[E_i\cap B_{S_1}\mid B_{S_2}]
+ \le\Pr[E_i\mid B_{S_2}]
+ =\Pr[E_i]
+ \le x_i\prod_{j\in N(i)}(1-x_j).
+\]
+这一步正需要 $E_i$ 与非邻点事件的整个组合独立。
+
+\emph{分母用归纳假设。} 若 $S_1=\varnothing$，分母为 $1$。否则，把 $S_1$ 中的指标排成 $j_1,\ldots,j_r$，先避开 $E_{j_1}$，再避开 $E_{j_2}$，依次类推。由乘法公式，
+\[
+ \begin{aligned}
+ \Pr[B_{S_1}\mid B_{S_2}]
+ &=\Pr[\bar E_{j_1}\mid B_{S_2}]
+   \Pr[\bar E_{j_2}\mid B_{S_2}\cap\bar E_{j_1}]\\
+ &\quad{}\cdots \Pr[\bar E_{j_r}\mid B_{S_2}\cap\bar E_{j_1}\cap\cdots\cap\bar E_{j_{r-1}}]\\
+ &=\prod_{t=1}^r\Pr[\bar E_{j_t}\mid B_{S_2\cup\{j_1,\ldots,j_{t-1}\}}].
+ \end{aligned}
+\]
+若 $r=1$ 或 $2$，展开式分别到第一项或第二项为止。看第 $t$ 个因子。条件中已有 $|S_2|+t-1\le |S_2|+r-1=m-1$ 个事件，且没有 $j_t$ 自己，故归纳假设恰好适用。这个因子至少为 $1-x_{j_t}$，从而
+\[
+ \Pr[B_{S_1}\mid B_{S_2}]
+ \ge\prod_{j\in S_1}(1-x_j)
+ \ge\prod_{j\in N(i)}(1-x_j)>0.
+\]
+最后一个比较的方向来自 $S_1\subseteq N(i)$。给乘积再乘若干个不超过 $1$ 的正数，结果只会变小。
+
+合并分子与分母的界，便有
+\[
+ \Pr[E_i\mid B_S]\le
+ \frac{x_i\prod_{j\in N(i)}(1-x_j)}
+      {\prod_{j\in N(i)}(1-x_j)}=x_i.
+\]
+归纳完成。最后按 $1,\ldots,n$ 的顺序，把所有坏事件逐个避开，
+\[
+ \begin{aligned}
+ \Pr\left[\bigcap_{i=1}^n\bar E_i\right]
+ &=\Pr[\bar E_1]\Pr[\bar E_2\mid\bar E_1]\cdots
+   \Pr[\bar E_n\mid\bar E_1\cap\cdots\cap\bar E_{n-1}]\\
+ &\ge(1-x_1)(1-x_2)\cdots(1-x_n)>0.
+ \end{aligned}
+\]
+这就证明了局部引理。
+\end{proof}
+回到本章开头的存在性问题，能同时避开所有坏事件就足够了。用一阶矩方法时，直接估计会出现多少个坏事件。用改动法时，允许它们出现，再估计消去它们的代价。用局部引理时，即使坏事件很多，也可以借助依赖图，控制每一步在已有条件下避开下一个坏事件的概率。
 
 \FloatBarrier
 \backmatter
@@ -19601,7 +20368,7 @@ $0$ & $\binom{n-3}3$ & $6$ & $p^6$ & $0$\\
 
 第 1.1--1.4 节（印刷页 3--9）用于组合数、隔板计数、集合分拆和双重计数；习题 1.9--1.10（第 16--17 页）用于 Vandermonde 恒等式及组合数平方和；第 1.6 节命题 1.13--1.14（第 14 页）用于容斥的逐点贡献解释及并集、补集两种形式；第 4.2 节定理 4.5（第 55--56 页）用于单调子序列定理。正文保留课堂中上升、下降子序列均以当前项为终点的记号。第 10.6 节定理 10.20--10.21（印刷页 149--151）用于二次剩余字符和与符号模式的乘积计数；Weil 估计只陈述互异一次因子乘积的特例，不加证明。第 13.7 节（印刷页 192）使用的素数区间结论用于控制覆盖全部符号模式所需的素数规模。图论术语见第 xiv--xv 页，扩张图上的短路径见第 15.1 节。
 
-概率方法中，Ramsey 数与竞赛图见第 4.9、3.2 节，圆排列与集合对见第 7.2、8.4 节，无和集见第 18.2 节。大围长与高色数见定理 20.3，全 $1$ 子矩阵见习题 20.5。二阶矩方法与子图的出现阈值见第 21.1、21.5 节。
+概率方法中，Ramsey 数与竞赛图见第 4.9、3.2 节，圆排列与集合对见第 7.2、8.4 节，无和集见第 18.2 节。大围长与高色数见定理 20.3，全 $1$ 子矩阵见习题 20.5。二阶矩方法、不同素因子个数与四元团阈值见第 21.1、21.3、21.5 节。第 19.1 节引理 19.1、19.2（第 279--282 页）用于依赖图及 Lovász 局部引理的两种形式。
 
 \Needspace{4\baselineskip}
 \item\label{bib:brualdi-graphs} Richard A. Brualdi. \emph{Introductory Combinatorics}. 第五版，Pearson Prentice Hall，2010。
@@ -19663,7 +20430,7 @@ $0$ & $\binom{n-3}3$ & $6$ & $p^6$ & $0$\\
 
 \item\label{bib:odonnell-boolean} Ryan O’Donnell. \emph{Analysis of Boolean Functions}. Cambridge University Press，2014；本地文件为 2021 年 5 月修订的 arXiv 版，以下页码按该版正文标示。
 
-第 1.1--1.4 节用于符号编码、多重线性展开与均值、方差；第 1.6 节定理 1.30、命题 1.31（第 31--33 页）用于 BLR 线性测试和局部纠错。第 2.2--2.4 节（第 46--57 页）用于离散导数、影响量、单调性、相关噪声及稳定性。第 3.1 节命题 3.2--3.3、定理 3.4、引理 3.5、命题 3.6（第 69--71 页）用于低次谱集中与 Nisan--Szegedy 定理；非零概率引理按第 3.6 节习题 3.4 的归纳方向完整证明。第 9.2 节（第 253--255 页）的两种超收缩特例和第 9.6 节（第 265--268 页）的 KKL 证明用于最后的最大影响量下界，正文展开归纳、Hölder 换算、Jensen 和两种情形的常数选择。
+第 1.1--1.4 节用于符号编码、多重线性展开与均值、方差；第 1.6 节定理 1.30、命题 1.31（第 31--33 页）用于 BLR 线性测试和局部纠错。第 2.2--2.4 节（第 46--57 页）用于离散导数、影响量、单调性、相关噪声及稳定性。第 3.1 节命题 3.2--3.3、定理 3.4、引理 3.5、命题 3.6（第 69--71 页）用于低次谱集中与 Nisan--Szegedy 定理；非零概率引理按第 3.6 节习题 3.4 的归纳方向完整证明。第 9.2 节（第 253--255 页）的两种超收缩特例和第 9.6 节（第 265--268 页）的 KKL 证明用于最后的最大影响量下界，正文展开归纳、Hölder 换算、Jensen 和两种情形的常数选择。第 8.4 节（第 225--226 页）讨论单调函数的临界概率和过渡区间。
 
 \Needspace{5\baselineskip}
 \item\label{bib:spielman-sagt} Daniel A. Spielman. \emph{Spectral and Algebraic Graph Theory}. 2025 年 4 月 2 日未定稿。
@@ -19673,7 +20440,12 @@ $0$ & $\binom{n-3}3$ & $6$ & $p^6$ & $0$\\
 \Needspace{4\baselineskip}
 \item\label{bib:pm-computing} Michael Mitzenmacher and Eli Upfal. \emph{Probability and Computing: Randomization and Probabilistic Techniques in Algorithms and Data Analysis}. 第二版，Cambridge University Press，2017。
 
-第 6.5 节（印刷页 143--145）从方差估计引出二阶矩方法，以四元团为例讨论阈值。第十八章对三角形按公共顶点数逐项计算。
+第 6.5 节（印刷页 143--145）从方差估计引出二阶矩方法，以四元团为例讨论阈值。第 6.7 节讨论依赖图与 Lovász 局部引理。
+
+\Needspace{4\baselineskip}
+\item\label{bib:pm-spencer} Joel Spencer with Laura Florescu. \emph{Asymptopia}. Student Mathematical Library，第 71 卷，American Mathematical Society，2014。
+
+第 12.4 节（印刷页 167--169）定理 12.15、12.16 讨论孤立点与连通性。第十八章沿用式 (12.68) 中用生成树估计小分支的办法，证明连通性阈值两侧的结论。
 \end{enumerate}
 
 \clearpage
