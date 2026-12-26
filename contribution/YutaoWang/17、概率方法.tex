@@ -1,0 +1,908 @@
+% !TEX program = xelatex
+\IfFileExists{../elegantbook-cn.tex}{%
+  \documentclass[../elegantbook-cn.tex]{subfiles}
+}{%
+  % 单独编译本章时没有参考文献，省去模板默认的 Biber 步骤。
+  \RequirePackage{scrlfile}
+  \PreventPackageFromLoading{biblatex}
+  % 旧版 ElegantBook 会自动登记 reference.bib，本章单独预览时不需要它。
+  \providecommand{\addbibresource}[2][]{}
+  \PassOptionsToPackage{fontset=fandol}{ctex}
+  \PassOptionsToPackage{bookmarks=false,implicit=false}{hyperref}
+  \documentclass[lang=cn,scheme=chinese,math=newtx]{elegantbook}
+  \usepackage{bbold}
+  \setCJKfamilyfont{notefs}[BoldFont=FandolSong-Bold.otf]{FandolFang-Regular.otf}
+  \renewcommand{\fangsong}{\CJKfamily{notefs}}
+  \setcounter{chapter}{16}
+  \hypersetup{pdftitle={概率方法}}
+}
+
+\begin{document}
+
+\chapter{概率方法 (Probabilistic Method)}
+
+% GPT整理
+概率方法是一种\textbf{非构造性}的证明技巧。其核心思想是：  
+通过在某个随机空间中计算期望或概率，证明“存在”一个满足所需性质的对象，
+即使我们并未显式构造它。
+
+本章主要围绕 Erd\H{o}s 风格的经典应用展开。
+
+\section{Ramsey 数}
+
+\begin{definition}[Ramsey 数]
+定义
+$$
+R(k,l)=\min\left\{n \;\middle|\; 
+\text{任意 $n$ 点图都包含一个 $k$-团或一个 $l$-独立集}
+\right\}.
+$$
+\end{definition}
+
+Ramsey 定理说明该数是有限的，而概率方法可以给出其指数级下界。
+
+\begin{theorem}[Erd\H{o}s]
+$$
+R(k,k) > 2^{\frac{k}{2}-1}.
+$$
+\end{theorem}
+
+\begin{proof}
+考虑随机图 $G(n,\tfrac12)$。
+
+对任意大小为 $k$ 的点集 $S$：
+\begin{itemize}
+    \item $S$ 构成 clique 的概率是 $2^{-\binom{k}{2}}$；
+    \item $S$ 构成 independent set 的概率也是 $2^{-\binom{k}{2}}$。
+\end{itemize}
+
+因此，图中 $k$-clique 与 $k$-independent set 的\textbf{期望总数}为
+$$
+\binom{n}{k} \cdot 2^{-\binom{k}{2}+1}.
+$$
+
+若该期望 $<1$，则存在一个图既没有 $k$-clique，也没有 $k$-independent set，
+从而 $n<R(k,k)$。
+
+$k=1$ 时结论显然。对 $k\ge2$，取 $n=\lfloor2^{k/2-1}\rfloor$，
+则期望至多为 $\frac{n^k}{k!}2^{-\binom{k}{2}+1}
+\le \frac{2^{1-k/2}}{k!}<1$。由 $R(k,k)$ 为整数，得 $R(k,k)>2^{k/2-1}$。
+\end{proof}
+
+另一方面，对于一个图，如果 $n\ge R(k-1,l)+R(k,l-1)$，于是随便选一个点，要么与其相连的部分点数 $\ge R(k-1,l)$，要么与其不相连的部分 $\ge R(k,l-1)$，所以 
+
+$$R(k,l)\le R(k-1,l)+R(k,l-1)$$ 
+
+从而可得
+$$
+R(k,k)=2^{\Theta(k)}.
+$$
+
+\section{集合交问题 I（Erd\H{o}s–Ko–Rado 型）}
+
+\begin{theorem}
+设 $1\le k\le \frac n2$，$A_k$ 为 $[n]$ 的所有 $k$ 元子集。
+若 $\Omega\subseteq A_k$ 满足
+$$
+\forall S,T\in\Omega,\quad S\cap T\neq\emptyset,
+$$
+则
+$$
+|\Omega|\le \binom{n-1}{k-1}.
+$$
+\end{theorem}
+
+\begin{proof}
+\textbf{下界：}  
+固定一个元素 $x$，取所有包含 $x$ 的 $k$ 元子集即可。
+
+\medskip
+\textbf{上界：}  
+将 $[n]$ 与 $\mathbb Z_n$ 一一对应，按 $0,\dots,n-1$ 排在圆周上。设 $B_i$ 是从位置 $i$ 开始的长为 $k$ 的连续区间，
+$$
+B_i=\{i,i+1,\dots,i+k-1\}\pmod n,\quad i=0,\dots,n-1.
+$$
+这些区间中的两两相交子族至多含 $k$ 个区间。事实上，若它非空，可将其中一个区间编号为 $B_0$。
+其余与 $B_0$ 相交的区间可配成 $k-1$ 对 $(B_{-j},B_{k-j})$，其中 $1\le j<k$。
+每对中的两个区间互不相交，因此至多选一个。
+
+对一般的 $\Omega$，随机取一个排列 $\sigma$ 作用在 $[n]$ 上，
+考虑
+$$
+X = |\sigma(\Omega)\cap\{B_0,\dots,B_{n-1}\}|.
+$$
+
+一方面，$\sigma(\Omega)$ 中的集合两两相交，故 $X\le k$。
+另一方面，
+$$
+\mathbb{E}[X]
+= n \cdot \frac{|\Omega|}{\binom{n}{k}},
+$$
+
+于是
+$$
+k \ge \mathbb{E}[X]
+\quad\Rightarrow\quad
+|\Omega|\le \binom{n-1}{k-1}.
+$$
+\end{proof}
+
+\section{集合交问题 II}
+
+\begin{theorem}
+设集合对
+$$
+(A_1,B_1),\dots,(A_n,B_n)
+$$
+满足：
+\begin{itemize}
+    \item $|A_i|=k,\ |B_i|=l$；
+    \item $A_i\cap B_i=\emptyset$；
+    \item $i\neq j \Rightarrow A_i\cap B_j\neq\emptyset$；
+\end{itemize}
+则
+$$
+n\le \binom{k+l}{k}.
+$$
+\end{theorem}
+
+\begin{proof}
+设 $X=\bigcup_i(A_i\cup B_i)$，在 $X$ 上随机取一个全序。
+
+定义事件
+$$
+E_i:\ \forall x\in A_i,\forall y\in B_i,\ x<y.
+$$
+
+若 $i\neq j$，取 $x\in A_i\cap B_j$ 和 $y\in A_j\cap B_i$。
+事件 $E_i$ 要求 $x<y$，而 $E_j$ 要求 $y<x$，故两事件互斥。
+
+因此
+$$
+\sum_i \mathbb{P}[E_i]\le 1.
+$$
+
+而
+$$
+\mathbb{P}[E_i]=\frac{1}{\binom{k+l}{k}},
+$$
+从而
+$$
+n\le \binom{k+l}{k}.
+$$
+\end{proof}
+
+\section{Alteration 方法与 $01$ 矩阵}
+
+\begin{theorem}
+对任意 $n,k\ge2$，存在 $n\times n$ 的 $01$ 矩阵，使得：
+\begin{itemize}
+    \item $1$ 的数量为 $\Omega(n^{2-\frac{2}{k+1}})$；
+    \item 不存在 $k\times k$ 的全 $1$ 子矩阵。
+\end{itemize}
+\end{theorem}
+
+\begin{proof}
+考虑每个位置独立地以概率 $p$ 取 $1$。
+
+全 $1$ 的 $k\times k$ 子矩阵的期望个数为
+$$
+\binom{n}{k}^2 p^{k^2}.
+$$
+
+我们采用 \textbf{alteration}：  
+每出现一个坏子矩阵，就删去其中一个 $1$。
+
+最终 $1$ 的数量期望至少为
+$$
+n^2p-\binom{n}{k}^2p^{k^2}.
+$$
+
+取 $p=\frac12 n^{-2/(k+1)}$，并用 $\binom nk\le n^k$，
+则上述期望至少为 $(\frac12-2^{-k^2})n^{2-2/(k+1)}$，故存在达到所需数量的矩阵。
+\end{proof}
+
+\section{高 girth 与高染色数的图}
+
+\begin{theorem}
+对任意正整数 $k,l$，存在图 $G$，使得
+$$
+g(G)\ge l,\qquad \chi(G)\ge k.
+$$
+\end{theorem}
+
+\begin{proof}
+固定 $k,l$，把长度不超过 $l$ 的环称为短环。我们打算从每个短环中删去一个顶点。
+删点后，怎样保证剩下的图仍然需要很多种颜色？
+
+记 $\alpha(H)$ 为图 $H$ 的最大独立集大小。合法染色中，同色顶点构成独立集，
+所以每种颜色至多覆盖 $\alpha(H)$ 个顶点，从而
+\[
+  \chi(H)\ge \frac{|V(H)|}{\alpha(H)}.
+\]
+设原图有 $n$ 个顶点。若删点后还剩超过 $n/2$ 个顶点，而每种颜色能覆盖的顶点少于 $n/(2k)$ 个，
+那么 $k$ 种颜色就不够用。删点不改变剩余顶点之间的邻接关系，所以它们在删点后构成的独立集在原图中也是独立集。
+因此，记 $X$ 为短环总数，我们只需找到一张 $n$ 个顶点的图 $G$，同时满足
+\[
+  X<\frac n2,\qquad \alpha(G)<\frac{n}{2k}.
+\]
+
+\medskip
+\noindent\textbf{\songti 第一步\quad 估计短环的数量。}
+取随机图 $G\sim G(n,p)$，每条边独立地以概率 $p=n^{-1+1/(2l)}$ 出现。
+记 $X_i$ 为长度为 $i$ 的环数。选出 $i$ 个顶点后，将它们排成一圈有 $i!/(2i)$ 种方式，
+因为同一个无向环有 $i$ 个起点、两个遍历方向。环上的 $i$ 条边同时出现的概率为 $p^i$，故
+\[
+  \mathbb E[X_i]=\binom ni\frac{i!}{2i}p^i
+  \le \frac{(np)^i}{2i}.
+\]
+即使不同的环共用边，也可以利用期望的线性性求和。由 $np=n^{1/(2l)}$ 和 $i\le l$ 得
+\[
+  \mathbb E[X]=\sum_{i=3}^{l}\mathbb E[X_i]
+  \le \sum_{i=3}^{l}\frac{n^{i/(2l)}}{2i}\le l\sqrt n.
+\]
+由 Markov 不等式，
+\[
+  \Pr\!\left[X\ge\frac n2\right]\le \frac{2\mathbb E[X]}{n}
+  \le \frac{2l}{\sqrt n}\longrightarrow 0.
+\]
+
+\medskip
+\noindent\textbf{\songti 第二步\quad 排除过大的独立集。}
+令 $t=\lceil n/(2k)\rceil$。若 $\alpha(G)\ge n/(2k)$，就能从一个最大独立集中选出 $t$ 个顶点。
+固定的 $t$ 个顶点构成独立集，当且仅当它们之间的 $\binom t2$ 条可能的边都没有出现。
+对所有 $t$ 元顶点集用并集界，再用 $\binom nt\le 2^n$ 和 $1-p\le e^{-p}$，得到
+\[
+  \Pr\!\left[\alpha(G)\ge\frac{n}{2k}\right]
+  =\Pr[\alpha(G)\ge t]
+  \le \binom nt(1-p)^{\binom t2}
+  \le \exp\!\left(n\ln 2-p\binom t2\right).
+\]
+由于 $k$ 固定，$t=\Theta(n)$，故
+\[
+  p\binom t2=n^{-1+1/(2l)}\cdot\Theta(n^2)
+  =\Theta\!\left(n^{1+1/(2l)}\right).
+\]
+这一项比 $n\ln 2$ 增长得快，所以指数趋于 $-\infty$，上述概率趋于 $0$。
+
+\medskip
+\noindent\textbf{\songti 第三步\quad 删点消去短环（alteration）。}
+再用一次并集界，
+\[
+  \Pr\!\left[X\ge\frac n2\ \text{或}\ \alpha(G)\ge\frac{n}{2k}\right]
+  \le \Pr\!\left[X\ge\frac n2\right]
+     +\Pr\!\left[\alpha(G)\ge\frac{n}{2k}\right]\longrightarrow 0.
+\]
+当 $n$ 充分大时，两个坏事件的并集概率小于 $1$，故存在一张图 $G$ 同时满足两个要求。
+从每个短环中选一个顶点，把选中的顶点一并删去，
+得到诱导子图 $G'$。每个短环都被破坏，删点又不会产生新环，故 $g(G')>l$。
+多个短环可以选中同一个顶点，所以至多删去 $X$ 个顶点。于是
+\[
+  |V(G')|\ge n-X>\frac n2,\qquad \alpha(G')\le\alpha(G)<\frac{n}{2k}.
+\]
+代回最初的染色数下界，得到
+\[
+  \chi(G')\ge\frac{|V(G')|}{\alpha(G')}>\frac{n/2}{n/(2k)}=k.
+\]
+\end{proof}
+
+\medskip
+\noindent\textbf{如何选取 $p$？}
+边越少，短环越少，但大独立集也越容易出现。试取 $p=n^{-1+\varepsilon}$。
+第一步希望 $(np)^l=n^{\varepsilon l}=o(n)$，要求 $\varepsilon<1/l$。
+第二步希望 $p\binom t2=\Theta(n^{1+\varepsilon})$ 比 $n$ 增长得快，要求 $\varepsilon>0$。
+所以任取 $0<\varepsilon<1/l$ 都可以，取中点 $\varepsilon=1/(2l)$ 就得到上面的 $p$。
+
+\section{Sum-free 集合}
+
+\begin{definition}
+称 $A$ 为 sum-free 集合，若
+$$
+a,b\in A \Rightarrow a+b\notin A.
+$$
+\end{definition}
+
+\begin{theorem}
+对任意有限 $B\subset\mathbb{Z}\setminus\{0\}$，
+存在 sum-free 子集 $A\subseteq B$，使得
+$$
+|A|\ge \frac{|B|}{3}.
+$$
+\end{theorem}
+
+\begin{proof}
+$B=\emptyset$ 时取 $A=\emptyset$。否则取质数 $p=3k+2>\max_{b\in B}|b|$。在 $\mathbb{Z}_p$ 中，
+区间 $I=[k+1,2k+1]$ 是 sum-free，因为其中两数的和模 $p$ 后落在 $I$ 外。
+均匀随机取 $x\in\mathbb{Z}_p^\times$，令 $A_x=\{b\in B\mid xb\bmod p\in I\}$。
+$A_x$ 是 sum-free 的，且每个 $b\in B$ 入选的概率为
+$\frac{k+1}{p-1}>\frac13$，故 $\mathbb{E}|A_x|\ge |B|/3$。
+\end{proof}
+
+\section{竞赛图}
+
+\begin{theorem}
+存在 $n$ 点竞赛图，其 Hamilton 路数量至少为
+$$
+\frac{n!}{2^{n-1}}.
+$$
+\end{theorem}
+
+\begin{proof}
+随机竞赛图中，一条固定路径成为 Hamilton 路的概率为 $2^{-(n-1)}$，
+取期望即可。
+\end{proof}
+
+\begin{definition}[$S_k$ 性质]
+称竞赛图满足 $S_k$，
+若对任意 $k$ 元顶点集 $T$，
+存在顶点 $u\notin T$，使得
+$$
+(u,v)\in E,\quad \forall v\in T.
+$$
+\end{definition}
+
+\begin{theorem}
+设
+$$
+f(k)=\min\{n\ge k\mid \exists |G|=n,\ G \text{ 满足 } S_k\},
+$$
+则 $f(k)\ge 2^k$；对充分大的 $k$，有 $f(k)\le k^2 2^k$。
+\end{theorem}
+
+\begin{proof}
+若 $k\le n<2^k$，在尚未被支配的顶点中反复选一个出度至少为其平均出度的顶点。
+每步移去所选顶点及其出邻居，顶点数从 $r$ 降至至多 $\lfloor(r-1)/2\rfloor$。
+至多 $k$ 步后，所选顶点构成一个支配集。将它补足至 $k$ 个顶点得到 $T$，
+则每个 $u\notin T$ 都被 $T$ 中某个顶点战胜，故该图不满足 $S_k$。
+
+随机竞赛图中，对固定 $T$ 与 $u\notin T$，$u$ 战胜 $T$ 中所有顶点的概率为 $2^{-k}$，
+且对不同的 $u$，这些事件使用的边互不相同，因而相互独立。
+
+用 Union Bound 可得
+$$
+\Pr[\exists T,|T|=k, \text{无人战胜} T]\leq \binom{n}{k}(1-2^{-k})^{n-k}
+\le n^k\exp\bigl(-(n-k)2^{-k}\bigr).
+$$
+
+取 $n=k^2 2^k$，右端的对数为
+$(\ln 2-1)k^2+2k\ln k+k2^{-k}$，在 $k$ 充分大时为负。
+\end{proof}
+
+
+\section{2nd Moment Method}
+
+\noindent\textbf{从一阶矩到二阶矩。}
+在高 girth 的证明中，我们用期望控制了短环的数量。现在反过来问，怎样证明某种结构以高概率出现？
+设 $X$ 统计这种结构的个数，记 $\mu=\mathbb E[X]$。当 $\mu\to0$ 时，由 Markov 不等式，
+$\Pr[X>0]=\Pr[X\ge1]\le\mu\to0$。但 $\mu\to\infty$ 并不能推出 $\Pr[X>0]\to1$。
+例如，若 $X$ 以 $1/n$ 的概率取 $n^2$，其余时候取 $0$，则 $\mathbb E[X]=n$，而 $\Pr[X>0]=1/n$。
+
+\textbf{二阶矩法}的关键是估计 $X$ 偏离均值的概率。只要 $\mu>0$，当 $X=0$ 时，它与均值的距离就恰好是 $\mu$。
+由 Chebyshev 不等式，
+\[
+  \Pr[X=0]\le \Pr[|X-\mu|\ge\mu]
+  \le \frac{\operatorname{Var}(X)}{\mu^2}
+  =\frac{\mathbb E[X^2]}{\mu^2}-1.
+\]
+因此，只要 $\operatorname{Var}(X)=o(\mu^2)$，就有 $\Pr[X>0]\to1$。
+若 $X$ 是若干指示变量之和，展开 $X^2$ 后就要计算两个结构同时出现的概率。
+第 17.9 节的三角形例题会用到这一点。
+
+\medskip
+\noindent\textbf{随机符号与向量和。}
+设 $v_1,\dots,v_n\in\{-1,1\}^l$。存在一组符号 $a_i\in\{-1,1\}$ 使
+$\|\sum_i a_i v_i\|_2\ge\sqrt{nl}$，也存在一组使 $\|\sum_i a_i v_i\|_2\le\sqrt{nl}$。
+独立均匀地取各个符号，展开平方后交叉项的期望都为零，故
+$$
+\mathbb{E}\left\|\sum_i a_i v_i\right\|_2^2
+=\sum_i\|v_i\|_2^2=nl.
+$$
+
+
+估计($\binom{2n}{n}$)
+$$ X_1, \dots, X_{2n} \overset{\text{i.i.d.}}{\sim} \operatorname{Bern}(\tfrac{1}{2}) $$
+$$ \mathrm{E}[\sum X_i] = n, \quad Var(\sum X_i) = \frac{n}{2} \implies \Pr[|\sum X_i - n| \geq \alpha] \leq \frac{n}{2\alpha^2} $$
+
+取$\alpha=\sqrt{n}$，有
+
+$$
+\Pr[|\sum X_i - n| \geq \sqrt{n}] \leq \frac{1}{2}
+$$
+区间 $|\sum X_i-n|<\sqrt n$ 内至多有 $2\sqrt n+1$ 个整数。
+由于 $\Pr[\sum X_i=n]$ 为峰值，
+$$
+\frac{\binom{2n}{n}}{4^n}
+=\Pr[\sum X_i=n]\geq \frac{\Pr[|\sum X_i - n|<\sqrt{n}]}{2\sqrt{n}+1}
+\geq\frac{1}{2(2\sqrt{n}+1)}.
+$$
+
+\begin{theorem}
+    记 $v(x)$ 为 $x$ 的不同素因子数。对充分大的 $n$ 和任意 $\lambda>0$，
+    在 $\{1,2,\dots,n\}$ 中满足 $|v(x)-\ln\ln n|\ge\lambda\sqrt{\ln\ln n}$ 的整数有 $O(n/\lambda^2)$ 个。
+\end{theorem}
+这里每个素因子只算一次，例如 $12=2^2\cdot 3$，故 $v(12)=2$。下面用到两个数论结论。
+\begin{lemma}
+    记 $\pi(t)$ 为不超过 $t$ 的素数个数，则 $\pi(t)\sim t/\ln t$。
+\end{lemma}
+\begin{lemma}
+    对不超过 $t$ 的素数求和，有 $\displaystyle\sum_{p\le t}\frac1p=\ln\ln t+O(1)$。
+\end{lemma}
+
+\begin{proof}
+    从 $\{1,\ldots,n\}$ 中均匀抽取整数 $X$。对每个素数 $p$，令 $X_p=[p\mid X]$。记
+    \[
+        Y_t=\sum_{p\le t}X_p,\qquad v(X)=Y_n.
+    \]
+    为什么可以只数小素因子？取 $t=n^{1/10}$。若 $X$ 有十个不同的素因子都大于 $t$，它们的乘积就大于 $t^{10}=n$，与 $X\le n$ 矛盾。因此
+    \[
+        v(X)-9\le Y_{n^{1/10}}\le v(X).
+    \]
+    截断后只需估计至多 $n^{1/5}$ 对素数的协方差。下面同时考察 $t=n^{1/10}$ 和 $t=n$ 两种取法。
+
+    在 $1,\ldots,n$ 中，$p$ 的倍数有 $\lfloor n/p\rfloor$ 个。于是
+    \[
+        \frac1p-\frac1n\le \mathbb E[X_p]=\frac{\lfloor n/p\rfloor}{n}\le\frac1p,\qquad
+        \mathbb E[Y_t]=\sum_{p\le t}\frac1p+O\!\left(\frac{\pi(t)}n\right)=\ln\ln n+O(1).
+    \]
+    这里 $\ln\ln(n^{1/10})=\ln\ln n-\ln 10$，截断只使均值改变常数量级。
+
+    对不同的素数 $p,q$，同时整除 $X$ 等价于 $pq\mid X$，所以
+    \begin{align*}
+        \operatorname{Cov}(X_p,X_q)
+        &=\frac{\lfloor n/(pq)\rfloor}{n}-\mathbb E[X_p]\mathbb E[X_q]\\
+        &\le \frac1{pq}-\left(\frac1p-\frac1n\right)\left(\frac1q-\frac1n\right)
+        \le\frac1n\left(\frac1p+\frac1q\right).
+    \end{align*}
+    由于 $\operatorname{Var}(X_p)\le\mathbb E[X_p]$，且每个 $1/p$ 在无序对求和中出现 $\pi(t)-1$ 次，
+    \[
+        \operatorname{Var}(Y_t)=\sum_{p\le t}\operatorname{Var}(X_p)
+        +2\sum_{p<q\le t}\operatorname{Cov}(X_p,X_q)
+        \le\mathbb E[Y_t]+\frac{2(\pi(t)-1)}n\sum_{p\le t}\frac1p.
+    \]
+    取 $t=n^{1/10}$ 时，用 $\pi(t)\le n^{1/10}$ 即知最后一项是 $O(n^{-9/10}\ln\ln n)=o(1)$。直接取 $t=n$ 时，由引理 17.1，最后一项为 $O(\ln\ln n/\ln n)=o(1)$。
+
+    两种取法均有 $\mathbb E[(Y_t-\ln\ln n)^2]=\operatorname{Var}(Y_t)+(\mathbb E[Y_t]-\ln\ln n)^2\le\ln\ln n+O(1)$。又 $|v(X)-Y_t|\le 9$，由 $(a+b)^2\le 2a^2+2b^2$ 得 $\mathbb E[(v(X)-\ln\ln n)^2]=O(\ln\ln n)$。故
+    \[
+        \Pr\bigl[|v(X)-\ln\ln n|\ge\lambda\sqrt{\ln\ln n}\bigr]
+        \le \frac{\mathbb E[(v(X)-\ln\ln n)^2]}{\lambda^2\ln\ln n}=O(\lambda^{-2}).
+    \]
+    乘以 $n$ 就是例外整数的个数上界。特别地，只要 $\lambda=\lambda(n)\to\infty$，这些整数所占的比例就趋于 $0$。
+\end{proof}
+
+\section{随机图上的概率方法}
+\begin{definition}
+    $G(n,p)$ 表示 $n$ 个点的随机图，每条可能的边独立地以概率 $p$ 出现。
+    $G(n,m)$ 表示从 $n$ 个点的所有可能边中均匀选出 $m$ 条边。
+\end{definition}
+
+我们可能会关心一些性质是否满足，比如：
+\begin{itemize}
+    \item 连通性
+    \item 存在至少含 $\delta n$ 个顶点的连通块（固定 $0<\delta<1$）
+    \item 存在三元环
+    \item 存在环
+    \item 存在奇环
+\end{itemize}
+
+这些性质都是单调性质（monotone property）。即在满足性质的图上加入新的边不会破坏性质。
+
+\begin{example}[\quad 随机图中出现三角形的阈值]
+在 $G\sim G(n,p)$ 中，边出现的概率 $p=p(n)$ 取什么数量级时，图中会以高概率出现三角形？
+\end{example}
+
+\noindent\textbf{先用一阶矩找阈值。}
+对每个三元顶点集 $S$，令 $X_S$ 表示它是否构成三角形，$X=\sum_S X_S$ 为三角形总数。
+每个三角形都要求三条边同时出现。记 $N=\binom n3$，则
+\[
+  \mu=\mathbb E[X]=Np^3=\frac{(np)^3}{6}
+  \left(1-\frac1n\right)\left(1-\frac2n\right).
+\]
+当 $p=o(1/n)$ 时，$np\to0$，故 $\Pr[X>0]\le\mu\to0$。
+当 $p=\omega(1/n)$ 时，$np\to\infty$，故 $\mu\to\infty$。
+要证明此时 $\Pr[X>0]\to1$，按照第 17.8 节的判据，只需证明 $\operatorname{Var}(X)/\mu^2\to0$。
+
+\medskip
+\noindent\textbf{展开二阶矩，按公共边分类。}
+因为 $X_S X_T$ 恰好指示 $S,T$ 都构成三角形，所以
+\[
+  \mathbb E[X^2]=\sum_{S,T}\mathbb E[X_S X_T]
+  =\sum_{S,T}\Pr[X_S=1,\ X_T=1].
+\]
+这里数的是\textbf{有序对} $(S,T)$。先固定 $S$，再按 $T$ 与 $S$ 的重叠方式分类。图中橙色标出公共边。
+
+\begin{center}
+\small
+\tikzset{pair/.style={x=5.5mm,y=5.5mm,line width=.85pt,line join=round,
+  line cap=round,draw=structurecolor,baseline=-.55ex},
+  shared/.style={draw=second,line width=1.35pt}}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}lcccc@{}}
+\toprule
+& 完全重合 & 恰共一条边 & 仅共一个顶点 & 顶点不相交 \\
+\addlinespace[2pt]
+示意图
+& \begin{tikzpicture}[pair]
+    \draw[shared] (0,0)--(.65,1.05)--(1.3,0)--cycle;
+    \foreach \v in {(0,0),(.65,1.05),(1.3,0)} \fill[black!80] \v circle (1.25pt);
+  \end{tikzpicture}
+& \begin{tikzpicture}[pair]
+    \draw (0,0)--(-.95,.525)--(0,1.05)--(.95,.525)--cycle;
+    \draw[shared] (0,0)--(0,1.05);
+    \foreach \v in {(0,0),(-.95,.525),(0,1.05),(.95,.525)} \fill[black!80] \v circle (1.25pt);
+  \end{tikzpicture}
+& \begin{tikzpicture}[pair]
+    \draw (0,.525)--(-1,0)--(-1,1.05)--cycle (0,.525)--(1,0)--(1,1.05)--cycle;
+    \foreach \v in {(0,.525),(-1,0),(-1,1.05),(1,0),(1,1.05)} \fill[black!80] \v circle (1.25pt);
+  \end{tikzpicture}
+& \begin{tikzpicture}[pair]
+    \foreach \a in {0,1.55}{
+      \begin{scope}[xshift=\a*5.5mm]
+        \draw (0,0)--(.6,1.05)--(1.2,0)--cycle;
+        \foreach \v in {(0,0),(.6,1.05),(1.2,0)} \fill[black!80] \v circle (1.25pt);
+      \end{scope}}
+  \end{tikzpicture}\\
+$T$ 的选法数 & $1$ & $3(n-3)$ & $3\binom{n-3}{2}$ & $\binom{n-3}{3}$ \\
+所需的不同边数 & $3$ & $5$ & $6$ & $6$ \\
+同时出现的概率 & $p^3$ & $p^5$ & $p^6$ & $p^6$ \\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+恰共一条边时，先从 $S$ 的三条边中选一条，再从 $S$ 外选一个顶点，共有 $3(n-3)$ 种选法。
+即使两个三角形共用一个顶点，只要没有公共边，它们依赖的边集就互不相交，因而出现与否相互独立。
+
+\newpage
+\noindent\textbf{用方差排除 $X=0$。}
+记 $M=3N(n-3)$ 为恰共一条边的有序对数。全部 $N^2$ 对中，完全重合的有 $N$ 对，余下无公共边的有 $N^2-N-M$ 对。因此
+\begin{align*}
+  \mathbb E[X^2]&=Np^3+Mp^5+(N^2-N-M)p^6,\\
+  \operatorname{Var}(X)&=\mathbb E[X^2]-N^2p^6
+  =N(p^3-p^6)+M(p^5-p^6)\le Np^3+Mp^5.
+\end{align*}
+无公共边的各项在相减时恰好抵消。当 $np\to\infty$ 时，由 $N=\Theta(n^3)$ 得
+\[
+  \Pr[X=0]\le\frac{\operatorname{Var}(X)}{\mu^2}
+  \le\frac{1}{Np^3}+\frac{3(n-3)}{Np}
+  =O\!\left(\frac{1}{(np)^3}+\frac{1}{n^2p}\right)\longrightarrow0.
+\]
+综上，出现三角形的\textbf{阈值函数}为 $p^*(n)=1/n$，即
+\[
+  \Pr[G\text{ 含三角形}]\longrightarrow
+  \begin{cases}
+    0,&p=o(1/n),\\
+    1,&p=\omega(1/n).
+  \end{cases}
+\]
+这里比较的是 $p$ 与 $1/n$ 的比值。若 $p=c/n$ 且 $c>0$ 为常数，这个比值恒为 $c$，上面两种情形都不适用。
+
+\begin{example}[\quad 随机图中出现 $K_4$ 的阈值]
+在 $G(n,p)$ 中，什么时候会以高概率出现四个两两相邻的顶点？
+\end{example}
+
+记 $S$ 为四元顶点集，$X_S$ 为 $S$ 构成 $K_4$ 的指示变量，$X=\sum_S X_S$。每个 $K_4$ 需要 $\binom42=6$ 条边，故
+\[
+    \mu=\mathbb E[X]=\binom n4p^6=\Theta(n^4p^6).
+\]
+令 $n^4p^6=1$，得到候选阈值 $n^{-2/3}$。若 $p=o(n^{-2/3})$，则 $\Pr[X>0]\le\mu\to0$。
+
+\medskip
+\noindent\textbf{哪些点集对会贡献协方差？}\quad 固定 $S$，令 $r=|S\cap T|$。两个完全图的公共边恰为交集中的 $\binom r2$ 条边，故
+\[
+  \mathbb E[X_SX_T]=p^{12-\binom r2},\qquad
+  \operatorname{Cov}(X_S,X_T)=p^{12-\binom r2}-p^{12}.
+\]
+当 $r=0,1$ 时协方差为零。对其余三种情况，先从 $S$ 中选 $r$ 个点，再从 $S$ 外选 $4-r$ 个点。下图仍用橙色标出公共边。
+
+\begin{center}
+\tikzset{twoK/.style={x=6.4mm,y=6.4mm,line width=.85pt,line join=round,
+  line cap=round,draw=structurecolor,baseline=(current bounding box.center)},
+  common/.style={draw=second,line width=1.35pt}}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+ & $r=2$（共一条边） & $r=3$（共一个三角形） & $r=4$（重合）\\
+\midrule
+示意图
+& \begin{tikzpicture}[twoK]
+   \coordinate (a) at (0,.95); \coordinate (b) at (0,-.95);
+   \coordinate (c) at (-1.6,0); \coordinate (d) at (-.6,0);
+   \coordinate (e) at (1.6,0); \coordinate (f) at (.6,0);
+   \foreach \v in {c,d,e,f} \draw (a)--(\v)--(b);
+   \draw (c)--(d) (e)--(f);
+   \draw[common] (a)--(b);
+   \foreach \v in {a,b,c,d,e,f} \fill[black!80] (\v) circle (1.35pt);
+  \end{tikzpicture}
+& \begin{tikzpicture}[twoK]
+   \coordinate (a) at (-1.5,-.85); \coordinate (b) at (1.5,-.85);
+   \coordinate (c) at (0,.51); \coordinate (d) at (0,-.36); \coordinate (e) at (0,1.45);
+   \foreach \v in {a,b,c} \draw (d)--(\v)--(e);
+   \draw[common] (a)--(b)--(c)--cycle;
+   \foreach \v in {a,b,c,d,e} \fill[black!80] (\v) circle (1.35pt);
+  \end{tikzpicture}
+& \begin{tikzpicture}[twoK]
+   \coordinate (a) at (-1.42,-.85); \coordinate (b) at (1.42,-.85);
+   \coordinate (c) at (0,1.45); \coordinate (d) at (0,-.08);
+   \draw[common] (a)--(b)--(c)--cycle (a)--(d)--(b) (d)--(c);
+   \foreach \v in {a,b,c,d} \fill[black!80] (\v) circle (1.35pt);
+  \end{tikzpicture}\\
+\addlinespace[3pt]
+固定 $S$ 后 $T$ 的选法数 & $6\binom{n-4}{2}$ & $4(n-4)$ & $1$\\
+两者同时出现的概率 & $p^{11}$ & $p^9$ & $p^6$\\
+对方差的贡献上界 & $O(n^6p^{11})$ & $O(n^5p^9)$ & $O(n^4p^6)$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+例如 $S=\{1,2,3,4\}$、$T=\{1,2,3,5\}$ 时，公共三角形的三条边只需出现一次，故共有 $6+6-3=9$ 条不同的边。表中最后一行还乘上了第一个集合 $S$ 的 $\binom n4$ 种选法。
+
+对所有有序对求和，得到
+\[
+   \operatorname{Var}(X)\le\binom n4
+   \left(6\binom{n-4}{2}p^{11}+4(n-4)p^9+p^6\right).
+\]
+当 $p=\omega(n^{-2/3})$ 时，令 $a=n^{2/3}p\to\infty$。两边除以 $\mu^2=\Theta(n^8p^{12})$，得
+\[
+    \Pr[X=0]\le\frac{\operatorname{Var}(X)}{\mu^2}
+    =O\!\left(\frac1{n^2p}+\frac1{n^3p^3}+\frac1{n^4p^6}\right)
+    =O\!\left(\frac1{n^{4/3}a}+\frac1{na^3}+\frac1{a^6}\right)\to0.
+\]
+所以出现 $K_4$ 的阈值函数为 $p^*(n)=n^{-2/3}$。
+
+\newpage
+\noindent\textbf{单调性质为什么有阈值？}\quad 记 $P$ 为一个随加边保持的图性质。先在固定边数模型中说明一个一般原理。若每次试验成功的概率至少为 $1/2$，独立地试 $k$ 次，全部失败的概率至多为 $2^{-k}$。单调性使我们可以将这 $k$ 次试验放入同一张图中。
+
+\begin{theorem}
+    设单调性质 $P$ 对充分大的 $n$ 满足空图不属于 $P$、完全图属于 $P$。则存在阈值函数 $m^*(n)$，使得对 $0\le m=m(n)\le\binom n2$，
+    \[
+       \Pr[G(n,m)\in P]\longrightarrow
+       \begin{cases}
+          0,&m=o(m^*(n)),\\
+          1,&m=\omega(m^*(n)).
+       \end{cases}
+    \]
+\end{theorem}
+\begin{proof}
+    记 $q_m=\Pr[G(n,m)\in P]$，取 $m^*=\min\{m:q_m\ge 1/2\}$。若 $km'\le m$，先独立生成 $k$ 份 $G(n,m')$，将它们的边取并集。重合的边只计一次，再从余下的边中均匀选边补到 $m$ 条。抽样规则在全体可能边的任意置换下不变，且任意两个 $m$ 元边集可由这样的置换互相转化，故所得图服从 $G(n,m)$。
+
+    只要有一份图满足 $P$，最后的图也满足 $P$。因此
+    \[
+       1-q_m\le(1-q_{m'})^k.
+    \]
+    若 $m/m^*\to\infty$，取 $m'=m^*$、$k=\lfloor m/m^*\rfloor$，得 $1-q_m\le 2^{-k}\to0$。
+
+    若 $m/m^*\to0$，对 $m>0$ 的情形，反过来把 $k=\lfloor(m^*-1)/m\rfloor$ 份 $G(n,m)$ 合并后补到 $m^*-1$ 条边。由于 $q_{m^*-1}<1/2$，
+    \[
+        \frac12<1-q_{m^*-1}\le(1-q_m)^k\le e^{-kq_m}.
+    \]
+    故 $q_m<(\ln 2)/k\to0$。当 $m=0$ 时，直接有 $q_0=0$。
+\end{proof}
+
+\noindent\textbf{在 $G(n,p)$ 中怎样合并？}\quad 记 $F(p)=\Pr[G(n,p)\in P]$。这个函数是 $p$ 的多项式，且 $F(0)=0$、$F(1)=1$，可取 $p^*$ 使 $F(p^*)=1/2$。将 $k$ 份独立的 $G(n,r)$ 合并，每条边至少出现一次的概率为 $1-(1-r)^k\le kr$，不同边仍然独立。若 $kr\le p$，可给每条边独立分配一个 $[0,1]$ 上的均匀随机数，若随机数不超过 $1-(1-r)^k$ 就选入并图，不超过 $p$ 就选入大图。这样并图一定包含在大图中。于是
+\[
+    1-F(p)\le(1-F(r))^k.
+\]
+当 $p/p^*\to\infty$ 时取 $r=p^*$、$k=\lfloor p/p^*\rfloor$。当 $0<p=o(p^*)$ 时合并 $k=\lfloor p^*/p\rfloor$ 份 $G(n,p)$，得 $1/2\le (1-F(p))^k$。这就证明了两侧极限。
+
+\begin{definition}[尖锐阈值（Sharp threshold）]
+    若对每个固定的 $0<\epsilon<1$ 都有
+    \[
+        \Pr[G(n,m)\in P]\longrightarrow
+        \begin{cases}
+            0,&m\le(1-\epsilon)m^*(n),\\
+            1,&m\ge(1+\epsilon)m^*(n),
+        \end{cases}
+    \]
+    则称 $m^*(n)$ 为尖锐阈值。若能给出 $\epsilon(n)>0$ 且 $\epsilon(n)\to0$，使上述极限仍成立，则称为 super sharp threshold。对 $G(n,p)$ 可作相同定义。
+\end{definition}
+
+\noindent\textbf{为什么三角形没有尖锐阈值？}\quad 假设有尖锐阈值 $f(n)$。必有 $f(n)\to0$，否则沿某个子列 $f(n)/2$ 有正常数下界，由例题 17.1，出现三角形的概率将趋于 $1$，与尖锐性矛盾。
+
+生成 $G\sim G(n,2f(n))$，把每条已出现的边独立地以概率 $1/4$ 保留，得到 $G'\sim G(n,f(n)/2)$。若 $G$ 含三角形，先按顶点编号选定其中一个，再删边。这个三角形有 $4^{-3}$ 的概率完整保留，故
+\[
+    \Pr[G'\text{ 含三角形}]\ge 4^{-3}\Pr[G\text{ 含三角形}].
+\]
+由尖锐性，左端趋于 $0$，右端趋于 $1/64$，矛盾。对 $K_4$，只需将三条边改成六条边，保留概率 $4^{-6}$ 仍是正常数，故出现 $K_4$ 也没有尖锐阈值。
+
+\newpage
+\noindent\textbf{从大连通块到全图连通。}\quad 当 $p=c/n$、常数 $c>1$ 时，随机图中以高概率出现一个含有线性多个顶点的巨型连通块。此时仍可能有许多点留在外面。要使整张图连通，至少要让最后的孤立点消失。
+
+固定顶点 $v$，它有 $n-1$ 条可能的邻边，故孤立点数 $X$ 的期望为 $n(1-p)^{n-1}$。在 $p=O(\ln n/n)$ 时，这个期望约为 $ne^{-np}$。令 $ne^{-np}=1$，便得到候选阈值 $\ln n/n$。
+
+\begin{theorem}
+    当 $p=(\ln n-\alpha(n))/n\in[0,1]$ 且 $\alpha(n)\to\infty$ 时，$G(n,p)$ 连通的概率趋于 $0$。
+\end{theorem}
+\begin{proof}
+    令 $X_v=[v\text{ 是孤立点}]$，则 $X=\sum_vX_v$。记 $q=(1-p)^{n-1}$。由于 $np^2=o(1)$，
+    \[
+        \ln\mathbb E[X]=\ln n+(n-1)\ln(1-p)
+        =\ln n-np+O(p+np^2)=\alpha(n)+o(1).
+    \]
+    故 $\mathbb E[X]=nq\to\infty$。为排除期望由极少数取值很大的情形造成，还要估计方差。
+
+    当 $u\ne v$ 时，若要求 $u,v$ 同为孤立点，边 $\{u,v\}$ 在两组邻边中被算了两遍，所以共有 $2(n-1)-1=2n-3$ 条不同的边必须缺失。于是
+    \[
+        \operatorname{Cov}(X_u,X_v)=(1-p)^{2n-3}-q^2=p(1-p)^{2n-3}.
+    \]
+    协方差项共有 $n(n-1)$ 个有序对，故由 Chebyshev 不等式，
+    \[
+        \Pr[X=0]\le\frac{\operatorname{Var}(X)}{(\mathbb E[X])^2}
+        =\frac{nq(1-q)+n(n-1)p(1-p)^{2n-3}}{n^2q^2}
+        \le\frac1{nq}+\frac{p}{1-p}\to0.
+    \]
+    因此以高概率存在孤立点，图不连通。
+\end{proof}
+
+\begin{theorem}
+    当 $p=(\ln n+\alpha(n))/n\in[0,1]$ 且 $\alpha(n)\to\infty$ 时，$G(n,p)$ 连通的概率趋于 $1$。
+\end{theorem}
+\begin{proof}
+    由连通性的单调性，把 $\alpha(n)$ 换成 $\min\{\alpha(n),\ln n\}$ 只会降低连通概率，故可设 $\ln n\le np\le2\ln n$。若图不连通，最小连通块的大小 $k$ 至多为 $n/2$。先看 $k=1$，存在孤立点的概率至多为
+    \[
+        n(1-p)^{n-1}\le e^{-\alpha(n)+p}=o(1).
+    \]
+    没有孤立点仍可能不连通，例如两个互不相交的三角形。对 $2\le k\le n/2$，若 $S$ 是大小为 $k$ 的连通块，则 $S$ 内有一棵生成树，且 $S$ 与外部之间没有边。固定 $S$ 和树 $T$ 后，要求树的 $k-1$ 条边都出现，跨出的 $k(n-k)$ 条边都不出现，其他边不作限制。
+
+    由 Cayley 公式，$S$ 上共有 $k^{k-2}$ 棵标号树。同一个连通块可能有多棵生成树，故由并合界，存在大小为 $k$ 的连通块的概率至多为
+    \[
+        U_k=\binom nk k^{k-2}p^{k-1}(1-p)^{k(n-k)}.
+    \]
+    当 $k=2$ 时，保留指数中的 $n-2$，得 $U_2\le(n^2/2)p e^{-2p(n-2)}=(p/2)e^{-2\alpha(n)+4p}=o(1)$。
+
+    当 $3\le k\le n/2$ 时，由 $\binom nk\le(en/k)^k$ 和 $n-k\ge n/2$，
+    \[
+        U_k\le\frac{1}{pk^2}\left(enp\,e^{-pn/2}\right)^k
+        \le\frac{n}{\ln n}\left(\frac{2e\ln n}{\sqrt n}\right)^k.
+    \]
+    令 $r=2e\ln n/\sqrt n\to0$。对 $k\ge3$ 求和，得 $\sum_{k=3}^{\lfloor n/2\rfloor}U_k\le\frac{n}{\ln n}\frac{r^3}{1-r}=O((\ln n)^2/\sqrt n)=o(1)$。三部分相加可知，不连通的概率趋于 $0$。
+\end{proof}
+
+因此，连通性的尖锐阈值是 $p^*(n)=\ln n/n$。取 $\alpha(n)=\ln\ln n$，上、下两侧的概率参数分别为
+\[
+    p_\pm=(1\pm\epsilon(n))p^*(n),\qquad \epsilon(n)=\frac{\ln\ln n}{\ln n}\longrightarrow0.
+\]
+相对偏移量趋于零时，连通概率仍在这两侧分别趋于 $1$ 和 $0$，这就给出了定义 17.5 中的 super sharp threshold。
+
+\newpage
+\noindent\textbf{Lov\'asz 局部引理（Lov\'asz Local Lemma）}\quad 设 $A_1,\ldots,A_m$ 为希望同时避开的坏事件。由并合界，若 $\sum_i\Pr[A_i]<1$，则所有坏事件都不发生的概率为正。当坏事件很多时，这个和很容易超过 $1$。如果每个坏事件只受少量其他事件影响，就可以改为考察它附近的限制。
+
+称顶点集为 $[m]$ 的无向图 $H$ 为这族事件的\textbf{依赖图}，若对每个 $i$，事件 $A_i$ 都与所有非邻居 $j\ne i$ 的事件 $A_j$ 共同生成的 $\sigma$-代数独立。记 $N(i)$ 为 $i$ 的邻点集。即使同时知道所有非邻居的事件是否发生，也不会改变 $A_i$ 的概率。相邻的两个事件可以独立。
+
+\begin{theorem}[Lov\'asz 局部引理]
+    若存在 $0\le x_i<1$，使得对每个 $i$ 都有
+    \[
+        \Pr[A_i]\le x_i\prod_{j\in N(i)}(1-x_j),
+    \]
+    则
+    \[
+        \Pr\!\left[\bigcap_{i=1}^m\overline{A_i}\right]\ge\prod_{i=1}^m(1-x_i)>0.
+    \]
+
+    特别地，设依赖图最大度为 $D$，$P=\max_i\Pr[A_i]$。若 $\mathrm eP(D+1)\le 1$，则所有坏事件同时不发生的概率为正。这称为对称形式。
+\end{theorem}
+
+\begin{proof}
+    记 $B_S=\bigcap_{j\in S}\overline{A_j}$，其中 $B_\varnothing$ 为必然事件。用归纳法证明，对任意 $S\subseteq[m]$ 都有 $\Pr[B_S]>0$，且对每个 $i\notin S$，
+    \[
+       \Pr[A_i\mid B_S]\le x_i.
+    \]
+    若 $S=\varnothing$，由条件直接有 $\Pr[A_i]\le x_i$。设结论对所有大小小于 $|S|$ 的集合成立。先任取 $j\in S$，得到
+    \[
+        \Pr[B_S]=\Pr[B_{S\setminus\{j\}}]\bigl(1-\Pr[A_j\mid B_{S\setminus\{j\}}]\bigr)
+        \ge\Pr[B_{S\setminus\{j\}}](1-x_j)>0.
+    \]
+    因而以下条件概率都有定义。将 $S$ 分成邻居 $T=S\cap N(i)$ 和非邻居 $U=S\setminus T$。由条件概率的定义，
+    \[
+        \Pr[A_i\mid B_S]
+        =\frac{\Pr[A_i\cap B_T\mid B_U]}{\Pr[B_T\mid B_U]}.
+    \]
+    对分子，去掉邻居给出的限制，再利用 $A_i$ 与所有非邻居的联合独立性，得
+    \[
+        \Pr[A_i\cap B_T\mid B_U]\le\Pr[A_i\mid B_U]
+        =\Pr[A_i]\le x_i\prod_{j\in N(i)}(1-x_j).
+    \]
+    对分母，依次列出 $T=\{j_1,\ldots,j_r\}$。令 $S_\ell=U\cup\{j_1,\ldots,j_{\ell-1}\}$，将邻居的限制逐个加入。由乘法公式，
+    \[
+        \Pr[B_T\mid B_U]=\prod_{\ell=1}^r
+        \bigl(1-\Pr[A_{j_\ell}\mid B_{S_\ell}]\bigr)
+        \ge\prod_{j\in T}(1-x_j).
+    \]
+    每一步都能用归纳假设，因为 $S_\ell$ 不含 $j_\ell$，且 $|S_\ell|\le|S|-1$。若 $T$ 为空，分母就是 $1$。合并两式，得到
+    \[
+        \Pr[A_i\mid B_S]\le x_i\prod_{j\in N(i)\setminus T}(1-x_j)\le x_i.
+    \]
+    归纳完成。最后依次排除所有坏事件，
+    \[
+        \Pr[B_{[m]}]=\prod_{i=1}^m\bigl(1-\Pr[A_i\mid B_{\{1,\ldots,i-1\}}]\bigr)
+        \ge\prod_{i=1}^m(1-x_i)>0.
+    \]
+
+    为得到对称形式，若 $D\ge1$，统一取 $x_i=x=1/(D+1)$。由 $(1+1/D)^D\le\mathrm e$，
+    \[
+        x(1-x)^{|N(i)|}\ge x(1-x)^D
+        =\frac{1}{D+1}\left(1+\frac1D\right)^{-D}
+        \ge\frac{1}{\mathrm e(D+1)}\ge P.
+    \]
+    当 $D=0$ 时，每个邻点集都为空，直接取 $x_i=P\le1/\mathrm e<1$ 即可。
+\end{proof}
+
+\newpage
+\begin{example}[\quad 两两独立能否取空的依赖图？]
+独立地抛两枚公平硬币。令 $A,B$ 分别表示第一枚、第二枚为正面，$C$ 表示两枚结果不同，即 $C=A\mathbin{\triangle} B$。
+\end{example}
+
+\begin{center}
+\begin{tabular}{ccc}
+\toprule
+$\mathbb 1_A$ & $\mathbb 1_B$ & $\mathbb 1_C$\\
+\midrule
+$0$ & $0$ & $0$\\
+$0$ & $1$ & $1$\\
+$1$ & $0$ & $1$\\
+$1$ & $1$ & $0$\\
+\bottomrule
+\end{tabular}
+\qquad\qquad
+\begin{tikzpicture}[x=1cm,y=1cm,baseline=(current bounding box.center),
+  pt/.style={circle,draw=structurecolor,minimum size=6mm,inner sep=0pt,font=\small}]
+  \foreach \x/\name in {0/B,1.25/A,2.5/C}{
+    \node[pt] (\name) at (\x,0) {$\name$};
+    \node[pt] (\name2) at (\x,-1.35) {$\name$};}
+  \draw[structurecolor,thick] (B2)--(A2)--(C2);
+  \node[right] at (3,0) {不满足依赖图条件};
+  \node[right] at (3,-1.35) {满足依赖图条件};
+\end{tikzpicture}
+\end{center}
+
+表中四行等可能，任意两列的四种取值组合都恰好出现一次，所以三个事件两两独立。但已知 $A,B$ 的发生情况就能确定 $C$。例如
+\[
+    \Pr[C\mid A\cap B]=0\ne \tfrac12=\Pr[C].
+\]
+若取空图，$C$ 的非邻居包括 $A,B$，不满足联合独立的要求。若取路径 $B$--$A$--$C$，则 $A$ 没有非邻居，$B,C$ 只需彼此独立，因而这是一张合法的依赖图。换一个事件作中点也可以。
+
+\begin{example}[\quad 避免同色三角形]
+给一个 $d$-正则简单图 $G$ 的边染色。使用多少种颜色足以保证存在一种染法，使得每个三角形的三条边不全同色？
+\end{example}
+
+\noindent\textbf{选取坏事件。}\quad 每条边独立均匀地从 $c$ 种颜色中选一种。对每个三角形 $T$，令 $A_T$ 表示它的三条边同色。第一条边任选颜色，另外两条边须与它同色，故 $\Pr[A_T]=1/c^2$。
+
+\medskip
+\noindent\textbf{构造依赖图。}\quad 原图 $G$ 的边是被染色的对象，依赖图 $H$ 的顶点是三角形。若两个不同的三角形共用一条边，就在 $H$ 中连边。所有与 $T$ 不共边的三角形合起来，也只用到 $T$ 以外的边的颜色，故其事件的联合分布与 $A_T$ 独立。
+
+\begin{remark}
+    即使 $abc$ 和 $abd$ 共用边 $ab$，这两个同色事件也相互独立。固定 $ab$ 的颜色，另外四条边都必须取这个颜色，因而
+    \[
+        \Pr[A_{abc}\cap A_{abd}]=c^{-4}=\Pr[A_{abc}]\Pr[A_{abd}].
+    \]
+    依赖图要求的是与全体非邻居联合独立，因此允许把使用同一条边的两个事件连起来。
+\end{remark}
+
+\noindent\textbf{计算最大度。}\quad 设 $d\ge2$。固定三角形 $abc$，与它共用边 $ab$ 的另一个三角形只能从 $a$ 的邻点中选取除 $b,c$ 外的第三点，至多有 $d-2$ 种选择。两个不同的三角形至多共用一条边，沿三条边统计没有重复。因此 $D\le3(d-2)$。
+
+\medskip
+\noindent\begin{minipage}[c]{.35\linewidth}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+  pt/.style={circle,draw=structurecolor,fill=white,minimum size=5.5mm,inner sep=0pt,font=\small}]
+  \coordinate (a) at (0,1.52);
+  \coordinate (b) at (-1.55,-.8);
+  \coordinate (c) at (1.55,-.8);
+  \coordinate (d) at (0,-.03);
+  \draw[structurecolor,thick] (a)--(d)--(b) (d)--(c);
+  \draw[second,very thick] (a)--(b)--(c)--cycle;
+  \foreach \v in {a,b,c,d} \node[pt] at (\v) {$\v$};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{.63\linewidth}
+在 $K_4$ 中，三角形 $abc$ 分别沿 $ab,bc,ca$ 与 $abd,bcd,cad$ 共边。虽然三个新三角形都用到了顶点 $d$，它们对应的是三个不同的坏事件。此时原图的度为 $3$，依赖图的度也恰为 $3$，取到了上界。
+\end{minipage}
+
+\medskip
+代入定理 17.13 的对称形式，只要
+\[
+    \mathrm e\,P(D+1)\le\frac{\mathrm e(3d-5)}{c^2}\le1,
+\]
+就存在合法染色。因此 $\lceil\sqrt{\mathrm e(3d-5)}\rceil$ 种颜色已经足够。这个充分界只依赖于度数，与顶点总数无关。若 $d\le1$，图中没有三角形，用一种颜色即可。
+
+例如，若 $G$ 由 $r$ 个互不相交的 $K_4$ 组成，共有 $4r$ 个三角形。直接要求坏事件的概率之和小于 $1$，需要 $4r/c^2<1$。而每个坏事件在依赖图中始终只有三个邻居，局部引理给出的充分颜色数始终为 $\lceil\sqrt{4\mathrm e}\rceil=4$。
+
+\end{document}
